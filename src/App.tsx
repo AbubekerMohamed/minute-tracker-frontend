@@ -11,6 +11,7 @@ import { NotFound } from "./views/NotFound";
 import { MeetingDetailsPage } from "./views/MeetingDetailsPage";
 import MeetingEditPage from "./views/MeetingEditPage";
 import { ActionItemDetails } from "./views/ActionItemDetails";
+import ActionItemEditPage from "./views/ActionItemEditPage";
 import { Settings } from "./views/Settings";
 import { Notifications } from "./views/Notifications";
 import GroupsList from "./views/GroupsList";
@@ -76,6 +77,7 @@ const AppContent: React.FC = () => {
             <Route path="/meetings/:id" element={<MeetingDetailsPage />} />
             <Route path="/meetings/:id/edit" element={<MeetingEditPage />} />
             <Route path="/actions/:id" element={<ActionItemDetails />} />
+            <Route path="/actions/:id/edit" element={<ActionItemEditPage />} />
             <Route
               path="/"
               element={

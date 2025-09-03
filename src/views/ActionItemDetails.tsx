@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { ActionItem } from "../types";
-import { User, Calendar } from "lucide-react";
+import { User, Calendar, Edit3 } from "lucide-react";
 import AppLoader from "../components/Common/Loader";
 import { ActionItemForm } from "../components/Forms/ActionItemForm";
 import { authFetch } from "../services/api";
@@ -143,19 +143,25 @@ export const ActionItemDetails: React.FC = () => {
 
           {actionItem.remarks && (
             <div className="bg-gray-50 rounded-lg p-3 mb-4">
-              <p className="text-sm text-gray-700">
+              <div className="text-sm text-gray-700">
                 <span className="font-medium">Latest update: </span>
-                {actionItem.remarks}
-              </p>
+                <div
+                  className="prose max-w-none mt-1"
+                  dangerouslySetInnerHTML={{ __html: actionItem.remarks }}
+                />
+              </div>
             </div>
           )}
 
           {actionItem.actionTaken && (
             <div className="bg-white rounded-lg p-3 mb-4 border border-gray-100">
-              <p className="text-sm text-gray-700">
+              <div className="text-sm text-gray-700">
                 <span className="font-medium">Action taken: </span>
-                {actionItem.actionTaken}
-              </p>
+                <div
+                  className="prose max-w-none mt-1"
+                  dangerouslySetInnerHTML={{ __html: actionItem.actionTaken }}
+                />
+              </div>
             </div>
           )}
 
@@ -177,9 +183,10 @@ export const ActionItemDetails: React.FC = () => {
 
           <div className="mt-6">
             <button
-              onClick={() => navigate(`/actions/${actionItem.id}?edit=1`)}
-              className="mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg"
+              onClick={() => navigate(`/actions/${actionItem.id}/edit`)}
+              className="mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg inline-flex items-center gap-2"
             >
+              <Edit3 className="h-4 w-4" />
               Edit
             </button>
           </div>

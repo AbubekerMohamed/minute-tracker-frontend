@@ -63,7 +63,7 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
 
   return (
     <div
-      className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer"
+      className="bg-white rounded-xl shadow-sm border border-teal-100 p-6 hover:shadow-md hover:border-teal-300 transition-all cursor-pointer h-full flex flex-col"
       onClick={onClick}
     >
       <div className="flex items-start justify-between mb-4">
@@ -139,7 +139,7 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
           <span>Progress</span>
           <span className="font-medium">{actionItem.progress}%</span>
         </div>
-        <div className="w-full bg-gray-200 rounded-full h-2">
+        <div className="w-full bg-teal-50 rounded-full h-2">
           <div
             className={`h-2 rounded-full transition-all duration-300 ${getProgressColor(
               actionItem.progress,
@@ -151,11 +151,14 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
       </div>
 
       {actionItem.remarks && (
-        <div className="bg-gray-50 rounded-lg p-3">
-          <p className="text-sm text-gray-700">
+        <div className="bg-teal-50 rounded-lg p-3 border border-teal-100">
+          <div className="text-sm text-gray-700">
             <span className="font-medium">Latest update: </span>
-            {actionItem.remarks}
-          </p>
+            <div
+              className="prose max-w-none line-clamp-2"
+              dangerouslySetInnerHTML={{ __html: actionItem.remarks }}
+            />
+          </div>
         </div>
       )}
 
