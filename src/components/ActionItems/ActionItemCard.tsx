@@ -1,0 +1,169 @@
+import React from "react";
+import { User, Calendar, AlertTriangle, Clock } from "lucide-react";
+import { ActionItem } from "../../types";
+import { format, isAfter } from "date-fns";
+
+interface ActionItemCardProps {
+  actionItem: ActionItem;
+  onClick: () => void;
+}
+
+export const ActionItemCard: React.FC<ActionItemCardProps> = ({
+  actionItem,
+  onClick,
+}) => {
+  const isOverdue =
+    new Date(actionItem.deadline) < new Date() &&
+    actionItem.status !== "completed";
+  const isDueSoon =
+    isAfter(new Date(actionItem.deadline), new Date()) &&
+    isAfter(
+      new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      new Date(actionItem.deadline)
+    );
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case "critical":
+        return "bg-purple-100 text-purple-800";
+      case "high":
+        return "bg-red-100 text-red-800";
+      case "medium":
+        return "bg-yellow-100 text-yellow-800";
+      case "low":
+        return "bg-green-100 text-green-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "completed":
+        return "bg-green-100 text-green-800";
+      case "in-progress":
+        return "bg-blue-100 text-blue-800";
+      case "overdue":
+        return "bg-red-100 text-red-800";
+      case "not-started":
+        return "bg-gray-100 text-gray-800";
+      default:
+        return "bg-gray-100 text-gray-800";
+    }
+  };
+
+  const getProgressColor = (progress: number, status: string) => {
+    if (status === "completed") return "bg-green-600";
+    if (status === "overdue") return "bg-red-600";
+    if (progress >= 75) return "bg-green-600";
+    if (progress >= 50) return "bg-yellow-600";
+    if (progress >= 25) return "bg-blue-600";
+    return "bg-gray-600";
+  };
+
+  return (
+    <div
+      className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer"
+      onClick={onClick}
+    >
+      <div className="flex items-start justify-between mb-4">
+        <div className="flex-1">
+          <p className="text-lg font-medium text-gray-900 mb-2 line-clamp-2">
+            {actionItem.description}
+          </p>
+          <div className="flex items-center space-x-4 text-sm text-gray-600">
+            <div className="flex items-center space-x-1">
+              <User className="h-4 w-4" />
+              <span>
+                {actionItem.assignees
+                  .map((assignee) => assignee.name)
+                  .join(", ")}
+              </span>
+            </div>
+            <div className="flex items-center space-x-1">
+              <Calendar className="h-4 w-4" />
+              <span className={isOverdue ? "text-red-600 font-medium" : ""}>
+                {format(new Date(actionItem.deadline), "MMM d, yyyy")}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div className="flex flex-col items-end space-y-2">
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${getPriorityColor(
+              actionItem.priority
+            )}`}
+          >
+            {actionItem.priority}
+          </span>
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${getStatusColor(
+              actionItem.status
+            )}`}
+          >
+            {actionItem.status.replace("-", " ")}
+          </span>
+        </div>
+      </div>
+
+      {(isOverdue || isDueSoon) && (
+        <div
+          className={`flex items-center space-x-2 mb-4 p-3 rounded-lg ${
+            isOverdue
+              ? "bg-red-50 border border-red-200"
+              : "bg-yellow-50 border border-yellow-200"
+          }`}
+        >
+          <AlertTriangle
+            className={`h-4 w-4 ${
+              isOverdue ? "text-red-500" : "text-yellow-500"
+            }`}
+          />
+          <span
+            className={`text-sm font-medium ${
+              isOverdue ? "text-red-700" : "text-yellow-700"
+            }`}
+          >
+            {isOverdue ? "Overdue" : "Due soon"}
+          </span>
+          <Clock
+            className={`h-4 w-4 ${
+              isOverdue ? "text-red-500" : "text-yellow-500"
+            }`}
+          />
+        </div>
+      )}
+
+      <div className="mb-4">
+        <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
+          <span>Progress</span>
+          <span className="font-medium">{actionItem.progress}%</span>
+        </div>
+        <div className="w-full bg-gray-200 rounded-full h-2">
+          <div
+            className={`h-2 rounded-full transition-all duration-300 ${getProgressColor(
+              actionItem.progress,
+              actionItem.status
+            )}`}
+            style={{ width: `${actionItem.progress}%` }}
+          ></div>
+        </div>
+      </div>
+
+      {actionItem.remarks && (
+        <div className="bg-gray-50 rounded-lg p-3">
+          <p className="text-sm text-gray-700">
+            <span className="font-medium">Latest update: </span>
+            {actionItem.remarks}
+          </p>
+        </div>
+      )}
+
+      {actionItem.isRolledOver && (
+        <div className="mt-3 inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+          Rolled over from previous meeting
+        </div>
+      )}
+    </div>
+  );
+};

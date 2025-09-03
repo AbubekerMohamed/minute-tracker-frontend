@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+*,
+html,
+body {
+  font-family: "Inter", sans-serif;
+}
+
+/* SimpleMDE tweaks */
+.editor-toolbar {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-bottom: none;
+  border-radius: 0.375rem 0.375rem 0 0; /* match rounded-lg */
+}
+.editor-statusbar {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-top: none;
+  border-radius: 0 0 0.375rem 0.375rem;
+  padding: 0.25rem 0.5rem;
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+.CodeMirror {
+  min-height: 6rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0 0 0.375rem 0.375rem;
+}
+.editor-preview {
+  padding: 0.75rem;
+}
+.editor-toolbar a,
+.editor-toolbar button {
+  color: #374151;
+}
+
+/* Ensure SimpleMDE toolbar and editor match tailwind form sizing in app */
+.editor-wrapper {
+  margin-top: 0.5rem;
+}
+
+/* Increase spacing and hit target for toolbar buttons (Bold, Italic, etc.) */
+.editor-toolbar a,
+.editor-toolbar button {
+  margin-right: 0.4rem; /* space between controls */
+  padding: 0.25rem 0.4rem; /* larger clickable area */
+  border-radius: 0.375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.editor-toolbar a:last-child,
+.editor-toolbar button:last-child {
+  margin-right: 0;
+}
+.editor-toolbar a:hover,
+.editor-toolbar button:hover {
+  background-color: rgba(15, 23, 42, 0.06); /* subtle hover */
+  color: #111827;
+}
+.editor-toolbar a .fa,
+.editor-toolbar button .fa {
+  margin: 0; /* ensure icon centered */
+}
+
+/* Make toolbar icons slightly larger for clarity */
+.editor-toolbar a i,
+.editor-toolbar button i {
+  font-size: 0.95rem;
+}

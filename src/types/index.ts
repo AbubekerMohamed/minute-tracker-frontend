@@ -1,0 +1,111 @@
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: "admin" | "editor" | "viewer";
+  avatar?: string;
+  verified: boolean;
+}
+
+export interface Meeting {
+  id: string;
+  title: string;
+  date: string;
+  startTime?: string | null;
+  endTime?: string | null;
+  reference: string;
+  summary: string;
+  attendees: User[];
+  groups?: { id: string; name: string }[];
+  groupIds?: string[];
+  status: "scheduled" | "completed" | "cancelled";
+  actionItems: ActionItem[];
+  agendas?: Agenda[];
+  documents?: Document[];
+  createdBy: User;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Group {
+  id: string;
+  name: string;
+  description?: string;
+  type?: string;
+  users?: User[];
+}
+
+export interface ActionItem {
+  id: string;
+  meetingId: string;
+  description: string;
+  assignees: User[];
+  deadline: string;
+  priority: "low" | "medium" | "high" | "critical";
+  status: "not-started" | "in-progress" | "completed" | "overdue";
+  progress: number;
+  remarks?: string;
+  actionTaken?: string;
+  createdBy: User;
+  createdAt: string;
+  updatedAt: string;
+  isRolledOver?: boolean;
+  // When true the item was suggested by an external automation (n8n)
+  suggested?: boolean;
+}
+
+export interface SuggestedActionItem {
+  meetingId?: string;
+  description: string;
+  assignees: { id: string; name: string }[];
+  deadline: string;
+  priority: "low" | "medium" | "high" | "critical";
+}
+
+export interface Agenda {
+  id: string;
+  meetingId?: string;
+  title: string;
+  comments?: string;
+  discussion?: string;
+  responses?: string;
+  resolution?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Document {
+  id: string;
+  meetingId?: string;
+  title: string;
+  description?: string;
+  url?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Notification {
+  id: string;
+  type:
+    | "deadline-reminder"
+    | "overdue-task"
+    | "meeting-reminder"
+    | "task-assigned";
+  title: string;
+  message: string;
+  actionItemId?: string;
+  meetingId?: string;
+  userId: string;
+  read: boolean;
+  createdAt: string;
+}
+
+export interface AuditLog {
+  id: string;
+  action: string;
+  entityType: "meeting" | "action-item" | "user";
+  entityId: string;
+  userId: string;
+  timestamp: string;
+  changes: Record<string, unknown>;
+}

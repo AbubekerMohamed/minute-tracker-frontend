@@ -1,0 +1,567 @@
+import Select, { MultiValue } from "react-select";
+import React from "react";
+import { Lock, ChevronDown } from "lucide-react";
+import { User, Group } from "../../types";
+import {
+  useForm,
+  Controller,
+  useFieldArray,
+  SubmitHandler,
+} from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { meetingSchema } from "../../types/schemas/zod.schema";
+import { useAuth } from "../../hooks/useAuth";
+import { authFetch } from "../../services/api";
+// n8n suggestions are handled inside ActionItemsPanel
+
+import { z } from "zod";
+import ActionItemsPanel from "./ActionItemsPanel";
+import AgendasPanel from "./AgendasPanel";
+import DocumentsPanel from "./DocumentsPanel";
+export type MeetingFormInput = z.infer<typeof meetingSchema>;
+
+export const MeetingFormBase: React.FC<{
+  users: User[];
+  groups?: Group[];
+  onSave: SubmitHandler<MeetingFormInput>;
+  onCancel: () => void;
+  loading: boolean;
+  submitButtonText?: string;
+  defaultValues?: Partial<MeetingFormInput>;
+}> = ({
+  users,
+  groups: propGroups = [],
+  onSave,
+  onCancel,
+  loading,
+  submitButtonText = "Save",
+  defaultValues,
+}) => {
+  const { user } = useAuth();
+  const isAdmin = !!user && user.role === "admin";
+  const isEditor = !!user && user.role === "editor";
+  const isViewer = !!user && user.role === "viewer";
+
+  const {
+    control,
+    watch,
+    setValue,
+    reset,
+    register: zRegister,
+    handleSubmit,
+    getValues,
+    formState: { errors },
+  } = useForm({
+    // cast resolver to any to avoid react-hook-form generic incompatibility in different modules
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    resolver: zodResolver(meetingSchema) as any,
+    defaultValues,
+  });
+
+  // mergedDefaults is used later when resetting; create a stable merged defaults object
+  const mergedDefaults: MeetingFormInput = React.useMemo(() => {
+    return {
+      title: "",
+      date: new Date(),
+      reference: "",
+      summary: "",
+      status: "scheduled",
+      attendees: [],
+      actionItems: [],
+      agendas: [],
+      documents: [],
+      ...(defaultValues as Partial<MeetingFormInput>),
+    } as MeetingFormInput;
+  }, [defaultValues]);
+
+  const {
+    fields: actionItemFields,
+    append,
+    remove,
+  } = useFieldArray({ control, name: "actionItems" });
+
+  const { fields: agendaFields, append: appendAgenda } = useFieldArray({
+    control,
+    name: "agendas",
+  });
+
+  const { fields: documentFields, append: appendDocument } = useFieldArray({
+    control,
+    name: "documents",
+  });
+
+  // Reset form when the incoming defaultValues (mergedDefaults) change.
+  // This ensures editing an existing meeting populates Date objects correctly
+  // and runs only when mergedDefaults changes, avoiding reset triggers from field-array changes.
+  React.useEffect(() => {
+    if (defaultValues) {
+      reset({
+        ...mergedDefaults,
+      });
+    }
+  }, [mergedDefaults, reset, defaultValues]);
+
+  // (Some panels handle their own local UI options)
+
+  // Auto-sync assignees: when attendees or groups change, remove assigneeIds that are no longer in the allowed attendee set
+  const watchedAttendees = watch("attendees");
+  const watchedGroupIds = watch("groupIds");
+
+  // Local groups cache: if parent doesn't provide groups, fetch them once.
+  const [localGroups, setLocalGroups] = React.useState<Group[]>([]);
+
+  React.useEffect(() => {
+    let mounted = true;
+    // if parent provided groups, or we already loaded them, skip
+    if ((propGroups && propGroups.length > 0) || localGroups.length > 0) return;
+    // mark as loading (no visible UI change here)
+    (async () => {
+      try {
+        const res = await authFetch(`/api/groups`);
+        if (!mounted) return;
+        if (!res.ok) {
+          console.error("Failed to fetch groups:", res.status);
+          setLocalGroups([]);
+          return;
+        }
+        const data = await res.json();
+        if (Array.isArray(data)) setLocalGroups(data as Group[]);
+      } catch (err) {
+        console.error("Failed to fetch groups", err);
+      } finally {
+        // no-op
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [propGroups, localGroups.length]);
+
+  // prefer groups passed by parent; fallback to locally fetched groups
+  const groups = propGroups && propGroups.length > 0 ? propGroups : localGroups;
+
+  // only editor users should be selectable as individual attendees
+  const editorUsers = users.filter((u) => u.role === "editor");
+
+  // only include groups that have at least one editor member for attendee selection
+  const groupsWithEditors = groups.filter(
+    (g) => Array.isArray(g.users) && g.users.some((u) => u.role === "editor")
+  );
+
+  // derive a normalized Date value for the form's date field (handled in panels when needed)
+
+  React.useEffect(() => {
+    // build a set of allowed attendee ids from selected individual attendees + users in selected groups
+    const attendeeSet = new Set<string>((watchedAttendees || []) as string[]);
+    (watchedGroupIds || []).forEach((gid) => {
+      const g = groups.find((gr) => gr.id === gid);
+      if (g && g.users) {
+        // only add editor users from selected groups
+        g.users.forEach((u) => {
+          if (u.role === "editor") attendeeSet.add(u.id);
+        });
+      }
+    });
+
+    actionItemFields.forEach((_, idx) => {
+      const currentAssignees = (watch(`actionItems.${idx}.assigneeIds`) ||
+        []) as string[];
+      const filtered = currentAssignees.filter((id) => attendeeSet.has(id));
+      // only update if different
+      if (
+        filtered.length !== currentAssignees.length ||
+        filtered.some((v, i) => v !== currentAssignees[i])
+      ) {
+        setValue(`actionItems.${idx}.assigneeIds`, filtered);
+      }
+    });
+  }, [
+    watchedAttendees,
+    watchedGroupIds,
+    actionItemFields.length,
+    actionItemFields,
+    groups,
+    setValue,
+    watch,
+  ]);
+  // helper flags
+  const makeReadOnly = () => {
+    // viewer => all readonly
+    if (isViewer) return true;
+    // editor => top-level fields readonly
+    if (isEditor) return true;
+    // admin => editable
+    return false;
+  };
+
+  const ReadOnlyIcon: React.FC<{ show: boolean; className?: string }> = ({
+    show,
+    className = "",
+  }) =>
+    show ? (
+      <span title="Read-only">
+        <Lock
+          className={`inline-block align-middle ml-2 text-gray-400 h-3 w-3 ${className}`}
+        />
+      </span>
+    ) : null;
+
+  // Collapsible panels state
+  const [agendasExpanded, setAgendasExpanded] = React.useState(true);
+  const [actionItemsExpanded, setActionItemsExpanded] = React.useState(true);
+
+  const wrappedSubmit = (data: unknown) => {
+    return onSave(data as MeetingFormInput);
+  };
+
+  return (
+    <form onSubmit={handleSubmit(wrappedSubmit)} className="space-y-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div>
+          <label className="block text-sm font-medium mb-1">
+            Title
+            <ReadOnlyIcon show={makeReadOnly()} />
+          </label>
+          <input
+            type="text"
+            {...zRegister("title")}
+            readOnly={makeReadOnly()}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2"
+          />
+          {errors.title && (
+            <p className="text-red-500 text-sm mt-1">{errors.title.message}</p>
+          )}
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">
+            Reference
+            <ReadOnlyIcon show={makeReadOnly()} />
+          </label>
+          <input
+            type="text"
+            {...zRegister("reference")}
+            readOnly={makeReadOnly()}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2"
+          />
+          {errors.reference && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.reference.message}
+            </p>
+          )}
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">
+            Date
+            <ReadOnlyIcon show={makeReadOnly()} />
+          </label>
+          <Controller
+            control={control}
+            name="date"
+            render={({ field }) => (
+              <input
+                type="date"
+                {...field}
+                value={
+                  field.value instanceof Date
+                    ? field.value.toISOString().slice(0, 10)
+                    : typeof field.value === "string"
+                    ? new Date(field.value).toISOString().slice(0, 10)
+                    : ""
+                }
+                onChange={(e) =>
+                  field.onChange(
+                    e.target.value ? new Date(e.target.value) : null
+                  )
+                }
+                readOnly={makeReadOnly()}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              />
+            )}
+          />
+          {errors.date && (
+            <p className="text-red-500 text-sm mt-1">{errors.date.message}</p>
+          )}
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">Start Time</label>
+          <Controller
+            control={control}
+            name="startTime"
+            render={({ field }) => (
+              <input
+                type="datetime-local"
+                {...field}
+                value={
+                  field.value instanceof Date
+                    ? field.value.toISOString().slice(0, 16)
+                    : typeof field.value === "string"
+                    ? new Date(field.value).toISOString().slice(0, 16)
+                    : ""
+                }
+                onChange={(e) =>
+                  field.onChange(
+                    e.target.value ? new Date(e.target.value) : null
+                  )
+                }
+                disabled={!isAdmin}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              />
+            )}
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">End Time</label>
+          <Controller
+            control={control}
+            name="endTime"
+            render={({ field }) => (
+              <input
+                type="datetime-local"
+                {...field}
+                value={
+                  field.value instanceof Date
+                    ? field.value.toISOString().slice(0, 16)
+                    : typeof field.value === "string"
+                    ? new Date(field.value).toISOString().slice(0, 16)
+                    : ""
+                }
+                onChange={(e) =>
+                  field.onChange(
+                    e.target.value ? new Date(e.target.value) : null
+                  )
+                }
+                disabled={!isAdmin}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              />
+            )}
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">
+            Status
+            <ReadOnlyIcon show={makeReadOnly()} />
+          </label>
+          <select
+            {...zRegister("status")}
+            disabled={makeReadOnly()}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2"
+          >
+            <option value="scheduled">Scheduled</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-medium mb-1">
+            Summary
+            <ReadOnlyIcon show={makeReadOnly()} />
+          </label>
+          <textarea
+            {...zRegister("summary")}
+            readOnly={makeReadOnly()}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 h-40"
+          />
+          {errors.summary && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.summary.message}
+            </p>
+          )}
+        </div>
+        <div>
+          <label className="block text-sm font-medium mb-1">
+            Attendees (Users)
+            <ReadOnlyIcon show={makeReadOnly()} />
+          </label>
+          <Select
+            isMulti
+            options={editorUsers.map((u) => ({
+              value: u.id,
+              label: `${u.name} (${u.email})`,
+            }))}
+            value={editorUsers
+              .filter((u) => (watch("attendees") || []).includes(u.id))
+              .map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }))}
+            onChange={(
+              selected: MultiValue<{ value: string; label: string }>
+            ) => {
+              if (makeReadOnly()) return;
+              setValue(
+                "attendees",
+                selected.map((s) => s.value)
+              );
+            }}
+            isDisabled={makeReadOnly()}
+            classNamePrefix="react-select"
+          />
+          <label className="block text-sm font-medium mb-1 mt-4">
+            Attendees (Groups)
+            <ReadOnlyIcon show={makeReadOnly()} />
+          </label>
+          <Select
+            isMulti
+            options={groupsWithEditors.map((g) => ({
+              value: g.id,
+              label: g.name,
+            }))}
+            value={groupsWithEditors
+              .filter((g) => (watch("groupIds") || []).includes(g.id))
+              .map((g) => ({ value: g.id, label: g.name }))}
+            onChange={(
+              selected: MultiValue<{ value: string; label: string }>
+            ) => {
+              if (makeReadOnly()) return;
+              setValue(
+                "groupIds",
+                selected.map((s) => s.value)
+              );
+            }}
+            isDisabled={makeReadOnly()}
+            classNamePrefix="react-select"
+          />
+        </div>
+      </div>
+
+      <div>
+        <div className="flex items-center justify-between">
+          <label className=" text-sm font-medium mb-1 flex items-center">
+            <button
+              type="button"
+              onClick={() => setAgendasExpanded((s) => !s)}
+              aria-expanded={agendasExpanded}
+              className="flex items-center gap-2 text-left p-0 mr-2"
+            >
+              <ChevronDown
+                className={`h-4 w-4 transition-transform duration-200 ${
+                  agendasExpanded ? "rotate-0" : "-rotate-90"
+                } text-gray-600`}
+              />
+            </button>
+            Agendas
+            <ReadOnlyIcon show={makeReadOnly()} />
+          </label>
+
+          {isAdmin && (
+            <div>
+              <button
+                type="button"
+                onClick={() =>
+                  appendAgenda({
+                    title: "",
+                    comments: "",
+                    discussion: "",
+                    responses: "",
+                    resolution: "",
+                  })
+                }
+                className="mt-0 bg-gray-100 text-gray-700 rounded px-3 py-1 text-sm"
+              >
+                + Add Agenda
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div
+          className={`overflow-hidden transition-all duration-300 ${
+            agendasExpanded ? "max-h-[2000px] mt-2" : "max-h-0"
+          }`}
+        >
+          <AgendasPanel
+            fields={agendaFields}
+            control={control}
+            watch={watch}
+            setValue={setValue}
+            isAdmin={isAdmin}
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium mb-1">Documents</label>
+        <DocumentsPanel
+          fields={documentFields}
+          watch={watch}
+          setValue={setValue}
+          isAdmin={isAdmin}
+          remove={remove}
+        />
+        {isAdmin && (
+          <div>
+            <button
+              type="button"
+              onClick={() => appendDocument({ title: "", description: "" })}
+              className="mt-2 bg-gray-100 text-gray-700 rounded px-3 py-1"
+            >
+              + Add Document
+            </button>
+          </div>
+        )}
+      </div>
+      <div>
+        <div className="flex items-center justify-between">
+          <label className=" text-sm font-medium mb-1 flex items-center">
+            <button
+              type="button"
+              onClick={() => setActionItemsExpanded((s) => !s)}
+              aria-expanded={actionItemsExpanded}
+              className="flex items-center gap-2 text-left p-0 mr-2"
+            >
+              <ChevronDown
+                className={`h-4 w-4 transition-transform duration-200 ${
+                  actionItemsExpanded ? "rotate-0" : "-rotate-90"
+                } text-gray-600`}
+              />
+            </button>
+            Action Items
+            <ReadOnlyIcon show={makeReadOnly()} />
+          </label>
+
+          <div />
+        </div>
+
+        <div
+          className={`overflow-hidden transition-all duration-300 ${
+            actionItemsExpanded ? "mt-2" : "max-h-0"
+          }`}
+        >
+          <ActionItemsPanel
+            fields={actionItemFields}
+            watch={watch}
+            control={control}
+            setValue={setValue}
+            getValues={getValues}
+            append={append}
+            remove={remove}
+            users={users}
+            groups={groups}
+            isAdmin={isAdmin}
+            isEditor={isEditor}
+            user={user}
+            mergedDefaults={mergedDefaults}
+            zRegister={zRegister}
+          />
+        </div>
+      </div>
+      {isAdmin && (
+        <div className="flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="bg-gray-200 text-gray-700 rounded px-4 py-2"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className="bg-teal-600 text-white rounded px-4 py-2"
+            disabled={loading}
+          >
+            {submitButtonText}
+          </button>
+        </div>
+      )}
+    </form>
+  );
+};
