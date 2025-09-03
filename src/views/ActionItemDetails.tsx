@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { ActionItem } from "../types";
-import { User, Calendar, Edit3 } from "lucide-react";
+import { User, Calendar, Edit3, Tag, Gauge } from "lucide-react";
 import AppLoader from "../components/Common/Loader";
 import { ActionItemForm } from "../components/Forms/ActionItemForm";
 import { authFetch } from "../services/api";
@@ -32,9 +32,18 @@ export const ActionItemDetails: React.FC = () => {
   if (loading) return <AppLoader />;
   if (!actionItem) return <div className="p-8">Not found</div>;
 
+  const progressRaw = Number(actionItem.progress ?? 0);
+  let progressPercent =
+    progressRaw <= 1 ? Math.round(progressRaw * 100) : Math.round(progressRaw);
+  if (progressPercent < 0) progressPercent = 0;
+  if (progressPercent > 100) progressPercent = 100;
+
   return (
-    <div className="p-8 max-w-2xl mx-auto">
-      <button onClick={() => navigate(-1)} className="mb-4 text-teal-600">
+    <div className="p-8 max-w-3xl mx-auto">
+      <button
+        onClick={() => navigate("/actions")}
+        className="mb-4 text-teal-600"
+      >
         Back
       </button>
       {editing ? (
@@ -71,43 +80,34 @@ export const ActionItemDetails: React.FC = () => {
         />
       ) : (
         <div>
-          <h2 className="text-2xl font-bold mb-2">{actionItem.description}</h2>
+          <h2 className="text-2xl font-bold mb-2 text-gray-900">
+            {actionItem.description}
+          </h2>
 
-          <div className="flex items-center space-x-3 text-sm text-gray-600 mb-4">
-            <div className="flex items-center space-x-1">
-              <User className="h-4 w-4" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-700 mb-4">
+            <div className="flex items-center gap-2">
+              <User className="h-4 w-4 text-teal-600" />
               <span>{actionItem.assignees.map((a) => a.name).join(", ")}</span>
             </div>
-            <div className="flex items-center space-x-1">
-              <Calendar className="h-4 w-4" />
+            <div className="flex items-center gap-2 sm:justify-end">
+              <Calendar className="h-4 w-4 text-teal-600" />
               <span>{format(new Date(actionItem.deadline), "PPP p")}</span>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2 mb-4">
-            <span
-              className={`px-3 py-1 rounded-full text-xs font-medium ${
-                actionItem.priority === "critical"
-                  ? "bg-purple-100 text-purple-800"
-                  : actionItem.priority === "high"
-                  ? "bg-red-100 text-red-800"
-                  : actionItem.priority === "medium"
-                  ? "bg-yellow-100 text-yellow-800"
-                  : "bg-green-100 text-green-800"
-              }`}
-            >
-              {actionItem.priority}
+          <div className="flex items-center flex-wrap gap-2 mb-4">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-teal-50 text-teal-800 border border-teal-200">
+              <Tag className="h-3 w-3" /> {actionItem.priority}
             </span>
-
             <span
-              className={`px-3 py-1 rounded-full text-xs font-medium ${
+              className={`px-3 py-1 rounded-full text-xs font-medium border ${
                 actionItem.status === "completed"
-                  ? "bg-green-100 text-green-800"
+                  ? "bg-green-50 text-green-800 border-green-200"
                   : actionItem.status === "in-progress"
-                  ? "bg-blue-100 text-blue-800"
+                  ? "bg-blue-50 text-blue-800 border-blue-200"
                   : actionItem.status === "overdue"
-                  ? "bg-red-100 text-red-800"
-                  : "bg-gray-100 text-gray-800"
+                  ? "bg-red-50 text-red-800 border-red-200"
+                  : "bg-gray-50 text-gray-800 border-gray-200"
               }`}
             >
               {actionItem.status.replace("-", " ")}
@@ -116,33 +116,33 @@ export const ActionItemDetails: React.FC = () => {
 
           <div className="mb-4">
             <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
-              <span>Progress</span>
-              <span className="font-medium">
-                {Math.round(actionItem.progress)}%
+              <span className="inline-flex items-center gap-2">
+                <Gauge className="h-4 w-4 text-teal-600" /> Progress
               </span>
+              <span className="font-medium">{progressPercent}%</span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-2">
+            <div className="w-full bg-teal-50 rounded-full h-2">
               <div
                 className={`h-2 rounded-full transition-all duration-300 ${
                   actionItem.status === "completed"
                     ? "bg-green-600"
                     : actionItem.status === "overdue"
                     ? "bg-red-600"
-                    : actionItem.progress >= 75
+                    : progressPercent >= 75
                     ? "bg-green-600"
-                    : actionItem.progress >= 50
+                    : progressPercent >= 50
                     ? "bg-yellow-600"
-                    : actionItem.progress >= 25
+                    : progressPercent >= 25
                     ? "bg-blue-600"
                     : "bg-gray-600"
                 }`}
-                style={{ width: `${actionItem.progress}%` }}
+                style={{ width: `${progressPercent}%` }}
               ></div>
             </div>
           </div>
 
           {actionItem.remarks && (
-            <div className="bg-gray-50 rounded-lg p-3 mb-4">
+            <div className="bg-blue-50 rounded-lg p-4 mb-4 border border-blue-100">
               <div className="text-sm text-gray-700">
                 <span className="font-medium">Latest update: </span>
                 <div
@@ -154,7 +154,7 @@ export const ActionItemDetails: React.FC = () => {
           )}
 
           {actionItem.actionTaken && (
-            <div className="bg-white rounded-lg p-3 mb-4 border border-gray-100">
+            <div className="bg-white rounded-lg p-4 mb-4 border border-gray-100">
               <div className="text-sm text-gray-700">
                 <span className="font-medium">Action taken: </span>
                 <div

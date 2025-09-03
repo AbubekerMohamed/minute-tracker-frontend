@@ -12,6 +12,11 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
   actionItem,
   onClick,
 }) => {
+  const progressRaw = Number(actionItem.progress ?? 0);
+  let progressPercent =
+    progressRaw <= 1 ? Math.round(progressRaw * 100) : Math.round(progressRaw);
+  if (progressPercent < 0) progressPercent = 0;
+  if (progressPercent > 100) progressPercent = 100;
   const isOverdue =
     new Date(actionItem.deadline) < new Date() &&
     actionItem.status !== "completed";
@@ -67,28 +72,39 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
       onClick={onClick}
     >
       <div className="flex items-start justify-between mb-4">
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <p className="text-lg font-medium text-gray-900 mb-2 line-clamp-2">
             {actionItem.description}
           </p>
-          <div className="flex items-center space-x-4 text-sm text-gray-600">
-            <div className="flex items-center space-x-1">
-              <User className="h-4 w-4" />
-              <span>
-                {actionItem.assignees
-                  .map((assignee) => assignee.name)
-                  .join(", ")}
-              </span>
+          <div className="flex flex-col text-sm text-gray-600 space-y-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <User className="h-4 w-4 text-teal-600 shrink-0" />
+              {(() => {
+                const names = (actionItem.assignees || []).map((a) => a.name);
+                const shown = names.slice(0, 2).join(", ");
+                const extra =
+                  names.length > 2 ? `, and ${names.length - 2} others` : "";
+                return (
+                  <span className="truncate" title={names.join(", ")}>
+                    {shown}
+                    {extra}
+                  </span>
+                );
+              })()}
             </div>
-            <div className="flex items-center space-x-1">
-              <Calendar className="h-4 w-4" />
-              <span className={isOverdue ? "text-red-600 font-medium" : ""}>
+            <div className="flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-teal-600 shrink-0" />
+              <span
+                className={`whitespace-nowrap ${
+                  isOverdue ? "text-red-600 font-medium" : ""
+                }`}
+              >
                 {format(new Date(actionItem.deadline), "MMM d, yyyy")}
               </span>
             </div>
           </div>
         </div>
-        <div className="flex flex-col items-end space-y-2">
+        <div className="flex flex-col items-end space-y-2 ml-4">
           <span
             className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${getPriorityColor(
               actionItem.priority
@@ -137,21 +153,21 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
       <div className="mb-4">
         <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
           <span>Progress</span>
-          <span className="font-medium">{actionItem.progress}%</span>
+          <span className="font-medium">{progressPercent}%</span>
         </div>
         <div className="w-full bg-teal-50 rounded-full h-2">
           <div
             className={`h-2 rounded-full transition-all duration-300 ${getProgressColor(
-              actionItem.progress,
+              progressPercent,
               actionItem.status
             )}`}
-            style={{ width: `${actionItem.progress}%` }}
+            style={{ width: `${progressPercent}%` }}
           ></div>
         </div>
       </div>
 
       {actionItem.remarks && (
-        <div className="bg-teal-50 rounded-lg p-3 border border-teal-100">
+        <div className="bg-blue-50 rounded-lg p-3 border border-teal-100">
           <div className="text-sm text-gray-700">
             <span className="font-medium">Latest update: </span>
             <div

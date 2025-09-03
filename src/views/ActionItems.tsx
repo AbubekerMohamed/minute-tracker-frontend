@@ -49,6 +49,12 @@ export const ActionItems: React.FC = () => {
     return matchesSearch && matchesStatus && matchesPriority;
   });
 
+  const sortedItems = [...filteredItems].sort((a, b) => {
+    const aTime = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+    const bTime = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+    return bTime - aTime;
+  });
+
   // Action items are created via the Meeting form; editing happens in the details view.
 
   const handleViewDetails = (item: ActionItem) => {
@@ -135,7 +141,7 @@ export const ActionItems: React.FC = () => {
 
       {/* Action Items Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        {filteredItems.map((item) => (
+        {sortedItems.map((item) => (
           <ActionItemCard
             key={item.id}
             actionItem={item}

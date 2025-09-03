@@ -5,6 +5,7 @@ import Popup from "reactjs-popup";
 import "reactjs-popup/dist/index.css";
 import { useAuth } from "../../hooks/useAuth";
 import { useNotifications } from "../../hooks/useNotifications";
+import NotificationPane from "../Notifications/NotificationPane";
 
 interface HeaderProps {
   title: string;
@@ -15,6 +16,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
   const { user } = useAuth();
   const { notifications } = useNotifications(user?.id || "");
   const unreadCount = notifications.length;
+  const [openPane, setOpenPane] = React.useState(false);
 
   return (
     <header className="bg-white shadow-sm border-b border-gray-200 pl-10 md:pl-0">
@@ -46,7 +48,11 @@ export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
           <div className="relative">
             <Popup
               trigger={
-                <button className="relative p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                <button
+                  className="relative p-2 text-gray-400 hover:text-gray-600 transition-colors"
+                  onDoubleClick={() => setOpenPane(true)}
+                  title="Click to preview, double-click to open pane"
+                >
                   <Bell className="h-5 w-5" />
                   {unreadCount > 0 && (
                     <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">
@@ -71,6 +77,11 @@ export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
                 <NotificationList userId={user?.id || ""} />
               </div>
             </Popup>
+            <NotificationPane
+              isOpen={openPane}
+              onClose={() => setOpenPane(false)}
+              userId={user?.id || ""}
+            />
           </div>
         </div>
       </div>
