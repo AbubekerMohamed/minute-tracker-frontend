@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Plus, Search, Filter } from "lucide-react";
 import { MeetingCard } from "../components/Meetings/MeetingCard";
-import { Meeting, User } from "../types";
+import { Meeting, User, ActionItem } from "../types";
 import { useAuth } from "../hooks/useAuth";
 import { toast } from "react-hot-toast";
 import { MeetingForm } from "../components/Meetings/MeetingForm";
@@ -16,6 +16,7 @@ export const Meetings: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -53,6 +54,14 @@ export const Meetings: React.FC = () => {
         return Array.isArray(data) ? data : [];
       })
       .then((data: User[]) => setUsers(data));
+
+    // Fetch action items to align stats with ActionItems page
+    authFetch("/api/action-items")
+      .then(async (res) => (res.ok ? res.json() : []))
+      .then((data: ActionItem[]) =>
+        setActionItems(Array.isArray(data) ? data : [])
+      )
+      .catch(() => setActionItems([]));
   }, []);
 
   // Filter users for attendee/assignee selection
@@ -126,6 +135,15 @@ export const Meetings: React.FC = () => {
           (m.attendees || []).some((a) => a.id === user?.id)
         );
 
+  // Get current user's assigned action items from the global list (matches ActionItems page logic)
+  const currentUserActionItems = user
+    ? actionItems.filter(
+        (item) =>
+          Array.isArray(item.assignees) &&
+          item.assignees.some((a) => a.id === user.id)
+      )
+    : [];
+
   const filteredMeetings = visibleMeetings.filter((meeting) => {
     const q = searchTerm.toLowerCase();
     const matchesSearch =
@@ -190,28 +208,52 @@ export const Meetings: React.FC = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">Total Meetings</p>
+          <p className="text-sm text-gray-600">
+            {user?.role === "admin" ? "Total Meetings" : "My Meetings"}
+          </p>
           <p className="text-2xl font-bold text-gray-900">
             {filteredMeetings.length}
           </p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">Completed</p>
+          <p className="text-sm text-gray-600">
+            {user?.role === "admin" ? "Scheduled" : "Scheduled"}
+          </p>
+          <p className="text-2xl font-bold text-blue-600">
+            {filteredMeetings.filter((m) => m.status === "scheduled").length}
+          </p>
+        </div>
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+          <p className="text-sm text-gray-600">
+            {user?.role === "admin" ? "Completed" : "Completed"}
+          </p>
           <p className="text-2xl font-bold text-green-600">
             {filteredMeetings.filter((m) => m.status === "completed").length}
           </p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">Action Items</p>
+          <p className="text-sm text-gray-600">
+            {user?.role === "admin" ? "Cancelled" : "Cancelled"}
+          </p>
+          <p className="text-2xl font-bold text-red-600">
+            {filteredMeetings.filter((m) => m.status === "cancelled").length}
+          </p>
+        </div>
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+          <p className="text-sm text-gray-600">
+            {user?.role === "admin" ? "Action Items" : "My Action Items"}
+          </p>
           <p className="text-2xl font-bold text-teal-600">
-            {filteredMeetings.reduce(
-              (acc, meeting) =>
-                acc +
-                ((meeting.actionItems && meeting.actionItems.length) || 0),
-              0
-            )}
+            {user?.role === "admin"
+              ? filteredMeetings.reduce(
+                  (acc, meeting) =>
+                    acc +
+                    ((meeting.actionItems && meeting.actionItems.length) || 0),
+                  0
+                )
+              : currentUserActionItems.length}
           </p>
         </div>
       </div>

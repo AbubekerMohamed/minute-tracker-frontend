@@ -1,5 +1,5 @@
 import React from "react";
-import { Bell, Search, Plus } from "lucide-react";
+import { Bell, Plus } from "lucide-react";
 import { NotificationList } from "../Notifications/NotificationList";
 import Popup from "reactjs-popup";
 import "reactjs-popup/dist/index.css";
@@ -26,15 +26,6 @@ export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
         </div>
 
         <div className="flex items-center space-x-4">
-          <div className="relative md:block hidden">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <input
-              type="text"
-              placeholder="Search..."
-              className="pl-10 pr-4 py-1 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
-            />
-          </div>
-
           {onNewAction && (
             <button
               onClick={onNewAction}

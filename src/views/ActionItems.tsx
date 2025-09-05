@@ -109,7 +109,7 @@ export const ActionItems: React.FC = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600">Total</p>
           <p className="text-2xl font-bold text-gray-900">
@@ -135,6 +135,15 @@ export const ActionItems: React.FC = () => {
           <p className="text-sm text-gray-600">Overdue</p>
           <p className="text-2xl font-bold text-red-600">
             {visibleItems.filter((item) => item.status === "overdue").length}
+          </p>
+        </div>
+        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+          <p className="text-sm text-gray-600">Not Started</p>
+          <p className="text-2xl font-bold text-gray-600">
+            {
+              visibleItems.filter((item) => item.status === "not-started")
+                .length
+            }
           </p>
         </div>
       </div>

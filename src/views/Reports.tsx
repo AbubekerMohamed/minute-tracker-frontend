@@ -5,8 +5,10 @@ import { format } from "date-fns";
 import { User, ActionItem, Meeting } from "../types";
 import AppLoader from "../components/Common/Loader";
 import { authFetch } from "../services/api";
+import { useAuth } from "../hooks/useAuth";
 
 export const Reports: React.FC = () => {
+  const { user } = useAuth();
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [users, setUsers] = useState<User[]>([]);
@@ -30,64 +32,114 @@ export const Reports: React.FC = () => {
 
   if (loading) return <AppLoader />;
 
-  const totalTasks = actionItems.length;
-  const completedTasks = actionItems.filter(
-    (item: ActionItem) => item.status === "completed"
-  ).length;
-  const overdueTasks = actionItems.filter(
-    (item: ActionItem) => item.status === "overdue"
-  ).length;
-  const completionRate =
-    totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
-
-  // User workload analysis
-  const userWorkload = users
-    .filter((u) => u.role === "editor")
-    .map((user) => {
-      const assignedTasks = actionItems.filter(
+  // Get current user's assigned tasks
+  const currentUserTasks = user
+    ? actionItems.filter(
         (item: ActionItem) =>
           Array.isArray(item.assignees) &&
           item.assignees.some((assignee) => assignee.id === user.id)
+      )
+    : [];
+
+  // Calculate stats based on user role
+  const isAdmin = user?.role === "admin";
+
+  const totalTasks = isAdmin ? actionItems.length : currentUserTasks.length;
+  const completedTasks = isAdmin
+    ? actionItems.filter((item: ActionItem) => item.status === "completed")
+        .length
+    : currentUserTasks.filter((item: ActionItem) => item.status === "completed")
+        .length;
+  const overdueTasks = isAdmin
+    ? actionItems.filter((item: ActionItem) => item.status === "overdue").length
+    : currentUserTasks.filter((item: ActionItem) => item.status === "overdue")
+        .length;
+  const completionRate =
+    totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+  // Get meetings for current user (if editor, only meetings they attended)
+  const userMeetings = isAdmin
+    ? meetings
+    : meetings.filter((meeting) =>
+        meeting.attendees.some((attendee) => attendee.id === user?.id)
       );
-      const completedByUser = assignedTasks.filter(
-        (item: ActionItem) => item.status === "completed"
-      ).length;
-      return {
-        user,
-        assigned: assignedTasks.length,
-        completed: completedByUser,
-        completionRate:
-          assignedTasks.length > 0
-            ? Math.round((completedByUser / assignedTasks.length) * 100)
-            : 0,
-      };
-    })
-    .filter((item) => item.assigned > 0);
+
+  // User workload analysis - show all editors for admin, only current user for editor
+  const userWorkload = isAdmin
+    ? users
+        .filter((u) => u.role === "editor")
+        .map((user) => {
+          const assignedTasks = actionItems.filter(
+            (item: ActionItem) =>
+              Array.isArray(item.assignees) &&
+              item.assignees.some((assignee) => assignee.id === user.id)
+          );
+          const completedByUser = assignedTasks.filter(
+            (item: ActionItem) => item.status === "completed"
+          ).length;
+          return {
+            user,
+            assigned: assignedTasks.length,
+            completed: completedByUser,
+            completionRate:
+              assignedTasks.length > 0
+                ? Math.round((completedByUser / assignedTasks.length) * 100)
+                : 0,
+          };
+        })
+        .filter((item) => item.assigned > 0)
+    : user
+    ? [
+        {
+          user,
+          assigned: currentUserTasks.length,
+          completed: currentUserTasks.filter(
+            (item: ActionItem) => item.status === "completed"
+          ).length,
+          completionRate:
+            currentUserTasks.length > 0
+              ? Math.round(
+                  (currentUserTasks.filter(
+                    (item: ActionItem) => item.status === "completed"
+                  ).length /
+                    currentUserTasks.length) *
+                    100
+                )
+              : 0,
+        },
+      ].filter((item) => item.assigned > 0)
+    : [];
 
   return (
     <div className="space-y-6">
       {/* Summary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600">Total Meetings</h3>
+          <h3 className="text-sm font-medium text-gray-600">
+            {isAdmin ? "Total Meetings" : "My Meetings"}
+          </h3>
           <p className="text-2xl font-bold text-gray-900 mt-2">
-            {meetings.length}
+            {userMeetings.length}
           </p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <h3 className="text-sm font-medium text-gray-600">
-            Total Action Items
+            {isAdmin ? "Total Action Items" : "My Action Items"}
           </h3>
           <p className="text-2xl font-bold text-gray-900 mt-2">{totalTasks}</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600">Completion Rate</h3>
+          <h3 className="text-sm font-medium text-gray-600">
+            {isAdmin ? "Completion Rate" : "My Completion Rate"}
+          </h3>
           <p className="text-2xl font-bold text-green-600 mt-2">
             {completionRate}%
           </p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600">Overdue Tasks</h3>
+          <h3 className="text-sm font-medium text-gray-600">
+            {isAdmin ? "Overdue Tasks" : "My Overdue Tasks"}
+          </h3>
           <p className="text-2xl font-bold text-red-600 mt-2">{overdueTasks}</p>
         </div>
       </div>
@@ -95,17 +147,17 @@ export const Reports: React.FC = () => {
       {/* Team Performance Table */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">
-          Team Performance Overview
+          {isAdmin ? "Team Performance Overview" : "My Performance Overview"}
         </h3>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Team Member
+                  {isAdmin ? "Team Member" : "Name"}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Assigned Tasks
+                  {isAdmin ? "Assigned Tasks" : "My Tasks"}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Completed
@@ -181,107 +233,111 @@ export const Reports: React.FC = () => {
         </div>
       </div>
 
-      {/* Recent Meetings Summary */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">
-          Recent Meetings Summary
-        </h3>
-        <div className="space-y-4">
-          <div className="mb-3">
-            <input
-              placeholder="Search meetings by title or reference..."
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              className="border border-teal-600 focus:border-teal-900 rounded px-2 py-1 w-full"
-            />
-          </div>
-          {meetings
-            .filter(
-              (m) =>
-                (m.title || "").toLowerCase().includes(query.toLowerCase()) ||
-                (m.reference || "").toLowerCase().includes(query.toLowerCase())
-            )
-            .map((meeting) => {
-              const completedActions = meeting.actionItems.filter(
-                (item) => item.status === "completed"
-              ).length;
-              const totalActions = meeting.actionItems.length;
-              const completionRate =
-                totalActions > 0
-                  ? Math.round((completedActions / totalActions) * 100)
-                  : 0;
+      {/* Recent Meetings Summary - Admin Only */}
+      {user?.role === "admin" && (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">
+            Recent Meetings Summary
+          </h3>
+          <div className="space-y-4">
+            <div className="mb-3">
+              <input
+                placeholder="Search meetings by title or reference..."
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                className="border border-teal-600 focus:border-teal-900 rounded px-2 py-1 w-full"
+              />
+            </div>
+            {meetings
+              .filter(
+                (m) =>
+                  (m.title || "").toLowerCase().includes(query.toLowerCase()) ||
+                  (m.reference || "")
+                    .toLowerCase()
+                    .includes(query.toLowerCase())
+              )
+              .map((meeting) => {
+                const completedActions = meeting.actionItems.filter(
+                  (item) => item.status === "completed"
+                ).length;
+                const totalActions = meeting.actionItems.length;
+                const completionRate =
+                  totalActions > 0
+                    ? Math.round((completedActions / totalActions) * 100)
+                    : 0;
 
-              return (
-                <div
-                  key={meeting.id}
-                  className="border border-gray-200 rounded-lg p-4"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="">
-                      <h4 className="font-medium text-gray-900">
-                        {meeting.title}
-                      </h4>
-                      <p className="text-sm text-gray-600 mt-1">
-                        {format(new Date(meeting.date), "MMM d, yyyy")} •{" "}
-                        {meeting.reference}
-                      </p>
-                      <p className="text-sm text-gray-700 mt-2 max-w-md line-clamp-2">
-                        {meeting.summary}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <div className="text-sm text-gray-600">
-                        {completedActions}/{totalActions} actions completed
+                return (
+                  <div
+                    key={meeting.id}
+                    className="border border-gray-200 rounded-lg p-4"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="">
+                        <h4 className="font-medium text-gray-900">
+                          {meeting.title}
+                        </h4>
+                        <p className="text-sm text-gray-600 mt-1">
+                          {format(new Date(meeting.date), "MMM d, yyyy")} •{" "}
+                          {meeting.reference}
+                        </p>
+                        <p className="text-sm text-gray-700 mt-2 max-w-md line-clamp-2">
+                          {meeting.summary}
+                        </p>
                       </div>
-                      <div className="flex items-center mt-1">
-                        <div className="w-16 bg-gray-200 rounded-full h-2 mr-2">
-                          <div
-                            className="bg-green-600 h-2 rounded-full"
-                            style={{ width: `${completionRate}%` }}
-                          ></div>
+                      <div className="text-right">
+                        <div className="text-sm text-gray-600">
+                          {completedActions}/{totalActions} actions completed
                         </div>
-                        <span className="text-sm font-medium">
-                          {completionRate}%
-                        </span>
-                      </div>
-                      <div className="mt-3">
-                        <button
-                          onClick={async () => {
-                            try {
-                              console.log("Downloading report...");
-                              const res = await authFetch(
-                                `/api/meetings-reports/${meeting.id}/download`
-                              );
-                              if (!res.ok) throw new Error("Download failed");
-                              const blob = await res.blob();
-                              const url = window.URL.createObjectURL(blob);
-                              const a = document.createElement("a");
-                              a.href = url;
-                              a.download = `meeting-${
-                                meeting.reference || meeting.id
-                              }.docx`;
-                              document.body.appendChild(a);
-                              a.click();
-                              a.remove();
-                              window.URL.revokeObjectURL(url);
-                            } catch (err) {
-                              console.error("Error downloading report:", err);
-                              toast.error("Failed to download report");
-                            }
-                          }}
-                          className="flex items-center space-x-1 bg-green-600 text-white px-3 py-2 rounded-lg text-sm hover:bg-green-700 transition-colors"
-                        >
-                          <Download className="h-4 w-4" />
-                          <span>Download Report</span>
-                        </button>
+                        <div className="flex items-center mt-1">
+                          <div className="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                            <div
+                              className="bg-green-600 h-2 rounded-full"
+                              style={{ width: `${completionRate}%` }}
+                            ></div>
+                          </div>
+                          <span className="text-sm font-medium">
+                            {completionRate}%
+                          </span>
+                        </div>
+                        <div className="mt-3">
+                          <button
+                            onClick={async () => {
+                              try {
+                                console.log("Downloading report...");
+                                const res = await authFetch(
+                                  `/api/meetings-reports/${meeting.id}/download`
+                                );
+                                if (!res.ok) throw new Error("Download failed");
+                                const blob = await res.blob();
+                                const url = window.URL.createObjectURL(blob);
+                                const a = document.createElement("a");
+                                a.href = url;
+                                a.download = `meeting-${
+                                  meeting.reference || meeting.id
+                                }.docx`;
+                                document.body.appendChild(a);
+                                a.click();
+                                a.remove();
+                                window.URL.revokeObjectURL(url);
+                              } catch (err) {
+                                console.error("Error downloading report:", err);
+                                toast.error("Failed to download report");
+                              }
+                            }}
+                            className="flex items-center space-x-1 bg-green-600 text-white px-3 py-2 rounded-lg text-sm hover:bg-green-700 transition-colors"
+                          >
+                            <Download className="h-4 w-4" />
+                            <span>Download Report</span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
