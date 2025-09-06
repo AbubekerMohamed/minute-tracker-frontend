@@ -38,6 +38,7 @@ type Props = {
   user: User | null;
   mergedDefaults: MeetingFormInput;
   zRegister: UseFormRegister<any>;
+  isEditMode?: boolean;
 };
 
 const ActionItemsPanel: React.FC<Props> = ({
@@ -55,6 +56,7 @@ const ActionItemsPanel: React.FC<Props> = ({
   user,
   mergedDefaults,
   zRegister,
+  isEditMode = false,
 }) => {
   // Rich text editor configuration for action taken and remarks
   const quillModules = {
@@ -651,7 +653,7 @@ const ActionItemsPanel: React.FC<Props> = ({
       </div>
 
       <div className="mt-4">
-        {isAdmin && !isSuggesting && (
+        {isAdmin && !isSuggesting && !isEditMode && (
           <button
             type="button"
             onClick={() =>
@@ -671,7 +673,7 @@ const ActionItemsPanel: React.FC<Props> = ({
             + Add Action Item
           </button>
         )}
-        {isAdmin && (
+        {isAdmin && !isEditMode && (
           <button
             type="button"
             onClick={async () => {

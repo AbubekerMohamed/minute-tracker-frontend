@@ -134,6 +134,7 @@ const ActionItemEditPage: React.FC = () => {
         zRegister={
           zRegister as unknown as import("react-hook-form").UseFormRegister<FormShape>
         }
+        isEditMode={true}
       />
     </div>
   );
