@@ -16,6 +16,7 @@ import { Settings } from "./views/Settings";
 import { Notifications } from "./views/Notifications";
 import GroupsList from "./views/GroupsList";
 import GroupEdit from "./views/GroupEdit";
+import AdminCreateMeeting from "./views/AdminCreateMeeting";
 import {
   Routes,
   Route,
@@ -56,6 +57,7 @@ const AppContent: React.FC = () => {
       return t("Dashboard");
     if (p.startsWith("/meetings") && p.endsWith("/edit"))
       return t("Edit Meeting");
+    if (p === "/meetings/admin/create") return t("Create Meeting Appointment");
     if (p.startsWith("/meetings")) return t("Meetings");
 
     if (p.startsWith("/actions") || p.startsWith("/action"))
@@ -79,6 +81,10 @@ const AppContent: React.FC = () => {
           <Routes>
             <Route path="/meetings/:id" element={<MeetingDetailsPage />} />
             <Route path="/meetings/:id/edit" element={<MeetingEditPage />} />
+            <Route
+              path="/meetings/admin/create"
+              element={<AdminCreateMeeting />}
+            />
             <Route path="/actions/:id" element={<ActionItemDetails />} />
             <Route path="/actions/:id/edit" element={<ActionItemEditPage />} />
             <Route

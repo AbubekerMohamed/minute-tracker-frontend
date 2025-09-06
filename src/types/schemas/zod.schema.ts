@@ -83,3 +83,60 @@ export const meetingSchema = z.object({
     )
     .optional(),
 });
+
+// Admin meeting creation schema with simplified requirements
+export const adminMeetingSchema = z
+  .object({
+    title: z.string().min(1, { message: "Title is required" }),
+    date: z.preprocess(
+      (arg) =>
+        typeof arg === "string" || arg instanceof Date
+          ? new Date(arg)
+          : undefined,
+      z.date({
+        message: "Must be a valid date",
+      })
+    ),
+    startTime: z.preprocess(
+      (arg) =>
+        typeof arg === "string" || arg instanceof Date
+          ? new Date(arg)
+          : undefined,
+      z.date({
+        message: "Start time is required",
+      })
+    ),
+    endTime: z.preprocess(
+      (arg) =>
+        typeof arg === "string" || arg instanceof Date
+          ? new Date(arg)
+          : undefined,
+      z.date({
+        message: "End time is required",
+      })
+    ),
+    reference: z.string().min(1, { message: "Reference is required" }),
+    summary: z.string().min(1, { message: "Summary is required" }),
+    attendees: z.array(z.string()).optional(),
+    groupIds: z.array(z.string()).optional(),
+    agendas: z
+      .array(
+        z.object({
+          title: z.string().min(1, { message: "Agenda title is required" }),
+        })
+      )
+      .optional(),
+  })
+  .refine(
+    (data) => {
+      // Either attendees or groupIds must be provided (but not both required)
+      return (
+        (data.attendees && data.attendees.length > 0) ||
+        (data.groupIds && data.groupIds.length > 0)
+      );
+    },
+    {
+      message: "Either individual attendees or groups must be selected",
+      path: ["attendees"],
+    }
+  );
