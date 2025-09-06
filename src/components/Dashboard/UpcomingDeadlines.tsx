@@ -1,18 +1,41 @@
 import React from "react";
 import { Calendar, Clock, AlertTriangle, User } from "lucide-react";
-import { mockActionItems } from "../../data/mockData";
-import { format, isAfter, addDays } from "date-fns";
+import { ActionItem } from "../../types";
+import { format, addDays } from "date-fns";
 
-export const UpcomingDeadlines: React.FC = () => {
-  const upcomingTasks = mockActionItems
-    .filter(
-      (item) =>
-        item.status !== "completed" &&
-        isAfter(addDays(new Date(), 7), new Date(item.deadline))
-    )
-    .sort(
-      (a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime()
-    );
+interface UpcomingDeadlinesProps {
+  actionItems: ActionItem[];
+}
+
+export const UpcomingDeadlines: React.FC<UpcomingDeadlinesProps> = ({
+  actionItems,
+}) => {
+  // Filter for tasks that are not completed and have deadlines within the next 7 days or are overdue
+  const upcomingTasks = actionItems
+    .filter((item) => {
+      if (item.status === "completed") return false;
+
+      const deadline = new Date(item.deadline);
+      const now = new Date();
+      const sevenDaysFromNow = addDays(now, 7);
+
+      // Include overdue tasks and tasks due within 7 days
+      return deadline <= sevenDaysFromNow;
+    })
+    .sort((a, b) => {
+      const deadlineA = new Date(a.deadline);
+      const deadlineB = new Date(b.deadline);
+      const now = new Date();
+
+      // Sort overdue tasks first, then by deadline
+      const isOverdueA = deadlineA < now;
+      const isOverdueB = deadlineB < now;
+
+      if (isOverdueA && !isOverdueB) return -1;
+      if (!isOverdueA && isOverdueB) return 1;
+
+      return deadlineA.getTime() - deadlineB.getTime();
+    });
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -26,19 +49,6 @@ export const UpcomingDeadlines: React.FC = () => {
         return "text-green-600 bg-green-100";
       default:
         return "text-gray-600 bg-gray-100";
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "overdue":
-        return "text-red-600";
-      case "in-progress":
-        return "text-teal-600";
-      case "not-started":
-        return "text-gray-600";
-      default:
-        return "text-gray-600";
     }
   };
 
@@ -66,7 +76,9 @@ export const UpcomingDeadlines: React.FC = () => {
                     <div className="flex items-center space-x-1">
                       <User className="h-3 w-3 text-gray-400" />
                       <span className="text-xs text-gray-600">
-                        {task.assignee.name}
+                        {task.assignees && task.assignees.length > 0
+                          ? task.assignees.map((a) => a.name).join(", ")
+                          : "Unassigned"}
                       </span>
                     </div>
                     <div className="flex items-center space-x-1">

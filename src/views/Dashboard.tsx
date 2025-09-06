@@ -8,9 +8,11 @@ import { UpcomingDeadlines } from "../components/Dashboard/UpcomingDeadlines";
 import { ActionItem, Meeting } from "../types";
 import AppLoader from "../components/Common/Loader";
 import { authFetch } from "../services/api";
+import { useAuth } from "../hooks/useAuth";
 
 export const Dashboard: React.FC = () => {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,49 +44,101 @@ export const Dashboard: React.FC = () => {
 
   if (loading) return <AppLoader />;
 
-  const totalTasks = actionItems.length;
-  const completedTasks = actionItems.filter(
+  // Filter data based on user role
+  const isAdmin = user?.role === "admin";
+
+  // For editors, only show their assigned action items and attended meetings
+  const visibleActionItems = isAdmin
+    ? actionItems
+    : actionItems.filter(
+        (item) =>
+          Array.isArray(item.assignees) &&
+          item.assignees.some((assignee) => assignee.id === user?.id)
+      );
+
+  const visibleMeetings = isAdmin
+    ? meetings
+    : meetings.filter((meeting) =>
+        meeting.attendees.some((attendee) => attendee.id === user?.id)
+      );
+
+  const totalTasks = visibleActionItems.length;
+  const completedTasks = visibleActionItems.filter(
     (item) => item.status === "completed"
   ).length;
-  const overdueTasks = actionItems.filter(
-    (item) => item.status === "overdue"
-  ).length;
-  const totalMeetings = meetings.length;
+  const overdueTasks = visibleActionItems.filter((item) => {
+    const isOverdueByStatus = item.status === "overdue";
+    const isOverdueByDeadline =
+      new Date(item.deadline) < new Date() && item.status !== "completed";
+    return isOverdueByStatus || isOverdueByDeadline;
+  }).length;
+  const totalMeetings = visibleMeetings.length;
 
   const completionRate =
     totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+  // Calculate realistic trends based on actual data
+  const inProgressTasks = visibleActionItems.filter(
+    (item) => item.status === "in-progress"
+  ).length;
+
+  const notStartedTasks = visibleActionItems.filter(
+    (item) => item.status === "not-started"
+  ).length;
+
+  // Calculate meaningful trends based on current data
+  // For total tasks, show the percentage of active tasks (in-progress + not-started)
+  const activeTasks = inProgressTasks + notStartedTasks;
+  const totalTasksTrend =
+    totalTasks > 0 ? Math.round((activeTasks / totalTasks) * 100) : 0;
+
+  // For completed tasks, show the actual completion rate
+  const completedTasksTrend = completionRate;
+
+  // For overdue tasks, show the percentage of overdue tasks relative to total
+  const overdueTasksTrend =
+    totalTasks > 0 ? Math.round((overdueTasks / totalTasks) * 100) : 0;
+
+  // For meetings, show the percentage of completed meetings
+  const completedMeetings = visibleMeetings.filter(
+    (m) => m.status === "completed"
+  ).length;
+  const meetingsTrend =
+    totalMeetings > 0
+      ? Math.round((completedMeetings / totalMeetings) * 100)
+      : 0;
 
   return (
     <div className="space-y-2">
       {/* Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
-          title={t("Total Action Items")}
+          title={isAdmin ? t("Total Action Items") : t("My Action Items")}
           value={totalTasks.toString()}
           icon={CheckSquare}
           color="blue"
-          trend={{ value: 12, isPositive: true }}
+          trend={{ value: totalTasksTrend, isPositive: totalTasks > 0 }}
         />
         <StatCard
-          title={t("Completed Tasks")}
+          title={isAdmin ? t("Completed Tasks") : t("My Completed Tasks")}
           value={completedTasks.toString()}
           icon={TrendingUp}
           color="green"
-          trend={{ value: 8, isPositive: true }}
+          trend={{ value: completedTasksTrend, isPositive: completedTasks > 0 }}
         />
         <StatCard
-          title={t("Overdue Tasks")}
+          title={isAdmin ? t("Overdue Tasks") : t("My Overdue Tasks")}
           value={overdueTasks.toString()}
           icon={AlertTriangle}
           color="red"
-          trend={{ value: 2, isPositive: false }}
+          trend={{ value: overdueTasksTrend, isPositive: false }}
         />
         <StatCard
-          title={t("Total Meetings")}
+          title={isAdmin ? t("Total Meetings") : t("My Meetings")}
           value={totalMeetings.toString()}
           icon={Calendar}
           color="teal"
-          trend={{ value: 5, isPositive: true }}
+          trend={{ value: meetingsTrend, isPositive: totalMeetings > 0 }}
         />
       </div>
 
@@ -116,11 +170,11 @@ export const Dashboard: React.FC = () => {
       </div>
 
       {/* Charts */}
-      <TaskChart />
+      <TaskChart actionItems={visibleActionItems} />
 
       {/* Bottom Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <UpcomingDeadlines />
+        <UpcomingDeadlines actionItems={visibleActionItems} />
         <RecentActivity />
       </div>
     </div>

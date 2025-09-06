@@ -9,8 +9,10 @@ import { MeetingFormInput } from "../components/Meetings/MeetingFormBase";
 import AppLoader from "../components/Common/Loader";
 import { useNavigate } from "react-router-dom";
 import { authFetch } from "../services/api";
+import { useTranslation } from "react-i18next";
 
 export const Meetings: React.FC = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -176,7 +178,7 @@ export const Meetings: React.FC = () => {
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
             <input
               type="text"
-              placeholder="Search meetings..."
+              placeholder={t("Search meetings...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
@@ -189,10 +191,10 @@ export const Meetings: React.FC = () => {
               onChange={(e) => setStatusFilter(e.target.value)}
               className="pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent appearance-none bg-white"
             >
-              <option value="all">All Status</option>
-              <option value="scheduled">Scheduled</option>
-              <option value="completed">Completed</option>
-              <option value="cancelled">Cancelled</option>
+              <option value="all">{t("All Status")}</option>
+              <option value="scheduled">{t("Scheduled")}</option>
+              <option value="completed">{t("Completed")}</option>
+              <option value="cancelled">{t("Cancelled")}</option>
             </select>
           </div>
         </div>
@@ -202,7 +204,7 @@ export const Meetings: React.FC = () => {
             onClick={() => setShowAddForm(true)}
           >
             <Plus className="h-4 w-4" />
-            <span>New Meeting</span>
+            <span>{t("New Meeting")}</span>
           </button>
         )}
       </div>
@@ -211,39 +213,33 @@ export const Meetings: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600">
-            {user?.role === "admin" ? "Total Meetings" : "My Meetings"}
+            {user?.role === "admin" ? t("Total Meetings") : t("My Meetings")}
           </p>
           <p className="text-2xl font-bold text-gray-900">
             {filteredMeetings.length}
           </p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">
-            {user?.role === "admin" ? "Scheduled" : "Scheduled"}
-          </p>
+          <p className="text-sm text-gray-600">{t("Scheduled")}</p>
           <p className="text-2xl font-bold text-blue-600">
             {filteredMeetings.filter((m) => m.status === "scheduled").length}
           </p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">
-            {user?.role === "admin" ? "Completed" : "Completed"}
-          </p>
+          <p className="text-sm text-gray-600">{t("Completed")}</p>
           <p className="text-2xl font-bold text-green-600">
             {filteredMeetings.filter((m) => m.status === "completed").length}
           </p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">
-            {user?.role === "admin" ? "Cancelled" : "Cancelled"}
-          </p>
+          <p className="text-sm text-gray-600">{t("Cancelled")}</p>
           <p className="text-2xl font-bold text-red-600">
             {filteredMeetings.filter((m) => m.status === "cancelled").length}
           </p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600">
-            {user?.role === "admin" ? "Action Items" : "My Action Items"}
+            {user?.role === "admin" ? t("Action Items") : t("My Action Items")}
           </p>
           <p className="text-2xl font-bold text-teal-600">
             {user?.role === "admin"
@@ -275,9 +271,11 @@ export const Meetings: React.FC = () => {
             <Search className="h-16 w-16 mx-auto" />
           </div>
           <h3 className="text-lg font-medium text-gray-900 mb-2">
-            No meetings found
+            {t("No meetings found")}
           </h3>
-          <p className="text-gray-600">Try adjusting your search or filters.</p>
+          <p className="text-gray-600">
+            {t("Try adjusting your search or filters.")}
+          </p>
         </div>
       )}
     </div>

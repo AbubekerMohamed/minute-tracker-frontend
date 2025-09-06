@@ -49,9 +49,12 @@ export const Users: React.FC = () => {
     const completedTasks = assignedTasks.filter(
       (item: ActionItem) => item.status === "completed"
     );
-    const overdueTasks = assignedTasks.filter(
-      (item: ActionItem) => item.status === "overdue"
-    );
+    const overdueTasks = assignedTasks.filter((item: ActionItem) => {
+      const isOverdueByStatus = item.status === "overdue";
+      const isOverdueByDeadline =
+        new Date(item.deadline) < new Date() && item.status !== "completed";
+      return isOverdueByStatus || isOverdueByDeadline;
+    });
 
     return {
       assigned: assignedTasks.length,

@@ -6,6 +6,7 @@ import "reactjs-popup/dist/index.css";
 import { useAuth } from "../../hooks/useAuth";
 import { useNotifications } from "../../hooks/useNotifications";
 import NotificationPane from "../Notifications/NotificationPane";
+import { useTranslation } from "react-i18next";
 
 interface HeaderProps {
   title: string;
@@ -14,6 +15,7 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const { notifications } = useNotifications(user?.id || "");
   const unreadCount = notifications.length;
   const [openPane, setOpenPane] = React.useState(false);
@@ -32,7 +34,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
               className="flex items-center space-x-2 bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors"
             >
               <Plus className="h-4 w-4" />
-              <span>New</span>
+              <span>{t("New")}</span>
             </button>
           )}
 
@@ -42,7 +44,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
                 <button
                   className="relative p-2 text-gray-400 hover:text-gray-600 transition-colors"
                   onDoubleClick={() => setOpenPane(true)}
-                  title="Click to preview, double-click to open pane"
+                  title={t("Click to preview, double-click to open pane")}
                 >
                   <Bell className="h-5 w-5" />
                   {unreadCount > 0 && (

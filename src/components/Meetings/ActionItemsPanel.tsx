@@ -56,6 +56,31 @@ const ActionItemsPanel: React.FC<Props> = ({
   mergedDefaults,
   zRegister,
 }) => {
+  // Rich text editor configuration for action taken and remarks
+  const quillModules = {
+    toolbar:
+      isAdmin || isEditor
+        ? [
+            ["bold", "italic", "underline", "strike"],
+            [{ header: 1 }, { header: 2 }],
+            ["blockquote", "code-block"],
+            [{ list: "ordered" }, { list: "bullet" }],
+            ["link"],
+          ]
+        : false,
+  };
+  const quillFormats = [
+    "header",
+    "bold",
+    "italic",
+    "underline",
+    "strike",
+    "blockquote",
+    "code-block",
+    "list",
+    "bullet",
+    "link",
+  ];
   const priorityColors: Record<string, string> = {
     low: "gray",
     medium: "teal",
@@ -381,10 +406,8 @@ const ActionItemsPanel: React.FC<Props> = ({
                               onChange={(v: string) =>
                                 canEditOwn && field.onChange(v)
                               }
-                              modules={{
-                                toolbar: [["bold", "italic"], ["link"]],
-                              }}
-                              formats={["bold", "italic", "link"]}
+                              modules={quillModules}
+                              formats={quillFormats}
                               readOnly={false}
                             />
                           ) : (
@@ -413,10 +436,8 @@ const ActionItemsPanel: React.FC<Props> = ({
                               onChange={(v: string) =>
                                 canEditOwn && field.onChange(v)
                               }
-                              modules={{
-                                toolbar: [["bold", "italic"], ["link"]],
-                              }}
-                              formats={["bold", "italic", "link"]}
+                              modules={quillModules}
+                              formats={quillFormats}
                               readOnly={false}
                             />
                           ) : (

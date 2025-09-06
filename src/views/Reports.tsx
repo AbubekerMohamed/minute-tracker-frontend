@@ -6,8 +6,10 @@ import { User, ActionItem, Meeting } from "../types";
 import AppLoader from "../components/Common/Loader";
 import { authFetch } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
+import { useTranslation } from "react-i18next";
 
 export const Reports: React.FC = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
@@ -51,9 +53,18 @@ export const Reports: React.FC = () => {
     : currentUserTasks.filter((item: ActionItem) => item.status === "completed")
         .length;
   const overdueTasks = isAdmin
-    ? actionItems.filter((item: ActionItem) => item.status === "overdue").length
-    : currentUserTasks.filter((item: ActionItem) => item.status === "overdue")
-        .length;
+    ? actionItems.filter((item: ActionItem) => {
+        const isOverdueByStatus = item.status === "overdue";
+        const isOverdueByDeadline =
+          new Date(item.deadline) < new Date() && item.status !== "completed";
+        return isOverdueByStatus || isOverdueByDeadline;
+      }).length
+    : currentUserTasks.filter((item: ActionItem) => {
+        const isOverdueByStatus = item.status === "overdue";
+        const isOverdueByDeadline =
+          new Date(item.deadline) < new Date() && item.status !== "completed";
+        return isOverdueByStatus || isOverdueByDeadline;
+      }).length;
   const completionRate =
     totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
@@ -138,7 +149,7 @@ export const Reports: React.FC = () => {
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <h3 className="text-sm font-medium text-gray-600">
-            {isAdmin ? "Overdue Tasks" : "My Overdue Tasks"}
+            {isAdmin ? t("Overdue Tasks") : t("My Overdue Tasks")}
           </h3>
           <p className="text-2xl font-bold text-red-600 mt-2">{overdueTasks}</p>
         </div>
@@ -147,26 +158,28 @@ export const Reports: React.FC = () => {
       {/* Team Performance Table */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">
-          {isAdmin ? "Team Performance Overview" : "My Performance Overview"}
+          {isAdmin
+            ? t("Team Performance Overview")
+            : t("My Performance Overview")}
         </h3>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  {isAdmin ? "Team Member" : "Name"}
+                  {isAdmin ? t("Team Member") : t("Name")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  {isAdmin ? "Assigned Tasks" : "My Tasks"}
+                  {isAdmin ? t("Assigned Tasks") : t("My Tasks")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Completed
+                  {t("Completed")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Completion Rate
+                  {t("Completion Rate")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Performance
+                  {t("Performance")}
                 </th>
               </tr>
             </thead>

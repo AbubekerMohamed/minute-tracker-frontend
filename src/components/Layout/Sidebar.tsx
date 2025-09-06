@@ -18,24 +18,26 @@ import "reactjs-popup/dist/index.css";
 import { isActive } from "../../utils/extensionFuns";
 import zamzamFull from "../../assets/images/zamzam_full_transparent.png";
 import zamzamIcon from "../../assets/images/zamzam_icon_transparent.png";
+import { useTranslation } from "react-i18next";
 
 export const Sidebar: React.FC = () => {
   const { user, logout } = useAuth();
+  const { t } = useTranslation();
   // console.log("The user is: ", user);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   if (!user) return null;
 
   const navigation = [
-    { id: "/dashboard", name: "Dashboard", icon: LayoutDashboard },
-    { id: "/meetings", name: "Meetings", icon: Calendar },
-    { id: "/actions", name: "Action Items", icon: CheckSquare },
-    { id: "/reports", name: "Reports", icon: FileText },
+    { id: "/dashboard", name: t("Dashboard"), icon: LayoutDashboard },
+    { id: "/meetings", name: t("Meetings"), icon: Calendar },
+    { id: "/actions", name: t("Action Items"), icon: CheckSquare },
+    { id: "/reports", name: t("Reports"), icon: FileText },
     ...(user.role === "admin"
-      ? [{ id: "/users", name: "Users", icon: Users }]
+      ? [{ id: "/users", name: t("Users"), icon: Users }]
       : []),
-    { id: "/notifications", name: "Notifications", icon: Bell },
-    { id: "/settings", name: "Settings", icon: Settings },
+    { id: "/notifications", name: t("Notifications"), icon: Bell },
+    { id: "/settings", name: t("Settings"), icon: Settings },
   ];
 
   // Sidebar content as a component for reuse
@@ -48,7 +50,7 @@ export const Sidebar: React.FC = () => {
           className="object-contain w-full h-10"
         />
         <h1 className=" font-semibold text-gray-900 pl-2">MinuteTrack</h1>
-        <p className="text-sm text-gray-600 pl-2">Meeting Management</p>
+        <p className="text-sm text-gray-600 pl-2">{t("Meeting Management")}</p>
       </div>
       <nav className="flex-1 p-4 space-y-2">
         {navigation.map((item) => {
@@ -117,7 +119,7 @@ export const Sidebar: React.FC = () => {
               className="w-full flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
             >
               <LogOut className="h-4 w-4" />
-              <span className="text-sm">Sign out</span>
+              <span className="text-sm">{t("Logout")}</span>
             </button>
           </div>
         </Popup>

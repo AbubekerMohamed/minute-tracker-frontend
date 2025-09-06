@@ -24,9 +24,11 @@ import {
   Navigate,
 } from "react-router-dom";
 import AppLoader from "./components/Common/Loader";
+import { useTranslation } from "react-i18next";
 
 const AppContent: React.FC = () => {
   const { user, isAuthenticated, loading } = useAuth();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const navigatedToLoginRef = useRef(false);
@@ -51,18 +53,19 @@ const AppContent: React.FC = () => {
   const getPageTitle = () => {
     const p = location.pathname || "";
     if (p === "/" || p === "/dashboard" || p.startsWith("/dashboard"))
-      return "Dashboard";
-    if (p.startsWith("/meetings") && p.endsWith("/edit")) return "Edit Meeting";
-    if (p.startsWith("/meetings")) return "Meetings";
+      return t("Dashboard");
+    if (p.startsWith("/meetings") && p.endsWith("/edit"))
+      return t("Edit Meeting");
+    if (p.startsWith("/meetings")) return t("Meetings");
 
     if (p.startsWith("/actions") || p.startsWith("/action"))
-      return "Action Items";
-    if (p.startsWith("/reports")) return "Reports";
-    if (p.startsWith("/users")) return "Users";
-    if (p.startsWith("/notifications")) return "Notifications";
-    if (p.startsWith("/settings")) return "Settings";
-    if (p.startsWith("/groups")) return "Groups";
-    return "Page Not Found";
+      return t("Action Items");
+    if (p.startsWith("/reports")) return t("Reports");
+    if (p.startsWith("/users")) return t("Users");
+    if (p.startsWith("/notifications")) return t("Notifications");
+    if (p.startsWith("/settings")) return t("Settings");
+    if (p.startsWith("/groups")) return t("Groups");
+    return t("Page Not Found");
   };
 
   return (
