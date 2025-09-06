@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
 import { Plus, Search, Filter } from "lucide-react";
 import { MeetingCard } from "../components/Meetings/MeetingCard";
-import { Meeting, User, ActionItem } from "../types";
+import { Meeting, User, ActionItem, Group } from "../types";
 import { useAuth } from "../hooks/useAuth";
 import { toast } from "react-hot-toast";
-import { MeetingForm } from "../components/Meetings/MeetingForm";
-import { MeetingFormInput } from "../components/Meetings/MeetingFormBase";
+import {
+  AdminMeetingForm,
+  AdminMeetingFormInput,
+} from "../components/Meetings/AdminMeetingForm";
 import AppLoader from "../components/Common/Loader";
 import { useNavigate } from "react-router-dom";
 import { authFetch } from "../services/api";
@@ -18,6 +20,7 @@ export const Meetings: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [groups, setGroups] = useState<Group[]>([]);
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -57,6 +60,15 @@ export const Meetings: React.FC = () => {
       })
       .then((data: User[]) => setUsers(data));
 
+    // Fetch groups for admin meeting creation
+    authFetch("/api/groups")
+      .then(async (res) => {
+        if (!res.ok) return [] as Group[];
+        const data = await res.json();
+        return Array.isArray(data) ? data : [];
+      })
+      .then((data: Group[]) => setGroups(data));
+
     // Fetch action items to align stats with ActionItems page
     authFetch("/api/action-items")
       .then(async (res) => (res.ok ? res.json() : []))
@@ -69,61 +81,27 @@ export const Meetings: React.FC = () => {
   // Filter users for attendee/assignee selection
   const userOptions = users.filter((u) => u.id !== user?.id);
 
-  const handleSaveMeeting = async (data: MeetingFormInput) => {
+  const handleSaveMeeting = async (data: AdminMeetingFormInput) => {
     setCreating(true);
     try {
-      const payload = {
-        ...data,
-        createdById: user?.id,
-        actionItems: (data.actionItems || []).map((item) => {
-          const progress = item.progress ?? 0;
-          return {
-            id: item.id,
-            description: item.description,
-            priority: item.priority,
-            status:
-              progress === 100
-                ? "completed"
-                : progress > 0
-                ? "in-progress"
-                : "not-started",
-            progress,
-            remarks: item.remarks || "",
-            actionTaken: item.actionTaken || "",
-            deadline:
-              item.deadline instanceof Date
-                ? item.deadline.toISOString()
-                : item.deadline,
-            assigneeIds: Array.isArray(item.assigneeIds)
-              ? item.assigneeIds
-              : [],
-          };
-        }),
-        date:
-          data.date instanceof Date
-            ? data.date.toISOString()
-            : String(data.date),
-      };
-      // Keep groupIds as an array on the payload so the backend can handle relation writes
-      const formGroupIds = (data as MeetingFormInput & { groupIds?: string[] })
-        .groupIds;
-      if (Array.isArray(formGroupIds) && formGroupIds.length > 0) {
-        (payload as unknown as Record<string, unknown>).groupIds = formGroupIds;
-      }
-      const res = await authFetch("/api/meetings", {
+      const res = await authFetch("/api/meetings/admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(data),
       });
-      if (!res.ok) throw new Error("Failed to create meeting");
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to create meeting");
+      }
       const newMeeting = await res.json();
-      if (!Array.isArray(newMeeting.actionItems)) newMeeting.actionItems = [];
       setMeetings((prev) => [newMeeting, ...prev]);
       setShowAddForm(false);
       toast.success("Meeting created successfully!");
     } catch (error) {
       console.error("Error creating meeting", error);
-      toast.error("Error creating meeting");
+      toast.error(
+        error instanceof Error ? error.message : "Error creating meeting"
+      );
     } finally {
       setCreating(false);
     }
@@ -160,11 +138,13 @@ export const Meetings: React.FC = () => {
 
   if (showAddForm) {
     return (
-      <MeetingForm
-        users={userOptions}
+      <AdminMeetingForm
+        users={users}
+        groups={groups}
         onSave={handleSaveMeeting}
         onCancel={() => setShowAddForm(false)}
         loading={creating}
+        submitButtonText="Create Meeting"
       />
     );
   }

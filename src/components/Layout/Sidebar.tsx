@@ -11,7 +11,6 @@ import {
   LogOut,
   Menu,
   X as CloseIcon,
-  CalendarPlus,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import Popup from "reactjs-popup";
@@ -32,15 +31,6 @@ export const Sidebar: React.FC = () => {
   const navigation = [
     { id: "/dashboard", name: t("Dashboard"), icon: LayoutDashboard },
     { id: "/meetings", name: t("Meetings"), icon: Calendar },
-    ...(user.role === "admin"
-      ? [
-          {
-            id: "/meetings/admin/create",
-            name: t("Create Meeting"),
-            icon: CalendarPlus,
-          },
-        ]
-      : []),
     { id: "/actions", name: t("Action Items"), icon: CheckSquare },
     { id: "/reports", name: t("Reports"), icon: FileText },
     ...(user.role === "admin"
