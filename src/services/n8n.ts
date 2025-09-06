@@ -1,5 +1,6 @@
 import { User, Group, SuggestedActionItem } from "../types";
 import axios from "axios";
+import { authFetch } from "./api";
 const backendBaseUrl =
   import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
 
@@ -45,12 +46,12 @@ export type MeetingPayload = {
 
 async function fetchGroupsFromBackend(): Promise<Group[]> {
   try {
-    const url = `${backendBaseUrl}/api/groups`;
-    const r = await axios.get<Group[]>(url, {
-      withCredentials: true,
-      timeout: 10000,
-    });
-    const data = r.data as Group[];
+    const r = await authFetch("/api/groups");
+    if (!r.ok) {
+      console.error("Failed to fetch groups from backend:", r.status);
+      return [];
+    }
+    const data = (await r.json()) as Group[];
     return Array.isArray(data) ? data : [];
   } catch (err) {
     console.error("Failed to fetch groups from backend", err);
