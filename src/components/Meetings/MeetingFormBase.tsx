@@ -394,7 +394,13 @@ export const MeetingFormBase: React.FC<{
             }}
             isDisabled={makeReadOnly()}
             classNamePrefix="react-select"
+            placeholder="Select individual attendees (optional)"
           />
+          {errors.attendees && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.attendees.message}
+            </p>
+          )}
           <label className="block text-sm font-medium mb-1 mt-4">
             Attendees (Groups)
             <ReadOnlyIcon show={makeReadOnly()} />
@@ -419,6 +425,7 @@ export const MeetingFormBase: React.FC<{
             }}
             isDisabled={makeReadOnly()}
             classNamePrefix="react-select"
+            placeholder="Select groups (optional)"
           />
         </div>
       </div>
@@ -514,7 +521,7 @@ export const MeetingFormBase: React.FC<{
                 } text-gray-600`}
               />
             </button>
-            Action Items
+            Action Items (Optional)
             <ReadOnlyIcon show={makeReadOnly()} />
           </label>
 

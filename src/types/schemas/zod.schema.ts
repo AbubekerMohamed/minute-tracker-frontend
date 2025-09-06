@@ -25,64 +25,74 @@ export const actionItemSchema = z.object({
   // optional flag for suggested items from external automation
   suggested: z.boolean().optional(),
 });
-export const meetingSchema = z.object({
-  id: z.string().optional(),
-  title: z.string().min(1, { message: "Title is required" }),
-  date: z.preprocess(
-    (arg) =>
-      typeof arg === "string" || arg instanceof Date
-        ? new Date(arg)
-        : undefined,
-    z.date({
-      message: "Must be a valid date",
-    })
-  ),
-  startTime: z.preprocess(
-    (arg) =>
-      typeof arg === "string" || arg instanceof Date
-        ? new Date(arg)
-        : undefined,
-    z.date().optional()
-  ),
-  endTime: z.preprocess(
-    (arg) =>
-      typeof arg === "string" || arg instanceof Date
-        ? new Date(arg)
-        : undefined,
-    z.date().optional()
-  ),
-  reference: z.string().min(1, { message: "Reference is required" }),
-  summary: z.string().min(1, { message: "Summary is required" }),
-  status: z.enum(["scheduled", "completed", "cancelled"]),
-  attendees: z
-    .array(z.string())
-    .min(1, { message: "At least one attendee is required" }),
-  groupIds: z.array(z.string()).optional(),
-  actionItems: z
-    .array(actionItemSchema)
-    .min(1, { message: "At least one action item is required" }),
-  agendas: z
-    .array(
-      z.object({
-        id: z.string().optional(),
-        title: z.string().min(1, { message: "Agenda title is required" }),
-        comments: z.string().optional(),
-        discussion: z.string().optional(),
-        responses: z.string().optional(),
-        resolution: z.string().optional(),
+export const meetingSchema = z
+  .object({
+    id: z.string().optional(),
+    title: z.string().min(1, { message: "Title is required" }),
+    date: z.preprocess(
+      (arg) =>
+        typeof arg === "string" || arg instanceof Date
+          ? new Date(arg)
+          : undefined,
+      z.date({
+        message: "Must be a valid date",
       })
-    )
-    .optional(),
-  documents: z
-    .array(
-      z.object({
-        id: z.string().optional(),
-        title: z.string().min(1, { message: "Document title is required" }),
-        description: z.string().optional(),
-      })
-    )
-    .optional(),
-});
+    ),
+    startTime: z.preprocess(
+      (arg) =>
+        typeof arg === "string" || arg instanceof Date
+          ? new Date(arg)
+          : undefined,
+      z.date().optional()
+    ),
+    endTime: z.preprocess(
+      (arg) =>
+        typeof arg === "string" || arg instanceof Date
+          ? new Date(arg)
+          : undefined,
+      z.date().optional()
+    ),
+    reference: z.string().min(1, { message: "Reference is required" }),
+    summary: z.string().min(1, { message: "Summary is required" }),
+    status: z.enum(["scheduled", "completed", "cancelled"]),
+    attendees: z.array(z.string()).optional(),
+    groupIds: z.array(z.string()).optional(),
+    actionItems: z.array(actionItemSchema).optional(),
+    agendas: z
+      .array(
+        z.object({
+          id: z.string().optional(),
+          title: z.string().min(1, { message: "Agenda title is required" }),
+          comments: z.string().optional(),
+          discussion: z.string().optional(),
+          responses: z.string().optional(),
+          resolution: z.string().optional(),
+        })
+      )
+      .optional(),
+    documents: z
+      .array(
+        z.object({
+          id: z.string().optional(),
+          title: z.string().min(1, { message: "Document title is required" }),
+          description: z.string().optional(),
+        })
+      )
+      .optional(),
+  })
+  .refine(
+    (data) => {
+      // Either attendees or groupIds must be provided (but not both required)
+      return (
+        (data.attendees && data.attendees.length > 0) ||
+        (data.groupIds && data.groupIds.length > 0)
+      );
+    },
+    {
+      message: "Either individual attendees or groups must be selected",
+      path: ["attendees"],
+    }
+  );
 
 // Admin meeting creation schema with simplified requirements
 export const adminMeetingSchema = z
