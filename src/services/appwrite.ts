@@ -12,7 +12,10 @@ export const uploadFile = async (file: File): Promise<UploadedFile> => {
   form.append("file", file);
   const response = await authFetch("/api/files/upload", {
     method: "POST",
+<<<<<<< HEAD
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
+=======
+>>>>>>> ebe13de79b57675e00e7864a406f136c833d7501
     body: form as any,
     // content-type will be set automatically by browser for FormData
     headers: {},
@@ -29,6 +32,7 @@ export const deleteFile = async (fileId: string): Promise<void> => {
 };
 
 export const getFileViewUrl = (fileId: string): string => {
+<<<<<<< HEAD
   return `/api/files/${fileId}/view`;
 };
 
@@ -55,4 +59,15 @@ export const getFilesMetadata = async (
       (r): r is PromiseFulfilledResult<UploadedFile> => r.status === "fulfilled"
     )
     .map((r) => r.value);
+=======
+  return `${
+    import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000"
+  }/api/files/${fileId}/view`;
+};
+
+export const getFileDownloadUrl = (fileId: string): string => {
+  return `${
+    import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000"
+  }/api/files/${fileId}/download`;
+>>>>>>> ebe13de79b57675e00e7864a406f136c833d7501
 };
