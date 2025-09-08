@@ -1,0 +1,852 @@
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import AppLoader from "../components/Common/Loader";
+import { toast } from "react-hot-toast";
+import {
+  Trash2,
+  ChevronDown,
+  ChevronUp,
+  Info,
+  User as UserIcon,
+  FileText,
+  CheckSquare,
+  PenTool,
+  Download,
+  Edit,
+} from "lucide-react";
+import ReactQuill from "react-quill";
+import { Chip } from "../components/Common/Chip";
+import { User, Meeting } from "../types";
+
+import { useAuth } from "../hooks/useAuth";
+import { authFetch } from "../services/api";
+
+export const MeetingDetailsPage: React.FC = () => {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [meeting, setMeeting] = useState<Meeting | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<User[]>([]);
+  const [downloading, setDownloading] = useState(false);
+  // which agendas are expanded in the details view
+  const [expandedAgendaIds, setExpandedAgendaIds] = useState<
+    Record<string, boolean>
+  >({});
+  // per-agenda per-section expanded state (comments/discussion/responses/resolution)
+  const [expandedSections, setExpandedSections] = useState<
+    Record<string, Record<string, boolean>>
+  >({});
+
+  const toggleAgenda = (id: string) =>
+    setExpandedAgendaIds((prev) => ({ ...prev, [id]: !prev[id] }));
+
+  const toggleSection = (agendaId: string, section: string) =>
+    setExpandedSections((prev) => ({
+      ...prev,
+      [agendaId]: {
+        ...(prev[agendaId] || {}),
+        [section]: !prev[agendaId]?.[section],
+      },
+    }));
+
+  const isSectionExpanded = (agendaId: string, section: string) =>
+    !!expandedSections[agendaId]?.[section];
+
+  // generic expanded panel state for documents/action-items
+  const [expandedPanels, setExpandedPanels] = useState<Record<string, boolean>>(
+    {}
+  );
+  const togglePanel = (key: string) =>
+    setExpandedPanels((prev) => ({ ...prev, [key]: !prev[key] }));
+  // single expand/collapse for the documents section in the details view
+  const [documentsExpanded, setDocumentsExpanded] = useState(false);
+  const toggleDocuments = () => setDocumentsExpanded((p) => !p);
+
+  useEffect(() => {
+    if (!id) return;
+    authFetch(`/api/meetings/${id}`)
+      .then(async (res) => {
+        if (!res.ok) {
+          const text = await res.text().catch(() => "");
+          console.error("Failed to fetch meeting:", res.status, text);
+          setMeeting(null);
+          return null;
+        }
+        return res.json();
+      })
+      .then((data) => setMeeting(data))
+      .finally(() => setLoading(false));
+    authFetch(`/api/users`)
+      .then(async (res) => (res.ok ? res.json() : []))
+      .then((data) => setUsers(data as User[]))
+      .catch((err) => console.error("Failed to fetch users", err));
+  }, [id]);
+
+  const handleDelete = async () => {
+    if (!id) return;
+    if (!window.confirm("Are you sure you want to delete this meeting?"))
+      return;
+    setLoading(true);
+    try {
+      const res = await authFetch(`/api/meetings/${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const text = await res.text();
+        console.error("Delete failed:", res.status, text);
+        throw new Error("Delete failed");
+      }
+      toast.success("Meeting deleted");
+      navigate(-1);
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to delete meeting");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Preview and download meeting as DOCX (admins only)
+  const handlePreviewDownloadDocx = async () => {
+    if (!meeting?.id) return;
+    setDownloading(true);
+    try {
+      const res = await authFetch(
+        `/api/meetings-reports/${meeting.id}/download`
+      );
+      if (!res.ok) {
+        throw new Error("Download failed");
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `meeting-${meeting.reference || meeting.id}.docx`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+      toast.success("Download started");
+    } catch (err) {
+      console.error(err);
+      toast.error("Failed to download document");
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  if (loading) return <AppLoader />;
+  if (!meeting) return <div className="p-8">Not found</div>;
+  // If current user is an editor, only show action items assigned to them
+  const restrictActionItemsToAssigned = user?.role === "editor";
+  const visibleActionItems = (meeting.actionItems || []).filter((ai) => {
+    if (!restrictActionItemsToAssigned) return true;
+    // ai.assignees is expected to be array of { id }
+    return (
+      Array.isArray(ai.assignees) && ai.assignees.some((a) => a.id === user?.id)
+    );
+  });
+
+  return (
+    <div className="px-8 mx-auto">
+      <button
+        onClick={() => navigate(-1)}
+        className="text-gray-500 hover:text-gray-700"
+      >
+        &larr; Back
+      </button>
+      <>
+        <div className="bg-white rounded-lg shadow p-6">
+          <div className="flex justify-between items-start">
+            <div>
+              <div className=" font-semibold text-gray-500">Title</div>
+              <h3 className="text-2xl font-bold">{meeting.title}</h3>
+
+              <div className="flex items-center gap-6 mt-1">
+                <div className="mt-2">
+                  <div className="text-sm font-medium text-gray-500">
+                    Reference
+                  </div>
+                  <Chip color="gray">{meeting.reference}</Chip>
+                </div>
+                <div className="mt-2">
+                  <div className="text-sm font-medium text-gray-500">
+                    Status
+                  </div>
+                  <Chip
+                    color={
+                      meeting.status === "completed"
+                        ? "green"
+                        : meeting.status === "cancelled"
+                        ? "red"
+                        : "blue"
+                    }
+                  >
+                    {meeting.status}
+                  </Chip>
+                </div>
+                {meeting.venue && (
+                  <div className="mt-2">
+                    <div className="text-sm font-medium text-gray-500">
+                      Venue
+                    </div>
+                    <div className="text-gray-500 mt-1">{meeting.venue}</div>
+                  </div>
+                )}
+                <div>
+                  <div className="text-sm font-medium text-gray-500">Start</div>
+                  <div className="text-gray-500 mt-1">
+                    {meeting.startTime
+                      ? new Date(meeting.startTime).toLocaleString()
+                      : "-"}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-sm font-medium text-gray-500">End</div>
+                  <div className="text-gray-500 mt-1">
+                    {meeting.endTime
+                      ? new Date(meeting.endTime).toLocaleString()
+                      : "-"}
+                  </div>
+                </div>
+              </div>
+              <div className="mt-4">
+                <div className=" font-semibold text-gray-500">Summary</div>
+                <p className="text-gray-700 mt-1">{meeting.summary}</p>
+              </div>
+
+              <div className="bg-gradient-to-r from-teal-50 to-green-50 rounded-2xl p-6 my-4 shadow-lg border border-gray-100">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {/* Groups Section */}
+                  <div className="bg-white rounded-xl p-5 shadow-md border border-gray-200">
+                    <div className="flex items-center mb-4">
+                      <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 rounded-lg flex items-center justify-center mr-3">
+                        <UserIcon className="w-4 h-4 text-white" />
+                      </div>
+                      <h3 className=" font-semibold text-gray-800">Groups</h3>
+                      <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-800 text-xs font-medium rounded-full">
+                        {meeting.groups?.length || 0}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {meeting.groups && meeting.groups.length ? (
+                        meeting.groups.map((g) => (
+                          <div
+                            key={g.id}
+                            className="flex items-center px-3 py-2 bg-gradient-to-r from-teal-50 to-teal-100 border border-teal-200 rounded-full shadow-sm hover:shadow-md transition-shadow duration-200"
+                          >
+                            <div className="w-2 h-2 bg-teal-500 rounded-full mr-2"></div>
+                            <span className="text-sm font-medium text-teal-800">
+                              {g.name}
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="flex items-center justify-center py-3">
+                          <div className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center mr-2">
+                            <Info className="w-3 h-3 text-gray-500" />
+                          </div>
+                          <span className="text-gray-500 text-sm">
+                            No groups assigned
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Attendees Section */}
+                  <div className="bg-white rounded-xl p-5 shadow-md border border-gray-200">
+                    <div className="flex items-center mb-4">
+                      <div className="w-8 h-8 bg-gradient-to-r from-indigo-400 to-indigo-600 rounded-lg flex items-center justify-center mr-3">
+                        <UserIcon className="w-4 h-4 text-white" />
+                      </div>
+                      <h3 className=" font-semibold text-gray-800">
+                        Attendees
+                      </h3>
+                      <span className="ml-2 px-2 py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full">
+                        {meeting.attendees?.length || 0}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {meeting.attendees?.length ? (
+                        meeting.attendees.map((u: User) => (
+                          <div
+                            key={u.id}
+                            className="flex items-center px-3 py-2 bg-gradient-to-r from-indigo-50 to-indigo-100 border border-indigo-200 rounded-full shadow-sm hover:shadow-md transition-shadow duration-200 group"
+                          >
+                            <div className="w-7 h-7 bg-indigo-500 rounded-full flex items-center justify-center text-white text-xs font-bold mr-2">
+                              {u.name.charAt(0).toUpperCase()}
+                            </div>
+                            <span className="text-sm font-medium text-indigo-800">
+                              {u.name}
+                            </span>
+                            <div className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                              <div className="w-2 h-2 bg-indigo-400 rounded-full animate-pulse"></div>
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="flex items-center justify-center py-3">
+                          <div className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center mr-2">
+                            <Info className="w-3 h-3 text-gray-500" />
+                          </div>
+                          <span className="text-gray-500 text-sm">
+                            No attendees yet
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Agendas */}
+          <div className="mt-6 border p-2 border-gray-200">
+            <div className="flex items-center mb-4">
+              <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 rounded-lg flex items-center justify-center mr-3">
+                <PenTool className="w-4 h-4 text-white" />
+              </div>
+              <h3 className=" font-semibold text-gray-800">Agendas</h3>
+              <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-800 text-xs font-medium rounded-full">
+                {meeting.agendas?.length || 0}
+              </span>
+            </div>
+            <div className="space-y-3 mt-2">
+              {meeting.agendas && meeting.agendas.length ? (
+                meeting.agendas.map((ag, aIdx) => {
+                  const aid = ag.id || String(aIdx);
+                  const expanded = !!expandedAgendaIds[aid];
+                  return (
+                    <div key={aid} className="bg-white p-3 border rounded-lg">
+                      <div className="flex items-center justify-between">
+                        <div className="font-medium">
+                          {aIdx + 1}. {ag.title || "Untitled"}
+                        </div>
+                        <button
+                          type="button"
+                          aria-expanded={expanded}
+                          onClick={() => toggleAgenda(aid)}
+                          className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                        >
+                          {expanded ? (
+                            <ChevronUp className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+
+                      <div
+                        className={`mt-2 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
+                        style={{ maxHeight: expanded ? 2000 : 0 }}
+                      >
+                        <div className="space-y-2 mt-1">
+                          {ag.comments && (
+                            <div>
+                              <div className="flex items-center justify-between">
+                                <div className="text-sm font-semibold">
+                                  Comments
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleSection(aid, "comments")}
+                                  className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                                  aria-expanded={isSectionExpanded(
+                                    aid,
+                                    "comments"
+                                  )}
+                                >
+                                  {isSectionExpanded(aid, "comments") ? (
+                                    <ChevronUp className="h-4 w-4" />
+                                  ) : (
+                                    <ChevronDown className="h-4 w-4" />
+                                  )}
+                                </button>
+                              </div>
+
+                              <div
+                                className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
+                                style={{
+                                  maxHeight: isSectionExpanded(aid, "comments")
+                                    ? 1000
+                                    : 0,
+                                }}
+                              >
+                                <div className="text-gray-600">
+                                  <ReactQuill
+                                    value={ag.comments || ""}
+                                    readOnly={true}
+                                    theme="snow"
+                                    modules={{ toolbar: false }}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {ag.discussion && (
+                            <div>
+                              <div className="flex items-center justify-between">
+                                <div className="text-sm font-semibold">
+                                  Discussion
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    toggleSection(aid, "discussion")
+                                  }
+                                  className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                                  aria-expanded={isSectionExpanded(
+                                    aid,
+                                    "discussion"
+                                  )}
+                                >
+                                  {isSectionExpanded(aid, "discussion") ? (
+                                    <ChevronUp className="h-4 w-4" />
+                                  ) : (
+                                    <ChevronDown className="h-4 w-4" />
+                                  )}
+                                </button>
+                              </div>
+                              <div
+                                className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
+                                style={{
+                                  maxHeight: isSectionExpanded(
+                                    aid,
+                                    "discussion"
+                                  )
+                                    ? 1000
+                                    : 0,
+                                }}
+                              >
+                                <div className="text-gray-600">
+                                  <ReactQuill
+                                    value={ag.discussion || ""}
+                                    readOnly={true}
+                                    theme="snow"
+                                    modules={{ toolbar: false }}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {ag.responses && (
+                            <div>
+                              <div className="flex items-center justify-between">
+                                <div className="text-sm font-semibold">
+                                  Responses
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    toggleSection(aid, "responses")
+                                  }
+                                  className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                                  aria-expanded={isSectionExpanded(
+                                    aid,
+                                    "responses"
+                                  )}
+                                >
+                                  {isSectionExpanded(aid, "responses") ? (
+                                    <ChevronUp className="h-4 w-4" />
+                                  ) : (
+                                    <ChevronDown className="h-4 w-4" />
+                                  )}
+                                </button>
+                              </div>
+                              <div
+                                className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
+                                style={{
+                                  maxHeight: isSectionExpanded(aid, "responses")
+                                    ? 1000
+                                    : 0,
+                                }}
+                              >
+                                <div className="text-gray-600">
+                                  <ReactQuill
+                                    value={ag.responses || ""}
+                                    readOnly={true}
+                                    theme="snow"
+                                    modules={{ toolbar: false }}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {ag.resolution && (
+                            <div>
+                              <div className="flex items-center justify-between">
+                                <div className="text-sm font-semibold">
+                                  Resolution
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    toggleSection(aid, "resolution")
+                                  }
+                                  className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                                  aria-expanded={isSectionExpanded(
+                                    aid,
+                                    "resolution"
+                                  )}
+                                >
+                                  {isSectionExpanded(aid, "resolution") ? (
+                                    <ChevronUp className="h-4 w-4" />
+                                  ) : (
+                                    <ChevronDown className="h-4 w-4" />
+                                  )}
+                                </button>
+                              </div>
+                              <div
+                                className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
+                                style={{
+                                  maxHeight: isSectionExpanded(
+                                    aid,
+                                    "resolution"
+                                  )
+                                    ? 1000
+                                    : 0,
+                                }}
+                              >
+                                <div className="text-gray-600">
+                                  <ReactQuill
+                                    value={ag.resolution || ""}
+                                    readOnly={true}
+                                    theme="snow"
+                                    modules={{ toolbar: false }}
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="text-gray-400">No agendas</div>
+              )}
+            </div>
+          </div>
+
+          {/* Documents */}
+          <div className="mt-6">
+            <div className="bg-white rounded-xl p-5 shadow-md border border-gray-200">
+              <div className="space-y-3">
+                <div className="flex items-center mb-2 justify-between">
+                  <div className="flex items-center">
+                    <div className="w-8 h-8 bg-gradient-to-r from-amber-400 to-amber-600 rounded-lg flex items-center justify-center mr-3">
+                      <FileText className="w-4 h-4 text-white" />
+                    </div>
+                    <div className="font-semibold text-gray-800">
+                      Required Documents
+                    </div>
+                    <span className="ml-2 px-2 py-1 bg-amber-100 text-amber-800 text-xs font-medium rounded-full">
+                      {meeting.documents?.length || 0}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={toggleDocuments}
+                    aria-expanded={documentsExpanded}
+                    className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                  >
+                    {documentsExpanded ? (
+                      <ChevronUp className="h-4 w-4" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+
+                {meeting.documents && meeting.documents.length ? (
+                  <div
+                    className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
+                    style={{ maxHeight: documentsExpanded ? 1000 : 0 }}
+                  >
+                    <div className="space-y-2">
+                      {meeting.documents.map((d, idx) => (
+                        <div
+                          key={d.id || idx}
+                          className="bg-amber-50 border border-amber-100 rounded-lg p-3"
+                        >
+                          <div className="flex items-start justify-between">
+                            <div>
+                              <div className="font-medium text-amber-800">
+                                {d.title}
+                              </div>
+                              {d.description && (
+                                <div className="text-sm text-amber-700 mt-1">
+                                  {d.description}
+                                </div>
+                              )}
+                            </div>
+                            {d.url && (
+                              <a
+                                href={d.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-amber-600 underline text-sm ml-4"
+                              >
+                                Open
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-center py-4 text-gray-500">
+                    <Info className="w-4 h-4 mr-2" /> No documents
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-6">
+          <div className="bg-white rounded-xl p-5 shadow-md border border-gray-200">
+            <div className="flex items-center mb-4">
+              <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 rounded-lg flex items-center justify-center mr-3">
+                <CheckSquare className="w-4 h-4 text-white" />
+              </div>
+              <h3 className=" font-semibold text-gray-800">Action Items</h3>
+              <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-600 text-xs font-medium rounded-full">
+                {visibleActionItems.length || 0}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {visibleActionItems && visibleActionItems.length ? (
+                visibleActionItems.map((ai, idx) => {
+                  const key = ai.id || `ai-${idx}`;
+                  const expanded = !!expandedPanels[`ai-${key}`];
+                  return (
+                    <div
+                      key={key}
+                      className="bg-teal-50 border border-teal-100 rounded-lg overflow-hidden"
+                    >
+                      <div className="flex items-center justify-between p-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-2 h-2 bg-teal-600 rounded-full" />
+                          <div>
+                            <div className="font-medium text-teal-800">
+                              {idx + 1}. {ai.description}
+                            </div>
+                            <div className="text-xs text-gray-600 flex items-center gap-2">
+                              <div>
+                                Progress: {(ai.progress * 100).toFixed(0)}%
+                              </div>
+                              <div className="w-24 h-2 bg-gray-200 rounded overflow-hidden">
+                                <div
+                                  className={`h-full ${
+                                    ai.status === "completed"
+                                      ? "bg-green-500"
+                                      : ai.status === "not-started"
+                                      ? "bg-gray-500"
+                                      : ai.status === "overdue"
+                                      ? "bg-red-500"
+                                      : "bg-teal-500"
+                                  }`}
+                                  style={{
+                                    width: `${Math.round(
+                                      (ai.progress || 0) * 100
+                                    )}%`,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <Chip
+                            color={
+                              ai.status === "completed"
+                                ? "bg-green-500"
+                                : ai.status === "not-started"
+                                ? "bg-gray-500"
+                                : ai.status === "in-progress"
+                                ? "bg-blue-500"
+                                : ai.status === "overdue"
+                                ? "bg-red-500"
+                                : "bg-teal-500"
+                            }
+                          >
+                            {ai.status}
+                          </Chip>
+                          <button
+                            type="button"
+                            onClick={() => togglePanel(`ai-${key}`)}
+                            aria-expanded={expanded}
+                            className="p-2 text-teal-800 bg-teal-200 hover:bg-teal-300 rounded-full"
+                          >
+                            {expanded ? (
+                              <ChevronUp className="h-4 w-4" />
+                            ) : (
+                              <ChevronDown className="h-4 w-4" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div
+                        className={`transition-[max-height] duration-200 ease-in-out overflow-hidden`}
+                        style={{ maxHeight: expanded ? 800 : 0 }}
+                      >
+                        <div className="p-3 border-t bg-white text-sm text-gray-700">
+                          <div className="flex flex-wrap gap-4 text-sm text-gray-600 mb-2">
+                            <div>
+                              <span className="text-gray-500">Priority: </span>
+                              <span className="font-medium">{ai.priority}</span>
+                            </div>
+
+                            <div>
+                              <span className="text-gray-500">Created: </span>
+                              <span className="font-medium">
+                                {ai.createdAt
+                                  ? new Date(ai.createdAt).toLocaleString()
+                                  : "—"}
+                              </span>
+                            </div>
+                            <div>
+                              <span className="text-gray-500">Updated: </span>
+                              <span className="font-medium">
+                                {ai.updatedAt
+                                  ? new Date(ai.updatedAt).toLocaleString()
+                                  : "—"}
+                              </span>
+                            </div>
+                            {ai.suggested && (
+                              <div className="px-2 py-0.5 bg-yellow-100 text-yellow-800 rounded text-xs">
+                                Suggested
+                              </div>
+                            )}
+                            {ai.isRolledOver && (
+                              <div className="px-2 py-0.5 bg-gray-100 text-gray-800 rounded text-xs">
+                                Rolled over
+                              </div>
+                            )}
+                          </div>
+
+                          {Array.isArray(ai.assignees) &&
+                            ai.assignees.length > 0 && (
+                              <div className="mb-2">
+                                <span className="text-gray-500">
+                                  Assigned to:{" "}
+                                </span>
+                                <span className="font-medium">
+                                  {ai.assignees
+                                    .map(
+                                      (a) =>
+                                        users.find((u) => u.id === a.id)
+                                          ?.name || "Unassigned"
+                                    )
+                                    .join(", ")}
+                                </span>
+                              </div>
+                            )}
+
+                          <div className="mb-2">
+                            <span className="text-gray-500">Deadline: </span>
+                            <span className="font-medium">
+                              {ai.deadline
+                                ? new Date(ai.deadline).toLocaleDateString()
+                                : "—"}
+                            </span>
+                          </div>
+
+                          {ai.remarks && (
+                            <div className="mb-2">
+                              <div className="text-gray-500">Remarks</div>
+                              <div className="font-medium mt-1 text-gray-700">
+                                <ReactQuill
+                                  value={ai.remarks || ""}
+                                  readOnly={true}
+                                  theme="snow"
+                                  modules={{ toolbar: false }}
+                                />
+                              </div>
+                            </div>
+                          )}
+                          {ai.actionTaken && (
+                            <div className="mb-2">
+                              <div className="text-gray-500">Action Taken</div>
+                              <div className="font-medium mt-1 text-gray-700">
+                                <ReactQuill
+                                  value={ai.actionTaken || ""}
+                                  readOnly={true}
+                                  theme="snow"
+                                  modules={{ toolbar: false }}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              ) : (
+                <div className="flex items-center justify-center py-4 text-gray-500">
+                  <Info className="w-4 h-4 mr-2" /> No action items
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-end gap-2 mt-4">
+          {/* Only admins can delete. Editors can edit if they're listed as attendee. Viewers see no edit/delete. */}
+          {user?.role === "admin" && (
+            <button
+              onClick={() => navigate(`/meetings/${id}/edit`)}
+              className="mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg"
+            >
+              Edit
+            </button>
+          )}
+          {user?.role === "editor" &&
+            user?.id &&
+            (meeting.attendees || []).some((a) => a.id === user.id) && (
+              <button
+                onClick={() => navigate(`/meetings/${id}/edit`)}
+                className="mt-4 px-4 flex items-center py-2 bg-gradient-to-r from-teal-400 to-teal-600 rounded-lg text-white"
+              >
+                <Edit className="h-4 w-4 mr-2" /> Edit
+              </button>
+            )}
+
+          {user?.role === "admin" && (
+            <button
+              onClick={handleDelete}
+              className="mt-4 ml-2 px-4 py-2 bg-red-600 text-white rounded-lg flex items-center"
+            >
+              <Trash2 className="h-4 w-4 mr-2" />
+              Delete
+            </button>
+          )}
+          {user?.role === "admin" && (
+            <button
+              onClick={handlePreviewDownloadDocx}
+              className="mt-4 ml-2 px-4 py-2 bg-gradient-to-r from-teal-400 to-teal-600 text-white rounded-lg flex items-center"
+              disabled={downloading}
+            >
+              <Download className="h-4 w-4 mr-2" />
+              {downloading ? "Preparing..." : "Download as Document"}
+            </button>
+          )}
+        </div>
+      </>
+    </div>
+  );
+};
