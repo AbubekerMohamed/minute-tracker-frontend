@@ -14,6 +14,7 @@ import Select from "react-select";
 import ReactQuill from "react-quill";
 import { Chip } from "../Common/Chip";
 import { Slider } from "../Common/Slider";
+import { FileUpload } from "../Common/FileUpload";
 import { User, Group } from "../../types";
 import { MeetingFormInput } from "./MeetingFormBase";
 import { authFetch } from "../../services/api";
@@ -96,13 +97,13 @@ const ActionItemsPanel: React.FC<Props> = ({
     overdue: "red",
   };
 
-  const dateRaw = watch("date");
+  const startTimeRaw = watch("startTime");
   const dateValue: Date | undefined = (
-    dateRaw
-      ? dateRaw instanceof Date
-        ? dateRaw
-        : typeof dateRaw === "string"
-        ? new Date(dateRaw)
+    startTimeRaw
+      ? startTimeRaw instanceof Date
+        ? startTimeRaw
+        : typeof startTimeRaw === "string"
+        ? new Date(startTimeRaw)
         : undefined
       : undefined
   ) as Date | undefined;
@@ -456,6 +457,42 @@ const ActionItemsPanel: React.FC<Props> = ({
                         }
                       />
                     </div>
+
+                    {/* File Attachments Section */}
+                    <div>
+                      <label className="text-gray-600 block mb-2">
+                        Attachments
+                      </label>
+                      <Controller
+                        control={control}
+                        name={`actionItems.${idx}.attachments` as any}
+                        defaultValue={[]}
+                        render={({ field }) => (
+                          <FileUpload
+                            files={field.value || []}
+                            onFilesChange={(fileIds) => {
+                              if (canEditOwn) {
+                                field.onChange(fileIds);
+                              }
+                            }}
+                            disabled={!canEditOwn}
+                            maxFiles={5}
+                            maxSizeInMB={10}
+                            acceptedTypes={[
+                              "image/*",
+                              "application/pdf",
+                              "application/msword",
+                              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                              "application/vnd.ms-excel",
+                              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                              "text/plain",
+                              "text/csv",
+                            ]}
+                          />
+                        )}
+                      />
+                    </div>
+
                     <div className="flex space-x-2">
                       <label className=" text-gray-600 block">Progress</label>
                       <Slider
@@ -527,6 +564,11 @@ const ActionItemsPanel: React.FC<Props> = ({
                               ) as string | undefined;
                               if (rawRemarks !== undefined)
                                 payload.remarks = rawRemarks;
+                              const rawAttachments = watchField(
+                                `actionItems.${idx}.attachments`
+                              ) as string[] | undefined;
+                              if (rawAttachments !== undefined)
+                                payload.attachments = rawAttachments;
                               // status is computed from progress/deadline; include computed status in payload
                               const rawStatus = statusValue as
                                 | string
@@ -615,6 +657,16 @@ const ActionItemsPanel: React.FC<Props> = ({
                                     `actionItems.${idx}.remarks`,
                                     updated.remarks
                                   );
+                                if (Array.isArray(updated.attachments))
+                                  (
+                                    setValue as unknown as (
+                                      p: string,
+                                      v: unknown
+                                    ) => void
+                                  )(
+                                    `actionItems.${idx}.attachments`,
+                                    updated.attachments
+                                  );
                                 if (typeof updated.status === "string")
                                   (
                                     setValue as unknown as (
@@ -660,11 +712,12 @@ const ActionItemsPanel: React.FC<Props> = ({
               append({
                 description: "",
                 assigneeIds: [],
-                deadline: dateValue ?? mergedDefaults.date ?? new Date(),
+                deadline: dateValue ?? mergedDefaults.startTime ?? new Date(),
                 priority: "medium",
                 progress: 0,
                 remarks: "",
                 actionTaken: "",
+                attachments: [],
                 status: "not-started",
               })
             }
@@ -682,10 +735,6 @@ const ActionItemsPanel: React.FC<Props> = ({
                 const values = getValues();
                 const payload: MeetingPayload = {
                   title: values.title,
-                  date:
-                    values.date instanceof Date
-                      ? values.date.toISOString()
-                      : values.date,
                   startTime:
                     values.startTime instanceof Date
                       ? values.startTime.toISOString()
@@ -694,6 +743,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                     values.endTime instanceof Date
                       ? values.endTime.toISOString()
                       : values.endTime ?? null,
+                  venue: values.venue,
                   reference: values.reference,
                   summary: values.summary,
                   attendees: (values.attendees || []).map((id: string) => {
@@ -721,6 +771,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                     progress: 0,
                     remarks: "",
                     actionTaken: "",
+                    attachments: [],
                     status: "not-started",
                     suggested: true,
                   })

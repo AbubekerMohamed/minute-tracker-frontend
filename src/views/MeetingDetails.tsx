@@ -92,6 +92,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
           progress: item.progress ?? 0,
           remarks: item.remarks || "",
           actionTaken: item.actionTaken || "",
+          attachments: item.attachments || [],
           deadline:
             item.deadline instanceof Date
               ? item.deadline.toISOString()
@@ -165,13 +166,13 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
             ? {
                 id: meeting.id,
                 title: meeting.title,
-                date: meeting.date ? new Date(meeting.date) : new Date(),
                 startTime: meeting.startTime
                   ? new Date(meeting.startTime)
                   : undefined,
                 endTime: meeting.endTime
                   ? new Date(meeting.endTime)
                   : undefined,
+                venue: meeting.venue,
                 reference: meeting.reference,
                 summary: meeting.summary,
                 status: meeting.status,
@@ -188,6 +189,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
                     progress: ai.progress ?? 0,
                     remarks: ai.remarks || "",
                     actionTaken: ai.actionTaken || "",
+                    attachments: ai.attachments || [],
                     status: ai.status || "not-started",
                   })) || [],
                 groupIds: meeting.groups?.map((g) => g.id) || [],

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../services/api";
 import { UserPlus, Mail, Shield, X } from "lucide-react";
-import { User, ActionItem, Group } from "../types";
+import { User, Group } from "../types";
 import axios from "axios";
 import AppLoader from "../components/Common/Loader";
 import toast from "react-hot-toast";
@@ -9,7 +9,6 @@ import toast from "react-hot-toast";
 export const Users: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
-  const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({
@@ -25,12 +24,10 @@ export const Users: React.FC = () => {
   useEffect(() => {
     Promise.all([
       axios.get(backendBaseUrl + "/api/users").then((res) => res.data),
-      axios.get(backendBaseUrl + "/api/action-items").then((res) => res.data),
       axios.get(backendBaseUrl + "/api/groups").then((res) => res.data),
     ])
-      .then(([us, ai, gr]) => {
+      .then(([us, gr]) => {
         setUsers(us);
-        setActionItems(ai);
         setGroups(gr);
         setLoading(false);
       })
@@ -39,33 +36,6 @@ export const Users: React.FC = () => {
         setLoading(false);
       });
   }, [backendBaseUrl]);
-
-  const getUserStats = (userId: string) => {
-    const assignedTasks = actionItems.filter(
-      (item: ActionItem) =>
-        Array.isArray(item.assignees) &&
-        item.assignees.some((a) => a.id === userId)
-    );
-    const completedTasks = assignedTasks.filter(
-      (item: ActionItem) => item.status === "completed"
-    );
-    const overdueTasks = assignedTasks.filter((item: ActionItem) => {
-      const isOverdueByStatus = item.status === "overdue";
-      const isOverdueByDeadline =
-        new Date(item.deadline) < new Date() && item.status !== "completed";
-      return isOverdueByStatus || isOverdueByDeadline;
-    });
-
-    return {
-      assigned: assignedTasks.length,
-      completed: completedTasks.length,
-      overdue: overdueTasks.length,
-      completionRate:
-        assignedTasks.length > 0
-          ? Math.round((completedTasks.length / assignedTasks.length) * 100)
-          : 0,
-    };
-  };
 
   const getRoleColor = (role: string) => {
     switch (role) {
@@ -78,18 +48,6 @@ export const Users: React.FC = () => {
       default:
         return "bg-gray-100 text-gray-800";
     }
-  };
-
-  const getPerformanceBadge = (completionRate: number) => {
-    if (completionRate >= 80) return "bg-green-100 text-green-800";
-    if (completionRate >= 60) return "bg-yellow-100 text-yellow-800";
-    return "bg-red-100 text-red-800";
-  };
-
-  const getPerformanceText = (completionRate: number) => {
-    if (completionRate >= 80) return "Excellent";
-    if (completionRate >= 60) return "Good";
-    return "Needs Improvement";
   };
 
   const handleRoleChange = async (
@@ -341,15 +299,7 @@ export const Users: React.FC = () => {
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Role
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Tasks Assigned
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Completed
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Performance
-                </th>
+
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Actions
                 </th>
@@ -357,7 +307,6 @@ export const Users: React.FC = () => {
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
               {users.map((user) => {
-                const stats = getUserStats(user.id);
                 return (
                   <tr key={user.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -388,38 +337,7 @@ export const Users: React.FC = () => {
                         {user.role}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                      {stats.assigned}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <span className="text-sm text-gray-900 mr-2">
-                          {stats.completed}
-                        </span>
-                        {stats.overdue > 0 && (
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                            {stats.overdue} overdue
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <div className="w-16 bg-gray-200 rounded-full h-2 mr-3">
-                          <div
-                            className="bg-green-600 h-2 rounded-full"
-                            style={{ width: `${stats.completionRate}%` }}
-                          ></div>
-                        </div>
-                        <span
-                          className={`px-2 py-1 text-xs font-medium rounded-full ${getPerformanceBadge(
-                            stats.completionRate
-                          )}`}
-                        >
-                          {getPerformanceText(stats.completionRate)}
-                        </span>
-                      </div>
-                    </td>
+
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div className="flex items-center space-x-2">
                         <select
@@ -483,7 +401,7 @@ export const Users: React.FC = () => {
               <h4 className="font-medium text-gray-900">Editor</h4>
             </div>
             <ul className="text-sm text-gray-600 space-y-1">
-              <li>• Create and edit meetings</li>
+              <li>• Edit meetings</li>
               <li>• Manage action items</li>
               <li>• Update task progress</li>
               <li>• View reports</li>
@@ -498,7 +416,6 @@ export const Users: React.FC = () => {
             <ul className="text-sm text-gray-600 space-y-1">
               <li>• View meetings</li>
               <li>• View action items</li>
-              <li>• Update own tasks</li>
               <li>• Read-only access</li>
               <li>• No administrative rights</li>
             </ul>

@@ -24,7 +24,7 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({
       submitButtonText="Create Meeting"
       defaultValues={{
         title: "",
-        date: new Date(),
+        startTime: new Date(),
         reference: "",
         summary: "",
         status: "scheduled",
@@ -39,6 +39,7 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({
             status: "not-started",
             remarks: "",
             actionTaken: "",
+            attachments: [],
           },
         ],
       }}

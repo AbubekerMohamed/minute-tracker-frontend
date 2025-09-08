@@ -52,9 +52,9 @@ export const AdminMeetingForm: React.FC<{
     resolver: zodResolver(adminMeetingSchema),
     defaultValues: {
       title: "",
-      date: new Date(),
       startTime: new Date(),
       endTime: new Date(),
+      venue: "",
       reference: "",
       summary: "",
       attendees: [],
@@ -167,32 +167,17 @@ export const AdminMeetingForm: React.FC<{
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Date *</label>
-            <Controller
-              control={control}
-              name="date"
-              render={({ field }) => (
-                <input
-                  type="date"
-                  {...field}
-                  value={
-                    field.value instanceof Date
-                      ? field.value.toISOString().slice(0, 10)
-                      : typeof field.value === "string"
-                      ? new Date(field.value).toISOString().slice(0, 10)
-                      : ""
-                  }
-                  onChange={(e) =>
-                    field.onChange(
-                      e.target.value ? new Date(e.target.value) : null
-                    )
-                  }
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
-                />
-              )}
+            <label className="block text-sm font-medium mb-1">Venue</label>
+            <input
+              type="text"
+              {...zRegister("venue")}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              placeholder="Meeting location or venue"
             />
-            {errors.date && (
-              <p className="text-red-500 text-sm mt-1">{errors.date.message}</p>
+            {errors.venue && (
+              <p className="text-red-500 text-sm mt-1">
+                {errors.venue.message}
+              </p>
             )}
           </div>
 

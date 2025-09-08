@@ -290,8 +290,11 @@ export const Reports: React.FC = () => {
                           {meeting.title}
                         </h4>
                         <p className="text-sm text-gray-600 mt-1">
-                          {format(new Date(meeting.date), "MMM d, yyyy")} •{" "}
-                          {meeting.reference}
+                          {meeting.startTime
+                            ? format(new Date(meeting.startTime), "MMM d, yyyy")
+                            : "TBD"}{" "}
+                          • {meeting.reference}
+                          {meeting.venue && ` • ${meeting.venue}`}
                         </p>
                         <p className="text-sm text-gray-700 mt-2 max-w-md line-clamp-2">
                           {meeting.summary}

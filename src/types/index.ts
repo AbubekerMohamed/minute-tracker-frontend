@@ -10,9 +10,9 @@ export interface User {
 export interface Meeting {
   id: string;
   title: string;
-  date: string;
   startTime?: string | null;
   endTime?: string | null;
+  venue?: string;
   reference: string;
   summary: string;
   attendees: User[];
@@ -46,6 +46,7 @@ export interface ActionItem {
   progress: number;
   remarks?: string;
   actionTaken?: string;
+  attachments?: string[]; // Array of Appwrite file IDs
   createdBy: User;
   createdAt: string;
   updatedAt: string;

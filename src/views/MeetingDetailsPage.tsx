@@ -186,12 +186,14 @@ export const MeetingDetailsPage: React.FC = () => {
                     {meeting.status}
                   </Chip>
                 </div>
-                <div className="mt-2">
-                  <div className="text-sm font-medium text-gray-500">Date</div>
-                  <div className="text-gray-500 mt-1">
-                    {new Date(meeting.date).toLocaleDateString()}
+                {meeting.venue && (
+                  <div className="mt-2">
+                    <div className="text-sm font-medium text-gray-500">
+                      Venue
+                    </div>
+                    <div className="text-gray-500 mt-1">{meeting.venue}</div>
                   </div>
-                </div>
+                )}
                 <div>
                   <div className="text-sm font-medium text-gray-500">Start</div>
                   <div className="text-gray-500 mt-1">

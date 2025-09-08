@@ -62,7 +62,7 @@ export const MeetingFormBase: React.FC<{
   const mergedDefaults: MeetingFormInput = React.useMemo(() => {
     return {
       title: "",
-      date: new Date(),
+      startTime: new Date(),
       reference: "",
       summary: "",
       status: "scheduled",
@@ -251,35 +251,18 @@ export const MeetingFormBase: React.FC<{
         </div>
         <div>
           <label className="block text-sm font-medium mb-1">
-            Date
+            Venue
             <ReadOnlyIcon show={makeReadOnly()} />
           </label>
-          <Controller
-            control={control}
-            name="date"
-            render={({ field }) => (
-              <input
-                type="date"
-                {...field}
-                value={
-                  field.value instanceof Date
-                    ? field.value.toISOString().slice(0, 10)
-                    : typeof field.value === "string"
-                    ? new Date(field.value).toISOString().slice(0, 10)
-                    : ""
-                }
-                onChange={(e) =>
-                  field.onChange(
-                    e.target.value ? new Date(e.target.value) : null
-                  )
-                }
-                readOnly={makeReadOnly()}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2"
-              />
-            )}
+          <input
+            type="text"
+            {...zRegister("venue")}
+            readOnly={makeReadOnly()}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            placeholder="Meeting location or venue"
           />
-          {errors.date && (
-            <p className="text-red-500 text-sm mt-1">{errors.date.message}</p>
+          {errors.venue && (
+            <p className="text-red-500 text-sm mt-1">{errors.venue.message}</p>
           )}
         </div>
         <div>

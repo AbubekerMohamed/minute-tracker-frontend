@@ -22,6 +22,7 @@ export const actionItemSchema = z.object({
   progress: z.number().min(0).max(100),
   remarks: z.string().optional(),
   actionTaken: z.string().optional(),
+  attachments: z.array(z.string()).optional(),
   // optional flag for suggested items from external automation
   suggested: z.boolean().optional(),
 });
@@ -29,15 +30,6 @@ export const meetingSchema = z
   .object({
     id: z.string().optional(),
     title: z.string().min(1, { message: "Title is required" }),
-    date: z.preprocess(
-      (arg) =>
-        typeof arg === "string" || arg instanceof Date
-          ? new Date(arg)
-          : undefined,
-      z.date({
-        message: "Must be a valid date",
-      })
-    ),
     startTime: z.preprocess(
       (arg) =>
         typeof arg === "string" || arg instanceof Date
@@ -52,6 +44,7 @@ export const meetingSchema = z
           : undefined,
       z.date().optional()
     ),
+    venue: z.string().optional(),
     reference: z.string().min(1, { message: "Reference is required" }),
     summary: z.string().min(1, { message: "Summary is required" }),
     status: z.enum(["scheduled", "completed", "cancelled"]),
@@ -98,15 +91,6 @@ export const meetingSchema = z
 export const adminMeetingSchema = z
   .object({
     title: z.string().min(1, { message: "Title is required" }),
-    date: z.preprocess(
-      (arg) =>
-        typeof arg === "string" || arg instanceof Date
-          ? new Date(arg)
-          : undefined,
-      z.date({
-        message: "Must be a valid date",
-      })
-    ),
     startTime: z.preprocess(
       (arg) =>
         typeof arg === "string" || arg instanceof Date
@@ -125,6 +109,7 @@ export const adminMeetingSchema = z
         message: "End time is required",
       })
     ),
+    venue: z.string().optional(),
     reference: z.string().min(1, { message: "Reference is required" }),
     summary: z.string().min(1, { message: "Summary is required" }),
     attendees: z.array(z.string()).optional(),

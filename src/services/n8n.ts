@@ -32,9 +32,9 @@ export type PayloadDocument = {
 
 export type MeetingPayload = {
   title?: string;
-  date?: string;
   startTime?: string | null;
   endTime?: string | null;
+  venue?: string;
   reference?: string;
   summary?: string;
   attendees?: { id: string; name: string }[];
@@ -68,9 +68,9 @@ export async function suggestActionItemsForMeeting(
 ): Promise<SuggestedActionItem[]> {
   const payload: MeetingPayload = {
     title: meeting.title,
-    date: meeting.date,
     startTime: meeting.startTime ?? null,
     endTime: meeting.endTime ?? null,
+    venue: meeting.venue,
     reference: meeting.reference,
     summary: meeting.summary,
     attendees: meeting.attendees ?? [],

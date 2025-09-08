@@ -17,6 +17,7 @@ const actionItemSchema = z.object({
   progress: z.number().min(0).max(100),
   remarks: z.string().optional(),
   actionTaken: z.string().optional(),
+  attachments: z.array(z.string()).optional(),
 });
 type ActionItemFormSchema = z.infer<typeof actionItemSchema>;
 
@@ -47,6 +48,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
       progress: actionItem?.progress ?? 0,
       remarks: actionItem?.remarks || "",
       actionTaken: actionItem?.actionTaken || "",
+      attachments: actionItem?.attachments || [],
     },
   });
 
@@ -229,6 +231,27 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
                 {errors.remarks && (
                   <p className="text-red-500 text-xs mt-1">
                     {errors.remarks.message}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Attachments
+                </label>
+                <input
+                  type="file"
+                  multiple
+                  {...register("attachments")}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
+                  disabled={isViewer}
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Upload files related to this action item
+                </p>
+                {errors.attachments && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.attachments.message}
                   </p>
                 )}
               </div>

@@ -46,12 +46,22 @@ export const MeetingCard: React.FC<MeetingCardProps> = ({
           <div className="flex items-center space-x-4 text-sm text-gray-600">
             <div className="flex items-center space-x-1">
               <Calendar className="h-4 w-4" />
-              <span>{format(new Date(meeting.date), "MMM d, yyyy")}</span>
+              <span>
+                {meeting.startTime
+                  ? format(new Date(meeting.startTime), "MMM d, yyyy")
+                  : "TBD"}
+              </span>
             </div>
             <div className="flex items-center space-x-1">
               <Clock className="h-4 w-4" />
               <span>{meeting.reference}</span>
             </div>
+            {meeting.venue && (
+              <div className="flex items-center space-x-1">
+                <span className="text-gray-500">📍</span>
+                <span>{meeting.venue}</span>
+              </div>
+            )}
           </div>
         </div>
       </div>
