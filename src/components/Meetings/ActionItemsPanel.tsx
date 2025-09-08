@@ -275,122 +275,126 @@ const ActionItemsPanel: React.FC<Props> = ({
 
                 {expanded && (
                   <div className=" space-y-2 py-2">
-                    <div>
-                      <label className="text-xs text-gray-600 block">
-                        Description
-                      </label>
-                      <div className="flex items-center gap-2 ">
-                        {<span className=" text-gray-900">#{vIdx + 1}</span>}
-                        <input
-                          type="text"
-                          {...zRegister(
-                            `actionItems.${idx}.description` as any
-                          )}
-                          placeholder="Description"
-                          className="border border-gray-300 rounded px-2 py-1 w-full"
-                          readOnly={!canEditItem}
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedMap((s) => ({
-                              ...s,
-                              [cardKey]: !expanded,
-                            }))
-                          }
-                          className="p-2 hover:bg-teal-400 bg-teal-200 rounded-full"
-                          aria-expanded={expanded}
-                        >
-                          <ChevronDown
-                            size={18}
-                            className={`transition-transform ${
-                              expanded ? "rotate-180" : ""
-                            }`}
-                          />
-                        </button>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="text-xs text-gray-600 block">
-                        Assignees
-                      </label>
-                      <Select
-                        isMulti
-                        options={attendeeOptions}
-                        value={value}
-                        onChange={(selected) => {
-                          if (!isAdmin) return;
-                          const casted = selected as unknown as Array<{
-                            value: string;
-                          }>;
-                          (
-                            setValue as unknown as (
-                              p: string,
-                              v: string[]
-                            ) => void
-                          )(
-                            `actionItems.${idx}.assigneeIds`,
-                            casted.map((s) => s.value)
-                          );
-                        }}
-                        classNamePrefix="react-select"
-                        isDisabled={!isAdmin}
-                      />
-                    </div>
-
-                    <div className="flex gap-2">
-                      <div className="flex-1">
+                    <div className=" space-y-2 p-2 bg-teal-50 rounded-lg">
+                      <div>
                         <label className="text-xs text-gray-600 block">
-                          Deadline
+                          Description
                         </label>
-                        <input
-                          type="date"
-                          value={
-                            deadlineRaw instanceof Date
-                              ? (deadlineRaw as Date).toISOString().slice(0, 10)
-                              : typeof deadlineRaw === "string"
-                              ? (deadlineRaw as string)
-                              : ""
-                          }
-                          onChange={(e) => {
+                        <div className="flex items-center gap-2 ">
+                          {<span className=" text-gray-900">#{vIdx + 1}</span>}
+                          <input
+                            type="text"
+                            {...zRegister(
+                              `actionItems.${idx}.description` as any
+                            )}
+                            placeholder="Description"
+                            className="border border-gray-300 rounded px-2 py-1 w-full"
+                            readOnly={!canEditItem}
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setExpandedMap((s) => ({
+                                ...s,
+                                [cardKey]: !expanded,
+                              }))
+                            }
+                            className="p-2 hover:bg-teal-400 bg-teal-200 rounded-full"
+                            aria-expanded={expanded}
+                          >
+                            <ChevronDown
+                              size={18}
+                              className={`transition-transform ${
+                                expanded ? "rotate-180" : ""
+                              }`}
+                            />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-xs text-gray-600 block">
+                          Assignees
+                        </label>
+                        <Select
+                          isMulti
+                          options={attendeeOptions}
+                          value={value}
+                          onChange={(selected) => {
                             if (!isAdmin) return;
+                            const casted = selected as unknown as Array<{
+                              value: string;
+                            }>;
                             (
                               setValue as unknown as (
                                 p: string,
-                                v: unknown
+                                v: string[]
                               ) => void
                             )(
-                              `actionItems.${idx}.deadline`,
-                              e.target.value ? new Date(e.target.value) : null
+                              `actionItems.${idx}.assigneeIds`,
+                              casted.map((s) => s.value)
                             );
                           }}
-                          disabled={!isAdmin}
-                          className="border border-gray-300 rounded px-2 py-1 w-full"
+                          classNamePrefix="react-select"
+                          isDisabled={!isAdmin}
                         />
                       </div>
-                      <div className="flex-1 flex items-center justify-between">
-                        <div>
+
+                      <div className="flex gap-2">
+                        <div className="flex-1">
                           <label className="text-xs text-gray-600 block">
-                            Priority
+                            Deadline
                           </label>
-                          <select
-                            {...(zRegister as unknown as any)(
-                              `actionItems.${idx}.priority`
-                            )}
-                            className="border border-gray-300 rounded px-2 py-1 w-fit"
+                          <input
+                            type="date"
+                            value={
+                              deadlineRaw instanceof Date
+                                ? (deadlineRaw as Date)
+                                    .toISOString()
+                                    .slice(0, 10)
+                                : typeof deadlineRaw === "string"
+                                ? (deadlineRaw as string)
+                                : ""
+                            }
+                            onChange={(e) => {
+                              if (!isAdmin) return;
+                              (
+                                setValue as unknown as (
+                                  p: string,
+                                  v: unknown
+                                ) => void
+                              )(
+                                `actionItems.${idx}.deadline`,
+                                e.target.value ? new Date(e.target.value) : null
+                              );
+                            }}
                             disabled={!isAdmin}
-                          >
-                            <option value="low">Low</option>
-                            <option value="medium">Medium</option>
-                            <option value="high">High</option>
-                            <option value="critical">Critical</option>
-                          </select>
+                            className="border border-gray-300 rounded px-2 py-1 w-full"
+                          />
                         </div>
-                        <div className="mt-1">
-                          <Chip color={priorityColors[priorityValue]}>
-                            {priorityValue}
-                          </Chip>
+                        <div className="flex-1 flex items-center justify-between">
+                          <div>
+                            <label className="text-xs text-gray-600 block">
+                              Priority
+                            </label>
+                            <select
+                              {...(zRegister as unknown as any)(
+                                `actionItems.${idx}.priority`
+                              )}
+                              className="border border-gray-300 rounded px-2 py-1 w-fit"
+                              disabled={!isAdmin}
+                            >
+                              <option value="low">Low</option>
+                              <option value="medium">Medium</option>
+                              <option value="high">High</option>
+                              <option value="critical">Critical</option>
+                            </select>
+                          </div>
+                          <div className="mt-1">
+                            <Chip color={priorityColors[priorityValue]}>
+                              {priorityValue}
+                            </Chip>
+                          </div>
                         </div>
                       </div>
                     </div>
