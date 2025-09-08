@@ -1,14 +1,23 @@
+<<<<<<< HEAD
 import React, { useState, useRef, useEffect } from "react";
 import { Upload, File, Download, Trash2 } from "lucide-react";
+=======
+import React, { useState, useRef } from "react";
+import { Upload, X, File, Download, Trash2 } from "lucide-react";
+>>>>>>> ebe13de79b57675e00e7864a406f136c833d7501
 import {
   uploadFile,
   deleteFile,
   getFileDownloadUrl,
   UploadedFile,
 } from "../../services/appwrite";
+<<<<<<< HEAD
 import { getFilesMetadata } from "../../services/appwrite";
 import toast from "react-hot-toast";
 import { authFetch } from "../../services/api";
+=======
+import toast from "react-hot-toast";
+>>>>>>> ebe13de79b57675e00e7864a406f136c833d7501
 
 interface FileUploadProps {
   files: string[]; // Array of Appwrite file IDs
@@ -31,6 +40,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   const [uploadedFiles, setUploadedFiles] = useState<UploadedFile[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+<<<<<<< HEAD
   useEffect(() => {
     // Load metadata for existing file IDs
     (async () => {
@@ -45,6 +55,8 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     })();
   }, [files]);
 
+=======
+>>>>>>> ebe13de79b57675e00e7864a406f136c833d7501
   const handleFileSelect = async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
@@ -110,6 +122,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     }
   };
 
+<<<<<<< HEAD
   const handleDownloadFile = async (fileId: string, fileName: string) => {
     try {
       console.log("Downloading file:", fileId, fileName);
@@ -121,11 +134,21 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
+=======
+  const handleDownloadFile = (fileId: string, fileName: string) => {
+    try {
+      const downloadUrl = getFileDownloadUrl(fileId);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+>>>>>>> ebe13de79b57675e00e7864a406f136c833d7501
       link.download = fileName;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+<<<<<<< HEAD
       window.URL.revokeObjectURL(url);
+=======
+>>>>>>> ebe13de79b57675e00e7864a406f136c833d7501
     } catch (error) {
       console.error("Download error:", error);
       toast.error("Failed to download file");

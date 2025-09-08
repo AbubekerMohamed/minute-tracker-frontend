@@ -13,7 +13,6 @@ export const api = axios.create({
 // Small fetch wrapper that attaches Authorization header when token exists
 export async function authFetch(input: RequestInfo, init?: RequestInit) {
   const token = localStorage.getItem("token");
-<<<<<<< HEAD
   const isFormData =
     typeof FormData !== "undefined" && init?.body instanceof FormData;
   const headers: Record<string, string> = {

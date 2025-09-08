@@ -466,7 +466,6 @@ const ActionItemsPanel: React.FC<Props> = ({
                       <Controller
                         control={control}
                         name={`actionItems.${idx}.attachments` as any}
-<<<<<<< HEAD
                         render={({ field }) => (
                           <>
                             <div className="mt-2">
@@ -493,31 +492,6 @@ const ActionItemsPanel: React.FC<Props> = ({
                               />
                             </div>
                           </>
-=======
-                        defaultValue={[]}
-                        render={({ field }) => (
-                          <FileUpload
-                            files={field.value || []}
-                            onFilesChange={(fileIds) => {
-                              if (canEditOwn) {
-                                field.onChange(fileIds);
-                              }
-                            }}
-                            disabled={!canEditOwn}
-                            maxFiles={5}
-                            maxSizeInMB={10}
-                            acceptedTypes={[
-                              "image/*",
-                              "application/pdf",
-                              "application/msword",
-                              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                              "application/vnd.ms-excel",
-                              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                              "text/plain",
-                              "text/csv",
-                            ]}
-                          />
->>>>>>> ebe13de79b57675e00e7864a406f136c833d7501
                         )}
                       />
                     </div>
