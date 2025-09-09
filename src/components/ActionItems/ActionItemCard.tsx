@@ -2,6 +2,7 @@ import React from "react";
 import { User, Calendar, AlertTriangle, Clock } from "lucide-react";
 import { ActionItem } from "../../types";
 import { format, isAfter } from "date-fns";
+import { getProgressColor } from "../../utils/extensionFuns";
 
 interface ActionItemCardProps {
   actionItem: ActionItem;
@@ -55,15 +56,6 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
       default:
         return "bg-gray-100 text-gray-800";
     }
-  };
-
-  const getProgressColor = (progress: number, status: string) => {
-    if (status === "completed") return "bg-green-600";
-    if (status === "overdue") return "bg-red-600";
-    if (progress >= 75) return "bg-green-600";
-    if (progress >= 50) return "bg-yellow-600";
-    if (progress >= 25) return "bg-blue-600";
-    return "bg-gray-600";
   };
 
   return (

@@ -1,4 +1,5 @@
 import React from "react";
+import { getProgressColor } from "../../utils/extensionFuns";
 
 interface SliderProps {
   min: number;
@@ -9,6 +10,7 @@ interface SliderProps {
   className?: string;
   disabled?: boolean;
   showPercent?: boolean;
+  statusValue: string;
   color?: string; // semantic color name like 'green', 'teal', 'red', etc.
 }
 
@@ -22,48 +24,13 @@ export const Slider: React.FC<SliderProps> = ({
   disabled = false,
   showPercent = false,
   color,
+  statusValue,
 }) => {
-  const percent = Math.round(
-    (((Number(value) || 0) - min) / (max - min)) * 100
-  );
-
-  // Calculate the progress percentage for the fill
-  const progressPercentage = ((value - min) / (max - min)) * 100;
-
-  // Color classes for the track and thumb
-  const colorTrackClass = (() => {
-    switch (color) {
-      case "teal":
-        return "bg-teal-600";
-      case "green":
-        return "bg-green-600";
-      case "red":
-        return "bg-red-600";
-      case "orange":
-        return "bg-orange-600";
-      case "blue":
-        return "bg-blue-600";
-      default:
-        return "bg-gray-600";
-    }
-  })();
-
-  const colorThumbClass = (() => {
-    switch (color) {
-      case "teal":
-        return "bg-teal-700";
-      case "green":
-        return "bg-green-700";
-      case "red":
-        return "bg-red-700";
-      case "orange":
-        return "bg-orange-700";
-      case "blue":
-        return "bg-blue-700";
-      default:
-        return "bg-gray-700";
-    }
-  })();
+  const progressRaw = Number(value ?? 0);
+  let progressPercent =
+    progressRaw <= 1 ? Math.round(progressRaw * 100) : Math.round(progressRaw);
+  if (progressPercent < 0) progressPercent = 0;
+  if (progressPercent > 100) progressPercent = 100;
 
   const colorTextClass = (() => {
     switch (color) {
@@ -90,8 +57,11 @@ export const Slider: React.FC<SliderProps> = ({
 
         {/* Filled progress track */}
         <div
-          className={`absolute top-0 bg-teal-600 left-0 h-2 rounded-lg ${colorTrackClass}`}
-          style={{ width: `${progressPercentage}%` }}
+          className={`absolute top-0 ${getProgressColor(
+            progressPercent,
+            statusValue
+          )} left-0 h-2 rounded-lg`}
+          style={{ width: `${progressPercent}%` }}
         ></div>
 
         {/* Range input */}
@@ -106,14 +76,17 @@ export const Slider: React.FC<SliderProps> = ({
             onChange(Number(e.target.value));
           }}
           disabled={disabled}
-          className={`absolute top-0 left-0 bg-teal-600 w-full h-2 opacity-0 cursor-pointer`}
+          className={`absolute top-0 left-0 w-full h-2 opacity-0 cursor-pointer`}
         />
 
         {/* Custom thumb */}
         <div
-          className={`absolute top-1/2 w-4 h-4 bg-teal-600 rounded-full ${colorThumbClass} -translate-y-1/2`}
+          className={`absolute top-1/2 w-4 h-4  rounded-full ${getProgressColor(
+            progressPercent,
+            statusValue
+          )} -translate-y-1/2`}
           style={{
-            left: `${progressPercentage}%`,
+            left: `${progressPercent}%`,
             transform: "translate(-50%, -50%)",
           }}
         ></div>
@@ -122,7 +95,7 @@ export const Slider: React.FC<SliderProps> = ({
         <div
           className={`text-xs font-medium ${colorTextClass} w-12 text-right`}
         >
-          {percent}%
+          {progressPercent}%
         </div>
       )}
     </div>

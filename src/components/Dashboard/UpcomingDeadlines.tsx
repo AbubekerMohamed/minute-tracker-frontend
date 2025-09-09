@@ -2,7 +2,8 @@ import React from "react";
 import { Calendar, Clock, AlertTriangle, User } from "lucide-react";
 import { ActionItem } from "../../types";
 import { format, addDays } from "date-fns";
-
+import { useNavigate } from "react-router-dom";
+import { getProgressColor } from "../../utils/extensionFuns";
 interface UpcomingDeadlinesProps {
   actionItems: ActionItem[];
 }
@@ -52,6 +53,7 @@ export const UpcomingDeadlines: React.FC<UpcomingDeadlinesProps> = ({
     }
   };
 
+  const navigate = useNavigate();
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
       <div className="flex items-center justify-between mb-4">
@@ -64,9 +66,21 @@ export const UpcomingDeadlines: React.FC<UpcomingDeadlinesProps> = ({
       <div className="space-y-4">
         {upcomingTasks.slice(0, 5).map((task) => {
           const isOverdue = new Date(task.deadline) < new Date();
-
+          const progressRaw = Number(task.progress ?? 0);
+          let progressPercent =
+            progressRaw <= 1
+              ? Math.round(progressRaw * 100)
+              : Math.round(progressRaw);
+          if (progressPercent < 0) progressPercent = 0;
+          if (progressPercent > 100) progressPercent = 100;
           return (
-            <div key={task.id} className="border-l-4 border-teal-500 pl-4 py-2">
+            <div
+              key={task.id}
+              onClick={() => {
+                navigate(`/actions/${task.id}`);
+              }}
+              className="border-l-4 cursor-pointer hover:bg-teal-100 border-teal-500 pl-4 py-2"
+            >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <p className="text-sm font-medium text-gray-900 line-clamp-2">
@@ -116,12 +130,15 @@ export const UpcomingDeadlines: React.FC<UpcomingDeadlinesProps> = ({
               <div className="mt-2">
                 <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
                   <span>Progress</span>
-                  <span>{task.progress}%</span>
+                  <span>{progressPercent}%</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-1.5">
                   <div
-                    className="bg-teal-600 h-1.5 rounded-full transition-all duration-300"
-                    style={{ width: `${task.progress}%` }}
+                    className={` h-1.5 rounded-full transition-all duration-300 ${getProgressColor(
+                      progressPercent,
+                      task.status
+                    )}`}
+                    style={{ width: `${progressPercent}%` }}
                   ></div>
                 </div>
               </div>

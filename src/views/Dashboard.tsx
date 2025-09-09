@@ -77,37 +77,6 @@ export const Dashboard: React.FC = () => {
   const completionRate =
     totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
-  // Calculate realistic trends based on actual data
-  const inProgressTasks = visibleActionItems.filter(
-    (item) => item.status === "in-progress"
-  ).length;
-
-  const notStartedTasks = visibleActionItems.filter(
-    (item) => item.status === "not-started"
-  ).length;
-
-  // Calculate meaningful trends based on current data
-  // For total tasks, show the percentage of active tasks (in-progress + not-started)
-  const activeTasks = inProgressTasks + notStartedTasks;
-  const totalTasksTrend =
-    totalTasks > 0 ? Math.round((activeTasks / totalTasks) * 100) : 0;
-
-  // For completed tasks, show the actual completion rate
-  const completedTasksTrend = completionRate;
-
-  // For overdue tasks, show the percentage of overdue tasks relative to total
-  const overdueTasksTrend =
-    totalTasks > 0 ? Math.round((overdueTasks / totalTasks) * 100) : 0;
-
-  // For meetings, show the percentage of completed meetings
-  const completedMeetings = visibleMeetings.filter(
-    (m) => m.status === "completed"
-  ).length;
-  const meetingsTrend =
-    totalMeetings > 0
-      ? Math.round((completedMeetings / totalMeetings) * 100)
-      : 0;
-
   return (
     <div className="space-y-2">
       {/* Stats Overview */}
@@ -117,28 +86,24 @@ export const Dashboard: React.FC = () => {
           value={totalTasks.toString()}
           icon={CheckSquare}
           color="blue"
-          trend={{ value: totalTasksTrend, isPositive: totalTasks > 0 }}
         />
         <StatCard
           title={isAdmin ? t("Completed Tasks") : t("My Completed Tasks")}
           value={completedTasks.toString()}
           icon={TrendingUp}
           color="green"
-          trend={{ value: completedTasksTrend, isPositive: completedTasks > 0 }}
         />
         <StatCard
           title={isAdmin ? t("Overdue Tasks") : t("My Overdue Tasks")}
           value={overdueTasks.toString()}
           icon={AlertTriangle}
           color="red"
-          trend={{ value: overdueTasksTrend, isPositive: false }}
         />
         <StatCard
           title={isAdmin ? t("Total Meetings") : t("My Meetings")}
           value={totalMeetings.toString()}
           icon={Calendar}
           color="teal"
-          trend={{ value: meetingsTrend, isPositive: totalMeetings > 0 }}
         />
       </div>
 

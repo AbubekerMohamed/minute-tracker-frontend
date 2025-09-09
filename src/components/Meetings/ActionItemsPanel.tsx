@@ -508,6 +508,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                         step={0.01}
                         value={progressValue}
                         showPercent
+                        statusValue={statusValue}
                         color={
                           statusValue === "completed"
                             ? "green"

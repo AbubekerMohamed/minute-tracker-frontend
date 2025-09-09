@@ -2,6 +2,7 @@ import React from "react";
 import { Calendar, Users, CheckSquare, Clock } from "lucide-react";
 import { Meeting } from "../../types";
 import { format } from "date-fns";
+import { getProgressColor } from "../../utils/extensionFuns";
 
 interface MeetingCardProps {
   meeting: Meeting;
@@ -90,7 +91,10 @@ export const MeetingCard: React.FC<MeetingCardProps> = ({
           <div className="flex flex-col items-center space-x-2">
             <div className="w-16 bg-gray-200 rounded-full h-2.5">
               <div
-                className="bg-teal-600 h-2.5 rounded-full"
+                className={`h-2.5 rounded-full ${getProgressColor(
+                  completionRate,
+                  meeting.status
+                )}`}
                 style={{ width: `${completionRate}%` }}
               ></div>
             </div>
@@ -106,7 +110,7 @@ export const MeetingCard: React.FC<MeetingCardProps> = ({
             <img
               key={attendee.id}
               className="h-8 w-8 rounded-full border-2 border-white"
-              src={"https://avatar.iran.liara.run/public"}
+              src={attendee.avatar || "https://avatar.iran.liara.run/public"}
               alt={attendee.name}
               title={attendee.name}
             />

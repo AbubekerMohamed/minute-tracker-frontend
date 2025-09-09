@@ -27,3 +27,12 @@ export const isActive = (path: string, itemId: string): boolean => {
     normalizedPath.includes(`/${pluralForm}/`)
   );
 };
+
+export const getProgressColor = (progress: number, status: string) => {
+  if (status === "completed") return "bg-green-600";
+  if (status === "overdue") return "bg-red-600";
+  if (progress >= 75) return "bg-green-600";
+  if (progress >= 50) return "bg-yellow-600";
+  if (progress >= 25) return "bg-blue-600";
+  return "bg-gray-600";
+};
