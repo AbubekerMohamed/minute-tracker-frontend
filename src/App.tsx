@@ -1,0 +1,122 @@
+import React, { useEffect, useRef } from "react";
+import { useAuth } from "./hooks/useAuth";
+import { Sidebar } from "./components/Layout/Sidebar";
+import { Header } from "./components/Layout/Header";
+import { Dashboard } from "./views/Dashboard";
+import { Meetings } from "./views/Meetings";
+import { ActionItems } from "./views/ActionItems";
+import { Reports } from "./views/Reports";
+import { Users } from "./views/Users";
+import { NotFound } from "./views/NotFound";
+import { MeetingDetailsPage } from "./views/MeetingDetailsPage";
+import MeetingEditPage from "./views/MeetingEditPage";
+import { ActionItemDetails } from "./views/ActionItemDetails";
+import ActionItemEditPage from "./views/ActionItemEditPage";
+import { Settings } from "./views/Settings";
+import { Notifications } from "./views/Notifications";
+import GroupsList from "./views/GroupsList";
+import GroupEdit from "./views/GroupEdit";
+import {
+  Routes,
+  Route,
+  useNavigate,
+  useLocation,
+  Navigate,
+} from "react-router-dom";
+import AppLoader from "./components/Common/Loader";
+import { useTranslation } from "react-i18next";
+import Profile from "./views/Profile";
+
+const AppContent: React.FC = () => {
+  const { user, isAuthenticated, loading } = useAuth();
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const navigatedToLoginRef = useRef(false);
+
+  useEffect(() => {
+    if (loading) return;
+    if (!isAuthenticated) {
+      if (location.pathname !== "/login" && !navigatedToLoginRef.current) {
+        navigatedToLoginRef.current = true;
+        navigate("/login", { replace: true });
+      }
+    }
+    if (isAuthenticated) navigatedToLoginRef.current = false;
+  }, [isAuthenticated, navigate, loading, location.pathname]);
+
+  if (loading || (!isAuthenticated && location.pathname !== "/login")) {
+    // Show loader while redirecting to login to avoid NotFound flash
+    return <AppLoader />;
+  }
+
+  // Page title based on route
+  const getPageTitle = () => {
+    const p = location.pathname || "";
+    if (p === "/" || p === "/dashboard" || p.startsWith("/dashboard"))
+      return t("Dashboard");
+    if (p.startsWith("/meetings") && p.endsWith("/edit"))
+      return t("Edit Meeting");
+    if (p.startsWith("/meetings")) return t("Meetings");
+
+    if (p.startsWith("/actions") || p.startsWith("/action"))
+      return t("Action Items");
+    if (p.startsWith("/reports")) return t("Reports");
+    if (p.startsWith("/users")) return t("Users");
+    if (p.startsWith("/notifications")) return t("Notifications");
+    if (p.startsWith("/settings")) return t("Settings");
+    if (p.startsWith("/groups")) return t("Groups");
+    if (p.startsWith("/profile")) return t("Profile");
+    return t("Page Not Found");
+  };
+
+  return (
+    <div className="h-screen flex bg-gray-50">
+      <div className="md:w-52 flex-shrink-0">
+        <Sidebar />
+      </div>
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <Header title={getPageTitle()} />
+        <main className="flex-1 overflow-y-auto px-6 py-2 max-w-7xl">
+          <Routes>
+            <Route path="/meetings/:id" element={<MeetingDetailsPage />} />
+            <Route path="/meetings/:id/edit" element={<MeetingEditPage />} />
+            <Route path="/actions/:id" element={<ActionItemDetails />} />
+            <Route path="/actions/:id/edit" element={<ActionItemEditPage />} />
+            <Route
+              path="/"
+              element={
+                isAuthenticated ? (
+                  <Navigate to="/dashboard" replace />
+                ) : (
+                  <Navigate to="/login" replace />
+                )
+              }
+            />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/meetings" element={<Meetings />} />
+            <Route path="/actions" element={<ActionItems />} />
+            <Route path="/reports" element={<Reports />} />
+            <Route
+              path="/users"
+              element={user?.role === "admin" ? <Users /> : <NotFound />}
+            />
+            <Route path="/groups" element={<GroupsList />} />
+            <Route path="/groups/create" element={<GroupEdit />} />
+            <Route path="/groups/:id/edit" element={<GroupEdit />} />
+            <Route path="/notifications" element={<Notifications />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="*" element={<NotFound />} />
+            <Route path="/profile" element={<Profile />} />
+          </Routes>
+        </main>
+      </div>
+    </div>
+  );
+};
+
+function App() {
+  return <AppContent />;
+}
+
+export default App;

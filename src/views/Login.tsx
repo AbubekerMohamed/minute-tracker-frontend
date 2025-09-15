@@ -1,0 +1,132 @@
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import AppLoader from "../components/Common/Loader";
+import { useAuth } from "../hooks/useAuth";
+import { Eye, EyeOff } from "lucide-react";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+const loginSchema = z.object({
+  email: z.string().email({ message: "Invalid email address" }),
+  password: z.string().min(1, { message: "Password is required" }),
+});
+type LoginFormData = z.infer<typeof loginSchema>;
+
+export const Login: React.FC = () => {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [obscurePassword, setObscurePassword] = useState(true);
+  const { isAuthenticated, loading, login } = useAuth();
+  const {
+    register: zRegister,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormData>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  // Reset to dashboard on login
+  useEffect(() => {
+    if (loading) return;
+    // If authenticated, redirect to dashboard
+    if (isAuthenticated) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [isAuthenticated, navigate, loading]);
+  if (loading) {
+    return <AppLoader />;
+  }
+
+  const handleSubmitForm = async (data: LoginFormData) => {
+    try {
+      const success = await login(data.email, data.password);
+      if (success) {
+        navigate("/dashboard", { replace: true });
+      } else {
+        toast.error("Invalid email or password");
+      }
+    } catch {
+      toast.error("Invalid email or password");
+    }
+  };
+
+  return (
+    <div className="flex bg-gradient-to-tr from-teal-400 to-teal-600 flex-col items-center justify-center min-h-screen">
+      <img
+        src="src\assets\images\zamzam_logo_transparent_white.png"
+        alt="Zamzam Logo"
+        className="mb-2 max-w-sm"
+      />
+      <form
+        onSubmit={handleSubmit(handleSubmitForm)}
+        className="bg-white p-8 rounded shadow-md w-96"
+      >
+        <h2 className="text-xl font-semibold mb-2">
+          {t("Login")}
+          <span className="font-normal"> {t("to")} </span>
+          <span className="text-teal-600 font-normal">MinuteTrack</span>
+        </h2>
+        {/* {error && <div className="text-red-500 mb-2">{error}</div>} */}
+        <label htmlFor="email" className=" pb-1">
+          {t("Email")}
+        </label>
+        <input
+          id="email"
+          className="w-full mb-2 p-2 border border-gray-300 rounded"
+          type="email"
+          placeholder={t("id@zamzambank.com")}
+          {...zRegister("email")}
+          required
+        />
+        {errors.email && (
+          <span className="text-red-500">{t(errors.email.message || "")}</span>
+        )}
+        <label htmlFor="email" className=" pb-1">
+          {t("Password")}
+        </label>
+        <div className="relative mb-4">
+          <input
+            className="w-full p-2 border border-gray-300 rounded pr-10"
+            type={obscurePassword ? "password" : "text"}
+            placeholder={t("Password")}
+            {...zRegister("password")}
+            required
+          />
+          <div
+            className="absolute inset-y-0 right-0 flex items-center pr-3 cursor-pointer"
+            onClick={() => setObscurePassword(!obscurePassword)}
+          >
+            {obscurePassword ? <Eye /> : <EyeOff />}
+          </div>
+        </div>
+        {errors.password && (
+          <span className="text-red-500">
+            {t(errors.password.message || "")}
+          </span>
+        )}
+        <button
+          className="w-full bg-teal-600 text-white py-2 font-semibold rounded mt-2"
+          type="submit"
+        >
+          {t("Login")}
+        </button>
+      </form>
+      <div className="mt-4 text-center">
+        <span className="text-gray-600">{t("Don't have an account?")}</span>
+        <Link
+          to="/register"
+          className="text-white hover:underline font-semibold"
+        >
+          {t("Register")}
+        </Link>
+        <br />
+        <Link to="/forgot-password" className="text-white hover:underline">
+          {t("Forgot password?")}
+        </Link>
+      </div>
+    </div>
+  );
+};
