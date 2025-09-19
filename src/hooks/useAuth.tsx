@@ -68,6 +68,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const login = async (email: string, password: string): Promise<boolean> => {
+    console.log(
+      "Login request: ",
+      email,
+      password,
+      "backend base url: ",
+      import.meta.env.VITE_BACKEND_BASE_URL
+    );
     const res = await fetch(
       (import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000") +
         "/api/auth/login",
@@ -77,6 +84,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         body: JSON.stringify({ email, password }),
       }
     );
+    console.log("Login response: ", res);
     if (!res.ok) return false;
     const { token } = await res.json();
     localStorage.setItem("token", token);
