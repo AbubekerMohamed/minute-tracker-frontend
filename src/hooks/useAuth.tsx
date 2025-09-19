@@ -68,17 +68,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const login = async (email: string, password: string): Promise<boolean> => {
-    const backendBaseUrl =
-      import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
+    // const backendBaseUrl =
+    //   import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
 
     console.log(
       "Login request: ",
       email,
       password,
       "backend base url: ",
-      backendBaseUrl
+      "http://192.168.1.28:4000"
     );
-    const res = await fetch(backendBaseUrl + "/api/auth/login", {
+    const res = await fetch("http://192.168.1.28:4000/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
