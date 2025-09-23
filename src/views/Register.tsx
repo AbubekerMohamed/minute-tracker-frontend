@@ -49,11 +49,13 @@ export default function Register() {
   const handleSubmitForm = async (data: RegisterFormData) => {
     setError("");
     try {
+      console.log("Registration request: ", data);
       const res = await fetch(backendBaseUrl + "/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
+      console.log("Registration response: ", res);
       if (!res.ok) throw new Error("Registration failed");
       setVerifyEmail(data.email); // store for verification
       setShowVerification(true);
