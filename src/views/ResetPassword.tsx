@@ -40,7 +40,8 @@ export default function ResetPassword() {
       });
       if (!res.ok) throw new Error("Reset failed");
       navigate("/login", { replace: true });
-    } catch {
+    } catch (error) {
+      console.error("Reset password error: ", error);
       setError("Invalid code or expired, or reset failed");
     }
   };

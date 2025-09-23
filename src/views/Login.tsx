@@ -48,7 +48,8 @@ export const Login: React.FC = () => {
       } else {
         toast.error("Invalid email or password");
       }
-    } catch {
+    } catch (error) {
+      console.error("Login error: ", error);
       toast.error("Invalid email or password");
     }
   };
