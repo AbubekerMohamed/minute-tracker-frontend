@@ -109,7 +109,9 @@ export default function Departments() {
           const dJson = dRes.ok ? await dRes.json().catch(() => null) : null;
           setMemberCount(Array.isArray(mJson) ? mJson.length : 0);
           setChildCount(Array.isArray(cJson) ? cJson.length : 0);
-          setParentName(dJson && dJson.parentId ? (dJson.parentName || null) : null);
+          setParentName(
+            dJson && dJson.parentId ? dJson.parentName || null : null
+          );
         } catch {
           // ignore
         }
@@ -124,7 +126,9 @@ export default function Departments() {
         <div className="flex items-start justify-between">
           <div>
             <button onClick={onOpen} className="text-left">
-              <h3 className="text-lg font-semibold text-blue-700">{dept.name}</h3>
+              <h3 className="text-lg font-semibold text-blue-700">
+                {dept.name}
+              </h3>
             </button>
             <div className="text-sm text-gray-500 mt-1">
               {parentName ? `Parent: ${parentName}` : "Top-level department"}
@@ -161,7 +165,11 @@ export default function Departments() {
 
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {children.map((c) => (
-          <DepartmentCard key={c.id} dept={c} onOpen={() => setCurrentId(c.id)} />
+          <DepartmentCard
+            key={c.id}
+            dept={c}
+            onOpen={() => setCurrentId(c.id)}
+          />
         ))}
       </div>
 
