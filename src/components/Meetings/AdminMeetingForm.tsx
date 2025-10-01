@@ -57,6 +57,7 @@ export const AdminMeetingForm: React.FC<{
       attendees: [],
       groupIds: [],
       agendas: [],
+      documents: [],
       departmentId: undefined,
       ...defaultValues,
     },
@@ -67,6 +68,12 @@ export const AdminMeetingForm: React.FC<{
     append: appendAgenda,
     remove: removeAgenda,
   } = useFieldArray({ control, name: "agendas" });
+
+  const {
+    fields: documentFields,
+    append: appendDocument,
+    remove: removeDocument,
+  } = useFieldArray({ control, name: "documents" });
 
   const [localGroups, setLocalGroups] = React.useState<Group[]>([]);
 
@@ -377,6 +384,60 @@ export const AdminMeetingForm: React.FC<{
           {errors.agendas && (
             <p className="text-red-500 text-sm mt-1">
               {errors.agendas.message}
+            </p>
+          )}
+        </div>
+
+        <div className="mt-6">
+          <div className="flex items-center justify-between mb-2">
+            <label className="text-sm font-medium">Documents (Optional)</label>
+            <button
+              type="button"
+              onClick={() => appendDocument({ title: "", description: "" })}
+              className="bg-gray-100 text-gray-700 rounded px-3 py-1 text-sm hover:bg-gray-200"
+            >
+              + Add Document
+            </button>
+          </div>
+
+          {documentFields.map((field, index) => (
+            <div key={field.id} className="flex gap-2 mb-2">
+              <input
+                type="text"
+                {...zRegister(`documents.${index}.title`)}
+                className="w-1/3 border border-gray-300 rounded-lg px-3 py-2"
+                placeholder="Document title"
+              />
+              <input
+                type="text"
+                {...zRegister(`documents.${index}.description`)}
+                className="flex-1 border border-gray-300 rounded-lg px-3 py-2"
+                placeholder="Document description (optional)"
+              />
+              <button
+                type="button"
+                onClick={() => removeDocument(index)}
+                className="bg-red-100 text-red-700 rounded px-3 py-2 text-sm hover:bg-red-200"
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+
+          {errors.documents && (
+            <p className="text-red-500 text-sm mt-1">
+              {Array.isArray(errors.documents)
+                ? (errors.documents as unknown[])
+                    .map((d) => {
+                      const dd = d as
+                        | { title?: { message?: string } }
+                        | undefined;
+                      return dd?.title?.message || "";
+                    })
+                    .filter(Boolean)
+                    .join(", ")
+                : (errors.documents as unknown as { message?: string })
+                    ?.message || ""}
             </p>
           )}
         </div>

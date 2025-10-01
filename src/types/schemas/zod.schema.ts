@@ -123,6 +123,14 @@ export const adminMeetingSchema = z
         })
       )
       .optional(),
+    documents: z
+      .array(
+        z.object({
+          title: z.string().min(1, { message: "Document title is required" }),
+          description: z.string().optional(),
+        })
+      )
+      .optional(),
   })
   .refine(
     (data) => {
