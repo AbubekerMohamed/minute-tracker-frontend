@@ -166,22 +166,20 @@ export const ActionItems: React.FC = () => {
       </div>
 
       {/* Department switcher */}
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+      <div className="flex items-center space-x-2 rounded-lg shadow-sm p-2">
         <p className="text-sm text-gray-600 mb-2">{t("Departments")}</p>
-        <div className="flex flex-wrap gap-2">
-          {departments.map((d) => (
-            <button
-              key={d.id}
-              onClick={() => setSelectedDepartmentId(d.id)}
-              className={`px-3 py-1 rounded-full border ${
-                selectedDepartmentId === d.id
-                  ? "bg-teal-600 text-white border-teal-600"
-                  : "bg-white text-gray-800 border-gray-300 hover:bg-gray-50"
-              }`}
-            >
-              {d.name}
-            </button>
-          ))}
+        <div className="flex items-center">
+          <select
+            value={selectedDepartmentId || ""}
+            onChange={(e) => setSelectedDepartmentId(e.target.value)}
+            className="block w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500"
+          >
+            {departments.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
