@@ -31,8 +31,20 @@ export const ActionItems: React.FC = () => {
 
   // Fetch departments and add All option
   useEffect(() => {
-    authFetch("/api/departments")
-      .then(async (res) => (res.ok ? res.json() : []))
+    console.log("Fetching accessible departments for ActionItems...");
+    authFetch("/api/departments/accessible")
+      .then(async (res) => {
+        if (!res.ok) {
+          const errorText = await res.text().catch(() => "");
+          console.error(
+            "Failed to fetch accessible departments:",
+            res.status,
+            errorText
+          );
+          return [];
+        }
+        return res.json();
+      })
       .then((data: DepartmentLite[]) => {
         const items = Array.isArray(data) ? data : [];
         const withAll = [
@@ -42,8 +54,11 @@ export const ActionItems: React.FC = () => {
         setDepartments(withAll);
         if (withAll.length > 0) setSelectedDepartmentId(withAll[0].id);
       })
-      .catch(() => setDepartments([]));
-  }, []);
+      .catch((err) => {
+        console.error("Error fetching accessible departments:", err);
+        setDepartments([]);
+      });
+  }, [t]);
 
   // Fetch action items (optionally filter by department via client-side using meeting.departmentId)
   useEffect(() => {
