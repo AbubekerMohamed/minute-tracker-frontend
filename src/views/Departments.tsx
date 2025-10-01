@@ -57,18 +57,32 @@ export default function Departments() {
   }, []);
 
   const me = members.find((m) => m.user.id === user?.id);
-  const role = me?.role ?? "none";
+  const role = (me?.role as string) ?? "none";
   const isSuperAdmin = Boolean(
     (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
   );
-  const canManageCurrent = isSuperAdmin || role === "admin";
+  const canManageCurrent = isSuperAdmin || role === "admin" || role === "owner";
   // Creating top-level departments should be limited to super-admins
   const canCreateTopLevel = isSuperAdmin;
+
+  // Owner should be listed separately and not editable
+  const ownerMember = members.find((m) => m.role === "owner");
+  const otherMembers = members.filter((m) => m.role !== "owner");
+  const hasNonOwnerAdmin = otherMembers.some((m) => m.role === "admin");
 
   const selectableUsers = useMemo(() => {
     const memberIds = new Set(members.map((m) => m.user.id));
     return (allUsers || []).filter((u) => !memberIds.has(u.id));
   }, [allUsers, members]);
+
+  // Safely extract message from various response error bodies
+  function getErrorMessage(body: unknown) {
+    if (body && typeof body === "object" && "message" in body) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return (body as any).message as string | undefined;
+    }
+    return undefined;
+  }
 
   return (
     <div className="p-4">
@@ -101,7 +115,19 @@ export default function Departments() {
 
       <h3 className="mt-6 font-medium">Members</h3>
       <ul className="mt-2 space-y-1">
-        {members.map((m) => (
+        {ownerMember && (
+          <li key={ownerMember.user.id} className="text-sm">
+            <div className="flex items-center gap-3">
+              <span className="font-medium">{ownerMember.user.name}</span>
+              <span className="text-xs px-2 py-1 bg-gray-100 rounded">
+                Owner
+              </span>
+              {/* Owner role is not editable and cannot be removed by non-super-admins */}
+            </div>
+          </li>
+        )}
+
+        {otherMembers.map((m) => (
           <li key={m.user.id} className="text-sm">
             <div className="flex items-center gap-3">
               <span>{m.user.name} —</span>
@@ -112,25 +138,48 @@ export default function Departments() {
                 onChange={async (e) => {
                   if (!currentId) return;
                   const newRole = e.target.value as
-                    | "owner"
                     | "admin"
                     | "editor"
                     | "viewer";
-                  await authFetch(
-                    `/api/departments/${currentId}/members/${m.user.id}`,
-                    {
-                      method: "PATCH",
-                      body: JSON.stringify({ role: newRole }),
+                  try {
+                    const res = await authFetch(
+                      `/api/departments/${currentId}/members/${
+                        m.user.id
+                      }?role=${encodeURIComponent(newRole)}`,
+                      {
+                        method: "PATCH",
+                      }
+                    );
+                    if (!res.ok) {
+                      const err = (await res
+                        .json()
+                        .catch(() => ({} as unknown))) as
+                        | { message?: string }
+                        | unknown;
+                      window.alert(
+                        getErrorMessage(err) || "Failed to change role"
+                      );
+                      return;
                     }
-                  );
-                  const refreshed = await authFetch(
-                    `/api/departments/${currentId}/members`
-                  );
-                  setMembers(refreshed.ok ? await refreshed.json() : []);
+                    const refreshed = await authFetch(
+                      `/api/departments/${currentId}/members`
+                    );
+                    setMembers(refreshed.ok ? await refreshed.json() : []);
+                  } catch (err) {
+                    console.error(err);
+                    window.alert("Failed to change role");
+                  }
                 }}
               >
-                <option value="owner">owner</option>
-                <option value="admin">admin</option>
+                {/* Only allow one non-owner admin. If a non-owner admin exists, disable admin option for others (unless super-admin). */}
+                <option
+                  value="admin"
+                  disabled={
+                    hasNonOwnerAdmin && m.role !== "admin" && !isSuperAdmin
+                  }
+                >
+                  admin
+                </option>
                 <option value="editor">editor</option>
                 <option value="viewer">viewer</option>
               </select>
@@ -139,14 +188,30 @@ export default function Departments() {
                 disabled={!canManageCurrent}
                 onClick={async () => {
                   if (!currentId) return;
-                  await authFetch(
-                    `/api/departments/${currentId}/members/${m.user.id}`,
-                    { method: "DELETE" }
-                  );
-                  const refreshed = await authFetch(
-                    `/api/departments/${currentId}/members`
-                  );
-                  setMembers(refreshed.ok ? await refreshed.json() : []);
+                  try {
+                    const res = await authFetch(
+                      `/api/departments/${currentId}/members/${m.user.id}`,
+                      { method: "DELETE" }
+                    );
+                    if (!res.ok) {
+                      const err = (await res
+                        .json()
+                        .catch(() => ({} as unknown))) as
+                        | { message?: string }
+                        | unknown;
+                      window.alert(
+                        getErrorMessage(err) || "Failed to remove member"
+                      );
+                      return;
+                    }
+                    const refreshed = await authFetch(
+                      `/api/departments/${currentId}/members`
+                    );
+                    setMembers(refreshed.ok ? await refreshed.json() : []);
+                  } catch (err) {
+                    console.error(err);
+                    window.alert("Failed to remove member");
+                  }
                 }}
               >
                 Remove
@@ -173,16 +238,61 @@ export default function Departments() {
                   selected: MultiValue<{ value: string; label: string }>
                 ) => {
                   if (!currentId) return;
-                  for (const s of selected) {
-                    await authFetch(`/api/departments/${currentId}/members`, {
-                      method: "POST",
-                      body: JSON.stringify({ userId: s.value, role: addRole }),
-                    });
+                  try {
+                    // If adding as admin but a non-owner admin already exists, block unless super-admin
+                    if (
+                      addRole === "admin" &&
+                      hasNonOwnerAdmin &&
+                      !isSuperAdmin
+                    ) {
+                      window.alert(
+                        "There is already an admin for this department."
+                      );
+                      return;
+                    }
+
+                    // Ensure only one admin is assigned among the new members (client-side guard).
+                    let adminAssigned = hasNonOwnerAdmin;
+                    for (const s of selected) {
+                      let roleToSend = addRole;
+                      if (addRole === "admin" && !isSuperAdmin) {
+                        if (adminAssigned) {
+                          // convert to editor
+                          roleToSend = "editor";
+                        } else {
+                          adminAssigned = true;
+                        }
+                      }
+                      const res = await authFetch(
+                        `/api/departments/${currentId}/members`,
+                        {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            userId: s.value,
+                            role: roleToSend,
+                          }),
+                        }
+                      );
+                      if (!res.ok) {
+                        const err = (await res
+                          .json()
+                          .catch(() => ({} as unknown))) as
+                          | { message?: string }
+                          | unknown;
+                        window.alert(
+                          getErrorMessage(err) || "Failed to add member"
+                        );
+                      }
+                    }
+                    const refreshed = await authFetch(
+                      `/api/departments/${currentId}/members`
+                    );
+                    setMembers(refreshed.ok ? await refreshed.json() : []);
+                  } catch (err) {
+                    console.error(err);
+                    window.alert("Failed to add members");
                   }
-                  const refreshed = await authFetch(
-                    `/api/departments/${currentId}/members`
-                  );
-                  setMembers(refreshed.ok ? await refreshed.json() : []);
                 }}
               />
             </div>
@@ -192,12 +302,17 @@ export default function Departments() {
                 className="border rounded px-2 py-1 text-sm"
                 value={addRole}
                 onChange={(e) =>
-                  setAddRole(
-                    e.target.value as "owner" | "admin" | "editor" | "viewer"
-                  )
+                  setAddRole(e.target.value as "admin" | "editor" | "viewer")
                 }
               >
-                <option value="owner">owner</option>
+                {/* Do not allow creating owner via this form. Only allow admin if there is no existing non-owner admin or caller is super-admin */}
+                {!hasNonOwnerAdmin || isSuperAdmin ? (
+                  <option value="admin">admin</option>
+                ) : (
+                  <option value="admin" disabled>
+                    admin (already assigned)
+                  </option>
+                )}
                 <option value="editor">editor</option>
                 <option value="viewer">viewer</option>
               </select>
@@ -247,6 +362,7 @@ export default function Departments() {
                   for (const userId of values.members) {
                     await authFetch(`/api/departments/${createdId}/members`, {
                       method: "POST",
+                      headers: { "Content-Type": "application/json" },
                       body: JSON.stringify({ userId, role: values.role }),
                     });
                   }

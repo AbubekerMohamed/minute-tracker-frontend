@@ -100,7 +100,6 @@ export const DepartmentForm: React.FC<{
               setValue("role", e.target.value as DepartmentMemberRole)
             }
           >
-            <option value="owner">owner</option>
             <option value="admin">admin</option>
             <option value="editor">editor</option>
             <option value="viewer">viewer</option>
