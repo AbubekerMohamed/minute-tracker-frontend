@@ -44,8 +44,20 @@ export const Meetings: React.FC = () => {
 
   // Load departments first
   useEffect(() => {
-    authFetch("/api/departments")
-      .then(async (res) => (res.ok ? res.json() : []))
+    console.log("Fetching accessible departments...");
+    authFetch("/api/departments/accessible")
+      .then(async (res) => {
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.error(
+            "Failed to fetch accessible departments:",
+            res.status,
+            errorText
+          );
+          return [];
+        }
+        return res.json();
+      })
       .then((data: DepartmentLite[]) => {
         const items = Array.isArray(data) ? data : [];
         const withAll = [
@@ -56,8 +68,11 @@ export const Meetings: React.FC = () => {
         // Default select first department if available
         if (withAll.length > 0) setSelectedDepartmentId(withAll[0].id);
       })
-      .catch(() => setDepartments([]));
-  }, []);
+      .catch((error) => {
+        console.error("Error fetching accessible departments:", error);
+        setDepartments([]);
+      });
+  }, [t]);
 
   // Fetch my effective role for selected department (skip when All)
   useEffect(() => {
