@@ -11,7 +11,6 @@ import { authFetch } from "../../services/api";
 export type AdminMeetingFormInput = z.infer<typeof adminMeetingSchema>;
 
 export const AdminMeetingForm: React.FC<{
-  users: User[];
   groups?: Group[];
   onSave: SubmitHandler<AdminMeetingFormInput>;
   onCancel: () => void;
@@ -19,7 +18,6 @@ export const AdminMeetingForm: React.FC<{
   submitButtonText?: string;
   defaultValues?: Partial<AdminMeetingFormInput>;
 }> = ({
-  users,
   groups: propGroups = [],
   onSave,
   onCancel,
@@ -146,7 +144,58 @@ export const AdminMeetingForm: React.FC<{
 
   const groups = propGroups && propGroups.length > 0 ? propGroups : localGroups;
 
-  const allUsers = users;
+  // Users shown in the attendees select should be limited to members of the chosen department.
+  const [departmentUsers, setDepartmentUsers] = React.useState<User[]>([]);
+  const departmentIdWatched = watch("departmentId") as string | undefined;
+
+  React.useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      if (!departmentIdWatched) {
+        // no department selected -> empty users list and clear any selected attendees
+        setDepartmentUsers([]);
+        setValue("attendees", []);
+        return;
+      }
+      try {
+        const res = await authFetch(
+          `/api/departments/${encodeURIComponent(departmentIdWatched)}/members`
+        );
+        if (!mounted) return;
+        if (!res.ok) {
+          setDepartmentUsers([]);
+          setValue("attendees", []);
+          return;
+        }
+        const data = await res.json();
+        if (!Array.isArray(data)) {
+          setDepartmentUsers([]);
+          setValue("attendees", []);
+          return;
+        }
+        // members endpoint returns items like { user: { id, name, email }, role }
+        const usersFromDept = (data as unknown[])
+          .map((m: unknown) => {
+            const item = m as {
+              user?: { id?: string; name?: string; email?: string };
+            } | null;
+            return item && item.user ? item.user : null;
+          })
+          .filter(Boolean);
+        setDepartmentUsers(usersFromDept as User[]);
+      } catch (err) {
+        console.error("Failed to load department users", err);
+        setDepartmentUsers([]);
+        setValue("attendees", []);
+      }
+    };
+    load();
+    return () => {
+      mounted = false;
+    };
+  }, [departmentIdWatched, setValue]);
+
+  const allUsers = departmentUsers;
   const allGroups = groups;
 
   const wrappedSubmit = (data: unknown) =>
