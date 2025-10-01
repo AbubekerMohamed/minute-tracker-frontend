@@ -26,7 +26,7 @@ export const Dashboard: React.FC = () => {
         const [aiRes, mtRes, deptRes] = await Promise.all([
           authFetch("/api/action-items"),
           authFetch("/api/meetings"),
-          authFetch("/api/departments"),
+          authFetch("/api/departments/accessible"),
         ]);
         const aiJson = aiRes.ok ? await aiRes.json().catch(() => []) : [];
         const mtJson = mtRes.ok ? await mtRes.json().catch(() => []) : [];

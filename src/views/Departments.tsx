@@ -32,7 +32,8 @@ export default function Departments() {
   useEffect(() => {
     const run = async () => {
       if (!currentId) {
-        const r = await authFetch(`/api/departments`);
+        // Only list departments the user can access
+        const r = await authFetch(`/api/departments/accessible`);
         const data = r.ok ? await r.json() : [];
         setChildren(data);
         setMembers([]);
@@ -84,6 +85,64 @@ export default function Departments() {
     return undefined;
   }
 
+  // Small card component for departments with summary info
+  const DepartmentCard: React.FC<{
+    dept: Department;
+    onOpen: () => void;
+  }> = ({ dept, onOpen }) => {
+    const [memberCount, setMemberCount] = useState<number | null>(null);
+    const [childCount, setChildCount] = useState<number | null>(null);
+    const [parentName, setParentName] = useState<string | null>(null);
+
+    useEffect(() => {
+      let mounted = true;
+      (async () => {
+        try {
+          const [mRes, cRes, dRes] = await Promise.all([
+            authFetch(`/api/departments/${dept.id}/members`),
+            authFetch(`/api/departments/${dept.id}/children`),
+            authFetch(`/api/departments/${dept.id}`),
+          ]);
+          if (!mounted) return;
+          const mJson = mRes.ok ? await mRes.json().catch(() => []) : [];
+          const cJson = cRes.ok ? await cRes.json().catch(() => []) : [];
+          const dJson = dRes.ok ? await dRes.json().catch(() => null) : null;
+          setMemberCount(Array.isArray(mJson) ? mJson.length : 0);
+          setChildCount(Array.isArray(cJson) ? cJson.length : 0);
+          setParentName(dJson && dJson.parentId ? (dJson.parentName || null) : null);
+        } catch {
+          // ignore
+        }
+      })();
+      return () => {
+        mounted = false;
+      };
+    }, [dept.id]);
+
+    return (
+      <div className="bg-white rounded-lg shadow p-4 border hover:shadow-md transition">
+        <div className="flex items-start justify-between">
+          <div>
+            <button onClick={onOpen} className="text-left">
+              <h3 className="text-lg font-semibold text-blue-700">{dept.name}</h3>
+            </button>
+            <div className="text-sm text-gray-500 mt-1">
+              {parentName ? `Parent: ${parentName}` : "Top-level department"}
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-sm text-gray-500">Members</div>
+            <div className="text-xl font-bold">{memberCount ?? "—"}</div>
+          </div>
+        </div>
+        <div className="mt-3 flex items-center justify-between text-sm text-gray-600">
+          <div>{childCount ?? "—"} sub-departments</div>
+          <div className="px-2 py-1 bg-gray-50 rounded">View</div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="p-4">
       <div className="flex items-center justify-between">
@@ -95,23 +154,16 @@ export default function Departments() {
               setShowForm(true);
             }}
           >
-            {currentId ? "Add Child" : "Add Department"}
+            {currentId ? "Add Child Department" : "Add Department"}
           </button>
         </Guard>
       </div>
 
-      <ul className="mt-4 space-y-2">
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {children.map((c) => (
-          <li key={c.id} className="flex items-center justify-between">
-            <button
-              className="text-blue-700 underline"
-              onClick={() => setCurrentId(c.id)}
-            >
-              {c.name}
-            </button>
-          </li>
+          <DepartmentCard key={c.id} dept={c} onOpen={() => setCurrentId(c.id)} />
         ))}
-      </ul>
+      </div>
 
       <h3 className="mt-6 font-medium">Members</h3>
       <ul className="mt-2 space-y-1">
@@ -341,7 +393,7 @@ export default function Departments() {
                   });
                   const created = r.ok ? await r.json() : null;
                   createdId = created?.id || null;
-                  const listR = await authFetch(`/api/departments`);
+                  const listR = await authFetch(`/api/departments/accessible`);
                   setChildren(listR.ok ? await listR.json() : []);
                 } else {
                   const r = await authFetch(
