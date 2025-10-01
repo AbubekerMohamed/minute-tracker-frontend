@@ -104,16 +104,66 @@ export default function Departments() {
             authFetch(`/api/departments/${dept.id}`),
           ]);
           if (!mounted) return;
+
+          // members: could be an array or an object wrapper
           const mJson = mRes.ok ? await mRes.json().catch(() => []) : [];
+          let membersCount = 0;
+          if (Array.isArray(mJson)) membersCount = mJson.length;
+          else if (
+            mJson &&
+            typeof mJson === "object" &&
+            Array.isArray((mJson as unknown as { members?: unknown }).members)
+          )
+            membersCount = (
+              (mJson as unknown as { members?: unknown }).members as unknown[]
+            ).length;
+
+          // children: could be array or object { children: [...] }
           const cJson = cRes.ok ? await cRes.json().catch(() => []) : [];
+          let childrenCount = 0;
+          if (Array.isArray(cJson)) childrenCount = cJson.length;
+          else if (
+            cJson &&
+            typeof cJson === "object" &&
+            Array.isArray((cJson as unknown as { children?: unknown }).children)
+          )
+            childrenCount = (
+              (cJson as unknown as { children?: unknown }).children as unknown[]
+            ).length;
+
+          // department detail - check parentId and then fetch parent name if needed
           const dJson = dRes.ok ? await dRes.json().catch(() => null) : null;
-          setMemberCount(Array.isArray(mJson) ? mJson.length : 0);
-          setChildCount(Array.isArray(cJson) ? cJson.length : 0);
-          setParentName(
-            dJson && dJson.parentId ? dJson.parentName || null : null
-          );
+          let pName: string | null = null;
+          if (dJson && typeof dJson === "object") {
+            const maybeParent = (dJson as unknown as { parentId?: unknown })
+              .parentId;
+            if (typeof maybeParent === "string") {
+              const parentId = maybeParent;
+              const maybeParentName = (
+                dJson as unknown as { parentName?: unknown }
+              ).parentName;
+              if (typeof maybeParentName === "string") pName = maybeParentName;
+              else {
+                const pRes = await authFetch(`/api/departments/${parentId}`);
+                if (pRes.ok) {
+                  const pJson = await pRes.json().catch(() => null);
+                  if (
+                    pJson &&
+                    typeof (pJson as unknown as { name?: unknown }).name ===
+                      "string"
+                  ) {
+                    pName = (pJson as unknown as { name: string }).name;
+                  }
+                }
+              }
+            }
+          }
+
+          setMemberCount(membersCount);
+          setChildCount(childrenCount);
+          setParentName(pName);
         } catch {
-          // ignore
+          // ignore fetch errors for small card
         }
       })();
       return () => {
