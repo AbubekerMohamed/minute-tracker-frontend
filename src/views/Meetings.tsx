@@ -147,7 +147,20 @@ export const Meetings: React.FC = () => {
   const handleSaveMeeting = async (data: AdminMeetingFormInput) => {
     setCreating(true);
     try {
-      const payload = { ...data, departmentId: selectedDepartmentId };
+      // Prefer the department chosen inside the admin form. If absent, fall back to the page-level
+      // selectedDepartmentId only when it's a real department (not the ALL sentinel).
+      const formDept = (data.departmentId as string | undefined) ?? undefined;
+      const effectiveDept = formDept
+        ? formDept
+        : selectedDepartmentId && selectedDepartmentId !== ALL_DEPTS
+        ? selectedDepartmentId
+        : undefined;
+
+      if (!effectiveDept) {
+        throw new Error("Please select a valid department for the meeting");
+      }
+
+      const payload = { ...data, departmentId: effectiveDept };
       const res = await authFetch("/api/meetings/admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

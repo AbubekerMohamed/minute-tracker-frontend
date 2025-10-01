@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { adminMeetingSchema } from "../../types/schemas/zod.schema";
 import { useAuth } from "../../hooks/useAuth";
 import { z } from "zod";
+import { authFetch } from "../../services/api";
 
 export type AdminMeetingFormInput = z.infer<typeof adminMeetingSchema>;
 
@@ -69,6 +70,10 @@ export const AdminMeetingForm: React.FC<{
 
   const [localGroups, setLocalGroups] = React.useState<Group[]>([]);
 
+  const [adminDepartments, setAdminDepartments] = React.useState<
+    { id: string; name: string }[]
+  >([]);
+
   React.useEffect(() => {
     let mounted = true;
     if ((propGroups && propGroups.length > 0) || localGroups.length > 0) return;
@@ -92,6 +97,46 @@ export const AdminMeetingForm: React.FC<{
     };
   }, [propGroups, localGroups.length]);
 
+  type MembershipResp = {
+    departmentId: string;
+    role: "admin" | "editor" | "viewer";
+    department: { id: string; name: string } | null;
+  };
+
+  React.useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await authFetch("/api/departments/me/memberships");
+        if (!mounted) return;
+        if (!res.ok) {
+          setAdminDepartments([]);
+          return;
+        }
+        const data = (await res.json()) as MembershipResp[] | unknown;
+        if (!Array.isArray(data)) {
+          setAdminDepartments([]);
+          return;
+        }
+        const admins = (data as MembershipResp[])
+          .filter((m) => m.role === "admin" && m.department)
+          .map((m) => m.department as { id: string; name: string });
+        setAdminDepartments(admins);
+        // If no department selected, default to first admin dept
+        const currentDept = watch("departmentId");
+        if ((!currentDept || currentDept === undefined) && admins.length > 0) {
+          setValue("departmentId", admins[0].id);
+        }
+      } catch (err) {
+        console.error("Failed to load admin departments", err);
+        setAdminDepartments([]);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [setValue, watch]);
+
   const groups = propGroups && propGroups.length > 0 ? propGroups : localGroups;
 
   const allUsers = users;
@@ -99,6 +144,16 @@ export const AdminMeetingForm: React.FC<{
 
   const wrappedSubmit = (data: unknown) =>
     onSave(data as AdminMeetingFormInput);
+
+  const readErrorMessage = (err: unknown) => {
+    if (!err) return "";
+    if (typeof err === "string") return err;
+    if (typeof err === "object" && err !== null) {
+      const e = err as Record<string, unknown>;
+      if (typeof e.message === "string") return e.message;
+    }
+    return String(err);
+  };
 
   if (!isSuperAdmin) {
     return (
@@ -151,6 +206,36 @@ export const AdminMeetingForm: React.FC<{
           </div>
 
           <div>
+            <label className="block text-sm font-medium mb-1">
+              Start Time *
+            </label>
+            <input
+              type="datetime-local"
+              {...zRegister("startTime")}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            />
+            {errors.startTime && (
+              <p className="text-red-500 text-sm mt-1">
+                {readErrorMessage(errors.startTime)}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1">End Time *</label>
+            <input
+              type="datetime-local"
+              {...zRegister("endTime")}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            />
+            {errors.endTime && (
+              <p className="text-red-500 text-sm mt-1">
+                {readErrorMessage(errors.endTime)}
+              </p>
+            )}
+          </div>
+
+          <div>
             <label className="block text-sm font-medium mb-1">Venue</label>
             <input
               type="text"
@@ -169,18 +254,37 @@ export const AdminMeetingForm: React.FC<{
             <label className="block text-sm font-medium mb-1">
               Department *
             </label>
-            <input
-              type="text"
+            <select
               {...zRegister("departmentId")}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2"
-              placeholder="Enter Department ID"
-            />
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white"
+            >
+              <option value="">Select department</option>
+              {adminDepartments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
             {errors.departmentId && (
               <p className="text-red-500 text-sm mt-1">
                 {errors.departmentId.message as string}
               </p>
             )}
           </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium mb-1">Summary *</label>
+          <textarea
+            {...zRegister("summary")}
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 min-h-[100px]"
+            placeholder="Meeting summary"
+          />
+          {errors.summary && (
+            <p className="text-red-500 text-sm mt-1">
+              {errors.summary.message as string}
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
