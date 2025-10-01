@@ -76,7 +76,8 @@ export default function Register() {
       });
       if (!res.ok) throw new Error("Verification failed");
       navigate("/login", { replace: true });
-    } catch {
+    } catch (error: unknown) {
+      console.log("The verification error is: ", error);
       setError("Verification failed or code expired");
     }
   };
