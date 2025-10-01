@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Plus, Search, Filter } from "lucide-react";
 import { MeetingCard } from "../components/Meetings/MeetingCard";
-import { Meeting, User, ActionItem, Group } from "../types";
+import { Meeting, ActionItem, Group } from "../types";
 import { useAuth } from "../hooks/useAuth";
 import { toast } from "react-hot-toast";
 import {
@@ -26,16 +26,16 @@ export const Meetings: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [meetings, setMeetings] = useState<Meeting[]>([]);
-  const [users, setUsers] = useState<User[]>([]);
+  // users state removed — AdminMeetingForm loads department users itself
   const [groups, setGroups] = useState<Group[]>([]);
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [departments, setDepartments] = useState<DepartmentLite[]>([]);
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<
     string | null
   >(null);
-  const [myRole, setMyRole] = useState<"admin" | "editor" | "viewer" | "none">(
-    "none"
-  );
+  const [myRole, setMyRole] = useState<
+    "owner" | "admin" | "editor" | "viewer" | "none"
+  >("none");
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -82,8 +82,9 @@ export const Meetings: React.FC = () => {
     }
     authFetch(`/api/departments/${selectedDepartmentId}/my-role`)
       .then(async (res) => (res.ok ? res.json() : { role: "none" }))
-      .then((data: { role?: "admin" | "editor" | "viewer" | "none" }) =>
-        setMyRole(data.role || "none")
+      .then(
+        (data: { role?: "owner" | "admin" | "editor" | "viewer" | "none" }) =>
+          setMyRole(data.role || "none")
       )
       .catch(() => setMyRole("none"));
   }, [selectedDepartmentId]);
@@ -117,14 +118,7 @@ export const Meetings: React.FC = () => {
 
   // Fetch users, groups, action items
   useEffect(() => {
-    // Fetch users for attendees/assignees
-    authFetch("/api/users")
-      .then(async (res) => {
-        if (!res.ok) return [] as User[];
-        const data = await res.json();
-        return Array.isArray(data) ? data : [];
-      })
-      .then((data: User[]) => setUsers(data));
+    // users list not required here
 
     // Fetch groups for admin meeting creation
     authFetch("/api/groups")
@@ -215,7 +209,6 @@ export const Meetings: React.FC = () => {
   if (showAddForm) {
     return (
       <AdminMeetingForm
-        users={users}
         groups={groups}
         onSave={handleSaveMeeting}
         onCancel={() => setShowAddForm(false)}
@@ -254,7 +247,7 @@ export const Meetings: React.FC = () => {
             </select>
           </div>
         </div>
-        {(isSuperAdmin || myRole === "admin") && (
+        {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
           <button
             className="flex items-center space-x-2 bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors"
             onClick={() => setShowAddForm(true)}

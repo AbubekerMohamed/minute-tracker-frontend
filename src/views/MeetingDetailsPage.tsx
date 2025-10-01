@@ -26,9 +26,9 @@ export const MeetingDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [meeting, setMeeting] = useState<Meeting | null>(null);
-  const [myRole, setMyRole] = useState<"admin" | "editor" | "viewer" | "none">(
-    "none"
-  );
+  const [myRole, setMyRole] = useState<
+    "owner" | "admin" | "editor" | "viewer" | "none"
+  >("none");
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState<User[]>([]);
   const [downloading, setDownloading] = useState(false);
@@ -840,7 +840,7 @@ export const MeetingDetailsPage: React.FC = () => {
 
         <div className="flex justify-end gap-2 mt-4">
           {/* Only admins can delete. Editors can edit if they're listed as attendee. Viewers see no edit/delete. */}
-          {(isSuperAdmin || myRole === "admin") && (
+          {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
             <button
               onClick={() => navigate(`/meetings/${id}/edit`)}
               className="mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg"
@@ -860,7 +860,7 @@ export const MeetingDetailsPage: React.FC = () => {
               </button>
             )}
 
-          {(isSuperAdmin || myRole === "admin") && (
+          {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
             <button
               onClick={handleDelete}
               className="mt-4 ml-2 px-4 py-2 bg-red-600 text-white rounded-lg flex items-center"
@@ -869,7 +869,7 @@ export const MeetingDetailsPage: React.FC = () => {
               Delete
             </button>
           )}
-          {(isSuperAdmin || myRole === "admin") && (
+          {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
             <button
               onClick={handlePreviewDownloadDocx}
               className="mt-4 ml-2 px-4 py-2 bg-gradient-to-r from-teal-400 to-teal-600 text-white rounded-lg flex items-center"

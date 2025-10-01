@@ -15,15 +15,18 @@ export default function Departments() {
     role: string;
     isSuperAdmin: boolean;
   }>;
-  type Member = { user: MinimalUser; role: "admin" | "editor" | "viewer" };
+  type Member = {
+    user: MinimalUser;
+    role: "owner" | "admin" | "editor" | "viewer";
+  };
 
   const [children, setChildren] = useState<Department[]>([]);
   const [members, setMembers] = useState<Member[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [allUsers, setAllUsers] = useState<MinimalUser[]>([]);
-  const [addRole, setAddRole] = useState<"admin" | "editor" | "viewer">(
-    "viewer"
-  );
+  const [addRole, setAddRole] = useState<
+    "owner" | "admin" | "editor" | "viewer"
+  >("viewer");
   const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
@@ -109,6 +112,7 @@ export default function Departments() {
                 onChange={async (e) => {
                   if (!currentId) return;
                   const newRole = e.target.value as
+                    | "owner"
                     | "admin"
                     | "editor"
                     | "viewer";
@@ -125,6 +129,7 @@ export default function Departments() {
                   setMembers(refreshed.ok ? await refreshed.json() : []);
                 }}
               >
+                <option value="owner">owner</option>
                 <option value="admin">admin</option>
                 <option value="editor">editor</option>
                 <option value="viewer">viewer</option>
@@ -187,9 +192,12 @@ export default function Departments() {
                 className="border rounded px-2 py-1 text-sm"
                 value={addRole}
                 onChange={(e) =>
-                  setAddRole(e.target.value as "admin" | "editor" | "viewer")
+                  setAddRole(
+                    e.target.value as "owner" | "admin" | "editor" | "viewer"
+                  )
                 }
               >
+                <option value="owner">owner</option>
                 <option value="editor">editor</option>
                 <option value="viewer">viewer</option>
               </select>

@@ -45,7 +45,8 @@ export function useDeptRole() {
       const adminIds = new Set<string>();
       if (Array.isArray(members)) {
         members.forEach((m) => {
-          if (m && m.user && m.role === "admin") adminIds.add(m.user.id);
+          if (m && m.user && (m.role === "admin" || m.role === "owner"))
+            adminIds.add(m.user.id);
         });
       }
       return adminIds;

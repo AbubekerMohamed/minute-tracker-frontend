@@ -2,7 +2,7 @@ import React from "react";
 import Select, { MultiValue } from "react-select";
 import { useForm } from "react-hook-form";
 
-type DepartmentMemberRole = "admin" | "editor" | "viewer";
+type DepartmentMemberRole = "owner" | "admin" | "editor" | "viewer";
 
 export type DepartmentFormInput = {
   name: string;
@@ -100,6 +100,8 @@ export const DepartmentForm: React.FC<{
               setValue("role", e.target.value as DepartmentMemberRole)
             }
           >
+            <option value="owner">owner</option>
+            <option value="admin">admin</option>
             <option value="editor">editor</option>
             <option value="viewer">viewer</option>
           </select>

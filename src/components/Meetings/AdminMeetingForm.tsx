@@ -104,7 +104,7 @@ export const AdminMeetingForm: React.FC<{
 
   type MembershipResp = {
     departmentId: string;
-    role: "admin" | "editor" | "viewer";
+    role: "owner" | "admin" | "editor" | "viewer";
     department: { id: string; name: string } | null;
   };
 
@@ -124,7 +124,9 @@ export const AdminMeetingForm: React.FC<{
           return;
         }
         const admins = (data as MembershipResp[])
-          .filter((m) => m.role === "admin" && m.department)
+          .filter(
+            (m) => (m.role === "admin" || m.role === "owner") && m.department
+          )
           .map((m) => m.department as { id: string; name: string });
         setAdminDepartments(admins);
         // If no department selected, default to first admin dept
