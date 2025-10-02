@@ -93,7 +93,9 @@ export const Login: React.FC = () => {
           required
         />
         {errors.email && (
-          <span className="text-red-500">{t(errors.email.message || "")}</span>
+          <span className="text-red-500 block">
+            {t(errors.email.message || "")}
+          </span>
         )}
         <label htmlFor="email" className=" pb-1">
           {t("Password")}
@@ -114,7 +116,7 @@ export const Login: React.FC = () => {
           </div>
         </div>
         {errors.password && (
-          <span className="text-red-500">
+          <span className="text-red-500 block">
             {t(errors.password.message || "")}
           </span>
         )}

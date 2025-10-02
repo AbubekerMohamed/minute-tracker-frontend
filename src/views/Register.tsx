@@ -163,7 +163,9 @@ export default function Register() {
           {...zRegister("name")}
         />
         {errors.name && (
-          <span className="text-red-500">{t(errors.name.message || "")}</span>
+          <span className="text-red-500 block">
+            {t(errors.name.message || "")}
+          </span>
         )}
         <label htmlFor="email" className=" pb-1">
           {t("Email")}
@@ -176,7 +178,9 @@ export default function Register() {
           {...zRegister("email")}
         />
         {errors.email && (
-          <span className="text-red-500">{t(errors.email.message || "")}</span>
+          <span className="text-red-500 block">
+            {t(errors.email.message || "")}
+          </span>
         )}
         <label htmlFor="password" className=" pb-1">
           {t("Password")}
@@ -189,7 +193,7 @@ export default function Register() {
           {...zRegister("password")}
         />
         {errors.password && (
-          <span className="text-red-500">
+          <span className="text-red-500 block">
             {t(errors.password.message || "")}
           </span>
         )}
