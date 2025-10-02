@@ -62,7 +62,8 @@ export default function Departments() {
   const isSuperAdmin = Boolean(
     (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
   );
-  const canManageCurrent = isSuperAdmin || role === "admin" || role === "owner";
+  // Only owners (not admins) can manage department members
+  const canManageCurrent = isSuperAdmin || role === "owner";
   // Creating top-level departments should be limited to super-admins
   const canCreateTopLevel = isSuperAdmin;
 
