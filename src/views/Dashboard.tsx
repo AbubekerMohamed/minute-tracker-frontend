@@ -15,6 +15,7 @@ export const Dashboard: React.FC = () => {
   const { user } = useAuth();
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
+  const [departmentsCount, setDepartmentsCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const backendBaseUrl =
     import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
@@ -22,18 +23,22 @@ export const Dashboard: React.FC = () => {
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const [aiRes, mtRes] = await Promise.all([
+        const [aiRes, mtRes, deptRes] = await Promise.all([
           authFetch("/api/action-items"),
           authFetch("/api/meetings"),
+          authFetch("/api/departments/accessible"),
         ]);
         const aiJson = aiRes.ok ? await aiRes.json().catch(() => []) : [];
         const mtJson = mtRes.ok ? await mtRes.json().catch(() => []) : [];
+        const deptJson = deptRes.ok ? await deptRes.json().catch(() => []) : [];
         setActionItems(Array.isArray(aiJson) ? aiJson : []);
         setMeetings(Array.isArray(mtJson) ? mtJson : []);
+        setDepartmentsCount(Array.isArray(deptJson) ? deptJson.length : 0);
       } catch (err) {
         console.error("Failed to fetch dashboard data", err);
         setActionItems([]);
         setMeetings([]);
+        setDepartmentsCount(0);
       } finally {
         setLoading(false);
       }
@@ -44,11 +49,13 @@ export const Dashboard: React.FC = () => {
 
   if (loading) return <AppLoader />;
 
-  // Filter data based on user role
-  const isAdmin = user?.role === "admin";
+  // Filter data based on user privilege
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
 
-  // For editors, only show their assigned action items and attended meetings
-  const visibleActionItems = isAdmin
+  // For non-super-admins, only show their assigned action items and attended meetings
+  const visibleActionItems = isSuperAdmin
     ? actionItems
     : actionItems.filter(
         (item) =>
@@ -56,7 +63,7 @@ export const Dashboard: React.FC = () => {
           item.assignees.some((assignee) => assignee.id === user?.id)
       );
 
-  const visibleMeetings = isAdmin
+  const visibleMeetings = isSuperAdmin
     ? meetings
     : meetings.filter((meeting) =>
         meeting.attendees.some((attendee) => attendee.id === user?.id)
@@ -80,30 +87,36 @@ export const Dashboard: React.FC = () => {
   return (
     <div className="space-y-2">
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
         <StatCard
-          title={isAdmin ? t("Total Action Items") : t("My Action Items")}
+          title={isSuperAdmin ? t("Total Action Items") : t("My Action Items")}
           value={totalTasks.toString()}
           icon={CheckSquare}
           color="blue"
         />
         <StatCard
-          title={isAdmin ? t("Completed Tasks") : t("My Completed Tasks")}
+          title={isSuperAdmin ? t("Completed Tasks") : t("My Completed Tasks")}
           value={completedTasks.toString()}
           icon={TrendingUp}
           color="green"
         />
         <StatCard
-          title={isAdmin ? t("Overdue Tasks") : t("My Overdue Tasks")}
+          title={isSuperAdmin ? t("Overdue Tasks") : t("My Overdue Tasks")}
           value={overdueTasks.toString()}
           icon={AlertTriangle}
           color="red"
         />
         <StatCard
-          title={isAdmin ? t("Total Meetings") : t("My Meetings")}
+          title={isSuperAdmin ? t("Total Meetings") : t("My Meetings")}
           value={totalMeetings.toString()}
           icon={Calendar}
           color="teal"
+        />
+        <StatCard
+          title={t("Departments")}
+          value={departmentsCount.toString()}
+          icon={Calendar}
+          color="orange"
         />
       </div>
 

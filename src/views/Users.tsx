@@ -15,7 +15,6 @@ export const Users: React.FC = () => {
     name: "",
     email: "",
     password: "",
-    role: "editor",
   });
   const [creating, setCreating] = useState(false);
   const backendBaseUrl =
@@ -37,33 +36,6 @@ export const Users: React.FC = () => {
       });
   }, [backendBaseUrl]);
 
-  const getRoleColor = (role: string) => {
-    switch (role) {
-      case "admin":
-        return "bg-purple-100 text-purple-800";
-      case "editor":
-        return "bg-blue-100 text-blue-800";
-      case "viewer":
-        return "bg-gray-100 text-gray-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
-  const handleRoleChange = async (
-    userId: string,
-    newRole: "admin" | "editor" | "viewer"
-  ) => {
-    try {
-      await api.patch(`/api/users/${userId}/role`, { role: newRole });
-      setUsers(
-        users.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
-      );
-    } catch (error) {
-      console.error("Error updating role:", error);
-    }
-  };
-
   const handleVerifyToggle = async (userId: string, verified: boolean) => {
     try {
       await api.patch(`/api/users/${userId}/verify`, { verified });
@@ -79,32 +51,29 @@ export const Users: React.FC = () => {
     try {
       const res = await api.post("/api/users", {
         ...form,
-        verified: form.role === "admin",
       });
       setUsers((prev) => [res.data, ...prev]);
       setShowModal(false);
-      setForm({ name: "", email: "", password: "", role: "editor" });
-    } catch {
-      toast.error("Error creating user");
+      setForm({ name: "", email: "", password: "" });
+    } catch (error: unknown) {
+      const errorMessage =
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message || "Error creating user";
+      toast.error(errorMessage);
     } finally {
       setCreating(false);
     }
   };
 
-  // Group CRUD moved to dedicated /groups routes (GroupsList and GroupEdit views)
-
   if (loading) return <AppLoader />;
 
   return (
     <div className="space-y-6">
-      {/* Group CRUD moved to /groups pages — inline modals removed */}
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">Team Members</h2>
-          <p className="text-gray-600">
-            Manage users, groups, and their permissions
-          </p>
+          <p className="text-gray-600">Manage users and their memberships</p>
         </div>
         <div className="flex gap-2">
           <button
@@ -169,18 +138,6 @@ export const Users: React.FC = () => {
                   className="w-full border border-gray-300 rounded-lg px-3 py-2"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Role</label>
-                <select
-                  value={form.role}
-                  onChange={(e) => setForm({ ...form, role: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
-                >
-                  <option value="admin">Admin</option>
-                  <option value="editor">Editor</option>
-                  <option value="viewer">Viewer</option>
-                </select>
-              </div>
               <button
                 type="submit"
                 className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors"
@@ -194,7 +151,7 @@ export const Users: React.FC = () => {
       )}
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <h3 className="text-sm font-medium text-gray-600">Total Users</h3>
           <p className="text-2xl font-bold text-gray-900 mt-2">
@@ -202,26 +159,19 @@ export const Users: React.FC = () => {
           </p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600">Admins</h3>
-          <p className="text-2xl font-bold text-purple-600 mt-2">
-            {users.filter((u) => u.role === "admin").length}
+          <h3 className="text-sm font-medium text-gray-600">Verified</h3>
+          <p className="text-2xl font-bold text-green-600 mt-2">
+            {users.filter((u) => u.verified).length}
           </p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600">Editors</h3>
+          <h3 className="text-sm font-medium text-gray-600">Groups</h3>
           <p className="text-2xl font-bold text-blue-600 mt-2">
-            {users.filter((u) => u.role === "editor").length}
-          </p>
-        </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600">Viewers</h3>
-          <p className="text-2xl font-bold text-gray-600 mt-2">
-            {users.filter((u) => u.role === "viewer").length}
+            {groups.length}
           </p>
         </div>
       </div>
 
-      {/* Users Table */}
       {/* Groups Overview */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6">
         <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
@@ -271,8 +221,9 @@ export const Users: React.FC = () => {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     {group.users && group.users.length > 0 ? (
-                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                      group.users.map((u: any) => u.name).join(", ")
+                      (group.users as Array<Pick<User, "id" | "name">>)
+                        .map((u) => u.name)
+                        .join(", ")
                     ) : (
                       <span className="text-gray-400">No users</span>
                     )}
@@ -283,6 +234,8 @@ export const Users: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {/* User list */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-200">
           <h3 className="text-lg font-semibold text-gray-900">
@@ -297,9 +250,8 @@ export const Users: React.FC = () => {
                   User
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Role
+                  Status
                 </th>
-
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Actions
                 </th>
@@ -329,31 +281,19 @@ export const Users: React.FC = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${getRoleColor(
-                          user.role
-                        )}`}
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${
+                          user.verified
+                            ? "bg-green-100 text-green-800"
+                            : "bg-gray-100 text-gray-800"
+                        }`}
                       >
                         <Shield className="h-3 w-3 mr-1" />
-                        {user.role}
+                        {user.verified ? "Verified" : "Unverified"}
                       </span>
                     </td>
 
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div className="flex items-center space-x-2">
-                        <select
-                          value={user.role}
-                          onChange={(e) =>
-                            handleRoleChange(
-                              user.id,
-                              e.target.value as "admin" | "editor" | "viewer"
-                            )
-                          }
-                          className="text-xs border rounded px-2 py-1"
-                        >
-                          <option value="admin">Admin</option>
-                          <option value="editor">Editor</option>
-                          <option value="viewer">Viewer</option>
-                        </select>
                         <button
                           onClick={() =>
                             handleVerifyToggle(user.id, !user.verified)
@@ -364,7 +304,7 @@ export const Users: React.FC = () => {
                               : "bg-gray-100 text-gray-800"
                           }`}
                         >
-                          {user.verified ? "Verified" : "Unverified"}
+                          {user.verified ? "Unverify" : "Verify"}
                         </button>
                       </div>
                     </td>
@@ -373,53 +313,6 @@ export const Users: React.FC = () => {
               })}
             </tbody>
           </table>
-        </div>
-      </div>
-
-      {/* Role Permissions */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">
-          Role Permissions
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="border border-gray-200 rounded-lg p-4">
-            <div className="flex items-center space-x-2 mb-3">
-              <Shield className="h-5 w-5 text-purple-600" />
-              <h4 className="font-medium text-gray-900">Admin</h4>
-            </div>
-            <ul className="text-sm text-gray-600 space-y-1">
-              <li>• Full system access</li>
-              <li>• Manage all meetings</li>
-              <li>• Create and assign action items</li>
-              <li>• User management</li>
-              <li>• Generate reports</li>
-            </ul>
-          </div>
-          <div className="border border-gray-200 rounded-lg p-4">
-            <div className="flex items-center space-x-2 mb-3">
-              <Shield className="h-5 w-5 text-blue-600" />
-              <h4 className="font-medium text-gray-900">Editor</h4>
-            </div>
-            <ul className="text-sm text-gray-600 space-y-1">
-              <li>• Edit meetings</li>
-              <li>• Manage action items</li>
-              <li>• Update task progress</li>
-              <li>• View reports</li>
-              <li>• Limited user access</li>
-            </ul>
-          </div>
-          <div className="border border-gray-200 rounded-lg p-4">
-            <div className="flex items-center space-x-2 mb-3">
-              <Shield className="h-5 w-5 text-gray-600" />
-              <h4 className="font-medium text-gray-900">Viewer</h4>
-            </div>
-            <ul className="text-sm text-gray-600 space-y-1">
-              <li>• View meetings</li>
-              <li>• View action items</li>
-              <li>• Read-only access</li>
-              <li>• No administrative rights</li>
-            </ul>
-          </div>
         </div>
       </div>
     </div>

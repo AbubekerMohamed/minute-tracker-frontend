@@ -28,16 +28,15 @@ export default function GroupEdit() {
     ])
       .then(([uRes, gRes]) => {
         if (!mounted) return;
-        // only allow editor users to be added as group members
+        // Previously this filtered by a role property on the user model.
+        // The user.role field has been removed; allow all users here and rely on
+        // department membership controls elsewhere.
         const fetchedUsers: User[] = uRes.data || [];
-        const editorUsers = fetchedUsers.filter((u) => u.role === "editor");
-        setUsers(editorUsers);
+        setUsers(fetchedUsers);
         // sanitize loaded group members to editors only
         if (gRes && gRes.data) {
           const grp = gRes.data as Group;
-          grp.users = Array.isArray(grp.users)
-            ? (grp.users as User[]).filter((u) => u.role === "editor")
-            : [];
+          grp.users = Array.isArray(grp.users) ? (grp.users as User[]) : [];
           setGroup(grp);
         }
       })

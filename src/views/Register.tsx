@@ -6,9 +6,15 @@ import { useAuth } from "../hooks/useAuth";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import toast from "react-hot-toast";
 
 const registerSchema = z.object({
-  email: z.string().email({ message: "Invalid email address" }),
+  email: z
+    .string()
+    .email({ message: "Invalid email address" })
+    .refine((email) => email.endsWith("@zamzambank.com"), {
+      message: "Only @zamzambank.com email addresses are allowed",
+    }),
   password: z
     .string()
     .min(6, { message: "Password must be at least 6 characters" }),
@@ -56,12 +62,22 @@ export default function Register() {
         body: JSON.stringify(data),
       });
       console.log("Registration response: ", res);
-      if (!res.ok) throw new Error("Registration failed");
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        const errorMessage = errorData.message || "Registration failed";
+        toast.error(errorMessage);
+        setError(errorMessage);
+        return;
+      }
+
       setVerifyEmail(data.email); // store for verification
       setShowVerification(true);
     } catch (error: unknown) {
       console.log("The registration error is: ", error);
-      setError("Registration failed");
+      const errorMessage = "Registration failed";
+      toast.error(errorMessage);
+      setError(errorMessage);
     }
   };
 
@@ -76,7 +92,8 @@ export default function Register() {
       });
       if (!res.ok) throw new Error("Verification failed");
       navigate("/login", { replace: true });
-    } catch {
+    } catch (error: unknown) {
+      console.log("The verification error is: ", error);
       setError("Verification failed or code expired");
     }
   };
@@ -146,7 +163,9 @@ export default function Register() {
           {...zRegister("name")}
         />
         {errors.name && (
-          <span className="text-red-500">{t(errors.name.message || "")}</span>
+          <span className="text-red-500 block">
+            {t(errors.name.message || "")}
+          </span>
         )}
         <label htmlFor="email" className=" pb-1">
           {t("Email")}
@@ -159,7 +178,9 @@ export default function Register() {
           {...zRegister("email")}
         />
         {errors.email && (
-          <span className="text-red-500">{t(errors.email.message || "")}</span>
+          <span className="text-red-500 block">
+            {t(errors.email.message || "")}
+          </span>
         )}
         <label htmlFor="password" className=" pb-1">
           {t("Password")}
@@ -172,7 +193,7 @@ export default function Register() {
           {...zRegister("password")}
         />
         {errors.password && (
-          <span className="text-red-500">
+          <span className="text-red-500 block">
             {t(errors.password.message || "")}
           </span>
         )}

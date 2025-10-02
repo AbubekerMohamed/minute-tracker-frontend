@@ -2,9 +2,9 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  role: "admin" | "editor" | "viewer";
   avatar?: string;
   verified: boolean;
+  isSuperAdmin?: boolean;
 }
 
 export interface Meeting {
@@ -23,6 +23,8 @@ export interface Meeting {
   agendas?: Agenda[];
   documents?: Document[];
   createdBy: User;
+  department?: { id: string; name: string };
+  departmentId?: string;
   createdAt: string;
   updatedAt: string;
 }

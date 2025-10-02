@@ -43,8 +43,10 @@ export const RecentActivity: React.FC = () => {
     return Clock;
   };
 
-  // Filter audit logs based on user role
-  const isAdmin = user?.role === "admin";
+  // Filter audit logs based on super-admin status (user.role removed)
+  const isAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
   const visibleLogs = isAdmin
     ? auditLogs
     : auditLogs.filter((log) => log.userId === user?.id);

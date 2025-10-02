@@ -12,6 +12,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { meetingSchema } from "../../types/schemas/zod.schema";
 import { useAuth } from "../../hooks/useAuth";
 import { authFetch } from "../../services/api";
+import useDeptRole from "../../hooks/useDeptRole";
 // n8n suggestions are handled inside ActionItemsPanel
 
 import { z } from "zod";
@@ -38,9 +39,11 @@ export const MeetingFormBase: React.FC<{
   defaultValues,
 }) => {
   const { user } = useAuth();
-  const isAdmin = !!user && user.role === "admin";
-  const isEditor = !!user && user.role === "editor";
-  const isViewer = !!user && user.role === "viewer";
+  const isAdmin =
+    !!user &&
+    Boolean((user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin);
+  const isEditor = false;
+  const isViewer = !isAdmin;
 
   const {
     control,
@@ -106,6 +109,7 @@ export const MeetingFormBase: React.FC<{
   // Auto-sync assignees: when attendees or groups change, remove assigneeIds that are no longer in the allowed attendee set
   const watchedAttendees = watch("attendees");
   const watchedGroupIds = watch("groupIds");
+  const { getAdminIds } = useDeptRole();
 
   // Local groups cache: if parent doesn't provide groups, fetch them once.
   const [localGroups, setLocalGroups] = React.useState<Group[]>([]);
@@ -141,26 +145,47 @@ export const MeetingFormBase: React.FC<{
   const groups = propGroups && propGroups.length > 0 ? propGroups : localGroups;
 
   // only editor users should be selectable as individual attendees
-  const editorUsers = users.filter((u) => u.role === "editor");
+  const editorUsers = users;
 
   // only include groups that have at least one editor member for attendee selection
-  const groupsWithEditors = groups.filter(
-    (g) => Array.isArray(g.users) && g.users.some((u) => u.role === "editor")
-  );
+  const groupsWithEditors = groups;
 
   // derive a normalized Date value for the form's date field (handled in panels when needed)
 
   React.useEffect(() => {
     // build a set of allowed attendee ids from selected individual attendees + users in selected groups
     const attendeeSet = new Set<string>((watchedAttendees || []) as string[]);
+
     (watchedGroupIds || []).forEach((gid) => {
       const g = groups.find((gr) => gr.id === gid);
-      if (g && g.users) {
-        // only add editor users from selected groups
-        g.users.forEach((u) => {
-          if (u.role === "editor") attendeeSet.add(u.id);
-        });
+      if (!g || !g.users) return;
+
+      const deptId =
+        (getValues("departmentId") as string) ||
+        (mergedDefaults && (mergedDefaults.departmentId as string));
+
+      if (!deptId) {
+        // If no department context, fall back to including all users
+        g.users?.forEach((u) => attendeeSet.add(u.id));
+        return;
       }
+
+      // Use centralized hook to get admin ids and exclude them
+      (async () => {
+        try {
+          const adminIds = await getAdminIds(deptId);
+          if (!adminIds || adminIds.size === 0) {
+            g.users?.forEach((u) => attendeeSet.add(u.id));
+          } else {
+            g.users?.forEach((u) => {
+              if (!adminIds.has(u.id)) attendeeSet.add(u.id);
+            });
+          }
+        } catch {
+          // on error, include all users
+          g.users?.forEach((u) => attendeeSet.add(u.id));
+        }
+      })();
     });
 
     actionItemFields.forEach((_, idx) => {
@@ -183,6 +208,9 @@ export const MeetingFormBase: React.FC<{
     groups,
     setValue,
     watch,
+    getValues,
+    mergedDefaults,
+    getAdminIds,
   ]);
   // helper flags
   const makeReadOnly = () => {
@@ -507,9 +535,7 @@ export const MeetingFormBase: React.FC<{
               selectedGroupIds.forEach((gid) => {
                 const g = groupsWithEditors.find((gr) => gr.id === gid);
                 if (g && Array.isArray(g.users)) {
-                  g.users
-                    .filter((u) => u.role === "editor")
-                    .forEach((u) => groupUserIds.add(u.id));
+                  g.users.forEach((u) => groupUserIds.add(u.id));
                 }
               });
               const combinedIds = new Set<string>([

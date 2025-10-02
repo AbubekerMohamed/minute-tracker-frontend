@@ -8,7 +8,6 @@ const Profile: React.FC = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = React.useState("");
-  const [role, setRole] = React.useState<string>("");
   const [avatarFileId, setAvatarFileId] = React.useState<string | undefined>(
     undefined
   );
@@ -27,9 +26,7 @@ const Profile: React.FC = () => {
   React.useEffect(() => {
     if (user) {
       setName(user.name || "");
-      setRole(user.role);
       if (user.avatar) {
-        // If avatar looks like an ID, show through view URL; else use as-is
         const maybeId = user.avatar;
         const url = maybeId.startsWith("http")
           ? maybeId
@@ -53,7 +50,7 @@ const Profile: React.FC = () => {
       const uploaded = await uploadFile(file);
       setAvatarFileId(uploaded.id);
       setAvatarPreviewUrl(getFileViewUrl(uploaded.id));
-    } catch (err) {
+    } catch {
       setError("Failed to upload avatar");
     } finally {
       setBusy(false);
@@ -72,19 +69,14 @@ const Profile: React.FC = () => {
         body: JSON.stringify({ name, avatar: avatarFileId }),
       });
       if (!res.ok) throw new Error("Failed to update profile");
-      // Refresh profile in memory
       const profileRes = await authFetch("/api/auth/profile");
-      const fresh = await profileRes.json();
-      // Locally update preview message
+      await profileRes.json();
       setMessage("Profile updated");
-      // Best-effort: if profile response lacks avatar URL, fallback to existing preview
-      if (!fresh.avatar && avatarPreviewUrl) {
-        fresh.avatar = avatarPreviewUrl;
+      if (!user.avatar && avatarPreviewUrl) {
+        // no-op; avatar updates on next refresh
       }
-      // Force reload to update sidebar info quickly
-      // eslint-disable-next-line no-restricted-globals
       location.reload();
-    } catch (err) {
+    } catch {
       setError("Failed to update profile");
     } finally {
       setBusy(false);
@@ -155,20 +147,10 @@ const Profile: React.FC = () => {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Role</label>
-          <input
-            type="text"
-            value={role}
-            readOnly
-            className="w-full border border-gray-200 bg-gray-50 text-gray-600 rounded-lg px-3 py-2"
-          />
-        </div>
-        <div>
           <label className="block text-sm font-medium mb-1">Avatar</label>
           <div className="flex items-center gap-4">
             <div className="h-16 w-16 rounded-full bg-gray-200 overflow-hidden flex items-center justify-center">
               {avatarPreviewUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={avatarPreviewUrl}
                   alt="avatar"

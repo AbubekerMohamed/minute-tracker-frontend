@@ -1,21 +1,16 @@
 import Select, { MultiValue } from "react-select";
 import React from "react";
 import { User, Group } from "../../types";
-import {
-  useForm,
-  Controller,
-  useFieldArray,
-  SubmitHandler,
-} from "react-hook-form";
+import { useForm, useFieldArray, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { adminMeetingSchema } from "../../types/schemas/zod.schema";
 import { useAuth } from "../../hooks/useAuth";
 import { z } from "zod";
+import { authFetch } from "../../services/api";
 
 export type AdminMeetingFormInput = z.infer<typeof adminMeetingSchema>;
 
 export const AdminMeetingForm: React.FC<{
-  users: User[];
   groups?: Group[];
   onSave: SubmitHandler<AdminMeetingFormInput>;
   onCancel: () => void;
@@ -23,7 +18,6 @@ export const AdminMeetingForm: React.FC<{
   submitButtonText?: string;
   defaultValues?: Partial<AdminMeetingFormInput>;
 }> = ({
-  users,
   groups: propGroups = [],
   onSave,
   onCancel,
@@ -32,14 +26,15 @@ export const AdminMeetingForm: React.FC<{
   defaultValues,
 }) => {
   const { user } = useAuth();
-  const isAdmin = !!user && user.role === "admin";
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
 
-  // Redirect if not admin
-  React.useEffect(() => {
-    if (!isAdmin) {
-      onCancel();
-    }
-  }, [isAdmin, onCancel]);
+  const [adminDepartments, setAdminDepartments] = React.useState<
+    { id: string; name: string }[]
+  >([]);
+  const [hasAdminAccess, setHasAdminAccess] = React.useState(false);
+  const [accessCheckLoading, setAccessCheckLoading] = React.useState(true);
 
   const {
     control,
@@ -60,6 +55,8 @@ export const AdminMeetingForm: React.FC<{
       attendees: [],
       groupIds: [],
       agendas: [],
+      documents: [],
+      departmentId: undefined,
       ...defaultValues,
     },
   });
@@ -68,19 +65,19 @@ export const AdminMeetingForm: React.FC<{
     fields: agendaFields,
     append: appendAgenda,
     remove: removeAgenda,
-  } = useFieldArray({
-    control,
-    name: "agendas",
-  });
+  } = useFieldArray({ control, name: "agendas" });
 
-  // Local groups cache: if parent doesn't provide groups, fetch them once.
+  const {
+    fields: documentFields,
+    append: appendDocument,
+    remove: removeDocument,
+  } = useFieldArray({ control, name: "documents" });
+
   const [localGroups, setLocalGroups] = React.useState<Group[]>([]);
 
   React.useEffect(() => {
     let mounted = true;
-    // if parent provided groups, or we already loaded them, skip
     if ((propGroups && propGroups.length > 0) || localGroups.length > 0) return;
-    // mark as loading (no visible UI change here)
     (async () => {
       try {
         const res = await fetch(`/api/groups`);
@@ -101,26 +98,187 @@ export const AdminMeetingForm: React.FC<{
     };
   }, [propGroups, localGroups.length]);
 
-  // prefer groups passed by parent; fallback to locally fetched groups
-  const groups = propGroups && propGroups.length > 0 ? propGroups : localGroups;
-
-  // only editor users should be selectable as individual attendees
-  const editorUsers = users.filter((u) => u.role === "editor");
-
-  // only include groups that have at least one editor member for attendee selection
-  const groupsWithEditors = groups.filter(
-    (g) => Array.isArray(g.users) && g.users.some((u) => u.role === "editor")
-  );
-
-  const wrappedSubmit = (data: unknown) => {
-    return onSave(data as AdminMeetingFormInput);
+  type MembershipResp = {
+    departmentId: string;
+    role: "owner" | "admin" | "editor" | "viewer";
+    department: { id: string; name: string } | null;
   };
 
-  if (!isAdmin) {
+  React.useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        setAccessCheckLoading(true);
+        if (isSuperAdmin) {
+          // Super admins can see all departments
+          const res = await authFetch("/api/departments/accessible");
+          if (!mounted) return;
+          if (!res.ok) {
+            setAdminDepartments([]);
+            setHasAdminAccess(false);
+            return;
+          }
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            setAdminDepartments(data);
+            setHasAdminAccess(true);
+            // If no department selected, default to first dept
+            const currentDept = watch("departmentId");
+            if (
+              (!currentDept ||
+                currentDept === undefined ||
+                currentDept === "") &&
+              data.length > 0
+            ) {
+              console.log(
+                "[AdminMeetingForm] Super admin setting default department:",
+                data[0].id
+              );
+              setValue("departmentId", data[0].id, { shouldValidate: true });
+            }
+          }
+        } else {
+          // Regular users only see departments where they are admin or owner
+          const res = await authFetch("/api/departments/me/memberships");
+          if (!mounted) return;
+          if (!res.ok) {
+            setAdminDepartments([]);
+            setHasAdminAccess(false);
+            return;
+          }
+          const data = (await res.json()) as MembershipResp[] | unknown;
+          if (!Array.isArray(data)) {
+            setAdminDepartments([]);
+            setHasAdminAccess(false);
+            return;
+          }
+          const admins = (data as MembershipResp[])
+            .filter(
+              (m) => (m.role === "admin" || m.role === "owner") && m.department
+            )
+            .map((m) => m.department as { id: string; name: string });
+          setAdminDepartments(admins);
+          setHasAdminAccess(admins.length > 0);
+          // If no department selected, default to first admin dept
+          const currentDept = watch("departmentId");
+          if (
+            (!currentDept || currentDept === undefined || currentDept === "") &&
+            admins.length > 0
+          ) {
+            console.log(
+              "[AdminMeetingForm] Setting default department:",
+              admins[0].id
+            );
+            setValue("departmentId", admins[0].id, { shouldValidate: true });
+          }
+          // If user has no admin/owner departments, they don't have access
+          if (admins.length === 0) {
+            console.log(
+              "[AdminMeetingForm] User has no admin/owner departments"
+            );
+            setHasAdminAccess(false);
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching admin departments:", err);
+        setAdminDepartments([]);
+        setHasAdminAccess(false);
+      } finally {
+        setAccessCheckLoading(false);
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [isSuperAdmin, setValue, watch]);
+
+  const groups = propGroups && propGroups.length > 0 ? propGroups : localGroups;
+
+  // Users shown in the attendees select should be limited to members of the chosen department.
+  const [departmentUsers, setDepartmentUsers] = React.useState<User[]>([]);
+  const departmentIdWatched = watch("departmentId") as string | undefined;
+
+  React.useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      if (!departmentIdWatched) {
+        // no department selected -> empty users list and clear any selected attendees
+        setDepartmentUsers([]);
+        setValue("attendees", []);
+        return;
+      }
+      try {
+        const res = await authFetch(
+          `/api/departments/${encodeURIComponent(departmentIdWatched)}/members`
+        );
+        if (!mounted) return;
+        if (!res.ok) {
+          setDepartmentUsers([]);
+          setValue("attendees", []);
+          return;
+        }
+        const data = await res.json();
+        if (!Array.isArray(data)) {
+          setDepartmentUsers([]);
+          setValue("attendees", []);
+          return;
+        }
+        // members endpoint returns items like { user: { id, name, email }, role }
+        const usersFromDept = (data as unknown[])
+          .map((m: unknown) => {
+            const item = m as {
+              user?: { id?: string; name?: string; email?: string };
+            } | null;
+            return item && item.user ? item.user : null;
+          })
+          .filter(Boolean);
+        setDepartmentUsers(usersFromDept as User[]);
+      } catch (err) {
+        console.error("Failed to load department users", err);
+        setDepartmentUsers([]);
+        setValue("attendees", []);
+      }
+    };
+    load();
+    return () => {
+      mounted = false;
+    };
+  }, [departmentIdWatched, setValue]);
+
+  const allUsers = departmentUsers;
+  const allGroups = groups;
+
+  const wrappedSubmit = (data: unknown) =>
+    onSave(data as AdminMeetingFormInput);
+
+  const readErrorMessage = (err: unknown) => {
+    if (!err) return "";
+    if (typeof err === "string") return err;
+    if (typeof err === "object" && err !== null) {
+      const e = err as Record<string, unknown>;
+      if (typeof e.message === "string") return e.message;
+    }
+    return String(err);
+  };
+
+  if (accessCheckLoading) {
+    return (
+      <div className="text-center py-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto"></div>
+        <p className="mt-2 text-gray-600">Checking permissions...</p>
+      </div>
+    );
+  }
+
+  if (!hasAdminAccess) {
     return (
       <div className="text-center py-8">
         <p className="text-red-500">
           Access denied. Admin privileges required.
+        </p>
+        <p className="text-gray-600 mt-2">
+          You need admin or owner role in at least one department to create
+          meetings.
         </p>
       </div>
     );
@@ -144,7 +302,7 @@ export const AdminMeetingForm: React.FC<{
             />
             {errors.title && (
               <p className="text-red-500 text-sm mt-1">
-                {errors.title.message}
+                {errors.title.message as string}
               </p>
             )}
           </div>
@@ -161,7 +319,37 @@ export const AdminMeetingForm: React.FC<{
             />
             {errors.reference && (
               <p className="text-red-500 text-sm mt-1">
-                {errors.reference.message}
+                {errors.reference.message as string}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1">
+              Start Time *
+            </label>
+            <input
+              type="datetime-local"
+              {...zRegister("startTime")}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            />
+            {errors.startTime && (
+              <p className="text-red-500 text-sm mt-1">
+                {readErrorMessage(errors.startTime)}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1">End Time *</label>
+            <input
+              type="datetime-local"
+              {...zRegister("endTime")}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            />
+            {errors.endTime && (
+              <p className="text-red-500 text-sm mt-1">
+                {readErrorMessage(errors.endTime)}
               </p>
             )}
           </div>
@@ -176,88 +364,44 @@ export const AdminMeetingForm: React.FC<{
             />
             {errors.venue && (
               <p className="text-red-500 text-sm mt-1">
-                {errors.venue.message}
+                {errors.venue.message as string}
               </p>
             )}
           </div>
 
           <div>
             <label className="block text-sm font-medium mb-1">
-              Start Time *
+              Department *
             </label>
-            <Controller
-              control={control}
-              name="startTime"
-              render={({ field }) => (
-                <input
-                  type="datetime-local"
-                  {...field}
-                  value={
-                    field.value instanceof Date
-                      ? field.value.toISOString().slice(0, 16)
-                      : typeof field.value === "string"
-                      ? new Date(field.value).toISOString().slice(0, 16)
-                      : ""
-                  }
-                  onChange={(e) =>
-                    field.onChange(
-                      e.target.value ? new Date(e.target.value) : null
-                    )
-                  }
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
-                />
-              )}
-            />
-            {errors.startTime && (
+            <select
+              {...zRegister("departmentId")}
+              className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white"
+            >
+              <option value="">Select department</option>
+              {adminDepartments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+            {errors.departmentId && (
               <p className="text-red-500 text-sm mt-1">
-                {errors.startTime.message}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">End Time *</label>
-            <Controller
-              control={control}
-              name="endTime"
-              render={({ field }) => (
-                <input
-                  type="datetime-local"
-                  {...field}
-                  value={
-                    field.value instanceof Date
-                      ? field.value.toISOString().slice(0, 16)
-                      : typeof field.value === "string"
-                      ? new Date(field.value).toISOString().slice(0, 16)
-                      : ""
-                  }
-                  onChange={(e) =>
-                    field.onChange(
-                      e.target.value ? new Date(e.target.value) : null
-                    )
-                  }
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
-                />
-              )}
-            />
-            {errors.endTime && (
-              <p className="text-red-500 text-sm mt-1">
-                {errors.endTime.message}
+                {errors.departmentId.message as string}
               </p>
             )}
           </div>
         </div>
 
-        <div className="mt-4">
+        <div>
           <label className="block text-sm font-medium mb-1">Summary *</label>
           <textarea
             {...zRegister("summary")}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 h-32"
+            className="w-full border border-gray-300 rounded-lg px-3 py-2 min-h-[100px]"
             placeholder="Meeting summary"
           />
           {errors.summary && (
             <p className="text-red-500 text-sm mt-1">
-              {errors.summary.message}
+              {errors.summary.message as string}
             </p>
           )}
         </div>
@@ -269,11 +413,11 @@ export const AdminMeetingForm: React.FC<{
             </label>
             <Select
               isMulti
-              options={editorUsers.map((u) => ({
+              options={allUsers.map((u) => ({
                 value: u.id,
                 label: `${u.name} (${u.email})`,
               }))}
-              value={editorUsers
+              value={allUsers
                 .filter((u) => (watch("attendees") || []).includes(u.id))
                 .map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }))}
               onChange={(
@@ -295,11 +439,8 @@ export const AdminMeetingForm: React.FC<{
             </label>
             <Select
               isMulti
-              options={groupsWithEditors.map((g) => ({
-                value: g.id,
-                label: g.name,
-              }))}
-              value={groupsWithEditors
+              options={allGroups.map((g) => ({ value: g.id, label: g.name }))}
+              value={allGroups
                 .filter((g) => (watch("groupIds") || []).includes(g.id))
                 .map((g) => ({ value: g.id, label: g.name }))}
               onChange={(
@@ -355,6 +496,60 @@ export const AdminMeetingForm: React.FC<{
           {errors.agendas && (
             <p className="text-red-500 text-sm mt-1">
               {errors.agendas.message}
+            </p>
+          )}
+        </div>
+
+        <div className="mt-6">
+          <div className="flex items-center justify-between mb-2">
+            <label className="text-sm font-medium">Documents (Optional)</label>
+            <button
+              type="button"
+              onClick={() => appendDocument({ title: "", description: "" })}
+              className="bg-gray-100 text-gray-700 rounded px-3 py-1 text-sm hover:bg-gray-200"
+            >
+              + Add Document
+            </button>
+          </div>
+
+          {documentFields.map((field, index) => (
+            <div key={field.id} className="flex gap-2 mb-2">
+              <input
+                type="text"
+                {...zRegister(`documents.${index}.title`)}
+                className="w-1/3 border border-gray-300 rounded-lg px-3 py-2"
+                placeholder="Document title"
+              />
+              <input
+                type="text"
+                {...zRegister(`documents.${index}.description`)}
+                className="flex-1 border border-gray-300 rounded-lg px-3 py-2"
+                placeholder="Document description (optional)"
+              />
+              <button
+                type="button"
+                onClick={() => removeDocument(index)}
+                className="bg-red-100 text-red-700 rounded px-3 py-2 text-sm hover:bg-red-200"
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+
+          {errors.documents && (
+            <p className="text-red-500 text-sm mt-1">
+              {Array.isArray(errors.documents)
+                ? (errors.documents as unknown[])
+                    .map((d) => {
+                      const dd = d as
+                        | { title?: { message?: string } }
+                        | undefined;
+                      return dd?.title?.message || "";
+                    })
+                    .filter(Boolean)
+                    .join(", ")
+                : (errors.documents as unknown as { message?: string })
+                    ?.message || ""}
             </p>
           )}
         </div>

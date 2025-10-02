@@ -50,6 +50,7 @@ export const meetingSchema = z
     status: z.enum(["scheduled", "in-progress", "completed", "cancelled"]),
     attendees: z.array(z.string()).optional(),
     groupIds: z.array(z.string()).optional(),
+    departmentId: z.string().optional(),
     actionItems: z.array(actionItemSchema).optional(),
     agendas: z
       .array(
@@ -114,10 +115,19 @@ export const adminMeetingSchema = z
     summary: z.string().min(1, { message: "Summary is required" }),
     attendees: z.array(z.string()).optional(),
     groupIds: z.array(z.string()).optional(),
+    departmentId: z.string().min(1, { message: "Department is required" }),
     agendas: z
       .array(
         z.object({
           title: z.string().min(1, { message: "Agenda title is required" }),
+        })
+      )
+      .optional(),
+    documents: z
+      .array(
+        z.object({
+          title: z.string().min(1, { message: "Document title is required" }),
+          description: z.string().optional(),
         })
       )
       .optional(),

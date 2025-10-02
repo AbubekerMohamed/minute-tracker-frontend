@@ -68,9 +68,13 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
           : "not-started",
     });
   };
-  const isAdmin = user?.role === "admin";
-  const isEditor = user?.role === "editor";
-  const isViewer = user?.role === "viewer";
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
+  // Without department context default to conservative permissions: only super-admins are admins here.
+  const isAdmin = isSuperAdmin;
+  const isEditor = false;
+  const isViewer = !isSuperAdmin;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">

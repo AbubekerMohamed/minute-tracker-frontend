@@ -26,6 +26,7 @@ import {
 import AppLoader from "./components/Common/Loader";
 import { useTranslation } from "react-i18next";
 import Profile from "./views/Profile";
+import DepartmentsPage from "./views/DepartmentsPage";
 
 const AppContent: React.FC = () => {
   const { user, isAuthenticated, loading } = useAuth();
@@ -66,6 +67,7 @@ const AppContent: React.FC = () => {
     if (p.startsWith("/notifications")) return t("Notifications");
     if (p.startsWith("/settings")) return t("Settings");
     if (p.startsWith("/groups")) return t("Groups");
+    if (p.startsWith("/departments")) return "Departments";
     if (p.startsWith("/profile")) return t("Profile");
     return t("Page Not Found");
   };
@@ -99,12 +101,21 @@ const AppContent: React.FC = () => {
             <Route path="/reports" element={<Reports />} />
             <Route
               path="/users"
-              element={user?.role === "admin" ? <Users /> : <NotFound />}
+              element={
+                (user as unknown as { isSuperAdmin?: boolean })
+                  ?.isSuperAdmin ? (
+                  <Users />
+                ) : (
+                  <NotFound />
+                )
+              }
             />
             <Route path="/groups" element={<GroupsList />} />
             <Route path="/groups/create" element={<GroupEdit />} />
             <Route path="/groups/:id/edit" element={<GroupEdit />} />
             <Route path="/notifications" element={<Notifications />} />
+            <Route path="/departments" element={<DepartmentsPage />} />
+            <Route path="/departments/:id" element={<DepartmentsPage />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<NotFound />} />
             <Route path="/profile" element={<Profile />} />

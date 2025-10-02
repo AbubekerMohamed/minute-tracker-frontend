@@ -84,7 +84,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       body: JSON.stringify({ email, password }),
     });
     console.log("Login response: ", res);
-    if (!res.ok) return false;
+    if (!res.ok) {
+      // Try to get the error message from the response
+      try {
+        const errorData = await res.json();
+        if (errorData.message) {
+          throw new Error(errorData.message);
+        }
+      } catch {
+        // If we can't parse the response, fall back to generic error
+      }
+      return false;
+    }
     const { token } = await res.json();
     localStorage.setItem("token", token);
     // Fetch user profile

@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
   Calendar,
   CheckSquare,
+  Building2,
   Users,
   FileText,
   Bell,
@@ -19,6 +20,7 @@ import { isActive } from "../../utils/extensionFuns";
 import zamzamFull from "../../assets/images/zamzam_full_transparent.png";
 import zamzamIcon from "../../assets/images/zamzam_icon_transparent.png";
 import { useTranslation } from "react-i18next";
+import { authFetch } from "../../services/api";
 
 export const Sidebar: React.FC = () => {
   const { user, logout } = useAuth();
@@ -27,16 +29,43 @@ export const Sidebar: React.FC = () => {
   // console.log("The user is: ", user);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const [hasDeptMembership, setHasDeptMembership] = useState<boolean>(false);
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
+
+  useEffect(() => {
+    let ignore = false;
+    const load = async () => {
+      try {
+        const r = await authFetch(`/api/departments/me/memberships`);
+        if (!ignore) setHasDeptMembership(r.ok && (await r.json()).length > 0);
+      } catch {
+        if (!ignore) setHasDeptMembership(false);
+      }
+    };
+    load();
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
   if (!user) return null;
 
-  const navigation = [
+  type NavItem = {
+    id: string;
+    name: string;
+    icon: React.ComponentType<{ className?: string }>;
+  };
+  const navigation: NavItem[] = [
     { id: "/dashboard", name: t("Dashboard"), icon: LayoutDashboard },
     { id: "/meetings", name: t("Meetings"), icon: Calendar },
     { id: "/actions", name: t("Action Items"), icon: CheckSquare },
     { id: "/reports", name: t("Reports"), icon: FileText },
-    ...(user.role === "admin"
-      ? [{ id: "/users", name: t("Users"), icon: Users }]
+    ...(isSuperAdmin || hasDeptMembership
+      ? [{ id: "/departments", name: t("Departments"), icon: Building2 }]
       : []),
+    ...(isSuperAdmin ? [{ id: "/users", name: t("Users"), icon: Users }] : []),
     { id: "/notifications", name: t("Notifications"), icon: Bell },
     { id: "/settings", name: t("Settings"), icon: Settings },
   ];
@@ -88,7 +117,7 @@ export const Sidebar: React.FC = () => {
                 <p className="text-sm font-medium text-gray-900 truncate">
                   {user?.name}
                 </p>
-                <p className="text-xs text-gray-500 capitalize">{user?.role}</p>
+                <p className="text-xs text-gray-500 capitalize"></p>
               </div>
             </div>
           }
@@ -111,7 +140,7 @@ export const Sidebar: React.FC = () => {
                 <p className="text-sm font-medium text-gray-900 truncate">
                   {user?.name}
                 </p>
-                <p className="text-xs text-gray-500 capitalize">{user?.role}</p>
+                <p className="text-xs text-gray-500 capitalize"></p>
               </div>
             </div>
             <div className="border-t border-gray-200 my-1"></div>

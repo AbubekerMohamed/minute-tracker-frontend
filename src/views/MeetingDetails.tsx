@@ -29,7 +29,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
         const u = JSON.parse(
           atob((localStorage.getItem("token") || "").split(".")[1] || "")
         );
-        return u.role === "admin";
+        return Boolean(u.isSuperAdmin);
       } catch {
         return false;
       }

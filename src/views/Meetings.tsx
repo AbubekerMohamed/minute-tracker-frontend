@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Plus, Search, Filter } from "lucide-react";
 import { MeetingCard } from "../components/Meetings/MeetingCard";
-import { Meeting, User, ActionItem, Group } from "../types";
+import { Meeting, ActionItem, Group } from "../types";
 import { useAuth } from "../hooks/useAuth";
 import { toast } from "react-hot-toast";
 import {
@@ -13,23 +13,118 @@ import { useNavigate } from "react-router-dom";
 import { authFetch } from "../services/api";
 import { useTranslation } from "react-i18next";
 
+type DepartmentLite = { id: string; name: string };
+
+const ALL_DEPTS = "__ALL__";
+
 export const Meetings: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [meetings, setMeetings] = useState<Meeting[]>([]);
-  const [users, setUsers] = useState<User[]>([]);
+  // users state removed — AdminMeetingForm loads department users itself
   const [groups, setGroups] = useState<Group[]>([]);
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
+  const [departments, setDepartments] = useState<DepartmentLite[]>([]);
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<
+    string | null
+  >(null);
+  const [myRole, setMyRole] = useState<
+    "owner" | "admin" | "editor" | "viewer" | "none"
+  >("none");
+  const [hasAdminOrOwnerRole, setHasAdminOrOwnerRole] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [creating, setCreating] = useState(false);
   const navigate = useNavigate();
   // backendBaseUrl not required when using authFetch
 
+  // Load departments first
   useEffect(() => {
-    authFetch("/api/meetings")
+    console.log("Fetching accessible departments...");
+    authFetch("/api/departments/accessible")
+      .then(async (res) => {
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.error(
+            "Failed to fetch accessible departments:",
+            res.status,
+            errorText
+          );
+          return [];
+        }
+        return res.json();
+      })
+      .then((data: DepartmentLite[]) => {
+        const items = Array.isArray(data) ? data : [];
+        const withAll = [
+          { id: ALL_DEPTS, name: t("All") as string },
+          ...items.map((d) => ({ id: d.id, name: d.name })),
+        ];
+        setDepartments(withAll);
+        // Default select first department if available
+        if (withAll.length > 0) setSelectedDepartmentId(withAll[0].id);
+      })
+      .catch((error) => {
+        console.error("Error fetching accessible departments:", error);
+        setDepartments([]);
+      });
+  }, [t]);
+
+  // Check if user has admin or owner role in any department
+  useEffect(() => {
+    if (isSuperAdmin) {
+      setHasAdminOrOwnerRole(true);
+      return;
+    }
+
+    authFetch("/api/departments/me/memberships")
+      .then(async (res) => (res.ok ? res.json() : []))
+      .then((data: unknown) => {
+        const hasRole =
+          Array.isArray(data) &&
+          data.some(
+            (m: unknown) =>
+              typeof m === "object" &&
+              m !== null &&
+              "role" in m &&
+              (m.role === "admin" || m.role === "owner")
+          );
+        setHasAdminOrOwnerRole(hasRole);
+      })
+      .catch(() => setHasAdminOrOwnerRole(false));
+  }, [isSuperAdmin]);
+
+  // Fetch my effective role for selected department (skip when All)
+  useEffect(() => {
+    if (!selectedDepartmentId || selectedDepartmentId === ALL_DEPTS) {
+      setMyRole("none");
+      return;
+    }
+    authFetch(`/api/departments/${selectedDepartmentId}/my-role`)
+      .then(async (res) => (res.ok ? res.json() : { role: "none" }))
+      .then(
+        (data: { role?: "owner" | "admin" | "editor" | "viewer" | "none" }) =>
+          setMyRole(data.role || "none")
+      )
+      .catch(() => setMyRole("none"));
+  }, [selectedDepartmentId]);
+
+  // Fetch meetings for selected department (or all)
+  useEffect(() => {
+    if (!selectedDepartmentId) return;
+    setLoading(true);
+    const url =
+      selectedDepartmentId === ALL_DEPTS
+        ? "/api/meetings"
+        : `/api/meetings?departmentId=${encodeURIComponent(
+            selectedDepartmentId
+          )}`;
+    authFetch(url)
       .then(async (res) => {
         if (!res.ok) {
           const text = await res.text().catch(() => "");
@@ -38,27 +133,17 @@ export const Meetings: React.FC = () => {
           return [] as Meeting[];
         }
         const data = await res.json();
-        // Debug: log the number of meetings returned by the backend
-        console.debug(
-          "/api/meetings response length:",
-          Array.isArray(data) ? data.length : "not-array"
-        );
         return Array.isArray(data) ? data : [];
       })
       .then((data: Meeting[]) => {
         setMeetings(data);
-        // Debug: log after state set (will show in console when React updates)
-        console.debug("setMeetings called with:", data.length);
       })
       .finally(() => setLoading(false));
-    // Fetch users for attendees/assignees
-    authFetch("/api/users")
-      .then(async (res) => {
-        if (!res.ok) return [] as User[];
-        const data = await res.json();
-        return Array.isArray(data) ? data : [];
-      })
-      .then((data: User[]) => setUsers(data));
+  }, [selectedDepartmentId]);
+
+  // Fetch users, groups, action items
+  useEffect(() => {
+    // users list not required here
 
     // Fetch groups for admin meeting creation
     authFetch("/api/groups")
@@ -78,19 +163,41 @@ export const Meetings: React.FC = () => {
       .catch(() => setActionItems([]));
   }, []);
 
-  // Filter users for attendee/assignee selection
-  const userOptions = users.filter((u) => u.id !== user?.id);
-
   const handleSaveMeeting = async (data: AdminMeetingFormInput) => {
     setCreating(true);
     try {
+      // Prefer the department chosen inside the admin form. If absent, fall back to the page-level
+      // selectedDepartmentId only when it's a real department (not the ALL sentinel).
+      const formDept = (data.departmentId as string | undefined) ?? undefined;
+      const effectiveDept = formDept
+        ? formDept
+        : selectedDepartmentId && selectedDepartmentId !== ALL_DEPTS
+        ? selectedDepartmentId
+        : undefined;
+
+      console.log("[handleSaveMeeting] Form data:", data);
+      console.log("[handleSaveMeeting] Form department:", formDept);
+      console.log(
+        "[handleSaveMeeting] Selected department:",
+        selectedDepartmentId
+      );
+      console.log("[handleSaveMeeting] Effective department:", effectiveDept);
+
+      if (!effectiveDept) {
+        throw new Error("Please select a valid department for the meeting");
+      }
+
+      const payload = { ...data, departmentId: effectiveDept };
+      console.log("[handleSaveMeeting] Sending payload:", payload);
+
       const res = await authFetch("/api/meetings/admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       });
       if (!res.ok) {
         const errorData = await res.json();
+        console.error("[handleSaveMeeting] Error response:", errorData);
         throw new Error(errorData.message || "Failed to create meeting");
       }
       const newMeeting = await res.json();
@@ -107,15 +214,14 @@ export const Meetings: React.FC = () => {
     }
   };
 
-  // Apply role-based visibility: non-admin users only see meetings where they're an attendee
-  const visibleMeetings =
-    user?.role === "admin"
-      ? meetings
-      : meetings.filter((m) =>
-          (m.attendees || []).some((a) => a.id === user?.id)
-        );
+  // Apply visibility: non-super-admin users only see meetings where they're an attendee
+  const visibleMeetings = isSuperAdmin
+    ? meetings
+    : meetings.filter((m) =>
+        (m.attendees || []).some((a) => a.id === user?.id)
+      );
 
-  // Get current user's assigned action items from the global list (matches ActionItems page logic)
+  // Get current user's assigned action items
   const currentUserActionItems = user
     ? actionItems.filter(
         (item) =>
@@ -139,7 +245,6 @@ export const Meetings: React.FC = () => {
   if (showAddForm) {
     return (
       <AdminMeetingForm
-        users={users}
         groups={groups}
         onSave={handleSaveMeeting}
         onCancel={() => setShowAddForm(false)}
@@ -178,7 +283,10 @@ export const Meetings: React.FC = () => {
             </select>
           </div>
         </div>
-        {user?.role === "admin" && (
+        {(isSuperAdmin ||
+          myRole === "admin" ||
+          myRole === "owner" ||
+          (selectedDepartmentId === ALL_DEPTS && hasAdminOrOwnerRole)) && (
           <button
             className="flex items-center space-x-2 bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors"
             onClick={() => setShowAddForm(true)}
@@ -189,12 +297,28 @@ export const Meetings: React.FC = () => {
         )}
       </div>
 
+      {/* Departments List */}
+      <div className="flex items-center space-x-2 rounded-lg shadow-sm p-2">
+        <p className="text-sm text-gray-600 mb-2">{t("Departments")}</p>
+        <div className="flex items-center">
+          <select
+            value={selectedDepartmentId || ""}
+            onChange={(e) => setSelectedDepartmentId(e.target.value)}
+            className="block w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500"
+          >
+            {departments.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">
-            {user?.role === "admin" ? t("Total Meetings") : t("My Meetings")}
-          </p>
+          <p className="text-sm text-gray-600">{t("Meetings")}</p>
           <p className="text-2xl font-bold text-gray-900">
             {filteredMeetings.length}
           </p>
@@ -218,11 +342,9 @@ export const Meetings: React.FC = () => {
           </p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">
-            {user?.role === "admin" ? t("Action Items") : t("My Action Items")}
-          </p>
+          <p className="text-sm text-gray-600">{t("Action Items")}</p>
           <p className="text-2xl font-bold text-teal-600">
-            {user?.role === "admin"
+            {isSuperAdmin
               ? filteredMeetings.reduce(
                   (acc, meeting) =>
                     acc +

@@ -43,16 +43,20 @@ export const Reports: React.FC = () => {
       )
     : [];
 
-  // Calculate stats based on user role
-  const isAdmin = user?.role === "admin";
+  // Calculate stats based on user privilege
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
 
-  const totalTasks = isAdmin ? actionItems.length : currentUserTasks.length;
-  const completedTasks = isAdmin
+  const totalTasks = isSuperAdmin
+    ? actionItems.length
+    : currentUserTasks.length;
+  const completedTasks = isSuperAdmin
     ? actionItems.filter((item: ActionItem) => item.status === "completed")
         .length
     : currentUserTasks.filter((item: ActionItem) => item.status === "completed")
         .length;
-  const overdueTasks = isAdmin
+  const overdueTasks = isSuperAdmin
     ? actionItems.filter((item: ActionItem) => {
         const isOverdueByStatus = item.status === "overdue";
         const isOverdueByDeadline =
@@ -68,17 +72,16 @@ export const Reports: React.FC = () => {
   const completionRate =
     totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
-  // Get meetings for current user (if editor, only meetings they attended)
-  const userMeetings = isAdmin
+  // Get meetings for current user (if not super admin, only meetings they attended)
+  const userMeetings = isSuperAdmin
     ? meetings
     : meetings.filter((meeting) =>
         meeting.attendees.some((attendee) => attendee.id === user?.id)
       );
 
-  // User workload analysis - show all editors for admin, only current user for editor
-  const userWorkload = isAdmin
+  // User workload analysis - show all users for super admin, otherwise only current user
+  const userWorkload = isSuperAdmin
     ? users
-        .filter((u) => u.role === "editor")
         .map((user) => {
           const assignedTasks = actionItems.filter(
             (item: ActionItem) =>
@@ -127,7 +130,7 @@ export const Reports: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <h3 className="text-sm font-medium text-gray-600">
-            {isAdmin ? "Total Meetings" : "My Meetings"}
+            {isSuperAdmin ? "Total Meetings" : "My Meetings"}
           </h3>
           <p className="text-2xl font-bold text-gray-900 mt-2">
             {userMeetings.length}
@@ -135,13 +138,13 @@ export const Reports: React.FC = () => {
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <h3 className="text-sm font-medium text-gray-600">
-            {isAdmin ? "Total Action Items" : "My Action Items"}
+            {isSuperAdmin ? "Total Action Items" : "My Action Items"}
           </h3>
           <p className="text-2xl font-bold text-gray-900 mt-2">{totalTasks}</p>
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <h3 className="text-sm font-medium text-gray-600">
-            {isAdmin ? "Completion Rate" : "My Completion Rate"}
+            {isSuperAdmin ? "Completion Rate" : "My Completion Rate"}
           </h3>
           <p className="text-2xl font-bold text-green-600 mt-2">
             {completionRate}%
@@ -149,7 +152,7 @@ export const Reports: React.FC = () => {
         </div>
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <h3 className="text-sm font-medium text-gray-600">
-            {isAdmin ? t("Overdue Tasks") : t("My Overdue Tasks")}
+            {isSuperAdmin ? t("Overdue Tasks") : t("My Overdue Tasks")}
           </h3>
           <p className="text-2xl font-bold text-red-600 mt-2">{overdueTasks}</p>
         </div>
@@ -158,7 +161,7 @@ export const Reports: React.FC = () => {
       {/* Team Performance Table */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">
-          {isAdmin
+          {isSuperAdmin
             ? t("Team Performance Overview")
             : t("My Performance Overview")}
         </h3>
@@ -167,10 +170,10 @@ export const Reports: React.FC = () => {
             <thead className="bg-gray-50">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  {isAdmin ? t("Team Member") : t("Name")}
+                  {isSuperAdmin ? t("Team Member") : t("Name")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  {isAdmin ? t("Assigned Tasks") : t("My Tasks")}
+                  {isSuperAdmin ? t("Assigned Tasks") : t("My Tasks")}
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   {t("Completed")}
@@ -197,9 +200,7 @@ export const Reports: React.FC = () => {
                         <div className="text-sm font-medium text-gray-900">
                           {item.user.name}
                         </div>
-                        <div className="text-sm text-gray-500 capitalize">
-                          {item.user.role}
-                        </div>
+                        <div className="text-sm text-gray-500 capitalize"></div>
                       </div>
                     </div>
                   </td>
@@ -247,7 +248,7 @@ export const Reports: React.FC = () => {
       </div>
 
       {/* Recent Meetings Summary - Admin Only */}
-      {user?.role === "admin" && (
+      {isSuperAdmin && (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
             Recent Meetings Summary

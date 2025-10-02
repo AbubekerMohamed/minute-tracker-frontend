@@ -26,6 +26,9 @@ export const MeetingDetailsPage: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [meeting, setMeeting] = useState<Meeting | null>(null);
+  const [myRole, setMyRole] = useState<
+    "owner" | "admin" | "editor" | "viewer" | "none"
+  >("none");
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState<User[]>([]);
   const [downloading, setDownloading] = useState(false);
@@ -83,6 +86,33 @@ export const MeetingDetailsPage: React.FC = () => {
       .catch((err) => console.error("Failed to fetch users", err));
   }, [id]);
 
+  // fetch current user's effective role for meeting's department
+  useEffect(() => {
+    let ignore = false;
+    (async () => {
+      try {
+        if (!meeting || !meeting.department || !meeting.department.id) return;
+        const res = await authFetch(
+          `/api/departments/${encodeURIComponent(
+            meeting.department.id
+          )}/my-role`
+        );
+        if (ignore) return;
+        if (!res.ok) {
+          setMyRole("none");
+          return;
+        }
+        const data = await res.json();
+        setMyRole(data.role || "none");
+      } catch {
+        if (!ignore) setMyRole("none");
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [meeting]);
+
   const handleDelete = async () => {
     if (!id) return;
     if (!window.confirm("Are you sure you want to delete this meeting?"))
@@ -138,8 +168,11 @@ export const MeetingDetailsPage: React.FC = () => {
 
   if (loading) return <AppLoader />;
   if (!meeting) return <div className="p-8">Not found</div>;
-  // If current user is an editor, only show action items assigned to them
-  const restrictActionItemsToAssigned = user?.role === "editor";
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
+  // If current user is an editor for the meeting's department, only show their assigned action items
+  const restrictActionItemsToAssigned = !isSuperAdmin && myRole === "editor";
   const visibleActionItems = (meeting.actionItems || []).filter((ai) => {
     if (!restrictActionItemsToAssigned) return true;
     // ai.assignees is expected to be array of { id }
@@ -807,7 +840,7 @@ export const MeetingDetailsPage: React.FC = () => {
 
         <div className="flex justify-end gap-2 mt-4">
           {/* Only admins can delete. Editors can edit if they're listed as attendee. Viewers see no edit/delete. */}
-          {user?.role === "admin" && (
+          {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
             <button
               onClick={() => navigate(`/meetings/${id}/edit`)}
               className="mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg"
@@ -815,7 +848,8 @@ export const MeetingDetailsPage: React.FC = () => {
               Edit
             </button>
           )}
-          {user?.role === "editor" &&
+          {!isSuperAdmin &&
+            myRole === "editor" &&
             user?.id &&
             (meeting.attendees || []).some((a) => a.id === user.id) && (
               <button
@@ -826,7 +860,7 @@ export const MeetingDetailsPage: React.FC = () => {
               </button>
             )}
 
-          {user?.role === "admin" && (
+          {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
             <button
               onClick={handleDelete}
               className="mt-4 ml-2 px-4 py-2 bg-red-600 text-white rounded-lg flex items-center"
@@ -835,7 +869,7 @@ export const MeetingDetailsPage: React.FC = () => {
               Delete
             </button>
           )}
-          {user?.role === "admin" && (
+          {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
             <button
               onClick={handlePreviewDownloadDocx}
               className="mt-4 ml-2 px-4 py-2 bg-gradient-to-r from-teal-400 to-teal-600 text-white rounded-lg flex items-center"

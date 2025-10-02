@@ -16,9 +16,12 @@ const AdminCreateMeeting: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
 
-  // Redirect if not admin
+  // Redirect if not super-admin (department admin checks require department context)
   useEffect(() => {
-    if (user && user.role !== "admin") {
+    const isSuperAdmin = Boolean(
+      (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+    );
+    if (user && !isSuperAdmin) {
       navigate("/dashboard");
     }
   }, [user, navigate]);
@@ -84,7 +87,10 @@ const AdminCreateMeeting: React.FC = () => {
     navigate("/meetings");
   };
 
-  if (!user || user.role !== "admin") {
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
+  if (!user || !isSuperAdmin) {
     return (
       <div className="container mx-auto px-4 py-8">
         <div className="text-center">

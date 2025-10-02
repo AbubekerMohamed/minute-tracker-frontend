@@ -8,36 +8,86 @@ import { authFetch } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
 import { useTranslation } from "react-i18next";
 
+type DepartmentLite = { id: string; name: string };
+const ALL_DEPTS = "__ALL__";
+
 export const ActionItems: React.FC = () => {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
-  // no local creation of action items here; admin must create via meeting form
   const navigate = useNavigate();
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
+  const [departments, setDepartments] = useState<DepartmentLite[]>([]);
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<
+    string | null
+  >(null);
   const [loading, setLoading] = useState(true);
-  const backendBaseUrl =
-    import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
 
+  const { user } = useAuth();
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
+
+  // Fetch departments and add All option
   useEffect(() => {
+    console.log("Fetching accessible departments for ActionItems...");
+    authFetch("/api/departments/accessible")
+      .then(async (res) => {
+        if (!res.ok) {
+          const errorText = await res.text().catch(() => "");
+          console.error(
+            "Failed to fetch accessible departments:",
+            res.status,
+            errorText
+          );
+          return [];
+        }
+        return res.json();
+      })
+      .then((data: DepartmentLite[]) => {
+        const items = Array.isArray(data) ? data : [];
+        const withAll = [
+          { id: ALL_DEPTS, name: t("All") as string },
+          ...items.map((d) => ({ id: d.id, name: d.name })),
+        ];
+        setDepartments(withAll);
+        if (withAll.length > 0) setSelectedDepartmentId(withAll[0].id);
+      })
+      .catch((err) => {
+        console.error("Error fetching accessible departments:", err);
+        setDepartments([]);
+      });
+  }, [t]);
+
+  // Fetch action items (optionally filter by department via client-side using meeting.departmentId)
+  useEffect(() => {
+    setLoading(true);
     authFetch("/api/action-items")
       .then(async (res) => (res.ok ? res.json() : []))
       .then((data: ActionItem[]) =>
         setActionItems(Array.isArray(data) ? data : [])
       )
       .finally(() => setLoading(false));
-  }, [backendBaseUrl]);
+  }, []);
 
-  const { user } = useAuth();
+  // Visibility: non-super-admins only see items assigned to them
+  const visibleItemsAll = isSuperAdmin
+    ? actionItems
+    : actionItems.filter((it) => it.assignees?.some((a) => a.id === user?.id));
 
-  // Apply role-based visibility: editors only see items assigned to them; viewers and admin see all
-  const visibleItems =
-    user?.role === "editor"
-      ? actionItems.filter((it) => it.assignees?.some((a) => a.id === user.id))
-      : actionItems;
+  // Filter by department selection (All shows all)
+  const visibleItemsByDept =
+    !selectedDepartmentId || selectedDepartmentId === ALL_DEPTS
+      ? visibleItemsAll
+      : visibleItemsAll.filter(
+          (it: ActionItem & { meeting?: { departmentId?: string } }) =>
+            Boolean(
+              it.meeting && it.meeting.departmentId === selectedDepartmentId
+            )
+        );
 
-  const filteredItems = visibleItems.filter((item) => {
+  const filteredItems = visibleItemsByDept.filter((item) => {
     const matchesSearch =
       item.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (item.assignees &&
@@ -45,12 +95,11 @@ export const ActionItems: React.FC = () => {
           a.name.toLowerCase().includes(searchTerm.toLowerCase())
         ));
 
-    // Enhanced status matching: include client-side overdue calculation
+    // Enhanced status matching (support "overdue")
     let matchesStatus = false;
     if (statusFilter === "all") {
       matchesStatus = true;
     } else if (statusFilter === "overdue") {
-      // Check both database status and client-side overdue calculation
       const isOverdueByStatus = item.status === "overdue";
       const isOverdueByDeadline =
         new Date(item.deadline) < new Date() && item.status !== "completed";
@@ -69,12 +118,6 @@ export const ActionItems: React.FC = () => {
     const bTime = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
     return bTime - aTime;
   });
-
-  // Action items are created via the Meeting form; editing happens in the details view.
-
-  const handleViewDetails = (item: ActionItem) => {
-    navigate(`/actions/${item.id}`);
-  };
 
   if (loading) return <AppLoader />;
 
@@ -120,7 +163,24 @@ export const ActionItems: React.FC = () => {
             </select>
           </div>
         </div>
-        {/* Creation of action items moved to the Meeting form. No New Action Item button here. */}
+      </div>
+
+      {/* Department switcher */}
+      <div className="flex items-center space-x-2 rounded-lg shadow-sm p-2">
+        <p className="text-sm text-gray-600 mb-2">{t("Departments")}</p>
+        <div className="flex items-center">
+          <select
+            value={selectedDepartmentId || ""}
+            onChange={(e) => setSelectedDepartmentId(e.target.value)}
+            className="block w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500"
+          >
+            {departments.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Stats */}
@@ -128,14 +188,14 @@ export const ActionItems: React.FC = () => {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600">{t("Total")}</p>
           <p className="text-2xl font-bold text-gray-900">
-            {visibleItems.length}
+            {visibleItemsByDept.length}
           </p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600">{t("In Progress")}</p>
           <p className="text-2xl font-bold text-teal-600">
             {
-              visibleItems.filter((item) => item.status === "in-progress")
+              visibleItemsByDept.filter((item) => item.status === "in-progress")
                 .length
             }
           </p>
@@ -143,14 +203,17 @@ export const ActionItems: React.FC = () => {
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600">{t("Completed")}</p>
           <p className="text-2xl font-bold text-green-600">
-            {visibleItems.filter((item) => item.status === "completed").length}
+            {
+              visibleItemsByDept.filter((item) => item.status === "completed")
+                .length
+            }
           </p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600">{t("Overdue")}</p>
           <p className="text-2xl font-bold text-red-600">
             {
-              visibleItems.filter((item) => {
+              visibleItemsByDept.filter((item) => {
                 const isOverdueByStatus = item.status === "overdue";
                 const isOverdueByDeadline =
                   new Date(item.deadline) < new Date() &&
@@ -164,7 +227,7 @@ export const ActionItems: React.FC = () => {
           <p className="text-sm text-gray-600">{t("Not Started")}</p>
           <p className="text-2xl font-bold text-gray-600">
             {
-              visibleItems.filter((item) => item.status === "not-started")
+              visibleItemsByDept.filter((item) => item.status === "not-started")
                 .length
             }
           </p>
@@ -177,7 +240,7 @@ export const ActionItems: React.FC = () => {
           <ActionItemCard
             key={item.id}
             actionItem={item}
-            onClick={() => handleViewDetails(item)}
+            onClick={() => navigate(`/actions/${item.id}`)}
           />
         ))}
       </div>

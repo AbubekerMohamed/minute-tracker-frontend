@@ -10,7 +10,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 const loginSchema = z.object({
-  email: z.string().email({ message: "Invalid email address" }),
+  email: z
+    .string()
+    .email({ message: "Invalid email address" })
+    .refine((email) => email.endsWith("@zamzambank.com"), {
+      message: "We only allow @zamzambank.com email addresses",
+    }),
   password: z.string().min(1, { message: "Password is required" }),
 });
 type LoginFormData = z.infer<typeof loginSchema>;
@@ -50,7 +55,12 @@ export const Login: React.FC = () => {
       }
     } catch (error) {
       console.error("Login error: ", error);
-      toast.error("Invalid email or password");
+      // Check if it's our custom error message
+      if (error instanceof Error && error.message) {
+        toast.error(error.message);
+      } else {
+        toast.error("Invalid email or password");
+      }
     }
   };
 
@@ -83,7 +93,9 @@ export const Login: React.FC = () => {
           required
         />
         {errors.email && (
-          <span className="text-red-500">{t(errors.email.message || "")}</span>
+          <span className="text-red-500 block">
+            {t(errors.email.message || "")}
+          </span>
         )}
         <label htmlFor="email" className=" pb-1">
           {t("Password")}
@@ -104,7 +116,7 @@ export const Login: React.FC = () => {
           </div>
         </div>
         {errors.password && (
-          <span className="text-red-500">
+          <span className="text-red-500 block">
             {t(errors.password.message || "")}
           </span>
         )}

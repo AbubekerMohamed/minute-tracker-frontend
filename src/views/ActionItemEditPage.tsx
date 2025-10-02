@@ -35,8 +35,12 @@ const ActionItemEditPage: React.FC = () => {
   const [groups, setGroups] = useState<Group[]>([]);
   const [item, setItem] = useState<ActionItem | null>(null);
 
-  const isAdmin = user?.role === "admin";
-  const isEditor = user?.role === "editor";
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
+  // Without department context we only know about super-admin status here.
+  const isAdmin = isSuperAdmin;
+  const isEditor = false;
 
   const form = useForm<FormShape>({
     defaultValues: { actionItems: [] },
