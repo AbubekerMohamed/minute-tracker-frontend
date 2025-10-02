@@ -28,6 +28,9 @@ export default function Departments() {
     "owner" | "admin" | "editor" | "viewer"
   >("viewer");
   const [showForm, setShowForm] = useState(false);
+  const [memberActionLoading, setMemberActionLoading] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     const run = async () => {
@@ -322,6 +325,262 @@ export default function Departments() {
           </div>
         </div>
       </Guard>
+
+      {/* Current Members List */}
+      {currentId && members.length > 0 && (
+        <div className="mt-6 p-4 border rounded-lg">
+          <h4 className="font-medium mb-4 text-lg">Department Members</h4>
+
+          {/* Owner Section */}
+          {members
+            .filter((m) => m.role === "owner")
+            .map((member) => (
+              <div
+                key={member.user.id}
+                className="flex items-center justify-between p-3 bg-blue-50 rounded-lg mb-2"
+              >
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
+                    {member.user.name.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <p className="font-medium text-gray-900">
+                      {member.user.name}
+                    </p>
+                    <p className="text-sm text-gray-600">{member.user.email}</p>
+                  </div>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <span className="px-3 py-1 bg-blue-600 text-white text-sm font-medium rounded-full">
+                    Owner
+                  </span>
+                  <span className="text-xs text-gray-500">
+                    (Department Creator)
+                  </span>
+                </div>
+              </div>
+            ))}
+
+          {/* Other Members Section */}
+          {otherMembers.length > 0 && (
+            <div className="space-y-2">
+              <h5 className="font-medium text-gray-700 mt-4 mb-2">Members</h5>
+              {otherMembers.map((member) => (
+                <div
+                  key={member.user.id}
+                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                >
+                  <div className="flex items-center space-x-3">
+                    <div className="w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
+                      {member.user.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">
+                        {member.user.name}
+                      </p>
+                      <p className="text-sm text-gray-600">
+                        {member.user.email}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center space-x-3">
+                    {/* Role Badge/Selector */}
+                    <div className="flex items-center space-x-2">
+                      {canManageCurrent ? (
+                        <select
+                          value={member.role}
+                          disabled={
+                            memberActionLoading === `role-${member.user.id}`
+                          }
+                          onChange={async (e) => {
+                            const newRole = e.target.value as
+                              | "admin"
+                              | "editor"
+                              | "viewer";
+                            setMemberActionLoading(`role-${member.user.id}`);
+                            try {
+                              // Check if trying to assign admin when one already exists
+                              if (
+                                newRole === "admin" &&
+                                hasNonOwnerAdmin &&
+                                member.role !== "admin" &&
+                                !isSuperAdmin
+                              ) {
+                                window.alert(
+                                  "There is already an admin for this department."
+                                );
+                                return;
+                              }
+
+                              const res = await authFetch(
+                                `/api/departments/${currentId}/members`,
+                                {
+                                  method: "POST",
+                                  headers: {
+                                    "Content-Type": "application/json",
+                                  },
+                                  body: JSON.stringify({
+                                    userId: member.user.id,
+                                    role: newRole,
+                                  }),
+                                }
+                              );
+
+                              if (!res.ok) {
+                                const err = await res.json().catch(() => ({}));
+                                window.alert(
+                                  getErrorMessage(err) ||
+                                    "Failed to update role"
+                                );
+                                return;
+                              }
+
+                              // Refresh members list
+                              const refreshed = await authFetch(
+                                `/api/departments/${currentId}/members`
+                              );
+                              setMembers(
+                                refreshed.ok ? await refreshed.json() : []
+                              );
+                            } catch (err) {
+                              console.error("Error updating role:", err);
+                              window.alert("Failed to update member role");
+                            } finally {
+                              setMemberActionLoading(null);
+                            }
+                          }}
+                          className="px-3 py-1 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {/* Only show admin option if no admin exists or this member is already admin or user is super admin */}
+                          {(!hasNonOwnerAdmin ||
+                            member.role === "admin" ||
+                            isSuperAdmin) && (
+                            <option value="admin">Admin</option>
+                          )}
+                          <option value="editor">Editor</option>
+                          <option value="viewer">Viewer</option>
+                        </select>
+                      ) : (
+                        <span
+                          className={`px-3 py-1 text-sm font-medium rounded-full ${
+                            member.role === "admin"
+                              ? "bg-orange-100 text-orange-800"
+                              : member.role === "editor"
+                              ? "bg-green-100 text-green-800"
+                              : "bg-gray-100 text-gray-800"
+                          }`}
+                        >
+                          {member.role.charAt(0).toUpperCase() +
+                            member.role.slice(1)}
+                        </span>
+                      )}
+
+                      {/* Loading indicator for role change */}
+                      {memberActionLoading === `role-${member.user.id}` && (
+                        <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                      )}
+                    </div>
+
+                    {/* Remove Member Button */}
+                    {canManageCurrent && (
+                      <button
+                        disabled={
+                          memberActionLoading === `remove-${member.user.id}`
+                        }
+                        onClick={async () => {
+                          if (
+                            !window.confirm(
+                              `Remove ${member.user.name} from this department?`
+                            )
+                          ) {
+                            return;
+                          }
+
+                          setMemberActionLoading(`remove-${member.user.id}`);
+                          try {
+                            const res = await authFetch(
+                              `/api/departments/${currentId}/members/${member.user.id}`,
+                              { method: "DELETE" }
+                            );
+
+                            if (!res.ok) {
+                              const err = await res.json().catch(() => ({}));
+                              window.alert(
+                                getErrorMessage(err) ||
+                                  "Failed to remove member"
+                              );
+                              return;
+                            }
+
+                            // Refresh members list
+                            const refreshed = await authFetch(
+                              `/api/departments/${currentId}/members`
+                            );
+                            setMembers(
+                              refreshed.ok ? await refreshed.json() : []
+                            );
+                          } catch (err) {
+                            console.error("Error removing member:", err);
+                            window.alert("Failed to remove member");
+                          } finally {
+                            setMemberActionLoading(null);
+                          }
+                        }}
+                        className="p-1 text-red-600 hover:text-red-800 hover:bg-red-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        title="Remove member"
+                      >
+                        {memberActionLoading === `remove-${member.user.id}` ? (
+                          <div className="w-4 h-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin"></div>
+                        ) : (
+                          <svg
+                            className="w-4 h-4"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                            />
+                          </svg>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Empty State */}
+          {otherMembers.length === 0 && (
+            <div className="text-center py-6 text-gray-500">
+              <p>No members added yet.</p>
+              {canManageCurrent && (
+                <p className="text-sm mt-1">
+                  Use the "Add members" section above to invite users to this
+                  department.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Navigation/Breadcrumb */}
+      {currentId && (
+        <div className="mt-6 flex items-center space-x-2 text-sm">
+          <button
+            onClick={() => setCurrentId(null)}
+            className="text-blue-600 hover:text-blue-800 underline"
+          >
+            ← Back to Departments
+          </button>
+        </div>
+      )}
 
       {showForm && (
         <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4">
