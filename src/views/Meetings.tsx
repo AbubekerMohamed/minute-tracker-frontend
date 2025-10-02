@@ -36,6 +36,7 @@ export const Meetings: React.FC = () => {
   const [myRole, setMyRole] = useState<
     "owner" | "admin" | "editor" | "viewer" | "none"
   >("none");
+  const [hasAdminOrOwnerRole, setHasAdminOrOwnerRole] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -73,6 +74,30 @@ export const Meetings: React.FC = () => {
         setDepartments([]);
       });
   }, [t]);
+
+  // Check if user has admin or owner role in any department
+  useEffect(() => {
+    if (isSuperAdmin) {
+      setHasAdminOrOwnerRole(true);
+      return;
+    }
+
+    authFetch("/api/departments/me/memberships")
+      .then(async (res) => (res.ok ? res.json() : []))
+      .then((data: unknown) => {
+        const hasRole =
+          Array.isArray(data) &&
+          data.some(
+            (m: unknown) =>
+              typeof m === "object" &&
+              m !== null &&
+              "role" in m &&
+              (m.role === "admin" || m.role === "owner")
+          );
+        setHasAdminOrOwnerRole(hasRole);
+      })
+      .catch(() => setHasAdminOrOwnerRole(false));
+  }, [isSuperAdmin]);
 
   // Fetch my effective role for selected department (skip when All)
   useEffect(() => {
@@ -150,11 +175,21 @@ export const Meetings: React.FC = () => {
         ? selectedDepartmentId
         : undefined;
 
+      console.log("[handleSaveMeeting] Form data:", data);
+      console.log("[handleSaveMeeting] Form department:", formDept);
+      console.log(
+        "[handleSaveMeeting] Selected department:",
+        selectedDepartmentId
+      );
+      console.log("[handleSaveMeeting] Effective department:", effectiveDept);
+
       if (!effectiveDept) {
         throw new Error("Please select a valid department for the meeting");
       }
 
       const payload = { ...data, departmentId: effectiveDept };
+      console.log("[handleSaveMeeting] Sending payload:", payload);
+
       const res = await authFetch("/api/meetings/admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -162,6 +197,7 @@ export const Meetings: React.FC = () => {
       });
       if (!res.ok) {
         const errorData = await res.json();
+        console.error("[handleSaveMeeting] Error response:", errorData);
         throw new Error(errorData.message || "Failed to create meeting");
       }
       const newMeeting = await res.json();
@@ -247,7 +283,10 @@ export const Meetings: React.FC = () => {
             </select>
           </div>
         </div>
-        {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
+        {(isSuperAdmin ||
+          myRole === "admin" ||
+          myRole === "owner" ||
+          (selectedDepartmentId === ALL_DEPTS && hasAdminOrOwnerRole)) && (
           <button
             className="flex items-center space-x-2 bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors"
             onClick={() => setShowAddForm(true)}

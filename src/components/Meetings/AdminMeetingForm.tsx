@@ -30,11 +30,11 @@ export const AdminMeetingForm: React.FC<{
     (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
   );
 
-  React.useEffect(() => {
-    if (!isSuperAdmin) {
-      onCancel();
-    }
-  }, [isSuperAdmin, onCancel]);
+  const [adminDepartments, setAdminDepartments] = React.useState<
+    { id: string; name: string }[]
+  >([]);
+  const [hasAdminAccess, setHasAdminAccess] = React.useState(false);
+  const [accessCheckLoading, setAccessCheckLoading] = React.useState(true);
 
   const {
     control,
@@ -75,10 +75,6 @@ export const AdminMeetingForm: React.FC<{
 
   const [localGroups, setLocalGroups] = React.useState<Group[]>([]);
 
-  const [adminDepartments, setAdminDepartments] = React.useState<
-    { id: string; name: string }[]
-  >([]);
-
   React.useEffect(() => {
     let mounted = true;
     if ((propGroups && propGroups.length > 0) || localGroups.length > 0) return;
@@ -112,37 +108,89 @@ export const AdminMeetingForm: React.FC<{
     let mounted = true;
     (async () => {
       try {
-        const res = await authFetch("/api/departments/me/memberships");
-        if (!mounted) return;
-        if (!res.ok) {
-          setAdminDepartments([]);
-          return;
-        }
-        const data = (await res.json()) as MembershipResp[] | unknown;
-        if (!Array.isArray(data)) {
-          setAdminDepartments([]);
-          return;
-        }
-        const admins = (data as MembershipResp[])
-          .filter(
-            (m) => (m.role === "admin" || m.role === "owner") && m.department
-          )
-          .map((m) => m.department as { id: string; name: string });
-        setAdminDepartments(admins);
-        // If no department selected, default to first admin dept
-        const currentDept = watch("departmentId");
-        if ((!currentDept || currentDept === undefined) && admins.length > 0) {
-          setValue("departmentId", admins[0].id);
+        setAccessCheckLoading(true);
+        if (isSuperAdmin) {
+          // Super admins can see all departments
+          const res = await authFetch("/api/departments/accessible");
+          if (!mounted) return;
+          if (!res.ok) {
+            setAdminDepartments([]);
+            setHasAdminAccess(false);
+            return;
+          }
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            setAdminDepartments(data);
+            setHasAdminAccess(true);
+            // If no department selected, default to first dept
+            const currentDept = watch("departmentId");
+            if (
+              (!currentDept ||
+                currentDept === undefined ||
+                currentDept === "") &&
+              data.length > 0
+            ) {
+              console.log(
+                "[AdminMeetingForm] Super admin setting default department:",
+                data[0].id
+              );
+              setValue("departmentId", data[0].id, { shouldValidate: true });
+            }
+          }
+        } else {
+          // Regular users only see departments where they are admin or owner
+          const res = await authFetch("/api/departments/me/memberships");
+          if (!mounted) return;
+          if (!res.ok) {
+            setAdminDepartments([]);
+            setHasAdminAccess(false);
+            return;
+          }
+          const data = (await res.json()) as MembershipResp[] | unknown;
+          if (!Array.isArray(data)) {
+            setAdminDepartments([]);
+            setHasAdminAccess(false);
+            return;
+          }
+          const admins = (data as MembershipResp[])
+            .filter(
+              (m) => (m.role === "admin" || m.role === "owner") && m.department
+            )
+            .map((m) => m.department as { id: string; name: string });
+          setAdminDepartments(admins);
+          setHasAdminAccess(admins.length > 0);
+          // If no department selected, default to first admin dept
+          const currentDept = watch("departmentId");
+          if (
+            (!currentDept || currentDept === undefined || currentDept === "") &&
+            admins.length > 0
+          ) {
+            console.log(
+              "[AdminMeetingForm] Setting default department:",
+              admins[0].id
+            );
+            setValue("departmentId", admins[0].id, { shouldValidate: true });
+          }
+          // If user has no admin/owner departments, they don't have access
+          if (admins.length === 0) {
+            console.log(
+              "[AdminMeetingForm] User has no admin/owner departments"
+            );
+            setHasAdminAccess(false);
+          }
         }
       } catch (err) {
-        console.error("Failed to load admin departments", err);
+        console.error("Error fetching admin departments:", err);
         setAdminDepartments([]);
+        setHasAdminAccess(false);
+      } finally {
+        setAccessCheckLoading(false);
       }
     })();
     return () => {
       mounted = false;
     };
-  }, [setValue, watch]);
+  }, [isSuperAdmin, setValue, watch]);
 
   const groups = propGroups && propGroups.length > 0 ? propGroups : localGroups;
 
@@ -213,11 +261,24 @@ export const AdminMeetingForm: React.FC<{
     return String(err);
   };
 
-  if (!isSuperAdmin) {
+  if (accessCheckLoading) {
+    return (
+      <div className="text-center py-8">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto"></div>
+        <p className="mt-2 text-gray-600">Checking permissions...</p>
+      </div>
+    );
+  }
+
+  if (!hasAdminAccess) {
     return (
       <div className="text-center py-8">
         <p className="text-red-500">
           Access denied. Admin privileges required.
+        </p>
+        <p className="text-gray-600 mt-2">
+          You need admin or owner role in at least one department to create
+          meetings.
         </p>
       </div>
     );
