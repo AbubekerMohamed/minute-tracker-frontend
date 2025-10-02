@@ -68,7 +68,6 @@ export default function Departments() {
   const canCreateTopLevel = isSuperAdmin;
 
   // Owner should be listed separately and not editable
-  const ownerMember = members.find((m) => m.role === "owner");
   const otherMembers = members.filter((m) => m.role !== "owner");
   const hasNonOwnerAdmin = otherMembers.some((m) => m.role === "admin");
 
@@ -223,114 +222,6 @@ export default function Departments() {
           />
         ))}
       </div>
-
-      <h3 className="mt-6 font-medium">Members</h3>
-      <ul className="mt-2 space-y-1">
-        {ownerMember && (
-          <li key={ownerMember.user.id} className="text-sm">
-            <div className="flex items-center gap-3">
-              <span className="font-medium">{ownerMember.user.name}</span>
-              <span className="text-xs px-2 py-1 bg-gray-100 rounded">
-                Owner
-              </span>
-              {/* Owner role is not editable and cannot be removed by non-super-admins */}
-            </div>
-          </li>
-        )}
-
-        {otherMembers.map((m) => (
-          <li key={m.user.id} className="text-sm">
-            <div className="flex items-center gap-3">
-              <span>{m.user.name} —</span>
-              <select
-                className="border rounded px-2 py-1 text-sm"
-                value={m.role}
-                disabled={!canManageCurrent}
-                onChange={async (e) => {
-                  if (!currentId) return;
-                  const newRole = e.target.value as
-                    | "admin"
-                    | "editor"
-                    | "viewer";
-                  try {
-                    const res = await authFetch(
-                      `/api/departments/${currentId}/members/${
-                        m.user.id
-                      }?role=${encodeURIComponent(newRole)}`,
-                      {
-                        method: "PATCH",
-                      }
-                    );
-                    if (!res.ok) {
-                      const err = (await res
-                        .json()
-                        .catch(() => ({} as unknown))) as
-                        | { message?: string }
-                        | unknown;
-                      window.alert(
-                        getErrorMessage(err) || "Failed to change role"
-                      );
-                      return;
-                    }
-                    const refreshed = await authFetch(
-                      `/api/departments/${currentId}/members`
-                    );
-                    setMembers(refreshed.ok ? await refreshed.json() : []);
-                  } catch (err) {
-                    console.error(err);
-                    window.alert("Failed to change role");
-                  }
-                }}
-              >
-                {/* Only allow one non-owner admin. If a non-owner admin exists, disable admin option for others (unless super-admin). */}
-                <option
-                  value="admin"
-                  disabled={
-                    hasNonOwnerAdmin && m.role !== "admin" && !isSuperAdmin
-                  }
-                >
-                  admin
-                </option>
-                <option value="editor">editor</option>
-                <option value="viewer">viewer</option>
-              </select>
-              <button
-                className="text-red-600 text-xs underline disabled:opacity-50"
-                disabled={!canManageCurrent}
-                onClick={async () => {
-                  if (!currentId) return;
-                  try {
-                    const res = await authFetch(
-                      `/api/departments/${currentId}/members/${m.user.id}`,
-                      { method: "DELETE" }
-                    );
-                    if (!res.ok) {
-                      const err = (await res
-                        .json()
-                        .catch(() => ({} as unknown))) as
-                        | { message?: string }
-                        | unknown;
-                      window.alert(
-                        getErrorMessage(err) || "Failed to remove member"
-                      );
-                      return;
-                    }
-                    const refreshed = await authFetch(
-                      `/api/departments/${currentId}/members`
-                    );
-                    setMembers(refreshed.ok ? await refreshed.json() : []);
-                  } catch (err) {
-                    console.error(err);
-                    window.alert("Failed to remove member");
-                  }
-                }}
-              >
-                Remove
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
 
       <Guard can={!!canManageCurrent && !!currentId}>
         <div className="mt-6 p-3 border rounded">
