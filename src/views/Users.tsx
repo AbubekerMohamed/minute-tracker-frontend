@@ -55,8 +55,11 @@ export const Users: React.FC = () => {
       setUsers((prev) => [res.data, ...prev]);
       setShowModal(false);
       setForm({ name: "", email: "", password: "" });
-    } catch {
-      toast.error("Error creating user");
+    } catch (error: unknown) {
+      const errorMessage =
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message || "Error creating user";
+      toast.error(errorMessage);
     } finally {
       setCreating(false);
     }

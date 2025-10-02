@@ -6,9 +6,15 @@ import { useAuth } from "../hooks/useAuth";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import toast from "react-hot-toast";
 
 const registerSchema = z.object({
-  email: z.string().email({ message: "Invalid email address" }),
+  email: z
+    .string()
+    .email({ message: "Invalid email address" })
+    .refine((email) => email.endsWith("@zamzambank.com"), {
+      message: "Only @zamzambank.com email addresses are allowed",
+    }),
   password: z
     .string()
     .min(6, { message: "Password must be at least 6 characters" }),
@@ -56,12 +62,22 @@ export default function Register() {
         body: JSON.stringify(data),
       });
       console.log("Registration response: ", res);
-      if (!res.ok) throw new Error("Registration failed");
+
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        const errorMessage = errorData.message || "Registration failed";
+        toast.error(errorMessage);
+        setError(errorMessage);
+        return;
+      }
+
       setVerifyEmail(data.email); // store for verification
       setShowVerification(true);
     } catch (error: unknown) {
       console.log("The registration error is: ", error);
-      setError("Registration failed");
+      const errorMessage = "Registration failed";
+      toast.error(errorMessage);
+      setError(errorMessage);
     }
   };
 
