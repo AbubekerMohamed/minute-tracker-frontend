@@ -24,7 +24,10 @@ export const Login: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [obscurePassword, setObscurePassword] = useState(true);
-  const { isAuthenticated, loading, login } = useAuth();
+  const { isAuthenticated, loading, login, verifyAndLogin } = useAuth();
+  const [showVerification, setShowVerification] = useState(false);
+  const [verifyEmail, setVerifyEmail] = useState("");
+  const [code, setCode] = useState("");
   const {
     register: zRegister,
     handleSubmit,
@@ -47,12 +50,25 @@ export const Login: React.FC = () => {
 
   const handleSubmitForm = async (data: LoginFormData) => {
     try {
-      const success = await login(data.email, data.password);
-      if (success) {
+      const result = await login(data.email, data.password);
+      if (typeof result === "object" && result !== null) {
+        if (result.success) {
+          navigate("/dashboard", { replace: true });
+          return;
+        }
+        if (result.needsVerification && result.email) {
+          setVerifyEmail(result.email);
+          setShowVerification(true);
+          toast.success(
+            "Verification code sent to your email. Please enter it below."
+          );
+          return;
+        }
+      } else if (result) {
         navigate("/dashboard", { replace: true });
-      } else {
-        toast.error("Invalid email or password");
+        return;
       }
+      toast.error("Invalid email or password");
     } catch (error) {
       console.error("Login error: ", error);
       // Check if it's our custom error message
@@ -60,6 +76,29 @@ export const Login: React.FC = () => {
         toast.error(error.message);
       } else {
         toast.error("Invalid email or password");
+      }
+    }
+  };
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!verifyEmail || !code) {
+      toast.error("Enter the verification code");
+      return;
+    }
+    try {
+      const ok = await verifyAndLogin(verifyEmail, code);
+      if (ok) {
+        toast.success("Verified and signed in");
+        navigate("/dashboard", { replace: true });
+      } else {
+        toast.error("Invalid or expired code");
+      }
+    } catch (err) {
+      if (err instanceof Error && err.message) {
+        toast.error(err.message);
+      } else {
+        toast.error("Verification failed");
       }
     }
   };
@@ -126,6 +165,29 @@ export const Login: React.FC = () => {
         >
           {t("Login")}
         </button>
+
+        {showVerification && (
+          <div className="mt-4 border-t pt-4">
+            <label htmlFor="code" className="pb-1 block">
+              {t("Enter verification code")}
+            </label>
+            <input
+              id="code"
+              className="w-full mb-2 p-2 border border-gray-300 rounded"
+              type="text"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder={t("6-digit code")}
+            />
+            <button
+              className="w-full bg-teal-700 text-white py-2 font-semibold rounded"
+              onClick={handleVerify}
+              type="button"
+            >
+              {t("Verify and Sign In")}
+            </button>
+          </div>
+        )}
       </form>
       <div className="mt-4 text-center">
         <span className="text-gray-600">{t("Don't have an account?")}</span>

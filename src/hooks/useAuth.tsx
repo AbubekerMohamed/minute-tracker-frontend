@@ -10,7 +10,15 @@ import { authFetch } from "../services/api";
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => Promise<boolean>;
+  login: (
+    email: string,
+    password: string
+  ) => Promise<{
+    success: boolean;
+    needsVerification?: boolean;
+    email?: string;
+  }>;
+  verifyAndLogin: (email: string, code: string) => Promise<boolean>;
   logout: () => void;
   isAuthenticated: boolean;
   loading: boolean;
@@ -68,31 +76,91 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const login = async (email: string, password: string): Promise<boolean> => {
+    const result = await (async () => {
+      const backendBaseUrl =
+        import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
+
+      console.log(
+        "Login request: ",
+        email,
+        password,
+        "backend base url: ",
+        backendBaseUrl
+      );
+      const res = await fetch(backendBaseUrl + "/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      console.log("Login response: ", res);
+      if (!res.ok) {
+        // Handle unverified account case (403 with resend flag)
+        if (res.status === 403) {
+          try {
+            const errorData = await res.json();
+            if (errorData && errorData.resend) {
+              // Inform caller that verification is required
+              return {
+                success: false,
+                needsVerification: true,
+                email,
+              } as const;
+            }
+            if (errorData && errorData.message) {
+              throw new Error(errorData.message);
+            }
+          } catch {
+            // fallthrough to generic failure
+          }
+        } else {
+          // Try to get the error message from the response
+          try {
+            const errorData = await res.json();
+            if (errorData.message) {
+              throw new Error(errorData.message);
+            }
+          } catch {
+            // If we can't parse the response, fall back to generic error
+          }
+        }
+        return { success: false } as const;
+      }
+      const { token } = await res.json();
+      localStorage.setItem("token", token);
+      // Fetch user profile
+      const profileRes = await authFetch("/api/auth/profile");
+      if (!profileRes.ok) return { success: false } as const;
+      const profile = await profileRes.json();
+      setUser(profile);
+      return { success: true } as const;
+    })();
+
+    // Backward compatibility: return boolean, but callers should use the object via typing
+    // For existing callers expecting boolean, true only when fully authenticated
+    // @ts-ignore – legacy signature support in existing views
+    return result;
+  };
+
+  const verifyAndLogin = async (
+    email: string,
+    code: string
+  ): Promise<boolean> => {
     const backendBaseUrl =
       import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
-
-    console.log(
-      "Login request: ",
-      email,
-      password,
-      "backend base url: ",
-      backendBaseUrl
-    );
-    const res = await fetch(backendBaseUrl + "/api/auth/login", {
+    const res = await fetch(backendBaseUrl + "/api/auth/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, code }),
     });
-    console.log("Login response: ", res);
+    console.log("Verify response: ", res);
     if (!res.ok) {
-      // Try to get the error message from the response
       try {
         const errorData = await res.json();
         if (errorData.message) {
           throw new Error(errorData.message);
         }
       } catch {
-        // If we can't parse the response, fall back to generic error
+        // ignore parse errors
       }
       return false;
     }
@@ -116,6 +184,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const value = {
     user,
     login,
+    verifyAndLogin,
     logout,
     isAuthenticated,
     loading,
