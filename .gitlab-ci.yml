@@ -5,6 +5,7 @@ variables:
 stages:
   - build
   - deploy-uat
+  - deploy-prod
 
 build image:
   stage: build
@@ -30,6 +31,19 @@ deploy-uat:
     - ssh -oStrictHostKeyChecking=no -i $ITS2_SRV_SSH_KEY $ITS2_SSH_USER@$ITS2_SRV_IP -p $SSH_PORT "cd /home/zzb/srv/minute-tracker && docker-compose pull meeting-minutes-tracking-platform-frontend-uat; docker-compose up -d meeting-minutes-tracking-platform-frontend-uat"
   only:
     - develop
+  tags:
+    - main
+
+deploy-prod:
+  image: alpine:latest
+  stage: deploy-prod
+  script:
+    - apk update && apk add openssh-client
+    - chmod 0600 $ITS2_SRV_SSH_KEY
+    - ssh -oStrictHostKeyChecking=no -i $ITS2_SRV_SSH_KEY $ITS2_SSH_USER@$ITS2_SRV_IP -p $SSH_PORT "docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY"
+    - ssh -oStrictHostKeyChecking=no -i $ITS2_SRV_SSH_KEY $ITS2_SSH_USER@$ITS2_SRV_IP -p $SSH_PORT "cd /home/zzb/srv/task-tracker && docker-compose pull task-tracker-frontend-prod; docker-compose up -d task-tracker-frontend-prod"
+  only:
+    - master
   tags:
     - main
 
