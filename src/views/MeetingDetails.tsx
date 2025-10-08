@@ -166,6 +166,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
             ? {
                 id: meeting.id,
                 title: meeting.title,
+                departmentId: meeting.departmentId || meeting.department?.id,
                 startTime: meeting.startTime
                   ? new Date(meeting.startTime)
                   : undefined,

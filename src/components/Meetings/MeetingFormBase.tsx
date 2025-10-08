@@ -39,11 +39,6 @@ export const MeetingFormBase: React.FC<{
   defaultValues,
 }) => {
   const { user } = useAuth();
-  const isAdmin =
-    !!user &&
-    Boolean((user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin);
-  const isEditor = false;
-  const isViewer = !isAdmin;
 
   const {
     control,
@@ -76,6 +71,45 @@ export const MeetingFormBase: React.FC<{
       ...(defaultValues as Partial<MeetingFormInput>),
     } as MeetingFormInput;
   }, [defaultValues]);
+
+  // Permission setup: super admin or department admin/owner can edit
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
+  const { getMyRole } = useDeptRole();
+
+  // Prefer live watched department over defaults
+  const watchedDepartmentId = (watch as unknown as (n: string) => unknown)(
+    "departmentId"
+  ) as string | undefined;
+  const departmentId =
+    watchedDepartmentId ||
+    (mergedDefaults && (mergedDefaults.departmentId as string)) ||
+    undefined;
+
+  const [deptRole, setDeptRole] = React.useState<string | undefined>(undefined);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!departmentId) {
+        setDeptRole(undefined);
+        return;
+      }
+      const role = await getMyRole(departmentId);
+      if (!cancelled) setDeptRole(role);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [departmentId, getMyRole]);
+
+  const canEdit = isSuperAdmin || deptRole === "admin" || deptRole === "owner";
+
+  // Keep existing names used elsewhere
+  const isAdmin = canEdit;
+  const isEditor = false;
+  const isViewer = !canEdit;
 
   const {
     fields: actionItemFields,
