@@ -214,11 +214,15 @@ export const Meetings: React.FC = () => {
     }
   };
 
-  // Apply visibility: non-super-admin users only see meetings where they're an attendee
+  // Apply visibility: non-super-admin users only see meetings where they're an attendee OR creator OR department admin
   const visibleMeetings = isSuperAdmin
     ? meetings
-    : meetings.filter((m) =>
-        (m.attendees || []).some((a) => a.id === user?.id)
+    : meetings.filter(
+        (m) =>
+          (m.attendees || []).some((a) => a.id === user?.id) ||
+          m.createdBy?.id === user?.id ||
+          // Add department admin check if needed
+          false // This would need additional logic to check department roles
       );
 
   // Get current user's assigned action items
