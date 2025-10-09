@@ -41,9 +41,14 @@ export const MeetingCard: React.FC<MeetingCardProps> = ({
     >
       <div className="flex items-start justify-between mb-4">
         <div className="flex-1">
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          <h3 className="text-lg font-semibold text-gray-900 mb-1">
             {meeting.title}
           </h3>
+          {meeting.department?.name && (
+            <div className="text-xs text-gray-500 mb-1">
+              Dept: {meeting.department.name}
+            </div>
+          )}
           <div className="flex items-center space-x-4 text-sm text-gray-600">
             <div className="flex items-center space-x-1">
               <Calendar className="h-4 w-4" />

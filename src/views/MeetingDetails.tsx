@@ -156,6 +156,11 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
       >
         &larr; Back
       </button>
+      {meeting?.department?.name && (
+        <div className="text-sm text-gray-600">
+          Department: {meeting.department.name}
+        </div>
+      )}
       <MeetingFormBase
         users={users}
         onSave={handleUpdate}
