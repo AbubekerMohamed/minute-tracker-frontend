@@ -69,6 +69,9 @@ export default function Departments() {
   const canManageCurrent = isSuperAdmin || role === "owner";
   // Creating top-level departments should be limited to super-admins
   const canCreateTopLevel = isSuperAdmin;
+  // Department admins and owners can create child departments
+  const canCreateChildDept =
+    isSuperAdmin || role === "admin" || role === "owner";
 
   // Owner should be listed separately and not editable
   const otherMembers = members.filter((m) => m.role !== "owner");
@@ -204,7 +207,7 @@ export default function Departments() {
     <div className="p-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-semibold">Departments</h2>
-        <Guard can={currentId ? !!canManageCurrent : !!canCreateTopLevel}>
+        <Guard can={currentId ? !!canCreateChildDept : !!canCreateTopLevel}>
           <button
             className="px-3 py-1 rounded bg-blue-600 text-white"
             onClick={async () => {
