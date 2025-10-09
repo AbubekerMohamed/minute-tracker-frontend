@@ -1,24 +1,36 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../services/api";
-import { UserPlus, Mail, Shield, X } from "lucide-react";
+import { UserPlus, Mail, Shield, X, RefreshCw, Key } from "lucide-react";
 import { User, Group } from "../types";
 import axios from "axios";
 import AppLoader from "../components/Common/Loader";
 import toast from "react-hot-toast";
+import { useAuth } from "../hooks/useAuth";
 
 export const Users: React.FC = () => {
+  const { user } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [showResetLinkModal, setShowResetLinkModal] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<User | null>(null);
+  const [resetLinkGenerated, setResetLinkGenerated] = useState(false);
   const [form, setForm] = useState({
     name: "",
     email: "",
     password: "",
+    sendResetLink: true,
   });
   const [creating, setCreating] = useState(false);
+  const [generatingResetLink, setGeneratingResetLink] = useState(false);
   const backendBaseUrl =
     import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
+    
+  // Check if current user is super admin
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
 
   useEffect(() => {
     Promise.all([
@@ -49,12 +61,31 @@ export const Users: React.FC = () => {
     e.preventDefault();
     setCreating(true);
     try {
-      const res = await api.post("/api/users", {
-        ...form,
-      });
+      let res;
+      if (form.sendResetLink) {
+        // Use the new endpoint for creating user with reset link
+        const token = localStorage.getItem("token");
+        res = await api.post("/api/users/create-with-reset", 
+          {
+            name: form.name,
+            email: form.email,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
+        );
+        toast.success("User created and password reset link sent");
+      } else {
+        // Use the regular endpoint
+        res = await api.post("/api/users", {
+          ...form,
+        });
+      }
       setUsers((prev) => [res.data, ...prev]);
       setShowModal(false);
-      setForm({ name: "", email: "", password: "" });
+      setForm({ name: "", email: "", password: "", sendResetLink: true });
     } catch (error: unknown) {
       const errorMessage =
         (error as { response?: { data?: { message?: string } } })?.response
@@ -62,6 +93,24 @@ export const Users: React.FC = () => {
       toast.error(errorMessage);
     } finally {
       setCreating(false);
+    }
+  };
+  
+  const handleGenerateResetLink = async () => {
+    if (!selectedUser) return;
+    
+    setGeneratingResetLink(true);
+    try {
+      await api.post(`/api/users/${selectedUser.id}/generate-reset-link`);
+      setResetLinkGenerated(true);
+      toast.success("Password reset link sent to user's email");
+    } catch (error: unknown) {
+      const errorMessage =
+        (error as { response?: { data?: { message?: string } } })?.response
+          ?.data?.message || "Error generating reset link";
+      toast.error(errorMessage);
+    } finally {
+      setGeneratingResetLink(false);
     }
   };
 
@@ -124,20 +173,39 @@ export const Users: React.FC = () => {
                   className="w-full border border-gray-300 rounded-lg px-3 py-2"
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  required
-                  value={form.password}
-                  onChange={(e) =>
-                    setForm({ ...form, password: e.target.value })
-                  }
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
-                />
-              </div>
+              
+              {isSuperAdmin && (
+                <div className="flex items-center">
+                  <input
+                    type="checkbox"
+                    id="sendResetLink"
+                    checked={form.sendResetLink}
+                    onChange={(e) => setForm({ ...form, sendResetLink: e.target.checked })}
+                    className="h-4 w-4 text-blue-600 border-gray-300 rounded"
+                  />
+                  <label htmlFor="sendResetLink" className="ml-2 block text-sm text-gray-700">
+                    Create with random password and send reset link
+                  </label>
+                </div>
+              )}
+              
+              {!form.sendResetLink && (
+                <div>
+                  <label className="block text-sm font-medium mb-1">
+                    Password
+                  </label>
+                  <input
+                    type="password"
+                    required={!form.sendResetLink}
+                    value={form.password}
+                    onChange={(e) =>
+                      setForm({ ...form, password: e.target.value })
+                    }
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                  />
+                </div>
+              )}
+              
               <button
                 type="submit"
                 className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors"
@@ -243,6 +311,52 @@ export const Users: React.FC = () => {
           </h3>
         </div>
         <div className="overflow-x-auto">
+          
+          {/* Reset Link Modal */}
+          {showResetLinkModal && selectedUser && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
+              <div className="bg-white rounded-lg shadow-lg p-8 w-full max-w-md relative">
+                <button
+                  className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
+                  onClick={() => setShowResetLinkModal(false)}
+                >
+                  <X className="h-5 w-5" />
+                </button>
+                <h2 className="text-xl font-bold mb-4">Password Reset Link</h2>
+                <p className="mb-4 text-gray-600">
+                  Send a password reset link to {selectedUser.email}?
+                </p>
+                
+                {resetLinkGenerated ? (
+                  <div className="bg-green-50 border border-green-200 rounded-md p-4 mb-4">
+                    <p className="text-green-700">Password reset link has been sent!</p>
+                  </div>
+                ) : (
+                  <button
+                    onClick={handleGenerateResetLink}
+                    disabled={generatingResetLink}
+                    className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center"
+                  >
+                    {generatingResetLink ? (
+                      <>
+                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                        Sending...
+                      </>
+                    ) : (
+                      <>Send Reset Link</>
+                    )}
+                  </button>
+                )}
+                
+                <button
+                  onClick={() => setShowResetLinkModal(false)}
+                  className="w-full mt-3 bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200 transition-colors"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          )}
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
@@ -306,6 +420,20 @@ export const Users: React.FC = () => {
                         >
                           {user.verified ? "Unverify" : "Verify"}
                         </button>
+                        {isSuperAdmin && (
+                          <button
+                            className="px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800 hover:bg-blue-200 flex items-center"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedUser(user);
+                              setResetLinkGenerated(false);
+                              setShowResetLinkModal(true);
+                            }}
+                          >
+                            <Key className="h-3 w-3 mr-1" />
+                            Reset Link
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

@@ -6,11 +6,17 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 const resetSchema = z.object({
-  code: z.string().length(6, { message: "Code must be 6 digits" }),
   newPassword: z
     .string()
     .min(6, { message: "Password must be at least 6 characters" }),
+  confirmPassword: z
+    .string()
+    .min(6, { message: "Password must be at least 6 characters" }),
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: "Passwords do not match",
+  path: ["confirmPassword"],
 });
+
 type ResetFormData = z.infer<typeof resetSchema>;
 
 export default function ResetPassword() {
@@ -18,6 +24,7 @@ export default function ResetPassword() {
   const location = useLocation();
   const navigate = useNavigate();
   const email = location.state?.email || "";
+  const token = location.state?.token || "";
   const [error, setError] = useState("");
   const backendBaseUrl =
     import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
@@ -36,13 +43,17 @@ export default function ResetPassword() {
       const res = await fetch(backendBaseUrl + "/api/auth/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, ...data }),
+        body: JSON.stringify({ 
+          email, 
+          token,
+          newPassword: data.newPassword 
+        }),
       });
       if (!res.ok) throw new Error("Reset failed");
       navigate("/login", { replace: true });
     } catch (error) {
       console.error("Reset password error: ", error);
-      setError("Invalid code or expired, or reset failed");
+      setError("Password reset failed. The link may have expired.");
     }
   };
 
@@ -54,21 +65,9 @@ export default function ResetPassword() {
       >
         <h2 className="text-2xl mb-4">{t("Reset Password")}</h2>
         <p className="mb-4">
-          {t("Enter the 6-digit code sent to")} <b>{email}</b>{" "}
-          {t("and your new password.")}
+          {t("Enter your new password for")} <b>{email}</b>
         </p>
         {error && <div className="text-red-500 mb-2">{t(error)}</div>}
-        <input
-          {...zRegister("code")}
-          className="w-full mb-2 p-2 border rounded text-center"
-          type="text"
-          placeholder={t("6-digit code")}
-          required
-          maxLength={6}
-        />
-        {errors.code && (
-          <span className="text-red-500">{t(errors.code.message || "")}</span>
-        )}
         <input
           {...zRegister("newPassword")}
           className="w-full mb-4 p-2 border rounded"
@@ -79,6 +78,18 @@ export default function ResetPassword() {
         {errors.newPassword && (
           <span className="text-red-500">
             {t(errors.newPassword.message || "")}
+          </span>
+        )}
+        <input
+          {...zRegister("confirmPassword")}
+          className="w-full mb-4 p-2 border rounded"
+          type="password"
+          placeholder={t("Confirm Password")}
+          required
+        />
+        {errors.confirmPassword && (
+          <span className="text-red-500">
+            {t(errors.confirmPassword.message || "")}
           </span>
         )}
         <button
