@@ -26,7 +26,7 @@ export const Users: React.FC = () => {
   const [generatingResetLink, setGeneratingResetLink] = useState(false);
   const backendBaseUrl =
     import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
-    
+
   // Check if current user is super admin
   const isSuperAdmin = Boolean(
     (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
@@ -65,15 +65,16 @@ export const Users: React.FC = () => {
       if (form.sendResetLink) {
         // Use the new endpoint for creating user with reset link
         const token = localStorage.getItem("token");
-        res = await api.post("/api/users/create-with-reset", 
+        res = await api.post(
+          "/api/users/create-with-reset",
           {
             name: form.name,
             email: form.email,
           },
           {
             headers: {
-              Authorization: `Bearer ${token}`
-            }
+              Authorization: `Bearer ${token}`,
+            },
           }
         );
         toast.success("User created and password reset link sent");
@@ -95,13 +96,22 @@ export const Users: React.FC = () => {
       setCreating(false);
     }
   };
-  
+
   const handleGenerateResetLink = async () => {
     if (!selectedUser) return;
-    
+
     setGeneratingResetLink(true);
     try {
-      await api.post(`/api/users/${selectedUser.id}/generate-reset-link`);
+      const token = localStorage.getItem("token");
+      await api.post(
+        `/api/users/${selectedUser.id}/generate-reset-link`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
       setResetLinkGenerated(true);
       toast.success("Password reset link sent to user's email");
     } catch (error: unknown) {
@@ -173,22 +183,27 @@ export const Users: React.FC = () => {
                   className="w-full border border-gray-300 rounded-lg px-3 py-2"
                 />
               </div>
-              
+
               {isSuperAdmin && (
                 <div className="flex items-center">
                   <input
                     type="checkbox"
                     id="sendResetLink"
                     checked={form.sendResetLink}
-                    onChange={(e) => setForm({ ...form, sendResetLink: e.target.checked })}
-                    className="h-4 w-4 text-blue-600 border-gray-300 rounded"
+                    onChange={(e) =>
+                      setForm({ ...form, sendResetLink: e.target.checked })
+                    }
+                    className="h-4 w-4 text-teal-600 border-gray-300 rounded"
                   />
-                  <label htmlFor="sendResetLink" className="ml-2 block text-sm text-gray-700">
+                  <label
+                    htmlFor="sendResetLink"
+                    className="ml-2 block text-sm text-gray-700"
+                  >
                     Create with random password and send reset link
                   </label>
                 </div>
               )}
-              
+
               {!form.sendResetLink && (
                 <div>
                   <label className="block text-sm font-medium mb-1">
@@ -205,10 +220,10 @@ export const Users: React.FC = () => {
                   />
                 </div>
               )}
-              
+
               <button
                 type="submit"
-                className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                className="w-full bg-teal-600 text-white py-2 rounded-lg hover:bg-teal-700 transition-colors"
                 disabled={creating}
               >
                 {creating ? "Creating..." : "Add User"}
@@ -245,7 +260,7 @@ export const Users: React.FC = () => {
         <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
           <h3 className="text-lg font-semibold text-gray-900">Groups</h3>
           <button
-            className="bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700"
+            className="bg-blue-700 text-white px-3 py-1 rounded hover:bg-purple-700"
             onClick={() => (window.location.href = "/groups")}
           >
             + Create Group
@@ -311,7 +326,6 @@ export const Users: React.FC = () => {
           </h3>
         </div>
         <div className="overflow-x-auto">
-          
           {/* Reset Link Modal */}
           {showResetLinkModal && selectedUser && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
@@ -326,16 +340,18 @@ export const Users: React.FC = () => {
                 <p className="mb-4 text-gray-600">
                   Send a password reset link to {selectedUser.email}?
                 </p>
-                
+
                 {resetLinkGenerated ? (
                   <div className="bg-green-50 border border-green-200 rounded-md p-4 mb-4">
-                    <p className="text-green-700">Password reset link has been sent!</p>
+                    <p className="text-green-700">
+                      Password reset link has been sent!
+                    </p>
                   </div>
                 ) : (
                   <button
                     onClick={handleGenerateResetLink}
                     disabled={generatingResetLink}
-                    className="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center"
+                    className="w-full bg-teal-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center"
                   >
                     {generatingResetLink ? (
                       <>
@@ -347,7 +363,7 @@ export const Users: React.FC = () => {
                     )}
                   </button>
                 )}
-                
+
                 <button
                   onClick={() => setShowResetLinkModal(false)}
                   className="w-full mt-3 bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200 transition-colors"
@@ -379,7 +395,10 @@ export const Users: React.FC = () => {
                       <div className="flex items-center">
                         <img
                           className="h-10 w-10 rounded-full"
-                          src={user.avatar}
+                          src={
+                            user.avatar ||
+                            "https://ui-avatars.com/api/?name=" + user.name
+                          }
                           alt={user.name}
                         />
                         <div className="ml-4">
