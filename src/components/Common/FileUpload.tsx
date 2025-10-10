@@ -138,7 +138,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       <div
         className={`border-2 border-dashed rounded-lg p-4 text-center transition-colors ${
           disabled || uploading
-            ? "border-gray-300 bg-gray-50 cursor-not-allowed"
+            ? "border-gray-300 bg-gray-50 dark:bg-gray-700 cursor-not-allowed"
             : "border-teal-300 bg-teal-50 hover:bg-teal-100 cursor-pointer"
         }`}
         onClick={() => !disabled && !uploading && fileInputRef.current?.click()}
@@ -156,15 +156,17 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         {uploading ? (
           <div className="flex flex-col items-center">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mb-2"></div>
-            <p className="text-sm text-gray-600">Uploading files...</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">
+              Uploading files...
+            </p>
           </div>
         ) : (
           <div className="flex flex-col items-center">
             <Upload className="h-8 w-8 text-teal-600 mb-2" />
-            <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-600 dark:text-gray-300">
               Click to upload files or drag and drop
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-gray-500 dark:text-gray-300 mt-1">
               Max {maxFiles} files, {maxSizeInMB}MB each
             </p>
           </div>
@@ -174,23 +176,25 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       {/* File List */}
       {files.length > 0 && (
         <div className="space-y-2">
-          <h4 className="text-sm font-medium text-gray-700">Attached Files</h4>
+          <h4 className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            Attached Files
+          </h4>
           <div className="space-y-2">
             {files.map((fileId, index) => {
               const file = uploadedFiles.find((f) => f.id === fileId);
               return (
                 <div
                   key={fileId}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border"
+                  className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg border"
                 >
                   <div className="flex items-center space-x-3">
                     <File className="h-5 w-5 text-gray-500" />
                     <div>
-                      <p className="text-sm font-medium text-gray-900">
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
                         {file?.name || `File ${index + 1}`}
                       </p>
                       {file && (
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-gray-500 dark:text-gray-300">
                           {(file.size / 1024).toFixed(1)} KB
                         </p>
                       )}
@@ -206,7 +210,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                           file?.name || `file-${index + 1}`
                         )
                       }
-                      className="p-1 text-gray-500 hover:text-teal-600 transition-colors"
+                      className="p-1 text-gray-500 dark:text-gray-300 hover:text-teal-600 transition-colors"
                       title="Download"
                     >
                       <Download className="h-4 w-4" />
@@ -216,7 +220,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                       <button
                         type="button"
                         onClick={() => handleRemoveFile(fileId)}
-                        className="p-1 text-gray-500 hover:text-red-600 transition-colors"
+                        className="p-1 text-gray-500 dark:text-gray-300 hover:text-red-600 transition-colors"
                         title="Remove"
                       >
                         <Trash2 className="h-4 w-4" />

@@ -153,7 +153,7 @@ const ActionItemsPanel: React.FC<Props> = ({
   }, [fields, watchField, setValue]);
 
   return (
-    <div>
+    <div className="bg-white dark:bg-gray-800 dark:text-gray-300">
       <div className="grid gap-6 grid-cols-1">
         {(() => {
           // preserve original indices so RHF watch/setValue paths work
@@ -236,7 +236,7 @@ const ActionItemsPanel: React.FC<Props> = ({
             return (
               <div
                 key={cardKey}
-                className="bg-white border border-teal-300 rounded-lg p-4 shadow-sm"
+                className="bg-white border border-teal-300 rounded-lg p-4 shadow-sm dark:bg-gray-800 dark:text-gray-300"
               >
                 {!expanded && (
                   <div className="flex justify-between items-center">
@@ -246,7 +246,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                         {". "}
                         {watch(`actionItems.${idx}.description`) || "Untitled"}
                       </h4>
-                      <div className="text-sm text-gray-600 mt-1">
+                      <div className="text-sm text-gray-600 mt-1 dark:text-gray-300">
                         {(assigneeIds.length &&
                           users
                             .filter((u) => assigneeIds.includes(u.id))
@@ -260,7 +260,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                       onClick={() =>
                         setExpandedMap((s) => ({ ...s, [cardKey]: !expanded }))
                       }
-                      className="p-2 hover:bg-teal-400 bg-teal-200 rounded-full"
+                      className="p-2 hover:bg-teal-400 bg-teal-200 rounded-full dark:bg-teal-900 dark:text-white"
                       aria-expanded={expanded}
                     >
                       <ChevronDown

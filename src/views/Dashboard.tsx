@@ -85,7 +85,7 @@ export const Dashboard: React.FC = () => {
     totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 bg-white dark:bg-gray-800">
       {/* Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
         <StatCard
@@ -121,17 +121,17 @@ export const Dashboard: React.FC = () => {
       </div>
 
       {/* Progress Overview */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h2 className="text-xl font-semibold text-gray-900 mb-4">
           {t("Overall Progress")}
         </h2>
         <div className="flex items-center space-x-4">
           <div className="flex-1">
-            <div className="flex justify-between text-sm text-gray-600 mb-2">
+            <div className="flex justify-between text-sm text-gray-600 dark:text-gray-300 mb-2">
               <span>{t("Task Completion Rate")}</span>
               <span className="font-medium">{completionRate}%</span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-3">
+            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
               <div
                 className="bg-green-600 h-3 rounded-full transition-all duration-500"
                 style={{ width: `${completionRate}%` }}
@@ -139,10 +139,12 @@ export const Dashboard: React.FC = () => {
             </div>
           </div>
           <div className="text-right">
-            <p className="text-2xl font-bold text-gray-900">
+            <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">
               {completedTasks}/{totalTasks}
             </p>
-            <p className="text-sm text-gray-600">{t("Tasks Completed")}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-300">
+              {t("Tasks Completed")}
+            </p>
           </div>
         </div>
       </div>

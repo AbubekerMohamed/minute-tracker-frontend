@@ -36,6 +36,22 @@ export const getFileDownloadUrl = (fileId: string): string => {
   return `/api/files/${fileId}/download`;
 };
 
+export const getAvatarUrl = (
+  avatar: string | undefined | null
+): string | undefined => {
+  if (!avatar) return undefined;
+  if (avatar.startsWith("http")) return avatar;
+  const endpoint = import.meta.env.VITE_APPWRITE_ENDPOINT as string | undefined;
+  const projectId = import.meta.env.VITE_APPWRITE_PROJECT_ID as
+    | string
+    | undefined;
+  const bucketId =
+    (import.meta.env.VITE_APPWRITE_BUCKET_ID as string | undefined) ||
+    "action-item-attachments";
+  if (!endpoint || !projectId) return avatar;
+  return `${endpoint}/storage/buckets/${bucketId}/files/${avatar}/view?project=${projectId}`;
+};
+
 export const getFileMetadata = async (
   fileId: string
 ): Promise<UploadedFile> => {

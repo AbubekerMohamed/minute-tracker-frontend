@@ -152,10 +152,15 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
     <div className="space-y-2 mx-4">
       <button
         onClick={onBack}
-        className="pb-4 text-gray-500 hover:text-gray-700"
+        className="pb-4 text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-300"
       >
         &larr; Back
       </button>
+      {meeting?.department?.name && (
+        <div className="text-sm text-gray-600 dark:text-gray-300">
+          Department: {meeting.department.name}
+        </div>
+      )}
       <MeetingFormBase
         users={users}
         onSave={handleUpdate}
@@ -235,7 +240,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
                 toast.error("Failed to generate preview");
               }
             }}
-            className="bg-blue-600 text-white px-3 py-2 rounded"
+            className="bg-blue-600 text-white dark:bg-blue-600 dark:text-white px-3 py-2 rounded"
           >
             Show Preview
           </button>
@@ -260,7 +265,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
                 toast.error("Failed to download report");
               }
             }}
-            className="bg-green-600 text-white px-3 py-2 rounded"
+            className="bg-green-600 text-white dark:bg-green-600 dark:text-white px-3 py-2 rounded"
           >
             Generate Report
           </button>

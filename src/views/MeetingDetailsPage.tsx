@@ -185,26 +185,28 @@ export const MeetingDetailsPage: React.FC = () => {
     <div className="px-8 mx-auto">
       <button
         onClick={() => navigate(-1)}
-        className="text-gray-500 hover:text-gray-700"
+        className="text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-300"
       >
         &larr; Back
       </button>
       <>
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
           <div className="flex justify-between items-start">
             <div>
-              <div className=" font-semibold text-gray-500">Title</div>
+              <div className=" font-semibold text-gray-500 dark:text-gray-300">
+                Title
+              </div>
               <h3 className="text-2xl font-bold">{meeting.title}</h3>
 
               <div className="flex items-center gap-6 mt-1">
                 <div className="mt-2">
-                  <div className="text-sm font-medium text-gray-500">
+                  <div className="text-sm font-medium text-gray-500 dark:text-gray-300">
                     Reference
                   </div>
                   <Chip color="gray">{meeting.reference}</Chip>
                 </div>
                 <div className="mt-2">
-                  <div className="text-sm font-medium text-gray-500">
+                  <div className="text-sm font-medium text-gray-500 dark:text-gray-300">
                     Status
                   </div>
                   <Chip
@@ -221,23 +223,29 @@ export const MeetingDetailsPage: React.FC = () => {
                 </div>
                 {meeting.venue && (
                   <div className="mt-2">
-                    <div className="text-sm font-medium text-gray-500">
+                    <div className="text-sm font-medium text-gray-500 dark:text-gray-300">
                       Venue
                     </div>
-                    <div className="text-gray-500 mt-1">{meeting.venue}</div>
+                    <div className="text-gray-500 mt-1 dark:text-gray-300">
+                      {meeting.venue}
+                    </div>
                   </div>
                 )}
                 <div>
-                  <div className="text-sm font-medium text-gray-500">Start</div>
-                  <div className="text-gray-500 mt-1">
+                  <div className="text-sm font-medium text-gray-500 dark:text-gray-300">
+                    Start
+                  </div>
+                  <div className="text-gray-500 mt-1 dark:text-gray-300">
                     {meeting.startTime
                       ? new Date(meeting.startTime).toLocaleString()
                       : "-"}
                   </div>
                 </div>
                 <div>
-                  <div className="text-sm font-medium text-gray-500">End</div>
-                  <div className="text-gray-500 mt-1">
+                  <div className="text-sm font-medium text-gray-500 dark:text-gray-300">
+                    End
+                  </div>
+                  <div className="text-gray-500 mt-1 dark:text-gray-300">
                     {meeting.endTime
                       ? new Date(meeting.endTime).toLocaleString()
                       : "-"}
@@ -246,19 +254,23 @@ export const MeetingDetailsPage: React.FC = () => {
               </div>
               <div className="mt-4">
                 <div className=" font-semibold text-gray-500">Summary</div>
-                <p className="text-gray-700 mt-1">{meeting.summary}</p>
+                <p className="text-gray-700 mt-1 dark:text-gray-300">
+                  {meeting.summary}
+                </p>
               </div>
 
-              <div className="bg-gradient-to-r from-teal-50 to-green-50 rounded-2xl p-6 my-4 shadow-lg border border-gray-100">
+              <div className="bg-gradient-to-r from-teal-50 to-green-50 dark:bg-gray-700 dark:from-teal-900 dark:to-green-900 rounded-2xl p-6 my-4 shadow-lg border border-gray-100">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Groups Section */}
-                  <div className="bg-white rounded-xl p-5 shadow-md border border-gray-200">
+                  <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-md border border-gray-200">
                     <div className="flex items-center mb-4">
                       <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 rounded-lg flex items-center justify-center mr-3">
                         <UserIcon className="w-4 h-4 text-white" />
                       </div>
-                      <h3 className=" font-semibold text-gray-800">Groups</h3>
-                      <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-800 text-xs font-medium rounded-full">
+                      <h3 className=" font-semibold text-gray-800 dark:text-gray-300">
+                        Groups
+                      </h3>
+                      <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200 text-xs font-medium rounded-full">
                         {meeting.groups?.length || 0}
                       </span>
                     </div>
@@ -268,10 +280,10 @@ export const MeetingDetailsPage: React.FC = () => {
                         meeting.groups.map((g) => (
                           <div
                             key={g.id}
-                            className="flex items-center px-3 py-2 bg-gradient-to-r from-teal-50 to-teal-100 border border-teal-200 rounded-full shadow-sm hover:shadow-md transition-shadow duration-200"
+                            className="flex items-center px-3 py-2 bg-gradient-to-r from-teal-50 to-teal-100 border border-teal-200 dark:bg-gray-700 dark:from-teal-900 dark:to-teal-900 dark:border-teal-200 rounded-full shadow-sm hover:shadow-md transition-shadow duration-200"
                           >
                             <div className="w-2 h-2 bg-teal-500 rounded-full mr-2"></div>
-                            <span className="text-sm font-medium text-teal-800">
+                            <span className="text-sm font-medium text-teal-800 dark:text-teal-200">
                               {g.name}
                             </span>
                           </div>
@@ -281,7 +293,7 @@ export const MeetingDetailsPage: React.FC = () => {
                           <div className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center mr-2">
                             <Info className="w-3 h-3 text-gray-500" />
                           </div>
-                          <span className="text-gray-500 text-sm">
+                          <span className="text-gray-500 text-sm dark:text-gray-300">
                             No groups assigned
                           </span>
                         </div>
@@ -290,15 +302,15 @@ export const MeetingDetailsPage: React.FC = () => {
                   </div>
 
                   {/* Attendees Section */}
-                  <div className="bg-white rounded-xl p-5 shadow-md border border-gray-200">
+                  <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-md border border-gray-200">
                     <div className="flex items-center mb-4">
                       <div className="w-8 h-8 bg-gradient-to-r from-indigo-400 to-indigo-600 rounded-lg flex items-center justify-center mr-3">
                         <UserIcon className="w-4 h-4 text-white" />
                       </div>
-                      <h3 className=" font-semibold text-gray-800">
+                      <h3 className=" font-semibold text-gray-800 dark:text-gray-300">
                         Attendees
                       </h3>
-                      <span className="ml-2 px-2 py-1 bg-indigo-100 text-indigo-800 text-xs font-medium rounded-full">
+                      <span className="ml-2 px-2 py-1 bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200 text-xs font-medium rounded-full">
                         {meeting.attendees?.length || 0}
                       </span>
                     </div>
@@ -308,12 +320,12 @@ export const MeetingDetailsPage: React.FC = () => {
                         meeting.attendees.map((u: User) => (
                           <div
                             key={u.id}
-                            className="flex items-center px-3 py-2 bg-gradient-to-r from-indigo-50 to-indigo-100 border border-indigo-200 rounded-full shadow-sm hover:shadow-md transition-shadow duration-200 group"
+                            className="flex items-center px-3 py-2 bg-gradient-to-r from-indigo-50 to-indigo-100 border border-indigo-200 dark:bg-gray-700 dark:from-indigo-900 dark:to-indigo-900 dark:border-indigo-200 rounded-full shadow-sm hover:shadow-md transition-shadow duration-200 group"
                           >
                             <div className="w-7 h-7 bg-indigo-500 rounded-full flex items-center justify-center text-white text-xs font-bold mr-2">
                               {u.name.charAt(0).toUpperCase()}
                             </div>
-                            <span className="text-sm font-medium text-indigo-800">
+                            <span className="text-sm font-medium text-indigo-800 dark:text-indigo-200">
                               {u.name}
                             </span>
                             <div className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
@@ -323,10 +335,10 @@ export const MeetingDetailsPage: React.FC = () => {
                         ))
                       ) : (
                         <div className="flex items-center justify-center py-3">
-                          <div className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center mr-2">
+                          <div className="w-6 h-6 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center mr-2">
                             <Info className="w-3 h-3 text-gray-500" />
                           </div>
-                          <span className="text-gray-500 text-sm">
+                          <span className="text-gray-500 text-sm dark:text-gray-300">
                             No attendees yet
                           </span>
                         </div>
@@ -341,11 +353,13 @@ export const MeetingDetailsPage: React.FC = () => {
           {/* Agendas */}
           <div className="mt-6 border p-2 border-gray-200">
             <div className="flex items-center mb-4">
-              <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 rounded-lg flex items-center justify-center mr-3">
+              <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 dark:bg-gray-700 dark:from-teal-900 dark:to-teal-900 rounded-lg flex items-center justify-center mr-3">
                 <PenTool className="w-4 h-4 text-white" />
               </div>
-              <h3 className=" font-semibold text-gray-800">Agendas</h3>
-              <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-800 text-xs font-medium rounded-full">
+              <h3 className=" font-semibold text-gray-800 dark:text-gray-300">
+                Agendas
+              </h3>
+              <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200 text-xs font-medium rounded-full">
                 {meeting.agendas?.length || 0}
               </span>
             </div>
@@ -355,16 +369,19 @@ export const MeetingDetailsPage: React.FC = () => {
                   const aid = ag.id || String(aIdx);
                   const expanded = !!expandedAgendaIds[aid];
                   return (
-                    <div key={aid} className="bg-white p-3 border rounded-lg">
+                    <div
+                      key={aid}
+                      className="bg-white dark:bg-gray-800 p-3 border rounded-lg"
+                    >
                       <div className="flex items-center justify-between">
-                        <div className="font-medium">
+                        <div className="font-medium dark:text-gray-300">
                           {aIdx + 1}. {ag.title || "Untitled"}
                         </div>
                         <button
                           type="button"
                           aria-expanded={expanded}
                           onClick={() => toggleAgenda(aid)}
-                          className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                          className="p-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 rounded"
                         >
                           {expanded ? (
                             <ChevronUp className="h-4 w-4" />
@@ -382,13 +399,13 @@ export const MeetingDetailsPage: React.FC = () => {
                           {ag.comments && (
                             <div>
                               <div className="flex items-center justify-between">
-                                <div className="text-sm font-semibold">
+                                <div className="text-sm font-semibold dark:text-gray-300">
                                   Comments
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => toggleSection(aid, "comments")}
-                                  className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                                  className="p-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 rounded"
                                   aria-expanded={isSectionExpanded(
                                     aid,
                                     "comments"
@@ -410,7 +427,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                     : 0,
                                 }}
                               >
-                                <div className="text-gray-600">
+                                <div className="text-gray-600 dark:text-gray-300">
                                   <ReactQuill
                                     value={ag.comments || ""}
                                     readOnly={true}
@@ -425,7 +442,7 @@ export const MeetingDetailsPage: React.FC = () => {
                           {ag.discussion && (
                             <div>
                               <div className="flex items-center justify-between">
-                                <div className="text-sm font-semibold">
+                                <div className="text-sm font-semibold dark:text-gray-300">
                                   Discussion
                                 </div>
                                 <button
@@ -433,7 +450,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                   onClick={() =>
                                     toggleSection(aid, "discussion")
                                   }
-                                  className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                                  className="p-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 rounded"
                                   aria-expanded={isSectionExpanded(
                                     aid,
                                     "discussion"
@@ -457,7 +474,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                     : 0,
                                 }}
                               >
-                                <div className="text-gray-600">
+                                <div className="text-gray-600 dark:text-gray-300">
                                   <ReactQuill
                                     value={ag.discussion || ""}
                                     readOnly={true}
@@ -472,7 +489,7 @@ export const MeetingDetailsPage: React.FC = () => {
                           {ag.responses && (
                             <div>
                               <div className="flex items-center justify-between">
-                                <div className="text-sm font-semibold">
+                                <div className="text-sm font-semibold dark:text-gray-300">
                                   Responses
                                 </div>
                                 <button
@@ -480,7 +497,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                   onClick={() =>
                                     toggleSection(aid, "responses")
                                   }
-                                  className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                                  className="p-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 rounded"
                                   aria-expanded={isSectionExpanded(
                                     aid,
                                     "responses"
@@ -501,7 +518,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                     : 0,
                                 }}
                               >
-                                <div className="text-gray-600">
+                                <div className="text-gray-600 dark:text-gray-300">
                                   <ReactQuill
                                     value={ag.responses || ""}
                                     readOnly={true}
@@ -516,7 +533,7 @@ export const MeetingDetailsPage: React.FC = () => {
                           {ag.resolution && (
                             <div>
                               <div className="flex items-center justify-between">
-                                <div className="text-sm font-semibold">
+                                <div className="text-sm font-semibold dark:text-gray-300">
                                   Resolution
                                 </div>
                                 <button
@@ -548,7 +565,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                     : 0,
                                 }}
                               >
-                                <div className="text-gray-600">
+                                <div className="text-gray-600 dark:text-gray-300">
                                   <ReactQuill
                                     value={ag.resolution || ""}
                                     readOnly={true}
@@ -572,17 +589,17 @@ export const MeetingDetailsPage: React.FC = () => {
 
           {/* Documents */}
           <div className="mt-6">
-            <div className="bg-white rounded-xl p-5 shadow-md border border-gray-200">
+            <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-md border border-gray-200">
               <div className="space-y-3">
                 <div className="flex items-center mb-2 justify-between">
                   <div className="flex items-center">
                     <div className="w-8 h-8 bg-gradient-to-r from-amber-400 to-amber-600 rounded-lg flex items-center justify-center mr-3">
                       <FileText className="w-4 h-4 text-white" />
                     </div>
-                    <div className="font-semibold text-gray-800">
+                    <div className="font-semibold text-gray-800 dark:text-gray-300">
                       Required Documents
                     </div>
-                    <span className="ml-2 px-2 py-1 bg-amber-100 text-amber-800 text-xs font-medium rounded-full">
+                    <span className="ml-2 px-2 py-1 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 text-xs font-medium rounded-full">
                       {meeting.documents?.length || 0}
                     </span>
                   </div>
@@ -590,7 +607,7 @@ export const MeetingDetailsPage: React.FC = () => {
                     type="button"
                     onClick={toggleDocuments}
                     aria-expanded={documentsExpanded}
-                    className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                    className="p-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 rounded"
                   >
                     {documentsExpanded ? (
                       <ChevronUp className="h-4 w-4" />
@@ -609,15 +626,15 @@ export const MeetingDetailsPage: React.FC = () => {
                       {meeting.documents.map((d, idx) => (
                         <div
                           key={d.id || idx}
-                          className="bg-amber-50 border border-amber-100 rounded-lg p-3"
+                          className="bg-amber-50 border border-amber-100 dark:bg-gray-700 dark:border-amber-900 rounded-lg p-3"
                         >
                           <div className="flex items-start justify-between">
                             <div>
-                              <div className="font-medium text-amber-800">
+                              <div className="font-medium text-amber-800 dark:text-amber-200">
                                 {d.title}
                               </div>
                               {d.description && (
-                                <div className="text-sm text-amber-700 mt-1">
+                                <div className="text-sm text-amber-700 mt-1 dark:text-amber-300">
                                   {d.description}
                                 </div>
                               )}
@@ -627,7 +644,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                 href={d.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="text-amber-600 underline text-sm ml-4"
+                                className="text-amber-600 underline text-sm ml-4 dark:text-amber-400"
                               >
                                 Open
                               </a>
@@ -638,7 +655,7 @@ export const MeetingDetailsPage: React.FC = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-center py-4 text-gray-500">
+                  <div className="flex items-center justify-center py-4 text-gray-500 dark:text-gray-300">
                     <Info className="w-4 h-4 mr-2" /> No documents
                   </div>
                 )}
@@ -648,12 +665,14 @@ export const MeetingDetailsPage: React.FC = () => {
         </div>
 
         <div className="mt-6">
-          <div className="bg-white rounded-xl p-5 shadow-md border border-gray-200">
+          <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-md border border-gray-200">
             <div className="flex items-center mb-4">
-              <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 rounded-lg flex items-center justify-center mr-3">
+              <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 dark:bg-gray-700 dark:from-teal-900 dark:to-teal-900 rounded-lg flex items-center justify-center mr-3">
                 <CheckSquare className="w-4 h-4 text-white" />
               </div>
-              <h3 className=" font-semibold text-gray-800">Action Items</h3>
+              <h3 className=" font-semibold text-gray-800 dark:text-gray-300">
+                Action Items
+              </h3>
               <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-600 text-xs font-medium rounded-full">
                 {visibleActionItems.length || 0}
               </span>
@@ -667,20 +686,20 @@ export const MeetingDetailsPage: React.FC = () => {
                   return (
                     <div
                       key={key}
-                      className="bg-teal-50 border border-teal-100 rounded-lg overflow-hidden"
+                      className="bg-teal-50 border border-teal-100 dark:bg-gray-700 dark:border-teal-900 rounded-lg overflow-hidden"
                     >
                       <div className="flex items-center justify-between p-3">
                         <div className="flex items-center gap-3">
                           <div className="w-2 h-2 bg-teal-600 rounded-full" />
                           <div>
-                            <div className="font-medium text-teal-800">
+                            <div className="font-medium text-teal-800 dark:text-teal-200">
                               {idx + 1}. {ai.description}
                             </div>
                             <div className="text-xs text-gray-600 flex items-center gap-2">
                               <div>
                                 Progress: {(ai.progress * 100).toFixed(0)}%
                               </div>
-                              <div className="w-24 h-2 bg-gray-200 rounded overflow-hidden">
+                              <div className="w-24 h-2 bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
                                 <div
                                   className={`h-full ${
                                     ai.status === "completed"
@@ -705,14 +724,14 @@ export const MeetingDetailsPage: React.FC = () => {
                           <Chip
                             color={
                               ai.status === "completed"
-                                ? "bg-green-500"
+                                ? "bg-green-500 dark:bg-green-900"
                                 : ai.status === "not-started"
                                 ? "bg-gray-500"
                                 : ai.status === "in-progress"
-                                ? "bg-blue-500"
+                                ? "bg-blue-500 dark:bg-blue-900"
                                 : ai.status === "overdue"
                                 ? "bg-red-500"
-                                : "bg-teal-500"
+                                : "bg-teal-500 dark:bg-teal-900"
                             }
                           >
                             {ai.status}
@@ -721,7 +740,7 @@ export const MeetingDetailsPage: React.FC = () => {
                             type="button"
                             onClick={() => togglePanel(`ai-${key}`)}
                             aria-expanded={expanded}
-                            className="p-2 text-teal-800 bg-teal-200 hover:bg-teal-300 rounded-full"
+                            className="p-2 text-teal-800 bg-teal-200 hover:bg-teal-300 dark:text-teal-200 dark:bg-teal-900 dark:hover:bg-teal-800 rounded-full"
                           >
                             {expanded ? (
                               <ChevronUp className="h-4 w-4" />
@@ -736,15 +755,19 @@ export const MeetingDetailsPage: React.FC = () => {
                         className={`transition-[max-height] duration-200 ease-in-out overflow-hidden`}
                         style={{ maxHeight: expanded ? 800 : 0 }}
                       >
-                        <div className="p-3 border-t bg-white text-sm text-gray-700">
+                        <div className="p-3 border-t bg-white text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
                           <div className="flex flex-wrap gap-4 text-sm text-gray-600 mb-2">
                             <div>
-                              <span className="text-gray-500">Priority: </span>
+                              <span className="text-gray-500 dark:text-gray-300">
+                                Priority:{" "}
+                              </span>
                               <span className="font-medium">{ai.priority}</span>
                             </div>
 
                             <div>
-                              <span className="text-gray-500">Created: </span>
+                              <span className="text-gray-500 dark:text-gray-300">
+                                Created:{" "}
+                              </span>
                               <span className="font-medium">
                                 {ai.createdAt
                                   ? new Date(ai.createdAt).toLocaleString()
@@ -752,7 +775,9 @@ export const MeetingDetailsPage: React.FC = () => {
                               </span>
                             </div>
                             <div>
-                              <span className="text-gray-500">Updated: </span>
+                              <span className="text-gray-500 dark:text-gray-300">
+                                Updated:{" "}
+                              </span>
                               <span className="font-medium">
                                 {ai.updatedAt
                                   ? new Date(ai.updatedAt).toLocaleString()
@@ -760,12 +785,12 @@ export const MeetingDetailsPage: React.FC = () => {
                               </span>
                             </div>
                             {ai.suggested && (
-                              <div className="px-2 py-0.5 bg-yellow-100 text-yellow-800 rounded text-xs">
+                              <div className="px-2 py-0.5 bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 rounded text-xs">
                                 Suggested
                               </div>
                             )}
                             {ai.isRolledOver && (
-                              <div className="px-2 py-0.5 bg-gray-100 text-gray-800 rounded text-xs">
+                              <div className="px-2 py-0.5 bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200 rounded text-xs">
                                 Rolled over
                               </div>
                             )}
@@ -774,7 +799,7 @@ export const MeetingDetailsPage: React.FC = () => {
                           {Array.isArray(ai.assignees) &&
                             ai.assignees.length > 0 && (
                               <div className="mb-2">
-                                <span className="text-gray-500">
+                                <span className="text-gray-500 dark:text-gray-300">
                                   Assigned to:{" "}
                                 </span>
                                 <span className="font-medium">
@@ -790,7 +815,9 @@ export const MeetingDetailsPage: React.FC = () => {
                             )}
 
                           <div className="mb-2">
-                            <span className="text-gray-500">Deadline: </span>
+                            <span className="text-gray-500 dark:text-gray-300">
+                              Deadline:{" "}
+                            </span>
                             <span className="font-medium">
                               {ai.deadline
                                 ? new Date(ai.deadline).toLocaleDateString()
@@ -800,7 +827,9 @@ export const MeetingDetailsPage: React.FC = () => {
 
                           {ai.remarks && (
                             <div className="mb-2">
-                              <div className="text-gray-500">Remarks</div>
+                              <div className="text-gray-500 dark:text-gray-300">
+                                Remarks
+                              </div>
                               <div className="font-medium mt-1 text-gray-700">
                                 <ReactQuill
                                   value={ai.remarks || ""}
@@ -813,7 +842,9 @@ export const MeetingDetailsPage: React.FC = () => {
                           )}
                           {ai.actionTaken && (
                             <div className="mb-2">
-                              <div className="text-gray-500">Action Taken</div>
+                              <div className="text-gray-500 dark:text-gray-300">
+                                Action Taken
+                              </div>
                               <div className="font-medium mt-1 text-gray-700">
                                 <ReactQuill
                                   value={ai.actionTaken || ""}
@@ -830,7 +861,7 @@ export const MeetingDetailsPage: React.FC = () => {
                   );
                 })
               ) : (
-                <div className="flex items-center justify-center py-4 text-gray-500">
+                <div className="flex items-center justify-center py-4 text-gray-500 dark:text-gray-300">
                   <Info className="w-4 h-4 mr-2" /> No action items
                 </div>
               )}
@@ -840,10 +871,10 @@ export const MeetingDetailsPage: React.FC = () => {
 
         <div className="flex justify-end gap-2 mt-4">
           {/* Only admins can delete. Editors can edit if they're listed as attendee. Viewers see no edit/delete. */}
-          {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
+          {(isSuperAdmin || myRole === "owner") && (
             <button
               onClick={() => navigate(`/meetings/${id}/edit`)}
-              className="mt-4 px-4 py-2 bg-teal-600 text-white rounded-lg"
+              className="mt-4 px-4 py-2 bg-teal-600 text-white dark:bg-teal-900 dark:text-white rounded-lg"
             >
               Edit
             </button>
@@ -854,25 +885,25 @@ export const MeetingDetailsPage: React.FC = () => {
             (meeting.attendees || []).some((a) => a.id === user.id) && (
               <button
                 onClick={() => navigate(`/meetings/${id}/edit`)}
-                className="mt-4 px-4 flex items-center py-2 bg-gradient-to-r from-teal-400 to-teal-600 rounded-lg text-white"
+                className="mt-4 px-4 flex items-center py-2 bg-gradient-to-r from-teal-400 to-teal-600 dark:from-teal-900 dark:to-teal-900 rounded-lg text-white"
               >
                 <Edit className="h-4 w-4 mr-2" /> Edit
               </button>
             )}
 
-          {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
+          {(isSuperAdmin || myRole === "owner") && (
             <button
               onClick={handleDelete}
-              className="mt-4 ml-2 px-4 py-2 bg-red-600 text-white rounded-lg flex items-center"
+              className="mt-4 ml-2 px-4 py-2 bg-red-600 text-white dark:bg-red-900 dark:text-white rounded-lg flex items-center"
             >
               <Trash2 className="h-4 w-4 mr-2" />
               Delete
             </button>
           )}
-          {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
+          {(isSuperAdmin || myRole === "owner") && (
             <button
               onClick={handlePreviewDownloadDocx}
-              className="mt-4 ml-2 px-4 py-2 bg-gradient-to-r from-teal-400 to-teal-600 text-white rounded-lg flex items-center"
+              className="mt-4 ml-2 px-4 py-2 bg-gradient-to-r from-teal-400 to-teal-600 text-white dark:from-teal-900 dark:to-teal-900 dark:text-white rounded-lg flex items-center"
               disabled={downloading}
             >
               <Download className="h-4 w-4 mr-2" />

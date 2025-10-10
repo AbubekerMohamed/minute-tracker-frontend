@@ -60,7 +60,10 @@ const AgendasPanel: React.FC<Props> = ({
         const isExpanded = expandedMap[key] ?? true;
         const title = (watch(`agendas.${i}.title`) as string) || "Untitled";
         return (
-          <div key={key} className="bg-white p-3 border rounded mb-2">
+          <div
+            key={key}
+            className="bg-white dark:bg-gray-800 p-3 border rounded mb-2"
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="flex-1">
                 {isExpanded ? (
@@ -102,7 +105,9 @@ const AgendasPanel: React.FC<Props> = ({
             {isExpanded && (
               <div className="mt-2 space-y-4">
                 <div>
-                  <label className="text-xs block mb-1">Comments </label>
+                  <label className="text-xs block mb-1 dark:text-gray-300">
+                    Comments{" "}
+                  </label>
                   <Controller
                     control={control}
                     name={`agendas.${i}.comments` as Path<MeetingFormInput>}
@@ -119,7 +124,9 @@ const AgendasPanel: React.FC<Props> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-xs block mb-1">Discussion</label>
+                  <label className="text-xs block mb-1 dark:text-gray-300">
+                    Discussion
+                  </label>
                   <Controller
                     control={control}
                     name={`agendas.${i}.discussion` as Path<MeetingFormInput>}
@@ -136,7 +143,9 @@ const AgendasPanel: React.FC<Props> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-xs block mb-1">Responses </label>
+                  <label className="text-xs block mb-1 dark:text-gray-300">
+                    Responses{" "}
+                  </label>
                   <Controller
                     control={control}
                     name={`agendas.${i}.responses` as Path<MeetingFormInput>}
@@ -153,7 +162,9 @@ const AgendasPanel: React.FC<Props> = ({
                   />
                 </div>
                 <div>
-                  <label className="text-xs block mb-1">Resolution</label>
+                  <label className="text-xs block mb-1 dark:text-gray-300">
+                    Resolution
+                  </label>
                   <Controller
                     control={control}
                     name={`agendas.${i}.resolution` as Path<MeetingFormInput>}

@@ -55,9 +55,9 @@ export const UpcomingDeadlines: React.FC<UpcomingDeadlinesProps> = ({
 
   const navigate = useNavigate();
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-gray-900">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
           Upcoming Deadlines
         </h3>
         <Clock className="h-5 w-5 text-gray-400" />
@@ -83,13 +83,13 @@ export const UpcomingDeadlines: React.FC<UpcomingDeadlinesProps> = ({
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-gray-900 line-clamp-2">
+                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100 line-clamp-2">
                     {task.description}
                   </p>
                   <div className="flex items-center space-x-4 mt-2">
                     <div className="flex items-center space-x-1">
                       <User className="h-3 w-3 text-gray-400" />
-                      <span className="text-xs text-gray-600">
+                      <span className="text-xs text-gray-600 dark:text-gray-300">
                         {task.assignees && task.assignees.length > 0
                           ? task.assignees.map((a) => a.name).join(", ")
                           : "Unassigned"}
@@ -101,7 +101,7 @@ export const UpcomingDeadlines: React.FC<UpcomingDeadlinesProps> = ({
                         className={`text-xs ${
                           isOverdue
                             ? "text-red-600 font-medium"
-                            : "text-gray-600"
+                            : "text-gray-600 dark:text-gray-300"
                         }`}
                       >
                         {format(new Date(task.deadline), "MMM d, yyyy")}
@@ -128,11 +128,11 @@ export const UpcomingDeadlines: React.FC<UpcomingDeadlinesProps> = ({
                 </div>
               </div>
               <div className="mt-2">
-                <div className="flex items-center justify-between text-xs text-gray-600 mb-1">
+                <div className="flex items-center justify-between text-xs text-gray-600 dark:text-gray-300 mb-1">
                   <span>Progress</span>
                   <span>{progressPercent}%</span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-1.5">
+                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-1.5">
                   <div
                     className={` h-1.5 rounded-full transition-all duration-300 ${getProgressColor(
                       progressPercent,
@@ -150,7 +150,9 @@ export const UpcomingDeadlines: React.FC<UpcomingDeadlinesProps> = ({
       {upcomingTasks.length === 0 && (
         <div className="text-center py-8">
           <Calendar className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500">No upcoming deadlines</p>
+          <p className="text-gray-500 dark:text-gray-300">
+            No upcoming deadlines
+          </p>
         </div>
       )}
     </div>

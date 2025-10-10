@@ -22,7 +22,7 @@ export const MeetingEditPage: React.FC = () => {
   if (loading) return <AppLoader />;
 
   return (
-    <div className="p-8 mx-auto">
+    <div className="p-8 mx-auto bg-white dark:bg-gray-800">
       {id ? (
         <MeetingDetails
           meetingId={id}

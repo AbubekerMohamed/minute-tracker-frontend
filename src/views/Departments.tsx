@@ -31,6 +31,7 @@ export default function Departments() {
   const [memberActionLoading, setMemberActionLoading] = useState<string | null>(
     null
   );
+  const [currentDeptName, setCurrentDeptName] = useState<string | null>(null);
 
   useEffect(() => {
     const run = async () => {
@@ -40,14 +41,22 @@ export default function Departments() {
         const data = r.ok ? await r.json() : [];
         setChildren(data);
         setMembers([]);
+        setCurrentDeptName(null);
         return;
       }
-      const [cRes, mRes] = await Promise.all([
+      const [cRes, mRes, dRes] = await Promise.all([
         authFetch(`/api/departments/${currentId}/children`),
         authFetch(`/api/departments/${currentId}/members`),
+        authFetch(`/api/departments/${currentId}`),
       ]);
       setChildren(cRes.ok ? await cRes.json() : []);
       setMembers(mRes.ok ? await mRes.json() : []);
+      const dJson: unknown = dRes.ok ? await dRes.json() : null;
+      const maybeName =
+        dJson && typeof dJson === "object" && dJson !== null
+          ? (dJson as { name?: unknown }).name
+          : undefined;
+      setCurrentDeptName(typeof maybeName === "string" ? maybeName : null);
     };
     run();
   }, [currentId]);
@@ -69,6 +78,9 @@ export default function Departments() {
   const canManageCurrent = isSuperAdmin || role === "owner";
   // Creating top-level departments should be limited to super-admins
   const canCreateTopLevel = isSuperAdmin;
+  // Department admins and owners can create child departments
+  const canCreateChildDept =
+    isSuperAdmin || role === "admin" || role === "owner";
 
   // Owner should be listed separately and not editable
   const otherMembers = members.filter((m) => m.role !== "owner");
@@ -175,26 +187,30 @@ export default function Departments() {
     }, [dept.id]);
 
     return (
-      <div className="bg-white rounded-lg shadow p-4 border hover:shadow-md transition">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4 border hover:shadow-md transition">
         <div className="flex items-start justify-between">
           <div>
             <button onClick={onOpen} className="text-left">
-              <h3 className="text-lg font-semibold text-blue-700">
+              <h3 className="text-lg font-semibold text-blue-700 dark:text-blue-300">
                 {dept.name}
               </h3>
             </button>
-            <div className="text-sm text-gray-500 mt-1">
+            <div className="text-sm text-gray-500 mt-1 dark:text-gray-300">
               {parentName ? `Parent: ${parentName}` : "Top-level department"}
             </div>
           </div>
           <div className="text-right">
-            <div className="text-sm text-gray-500">Members</div>
+            <div className="text-sm text-gray-500 dark:text-gray-300">
+              Members
+            </div>
             <div className="text-xl font-bold">{memberCount ?? "—"}</div>
           </div>
         </div>
-        <div className="mt-3 flex items-center justify-between text-sm text-gray-600">
+        <div className="mt-3 flex items-center justify-between text-sm text-gray-600 dark:text-gray-300">
           <div>{childCount ?? "—"} sub-departments</div>
-          <div className="px-2 py-1 bg-gray-50 rounded">View</div>
+          <div className="px-2 py-1 bg-gray-50 dark:bg-gray-700 rounded">
+            View
+          </div>
         </div>
       </div>
     );
@@ -203,10 +219,12 @@ export default function Departments() {
   return (
     <div className="p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Departments</h2>
-        <Guard can={currentId ? !!canManageCurrent : !!canCreateTopLevel}>
+        <h2 className="text-xl font-semibold">
+          {currentDeptName ?? "Departments"}
+        </h2>
+        <Guard can={currentId ? !!canCreateChildDept : !!canCreateTopLevel}>
           <button
-            className="px-3 py-1 rounded bg-blue-600 text-white"
+            className="px-3 py-1 rounded bg-teal-600 text-white dark:bg-teal-600 dark:text-white"
             onClick={async () => {
               setShowForm(true);
             }}
@@ -302,9 +320,11 @@ export default function Departments() {
               />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-sm text-gray-600">Role</span>
+              <span className="text-sm text-gray-600 dark:text-gray-300">
+                Role
+              </span>
               <select
-                className="border rounded px-2 py-1 text-sm"
+                className="border rounded px-2 py-1 text-sm dark:bg-gray-700 dark:text-gray-300"
                 value={addRole}
                 onChange={(e) =>
                   setAddRole(e.target.value as "admin" | "editor" | "viewer")
@@ -337,24 +357,26 @@ export default function Departments() {
             .map((member) => (
               <div
                 key={member.user.id}
-                className="flex items-center justify-between p-3 bg-blue-50 rounded-lg mb-2"
+                className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-700 rounded-lg mb-2"
               >
                 <div className="flex items-center space-x-3">
                   <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
                     {member.user.name.charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <p className="font-medium text-gray-900">
+                    <p className="font-medium text-gray-900 dark:text-gray-300">
                       {member.user.name}
                     </p>
-                    <p className="text-sm text-gray-600">{member.user.email}</p>
+                    <p className="text-sm text-gray-600 dark:text-gray-300">
+                      {member.user.email}
+                    </p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-2">
                   <span className="px-3 py-1 bg-blue-600 text-white text-sm font-medium rounded-full">
                     Owner
                   </span>
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-gray-500 dark:text-gray-300">
                     (Department Creator)
                   </span>
                 </div>
@@ -364,21 +386,23 @@ export default function Departments() {
           {/* Other Members Section */}
           {otherMembers.length > 0 && (
             <div className="space-y-2">
-              <h5 className="font-medium text-gray-700 mt-4 mb-2">Members</h5>
+              <h5 className="font-medium text-gray-700 mt-4 mb-2 dark:text-gray-300">
+                Members
+              </h5>
               {otherMembers.map((member) => (
                 <div
                   key={member.user.id}
-                  className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                  className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 rounded-lg hover:bg-gray-100 transition-colors"
                 >
                   <div className="flex items-center space-x-3">
                     <div className="w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
                       {member.user.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <p className="font-medium text-gray-900">
+                      <p className="font-medium text-gray-900 dark:text-gray-300">
                         {member.user.name}
                       </p>
-                      <p className="text-sm text-gray-600">
+                      <p className="text-sm text-gray-600 dark:text-gray-300">
                         {member.user.email}
                       </p>
                     </div>
@@ -557,7 +581,7 @@ export default function Departments() {
 
           {/* Empty State */}
           {otherMembers.length === 0 && (
-            <div className="text-center py-6 text-gray-500">
+            <div className="text-center py-6 text-gray-500 dark:text-gray-300">
               <p>No members added yet.</p>
               {canManageCurrent && (
                 <p className="text-sm mt-1">
@@ -575,7 +599,7 @@ export default function Departments() {
         <div className="mt-6 flex items-center space-x-2 text-sm">
           <button
             onClick={() => setCurrentId(null)}
-            className="text-blue-600 hover:text-blue-800 underline"
+            className="text-teal-600 hover:text-teal-800 underline dark:text-teal-300 dark:hover:text-teal-500"
           >
             ← Back to Departments
           </button>
@@ -584,7 +608,7 @@ export default function Departments() {
 
       {showForm && (
         <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded shadow max-w-2xl w-full p-4">
+          <div className="rounded shadow max-w-2xl w-full p-4">
             <DepartmentForm
               users={allUsers}
               title={

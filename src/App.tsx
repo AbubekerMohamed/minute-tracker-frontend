@@ -73,7 +73,7 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="h-screen flex bg-gray-50">
+    <div className="h-screen flex bg-gray-50 dark:bg-gray-800">
       <div className="md:w-52 flex-shrink-0">
         <Sidebar />
       </div>

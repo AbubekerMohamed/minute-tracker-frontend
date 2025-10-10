@@ -53,7 +53,7 @@ export const Slider: React.FC<SliderProps> = ({
     <div className={`flex items-center gap-3 ${className}`}>
       <div className="relative w-full">
         {/* Background track */}
-        <div className="w-full h-2 bg-gray-200 rounded-lg"></div>
+        <div className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
 
         {/* Filled progress track */}
         <div
@@ -93,7 +93,7 @@ export const Slider: React.FC<SliderProps> = ({
       </div>
       {showPercent && (
         <div
-          className={`text-xs font-medium ${colorTextClass} w-12 text-right`}
+          className={`text-xs font-medium ${colorTextClass} w-12 text-right dark:text-gray-300`}
         >
           {progressPercent}%
         </div>

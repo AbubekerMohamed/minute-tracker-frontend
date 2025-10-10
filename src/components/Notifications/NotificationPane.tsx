@@ -26,7 +26,7 @@ export const NotificationPane: React.FC<Props> = ({
     >
       {/* Backdrop */}
       <div
-        className={`absolute inset-0 bg-black transition-opacity ${
+        className={`absolute inset-0 bg-black dark:bg-gray-800 transition-opacity ${
           isOpen ? "opacity-30" : "opacity-0"
         }`}
         onClick={onClose}
@@ -43,7 +43,7 @@ export const NotificationPane: React.FC<Props> = ({
           <h3 className="text-lg font-semibold text-gray-900">Notifications</h3>
           <button
             onClick={onClose}
-            className="p-2 rounded hover:bg-gray-100"
+            className="p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
             aria-label="Close notifications"
           >
             <X className="h-5 w-5 text-gray-600" />
@@ -55,7 +55,7 @@ export const NotificationPane: React.FC<Props> = ({
               Loading notifications...
             </div>
           ) : notifications.length === 0 ? (
-            <div className="p-3 text-sm text-gray-500">
+            <div className="p-3 text-sm text-gray-500 dark:text-gray-300">
               You're all caught up.
             </div>
           ) : (
@@ -63,20 +63,24 @@ export const NotificationPane: React.FC<Props> = ({
               {notifications.map((n) => (
                 <div
                   key={n.id}
-                  className="p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"
+                  className="p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
                   onClick={() => markNotificationAsRead(n.id)}
                 >
                   <div className="flex justify-between items-start">
                     <div>
-                      <h4 className="font-medium text-gray-900">{n.title}</h4>
-                      <p className="text-sm text-gray-700">{n.message}</p>
+                      <h4 className="font-medium text-gray-900 dark:text-gray-100">
+                        {n.title}
+                      </h4>
+                      <p className="text-sm text-gray-700 dark:text-gray-300">
+                        {n.message}
+                      </p>
                     </div>
                     <span className="text-xs text-gray-500">
                       {formatDistanceToNow(new Date(n.createdAt))} ago
                     </span>
                   </div>
                   {n.actionItemId && (
-                    <div className="mt-2 text-xs text-gray-500">
+                    <div className="mt-2 text-xs text-gray-500 dark:text-gray-300">
                       Related to action item
                     </div>
                   )}
