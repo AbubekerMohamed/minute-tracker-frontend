@@ -871,7 +871,7 @@ export const MeetingDetailsPage: React.FC = () => {
 
         <div className="flex justify-end gap-2 mt-4">
           {/* Only admins can delete. Editors can edit if they're listed as attendee. Viewers see no edit/delete. */}
-          {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
+          {(isSuperAdmin || myRole === "owner") && (
             <button
               onClick={() => navigate(`/meetings/${id}/edit`)}
               className="mt-4 px-4 py-2 bg-teal-600 text-white dark:bg-teal-900 dark:text-white rounded-lg"
@@ -891,7 +891,7 @@ export const MeetingDetailsPage: React.FC = () => {
               </button>
             )}
 
-          {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
+          {(isSuperAdmin || myRole === "owner") && (
             <button
               onClick={handleDelete}
               className="mt-4 ml-2 px-4 py-2 bg-red-600 text-white dark:bg-red-900 dark:text-white rounded-lg flex items-center"
@@ -900,7 +900,7 @@ export const MeetingDetailsPage: React.FC = () => {
               Delete
             </button>
           )}
-          {(isSuperAdmin || myRole === "admin" || myRole === "owner") && (
+          {(isSuperAdmin || myRole === "owner") && (
             <button
               onClick={handlePreviewDownloadDocx}
               className="mt-4 ml-2 px-4 py-2 bg-gradient-to-r from-teal-400 to-teal-600 text-white dark:from-teal-900 dark:to-teal-900 dark:text-white rounded-lg flex items-center"

@@ -36,7 +36,7 @@ export const Meetings: React.FC = () => {
   const [myRole, setMyRole] = useState<
     "owner" | "admin" | "editor" | "viewer" | "none"
   >("none");
-  const [hasAdminOrOwnerRole, setHasAdminOrOwnerRole] = useState(false);
+  const [hasOwnerRoleAnywhere, setHasOwnerRoleAnywhere] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -75,10 +75,10 @@ export const Meetings: React.FC = () => {
       });
   }, [t]);
 
-  // Check if user has admin or owner role in any department
+  // Check if user has owner role in any department
   useEffect(() => {
     if (isSuperAdmin) {
-      setHasAdminOrOwnerRole(true);
+      setHasOwnerRoleAnywhere(true);
       return;
     }
 
@@ -92,11 +92,11 @@ export const Meetings: React.FC = () => {
               typeof m === "object" &&
               m !== null &&
               "role" in m &&
-              (m.role === "admin" || m.role === "owner")
+              m.role === "owner"
           );
-        setHasAdminOrOwnerRole(hasRole);
+        setHasOwnerRoleAnywhere(hasRole);
       })
-      .catch(() => setHasAdminOrOwnerRole(false));
+      .catch(() => setHasOwnerRoleAnywhere(false));
   }, [isSuperAdmin]);
 
   // Fetch my effective role for selected department (skip when All)
@@ -288,9 +288,8 @@ export const Meetings: React.FC = () => {
           </div>
         </div>
         {(isSuperAdmin ||
-          myRole === "admin" ||
           myRole === "owner" ||
-          (selectedDepartmentId === ALL_DEPTS && hasAdminOrOwnerRole)) && (
+          (selectedDepartmentId === ALL_DEPTS && hasOwnerRoleAnywhere)) && (
           <button
             className="flex items-center space-x-2 bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors dark:bg-teal-900 dark:text-white"
             onClick={() => setShowAddForm(true)}

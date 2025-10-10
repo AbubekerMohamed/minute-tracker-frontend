@@ -31,6 +31,7 @@ export default function Departments() {
   const [memberActionLoading, setMemberActionLoading] = useState<string | null>(
     null
   );
+  const [currentDeptName, setCurrentDeptName] = useState<string | null>(null);
 
   useEffect(() => {
     const run = async () => {
@@ -40,14 +41,22 @@ export default function Departments() {
         const data = r.ok ? await r.json() : [];
         setChildren(data);
         setMembers([]);
+        setCurrentDeptName(null);
         return;
       }
-      const [cRes, mRes] = await Promise.all([
+      const [cRes, mRes, dRes] = await Promise.all([
         authFetch(`/api/departments/${currentId}/children`),
         authFetch(`/api/departments/${currentId}/members`),
+        authFetch(`/api/departments/${currentId}`),
       ]);
       setChildren(cRes.ok ? await cRes.json() : []);
       setMembers(mRes.ok ? await mRes.json() : []);
+      const dJson: unknown = dRes.ok ? await dRes.json() : null;
+      const maybeName =
+        dJson && typeof dJson === "object" && dJson !== null
+          ? (dJson as { name?: unknown }).name
+          : undefined;
+      setCurrentDeptName(typeof maybeName === "string" ? maybeName : null);
     };
     run();
   }, [currentId]);
@@ -210,10 +219,12 @@ export default function Departments() {
   return (
     <div className="p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Departments</h2>
+        <h2 className="text-xl font-semibold">
+          {currentDeptName ?? "Departments"}
+        </h2>
         <Guard can={currentId ? !!canCreateChildDept : !!canCreateTopLevel}>
           <button
-            className="px-3 py-1 rounded bg-blue-600 text-white dark:bg-blue-600 dark:text-white"
+            className="px-3 py-1 rounded bg-teal-600 text-white dark:bg-teal-600 dark:text-white"
             onClick={async () => {
               setShowForm(true);
             }}
@@ -588,7 +599,7 @@ export default function Departments() {
         <div className="mt-6 flex items-center space-x-2 text-sm">
           <button
             onClick={() => setCurrentId(null)}
-            className="text-blue-600 hover:text-blue-800 underline dark:text-blue-300 dark:hover:text-blue-500"
+            className="text-teal-600 hover:text-teal-800 underline dark:text-teal-300 dark:hover:text-teal-500"
           >
             ← Back to Departments
           </button>
@@ -597,7 +608,7 @@ export default function Departments() {
 
       {showForm && (
         <div className="fixed inset-0 bg-black/30 z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-800 rounded shadow max-w-2xl w-full p-4">
+          <div className="rounded shadow max-w-2xl w-full p-4">
             <DepartmentForm
               users={allUsers}
               title={

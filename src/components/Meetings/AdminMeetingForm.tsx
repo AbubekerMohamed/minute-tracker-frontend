@@ -138,7 +138,7 @@ export const AdminMeetingForm: React.FC<{
             }
           }
         } else {
-          // Regular users only see departments where they are admin or owner
+          // Regular users only see departments where they are owner
           const res = await authFetch("/api/departments/me/memberships");
           if (!mounted) return;
           if (!res.ok) {
@@ -153,13 +153,11 @@ export const AdminMeetingForm: React.FC<{
             return;
           }
           const admins = (data as MembershipResp[])
-            .filter(
-              (m) => (m.role === "admin" || m.role === "owner") && m.department
-            )
+            .filter((m) => m.role === "owner" && m.department)
             .map((m) => m.department as { id: string; name: string });
           setAdminDepartments(admins);
           setHasAdminAccess(admins.length > 0);
-          // If no department selected, default to first admin dept
+          // If no department selected, default to first owner dept
           const currentDept = watch("departmentId");
           if (
             (!currentDept || currentDept === undefined || currentDept === "") &&
@@ -171,11 +169,9 @@ export const AdminMeetingForm: React.FC<{
             );
             setValue("departmentId", admins[0].id, { shouldValidate: true });
           }
-          // If user has no admin/owner departments, they don't have access
+          // If user has no owner departments, they don't have access
           if (admins.length === 0) {
-            console.log(
-              "[AdminMeetingForm] User has no admin/owner departments"
-            );
+            console.log("[AdminMeetingForm] User has no owner departments");
             setHasAdminAccess(false);
           }
         }
@@ -274,11 +270,11 @@ export const AdminMeetingForm: React.FC<{
     return (
       <div className="text-center py-8">
         <p className="text-red-500">
-          Access denied. Admin privileges required.
+          Access denied. Owner privileges required.
         </p>
         <p className="text-gray-600 mt-2">
-          You need admin or owner role in at least one department to create
-          meetings.
+          You need to be the owner of at least one department (or be a super
+          admin) to create meetings.
         </p>
       </div>
     );
