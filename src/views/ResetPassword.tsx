@@ -72,10 +72,10 @@ export default function ResetPassword() {
       });
 
       const text = await res.text();
-      let responseData: any = null;
+      let responseData = null;
       try {
         responseData = text ? JSON.parse(text) : {};
-      } catch (e) {
+      } catch {
         responseData = { raw: text };
       }
 
@@ -96,10 +96,12 @@ export default function ResetPassword() {
             "Password reset successful. You can now log in with your new password.",
         },
       });
-    } catch (error: any) {
+    } catch (error) {
       console.error("Reset password error: ", error);
       setError(
-        error.message || "Password reset failed. The link may have expired."
+        error instanceof Error
+          ? error.message
+          : "Password reset failed. The link may have expired."
       );
     }
   };
@@ -108,7 +110,7 @@ export default function ResetPassword() {
     <div className="flex flex-col items-center justify-center min-h-screen">
       <form
         onSubmit={handleSubmit(handleSubmitForm)}
-        className="bg-white p-8 rounded shadow-md w-80 text-center"
+        className="bg-white p-8 rounded shadow-md w-80 text-center dark:bg-gray-800 dark:text-gray-300"
       >
         <h2 className="text-2xl mb-4">{t("Reset Password")}</h2>
         {email && (
@@ -116,7 +118,9 @@ export default function ResetPassword() {
             {t("Enter your new password for")} <b>{email}</b>
           </p>
         )}
-        {error && <div className="text-red-500 mb-2">{t(error)}</div>}
+        {error && (
+          <div className="text-red-500 mb-2 dark:text-red-500">{t(error)}</div>
+        )}
         <input
           {...zRegister("newPassword")}
           className="w-full mb-4 p-2 border rounded"

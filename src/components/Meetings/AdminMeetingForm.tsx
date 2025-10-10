@@ -286,66 +286,70 @@ export const AdminMeetingForm: React.FC<{
 
   return (
     <form onSubmit={handleSubmit(wrappedSubmit)} className="space-y-6">
-      <div className="bg-white p-6 rounded-lg shadow-sm border">
+      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border">
         <h2 className="text-xl font-semibold mb-4">
           Create Meeting Appointment
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Title *</label>
+            <label className="block text-sm font-medium mb-1 dark:text-gray-300">
+              Title *
+            </label>
             <input
               type="text"
               {...zRegister("title")}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              className="w-full border border-gray-300 dark:bg-gray-700 dark:text-gray-300 rounded-lg px-3 py-2"
               placeholder="Meeting title"
             />
             {errors.title && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-red-500 text-sm mt-1 dark:text-red-500">
                 {errors.title.message as string}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">
+            <label className="block text-sm font-medium mb-1 dark:text-gray-300">
               Reference *
             </label>
             <input
               type="text"
               {...zRegister("reference")}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              className="w-full border border-gray-300 dark:bg-gray-700 dark:text-gray-300 rounded-lg px-3 py-2"
               placeholder="Meeting reference"
             />
             {errors.reference && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-red-500 text-sm mt-1 dark:text-red-500">
                 {errors.reference.message as string}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">
+            <label className="block text-sm font-medium mb-1 dark:text-gray-300">
               Start Time *
             </label>
             <input
               type="datetime-local"
               {...zRegister("startTime")}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              className="w-full border border-gray-300 dark:bg-gray-700 dark:text-gray-300 rounded-lg px-3 py-2"
             />
             {errors.startTime && (
-              <p className="text-red-500 text-sm mt-1">
+              <p className="text-red-500 text-sm mt-1 dark:text-red-500">
                 {readErrorMessage(errors.startTime)}
               </p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">End Time *</label>
+            <label className="block text-sm font-medium mb-1 dark:text-gray-300">
+              End Time *
+            </label>
             <input
               type="datetime-local"
               {...zRegister("endTime")}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              className="w-full border border-gray-300 dark:bg-gray-700 dark:text-gray-300  rounded-lg px-3 py-2"
             />
             {errors.endTime && (
               <p className="text-red-500 text-sm mt-1">

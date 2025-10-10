@@ -30,14 +30,16 @@ export default function GroupsList() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Groups</h2>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-300">
+            Groups
+          </h2>
           <p className="text-sm text-gray-600">
             Manage team groups and members
           </p>
         </div>
         <Link
           to="/groups/create"
-          className="inline-flex items-center gap-2 bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 bg-teal-600 text-white dark:bg-teal-600 dark:text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors shadow-sm"
         >
           <Plus className="h-4 w-4" />
           <span className="font-medium">New Group</span>
@@ -45,10 +47,10 @@ export default function GroupsList() {
       </div>
 
       <div className="grid gap-4">
-        <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+              <thead className="bg-gray-50 dark:bg-gray-700">
                 <tr>
                   <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                     Name
@@ -64,14 +66,16 @@ export default function GroupsList() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
+              <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
                 {groups.map((g) => (
                   <tr key={g.id} className="hover:bg-gray-50">
                     <td
                       className="px-6 py-4 font-medium cursor-pointer"
                       onClick={() => navigate(`/groups/${g.id}/edit`)}
                     >
-                      <div className="text-gray-900">{g.name}</div>
+                      <div className="text-gray-900 dark:text-gray-300">
+                        {g.name}
+                      </div>
                       <div className="text-xs text-gray-500">
                         {g.description || ""}
                       </div>
@@ -95,13 +99,13 @@ export default function GroupsList() {
                             ))}
                           </div>
                           {g.users.length > 5 && (
-                            <span className="ml-3 text-sm text-gray-600">
+                            <span className="ml-3 text-sm text-gray-600 dark:text-gray-300">
                               +{g.users.length - 5} more
                             </span>
                           )}
                         </div>
                       ) : (
-                        <span className="text-sm text-gray-400">
+                        <span className="text-sm text-gray-400 dark:text-gray-300">
                           No members
                         </span>
                       )}

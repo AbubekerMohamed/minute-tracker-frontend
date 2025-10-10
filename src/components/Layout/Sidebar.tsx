@@ -26,7 +26,6 @@ export const Sidebar: React.FC = () => {
   const { user, logout } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
-  // console.log("The user is: ", user);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const [hasDeptMembership, setHasDeptMembership] = useState<boolean>(false);
@@ -72,15 +71,19 @@ export const Sidebar: React.FC = () => {
 
   // Sidebar content as a component for reuse
   const SidebarContent = (
-    <div className="bg-white shadow-lg h-full flex flex-col md:w-52 w-full">
-      <div className="p-2 border-b border-gray-200">
+    <div className="bg-white dark:bg-gray-800 shadow-lg h-full flex flex-col md:w-52 w-full">
+      <div className="p-2 border-b border-gray-200 dark:border-gray-700">
         <img
           src={zamzamFull}
           alt="Zamzam Logo"
           className="object-contain w-full h-10"
         />
-        <h1 className=" font-semibold text-gray-900 pl-2">MinuteTrack</h1>
-        <p className="text-sm text-gray-600 pl-2">{t("Meeting Management")}</p>
+        <h1 className="font-semibold text-gray-900 dark:text-white pl-2">
+          MinuteTrack
+        </h1>
+        <p className="text-sm text-gray-600 dark:text-gray-300 pl-2">
+          {t("Meeting Management")}
+        </p>
       </div>
       <nav className="flex-1 p-4 space-y-2">
         {navigation.map((item) => {
@@ -93,8 +96,8 @@ export const Sidebar: React.FC = () => {
               onClick={() => setMobileOpen(false)}
               className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
                 isActiveResult
-                  ? "bg-teal-50 text-teal-700 border-r-2 border-teal-700"
-                  : "text-gray-700 hover:bg-gray-50"
+                  ? "bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 border-r-2 border-teal-700 dark:border-teal-500"
+                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
               }`}
             >
               <Icon className="h-5 w-5" />
@@ -104,7 +107,7 @@ export const Sidebar: React.FC = () => {
         })}
       </nav>
       {/* User dropdown using reactjs-popup */}
-      <div className="relative py-2 px-4 border-t border-gray-200">
+      <div className="relative py-2 px-4 border-t border-gray-200 dark:border-gray-700">
         <Popup
           trigger={
             <div className="flex items-center space-x-3 cursor-pointer">
@@ -114,10 +117,10 @@ export const Sidebar: React.FC = () => {
                 alt={user?.name}
               />
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-900 truncate">
+                <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
                   {user?.name}
                 </p>
-                <p className="text-xs text-gray-500 capitalize"></p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 capitalize"></p>
               </div>
             </div>
           }
@@ -125,35 +128,41 @@ export const Sidebar: React.FC = () => {
           on="click"
           closeOnDocumentClick
           arrow={false}
-          contentStyle={{ padding: 0, borderRadius: 8, minWidth: 192 }}
+          contentStyle={{
+            padding: 0,
+            borderRadius: 8,
+            minWidth: 192,
+            backgroundColor: "var(--popup-bg, #ffffff)",
+            border: "1px solid var(--popup-border, #e5e7eb)",
+          }}
         >
-          <div className="w-52 bg-white rounded-lg shadow-lg py-2 z-10 border border-gray-200">
+          <div className="w-52 bg-white dark:bg-gray-800 rounded-lg shadow-lg py-2 z-10 border border-gray-200 dark:border-gray-700">
             <div className="flex items-center px-4 py-2">
               <div className="mr-3">
                 <img
                   className="h-8 w-8 rounded-full"
-                  src={user?.avatar || zamzamIcon}
+                  src={user.avatar || zamzamIcon}
                   alt={user?.name}
                 />
               </div>
               <div>
-                <p className="text-sm font-medium text-gray-900 truncate">
+                <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
                   {user?.name}
                 </p>
-                <p className="text-xs text-gray-500 capitalize"></p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 capitalize"></p>
               </div>
             </div>
-            <div className="border-t border-gray-200 my-1"></div>
+            <div className="border-t border-gray-200 dark:border-gray-700 my-1"></div>
             <button
               onClick={() => navigate("/profile")}
-              className="w-full flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
+              className="w-full flex items-center space-x-3 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
             >
               <span className="text-sm">{t("Edit Profile")}</span>
             </button>
-            <div className="border-t border-gray-200 my-1"></div>
+            <div className="border-t border-gray-200 dark:border-gray-700 my-1"></div>
             <button
               onClick={logout}
-              className="w-full flex items-center space-x-3 px-4 py-2 text-gray-700 hover:bg-gray-50 transition-colors"
+              className="w-full flex items-center space-x-3 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
             >
               <LogOut className="h-4 w-4" />
               <span className="text-sm">{t("Logout")}</span>
@@ -168,29 +177,29 @@ export const Sidebar: React.FC = () => {
     <>
       {/* Mobile sidebar toggle button */}
       <button
-        className="fixed top-4 left-4 z-40 md:hidden bg-white rounded-full p-2 shadow-md"
+        className="fixed top-4 left-4 z-40 md:hidden bg-white dark:bg-gray-800 rounded-full p-2 shadow-md"
         onClick={() => setMobileOpen(true)}
         aria-label="Open sidebar"
         style={{ display: mobileOpen ? "none" : undefined }}
       >
-        <Menu className="h-6 w-6 text-gray-700" />
+        <Menu className="h-6 w-6 text-gray-700 dark:text-gray-300" />
       </button>
 
       {/* Mobile sidebar drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex">
-          <div className="w-64 h-full bg-white shadow-lg relative">
+          <div className="w-64 h-full bg-white dark:bg-gray-800 shadow-lg relative">
             <button
-              className="absolute top-4 right-4 z-50 bg-gray-100 rounded-full p-1"
+              className="absolute top-4 right-4 z-50 bg-gray-100 dark:bg-gray-700 rounded-full p-1"
               onClick={() => setMobileOpen(false)}
               aria-label="Close sidebar"
             >
-              <CloseIcon className="h-6 w-6 text-gray-700" />
+              <CloseIcon className="h-6 w-6 text-gray-700 dark:text-gray-300" />
             </button>
             {SidebarContent}
           </div>
           <div
-            className="flex-1 bg-black bg-opacity-30"
+            className="flex-1 bg-black bg-opacity-30 dark:bg-black dark:bg-opacity-50"
             onClick={() => setMobileOpen(false)}
           />
         </div>
@@ -200,11 +209,6 @@ export const Sidebar: React.FC = () => {
       <div className="hidden md:flex md:static top-0 left-0 h-full z-30 transition-all duration-200">
         <div className="h-full w-64 flex">{SidebarContent}</div>
       </div>
-      {/*
-        IMPORTANT: To ensure the main content is aligned with the sidebar, 
-        add 'md:ml-64' (where 64 = 16rem) to your main content container.
-        Example: <main className="md:ml-64 ...">...</main>
-      */}
     </>
   );
 };

@@ -92,7 +92,7 @@ const AdminCreateMeeting: React.FC = () => {
   );
   if (!user || !isSuperAdmin) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-8 bg-white dark:bg-gray-800">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-red-600 mb-4">
             Access Denied
@@ -107,7 +107,7 @@ const AdminCreateMeeting: React.FC = () => {
 
   if (dataLoading) {
     return (
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-8 bg-white dark:bg-gray-800">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Loading...</p>
@@ -117,7 +117,7 @@ const AdminCreateMeeting: React.FC = () => {
   }
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto px-4 py-8 bg-white dark:bg-gray-800">
       <div className="max-w-4xl mx-auto">
         <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">

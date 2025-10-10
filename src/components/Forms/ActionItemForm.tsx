@@ -78,14 +78,14 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between p-6 border-b border-gray-200">
           <h2 className="text-xl font-semibold text-gray-900">
             {actionItem ? "Edit Action Item" : "New Action Item"}
           </h2>
           <button
             onClick={onCancel}
-            className="text-gray-400 hover:text-gray-600 transition-colors"
+            className="text-gray-400 dark:text-gray-300 hover:text-gray-600 transition-colors"
           >
             <X className="h-6 w-6" />
           </button>
@@ -93,18 +93,18 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
         <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-6">
           {/* Description */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               Description *
             </label>
             <input
               type="text"
               {...register("description")}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 dark:bg-gray-700 dark:text-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
               placeholder="Describe the action item..."
               readOnly={!isAdmin}
             />
             {errors.description && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-500 text-xs mt-1 dark:text-red-500">
                 {errors.description.message}
               </p>
             )}
@@ -112,14 +112,14 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
 
           {/* Assignees */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               <User className="h-4 w-4 inline mr-1" />
               Assignees *
             </label>
             <select
               multiple
               {...register("assigneeIds")}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 dark:bg-gray-700 dark:text-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
               disabled={!isAdmin}
             >
               {mockUsers.map((u) => (
@@ -129,29 +129,29 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
               ))}
             </select>
             {errors.assigneeIds && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-500 text-xs mt-1 dark:text-red-500">
                 {errors.assigneeIds.message}
               </p>
             )}
-            <span className="text-xs text-gray-500">
+            <span className="text-xs text-gray-500 dark:text-gray-300">
               Hold Ctrl/Cmd to select multiple
             </span>
           </div>
 
           {/* Deadline */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
               <Calendar className="h-4 w-4 inline mr-1" />
               Deadline *
             </label>
             <input
               type="datetime-local"
               {...register("deadline")}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
+              className="w-full px-3 py-2 border border-gray-300 dark:bg-gray-700 dark:text-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
               disabled={!isAdmin}
             />
             {errors.deadline && (
-              <p className="text-red-500 text-xs mt-1">
+              <p className="text-red-500 text-xs mt-1 dark:text-red-500">
                 {errors.deadline.message}
               </p>
             )}
@@ -160,7 +160,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
           {/* Priority & Progress */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                 Priority
               </label>
               <select
@@ -210,7 +210,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
                 </label>
                 <textarea
                   {...register("actionTaken")}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
+                  className="w-full px-3 py-2 border border-gray-300 dark:bg-gray-700 dark:text-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
                   rows={2}
                   placeholder="Describe what has been done..."
                   readOnly={isViewer}
@@ -272,7 +272,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors"
+              className="px-4 py-2 bg-teal-600 text-white dark:bg-teal-600 dark:text-white rounded-lg hover:bg-teal-700 transition-colors"
               disabled={isViewer}
             >
               {actionItem ? "Update" : "Create"} Action Item

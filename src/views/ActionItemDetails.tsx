@@ -39,7 +39,7 @@ export const ActionItemDetails: React.FC = () => {
   if (progressPercent > 100) progressPercent = 100;
 
   return (
-    <div className="p-8 max-w-3xl mx-auto">
+    <div className="p-8 max-w-3xl mx-auto bg-white dark:bg-gray-800">
       <button
         onClick={() => navigate("/actions")}
         className="mb-4 text-teal-600"

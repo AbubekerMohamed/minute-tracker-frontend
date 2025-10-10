@@ -127,7 +127,7 @@ export const Users: React.FC = () => {
   if (loading) return <AppLoader />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 bg-white dark:bg-gray-800">
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>

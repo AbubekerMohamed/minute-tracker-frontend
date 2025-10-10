@@ -78,13 +78,15 @@ export default function Register() {
   const formatCountdown = () => {
     const minutes = Math.floor(countdown / 60);
     const seconds = countdown % 60;
-    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+    return `${minutes.toString().padStart(2, "0")}:${seconds
+      .toString()
+      .padStart(2, "0")}`;
   };
 
   if (loading) {
     return <AppLoader />;
   }
-  
+
   const handleSubmitForm = async (data: RegisterFormData) => {
     setError("");
     try {
@@ -124,9 +126,9 @@ export default function Register() {
       const res = await fetch(backendBaseUrl + "/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ 
-          email: verifyEmail, 
-          resendVerification: true 
+        body: JSON.stringify({
+          email: verifyEmail,
+          resendVerification: true,
         }),
       });
 
@@ -177,18 +179,23 @@ export default function Register() {
         />
         <form
           onSubmit={handleVerify}
-          className="bg-white p-8 rounded shadow-md w-80 text-center"
+          className="bg-white p-8 rounded shadow-md w-80 text-center dark:bg-gray-800 dark:text-gray-300"
         >
           <h2 className="text-2xl mb-4">{t("Verify Your Email")}</h2>
           <p className="mb-4">
             {t("Enter the 6-digit code sent to")} <b>{verifyEmail}</b>.
           </p>
-          <p className="text-sm text-gray-600 mb-2">
-            {t("Code expires in")}: <span className="font-medium">{formatCountdown()}</span>
+          <p className="text-sm text-gray-600 mb-2 dark:text-gray-300">
+            {t("Code expires in")}:{" "}
+            <span className="font-medium">{formatCountdown()}</span>
           </p>
-          {error && <div className="text-red-500 mb-2">{t(error)}</div>}
+          {error && (
+            <div className="text-red-500 mb-2 dark:text-red-500">
+              {t(error)}
+            </div>
+          )}
           <input
-            className="w-full mb-4 p-2 border rounded text-center"
+            className="w-full mb-4 p-2 border rounded text-center dark:bg-gray-700 dark:text-gray-300"
             type="text"
             placeholder={t("6-digit code")}
             value={code}
@@ -197,7 +204,7 @@ export default function Register() {
             maxLength={6}
           />
           <button
-            className="w-full bg-teal-600 text-white py-2 rounded mb-2"
+            className="w-full bg-teal-600 text-white py-2 rounded mb-2 dark:bg-teal-900 dark:text-white"
             type="submit"
           >
             {t("Verify")}
@@ -208,13 +215,13 @@ export default function Register() {
             disabled={isResendDisabled || resending}
             className={`w-full py-2 rounded flex items-center justify-center ${
               isResendDisabled
-                ? "bg-gray-300 text-gray-500 cursor-not-allowed"
+                ? "bg-gray-300 text-gray-500 cursor-not-allowed dark:bg-gray-300 dark:text-gray-500"
                 : "bg-white text-teal-600 border border-teal-600 hover:bg-teal-50"
             }`}
           >
             {resending ? (
               <>
-                <RefreshCw className="animate-spin mr-2" />
+                <RefreshCw className="animate-spin mr-2 h-4 w-4" />
                 {t("Resending...")}
               </>
             ) : (
@@ -235,26 +242,28 @@ export default function Register() {
       />
       <form
         onSubmit={handleSubmit(handleSubmitForm)}
-        className="bg-white p-8 rounded shadow-md w-96"
+        className="bg-white p-8 rounded shadow-md w-96 dark:bg-gray-800 dark:text-gray-300"
       >
         <h2 className="text-xl font-semibold mb-2">
           {t("Register")}
           <span className="text-xl font-normal"> {t("to")} </span>
           <span className="text-teal-600 font-normal">MinuteTrack</span>
         </h2>
-        {error && <div className="text-red-500 mb-2">{t(error)}</div>}
+        {error && (
+          <div className="text-red-500 mb-2 dark:text-red-500">{t(error)}</div>
+        )}
         <label htmlFor="name" className=" pb-1">
           {t("Name")}
         </label>
         <input
           id="name"
-          className="w-full mb-2 p-2 border rounded border-gray-300  focus:border-teal-300"
+          className="w-full mb-2 p-2 border rounded border-gray-300  focus:border-teal-300 dark:bg-gray-700 dark:text-gray-300"
           type="text"
           placeholder={t("Your name")}
           {...zRegister("name")}
         />
         {errors.name && (
-          <span className="text-red-500 block">
+          <span className="text-red-500 block dark:text-red-500">
             {t(errors.name.message || "")}
           </span>
         )}
@@ -263,13 +272,13 @@ export default function Register() {
         </label>
         <input
           id="email"
-          className="w-full mb-2 p-2 border rounded border-gray-300"
+          className="w-full mb-2 p-2 border rounded border-gray-300 dark:bg-gray-700 dark:text-gray-300"
           type="email"
           placeholder={t("id@zamzambank.com")}
           {...zRegister("email")}
         />
         {errors.email && (
-          <span className="text-red-500 block">
+          <span className="text-red-500 block dark:text-red-500">
             {t(errors.email.message || "")}
           </span>
         )}
@@ -278,26 +287,31 @@ export default function Register() {
         </label>
         <input
           id="password"
-          className="w-full mb-4 p-2 border rounded border-gray-300"
+          className="w-full mb-4 p-2 border rounded border-gray-300 dark:bg-gray-700 dark:text-gray-300"
           type="password"
           placeholder={t("Password")}
           {...zRegister("password")}
         />
         {errors.password && (
-          <span className="text-red-500 block">
+          <span className="text-red-500 block dark:text-red-500">
             {t(errors.password.message || "")}
           </span>
         )}
         <button
-          className="w-full bg-teal-600 text-white py-2 rounded font-semibold"
+          className="w-full bg-teal-600 text-white py-2 rounded font-semibold dark:bg-teal-900 dark:text-white"
           type="submit"
         >
           {t("Register")}
         </button>
       </form>
       <div className="mt-4 text-center">
-        <span className="text-gray-600">{t("Already have an account?")}</span>
-        <Link to="/login" className="text-white hover:underline font-semibold">
+        <span className="text-gray-600 dark:text-gray-300">
+          {t("Already have an account?")}
+        </span>
+        <Link
+          to="/login"
+          className="text-white hover:underline font-semibold dark:text-white"
+        >
           {t("Login")}
         </Link>
       </div>

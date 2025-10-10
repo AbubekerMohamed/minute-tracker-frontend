@@ -20,20 +20,22 @@ export const NotificationList = ({ userId }: NotificationListProps) => {
         notifications.map((notification) => (
           <div
             key={notification.id}
-            className="p-3 border rounded-lg hover:bg-gray-50 cursor-pointer"
+            className="p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
             onClick={() => markNotificationAsRead(notification.id)}
           >
             <div className="flex justify-between items-start">
               <div>
                 <h4 className="font-medium">{notification.title}</h4>
-                <p className="text-sm text-gray-600">{notification.message}</p>
+                <p className="text-sm text-gray-600 dark:text-gray-300">
+                  {notification.message}
+                </p>
               </div>
               <Chip color="gray">
                 {formatDistanceToNow(new Date(notification.createdAt))} ago
               </Chip>
             </div>
             {notification.actionItemId && (
-              <div className="mt-2 text-xs text-gray-500">
+              <div className="mt-2 text-xs text-gray-500 dark:text-gray-300">
                 Related to action item
               </div>
             )}

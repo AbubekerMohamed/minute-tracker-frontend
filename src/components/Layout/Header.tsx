@@ -21,10 +21,12 @@ export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
   const [openPane, setOpenPane] = React.useState(false);
 
   return (
-    <header className="bg-white shadow-sm border-b border-gray-200 pl-10 md:pl-0">
+    <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 pl-10 md:pl-0">
       <div className="flex items-center justify-between px-6 py-1">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">{title}</h1>
+          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+            {title}
+          </h1>
         </div>
 
         <div className="flex items-center space-x-4">
@@ -66,7 +68,7 @@ export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
                 overflowY: "auto",
               }}
             >
-              <div className="bg-white rounded-lg shadow-lg p-2">
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-2">
                 <NotificationList userId={user?.id || ""} />
               </div>
             </Popup>

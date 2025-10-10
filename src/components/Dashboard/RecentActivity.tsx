@@ -61,7 +61,7 @@ export const RecentActivity: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4">
           Recent Activity
         </h3>
@@ -113,7 +113,9 @@ export const RecentActivity: React.FC = () => {
         ) : (
           <div className="text-center py-8">
             <Clock className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-            <p className="text-gray-500">No recent activity</p>
+            <p className="text-gray-500 dark:text-gray-300">
+              No recent activity
+            </p>
           </div>
         )}
       </div>

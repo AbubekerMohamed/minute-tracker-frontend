@@ -259,26 +259,26 @@ export const Meetings: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 bg-white dark:bg-gray-800">
       {/* Header Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
         <div className="flex items-center space-x-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 dark:text-gray-300 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder={t("Search meetings...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
+              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
             />
           </div>
           <div className="relative">
-            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 dark:text-gray-300 text-gray-400 h-4 w-4" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent appearance-none bg-white"
+              className="pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent appearance-none bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
             >
               <option value="all">{t("All Status")}</option>
               <option value="scheduled">{t("Scheduled")}</option>
@@ -292,7 +292,7 @@ export const Meetings: React.FC = () => {
           myRole === "owner" ||
           (selectedDepartmentId === ALL_DEPTS && hasAdminOrOwnerRole)) && (
           <button
-            className="flex items-center space-x-2 bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors"
+            className="flex items-center space-x-2 bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors dark:bg-teal-900 dark:text-white"
             onClick={() => setShowAddForm(true)}
           >
             <Plus className="h-4 w-4" />
@@ -303,12 +303,14 @@ export const Meetings: React.FC = () => {
 
       {/* Departments List */}
       <div className="flex items-center space-x-2 rounded-lg shadow-sm p-2">
-        <p className="text-sm text-gray-600 mb-2">{t("Departments")}</p>
+        <p className="text-sm text-gray-600 mb-2 dark:text-gray-300">
+          {t("Departments")}
+        </p>
         <div className="flex items-center">
           <select
             value={selectedDepartmentId || ""}
             onChange={(e) => setSelectedDepartmentId(e.target.value)}
-            className="block w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500"
+            className="block w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
           >
             {departments.map((d) => (
               <option key={d.id} value={d.id}>
@@ -322,31 +324,41 @@ export const Meetings: React.FC = () => {
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">{t("Meetings")}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            {t("Meetings")}
+          </p>
           <p className="text-2xl font-bold text-gray-900">
             {filteredMeetings.length}
           </p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">{t("Scheduled")}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            {t("Scheduled")}
+          </p>
           <p className="text-2xl font-bold text-blue-600">
             {filteredMeetings.filter((m) => m.status === "scheduled").length}
           </p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">{t("Completed")}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            {t("Completed")}
+          </p>
           <p className="text-2xl font-bold text-green-600">
             {filteredMeetings.filter((m) => m.status === "completed").length}
           </p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">{t("Cancelled")}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            {t("Cancelled")}
+          </p>
           <p className="text-2xl font-bold text-red-600">
             {filteredMeetings.filter((m) => m.status === "cancelled").length}
           </p>
         </div>
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600">{t("Action Items")}</p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            {t("Action Items")}
+          </p>
           <p className="text-2xl font-bold text-teal-600">
             {isSuperAdmin
               ? filteredMeetings.reduce(
@@ -373,13 +385,13 @@ export const Meetings: React.FC = () => {
 
       {filteredMeetings.length === 0 && (
         <div className="text-center py-12">
-          <div className="text-gray-400 mb-4">
+          <div className="text-gray-400 mb-4 dark:text-gray-300">
             <Search className="h-16 w-16 mx-auto" />
           </div>
           <h3 className="text-lg font-medium text-gray-900 mb-2">
             {t("No meetings found")}
           </h3>
-          <p className="text-gray-600">
+          <p className="text-gray-600 dark:text-gray-300">
             {t("Try adjusting your search or filters.")}
           </p>
         </div>

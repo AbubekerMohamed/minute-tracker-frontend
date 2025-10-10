@@ -7,6 +7,7 @@ import AppLoader from "../components/Common/Loader";
 import { authFetch } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
 import { useTranslation } from "react-i18next";
+import { getAvatarUrl } from "../services/appwrite";
 
 export const Reports: React.FC = () => {
   const { t } = useTranslation();
@@ -193,7 +194,7 @@ export const Reports: React.FC = () => {
                     <div className="flex items-center">
                       <img
                         className="h-8 w-8 rounded-full"
-                        src={item.user.avatar}
+                        src={getAvatarUrl(item.user.avatar) || item.user.avatar}
                         alt={item.user.name}
                       />
                       <div className="ml-4">

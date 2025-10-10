@@ -104,36 +104,42 @@ export default function GroupEdit() {
       </h2>
       <form
         onSubmit={handleSave}
-        className="space-y-4 bg-white rounded p-6 border shadow-sm"
+        className="space-y-4 bg-white dark:bg-gray-800 rounded p-6 border shadow-sm"
       >
         <div>
-          <label className="block text-sm font-medium">Name</label>
+          <label className="block text-sm font-medium dark:text-gray-300">
+            Name
+          </label>
           <input
             value={group.name}
             onChange={(e) => setGroup({ ...group, name: e.target.value })}
-            className="w-full border rounded px-2 py-1"
+            className="w-full border rounded px-2 py-1 dark:bg-gray-700 dark:text-gray-300"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium">Description</label>
+          <label className="block text-sm font-medium dark:text-gray-300">
+            Description
+          </label>
           <input
             value={group.description}
             onChange={(e) =>
               setGroup({ ...group, description: e.target.value })
             }
-            className="w-full border rounded px-2 py-1"
+            className="w-full border rounded px-2 py-1 dark:bg-gray-700 dark:text-gray-300"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium">Type</label>
+          <label className="block text-sm font-medium dark:text-gray-300">
+            Type
+          </label>
           <input
             value={group.type}
             onChange={(e) => setGroup({ ...group, type: e.target.value })}
-            className="w-full border rounded px-2 py-1"
+            className="w-full border rounded px-2 py-1 dark:bg-gray-700 dark:text-gray-300"
           />
         </div>
         <div>
-          <label className="text-sm font-medium mb-2 flex items-center gap-2">
+          <label className="text-sm font-medium mb-2 flex items-center gap-2 dark:text-gray-300">
             <UserPlus className="h-4 w-4 text-teal-600" /> Assign Members
             <span className="text-xs text-gray-400">(Editors only)</span>
           </label>
@@ -205,7 +211,7 @@ export default function GroupEdit() {
                       className="h-7 w-7 rounded-full object-cover"
                     />
                     <div className="ml-3">
-                      <div className="text-sm font-medium text-gray-800">
+                      <div className="text-sm font-medium text-gray-800 dark:text-gray-300">
                         {opt.label}
                       </div>
                       <div className="text-xs text-gray-500">{opt.email}</div>

@@ -12,6 +12,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { meetingSchema } from "../../types/schemas/zod.schema";
 import { useAuth } from "../../hooks/useAuth";
 import { authFetch } from "../../services/api";
+import { getAvatarUrl } from "../../services/appwrite";
 import useDeptRole from "../../hooks/useDeptRole";
 // n8n suggestions are handled inside ActionItemsPanel
 
@@ -783,7 +784,7 @@ const AttendanceToggleRow: React.FC<{
       <div className="flex items-center gap-3 min-w-0">
         {user.avatar ? (
           <img
-            src={user.avatar}
+            src={getAvatarUrl(user.avatar) || user.avatar}
             alt={user.name}
             className="h-8 w-8 rounded-full object-cover flex-shrink-0"
           />

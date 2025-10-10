@@ -24,7 +24,10 @@ const DocumentsPanel: React.FC<Props> = ({
   return (
     <div>
       {(fields || []).map((d, i) => (
-        <div key={d.id || i} className="bg-white p-3 border rounded">
+        <div
+          key={d.id || i}
+          className="bg-white dark:bg-gray-800 p-3 border rounded"
+        >
           <div className="flex gap-2">
             <input
               type="text"
@@ -33,14 +36,14 @@ const DocumentsPanel: React.FC<Props> = ({
               onChange={(e) =>
                 isAdmin && setValue(`documents.${i}.title`, e.target.value)
               }
-              className="flex-1 border rounded px-2 py-1"
+              className="flex-1 border rounded px-2 py-1 dark:bg-gray-700 dark:text-gray-300"
               readOnly={!isAdmin}
             />
             {isAdmin ? (
               <button
                 type="button"
                 onClick={() => remove && remove(i)}
-                className="text-red-500"
+                className="text-red-500 dark:text-red-500"
               >
                 Remove
               </button>
@@ -54,7 +57,7 @@ const DocumentsPanel: React.FC<Props> = ({
                 setValue(`documents.${i}.description`, e.target.value)
               }
               placeholder="Description"
-              className="w-full border rounded px-2 py-1"
+              className="w-full border rounded px-2 py-1 dark:bg-gray-700 dark:text-gray-300"
               readOnly={!isAdmin}
             />
           </div>

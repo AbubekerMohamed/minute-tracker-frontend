@@ -109,7 +109,7 @@ const ActionItemEditPage: React.FC = () => {
   if (!item) return <div className="p-6">Not found</div>;
 
   return (
-    <div className="max-w-3xl mx-auto p-4">
+    <div className="max-w-3xl mx-auto p-4 bg-white dark:bg-gray-800">
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-xl font-semibold text-gray-900">
           Edit Action Item
