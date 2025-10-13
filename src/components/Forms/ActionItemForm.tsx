@@ -2,10 +2,11 @@ import React from "react";
 import { X, Calendar, User } from "lucide-react";
 import { ActionItem } from "../../types";
 import { mockUsers } from "../../data/mockData";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "../../hooks/useAuth";
+import ReactQuill from "react-quill";
 
 const actionItemSchema = z.object({
   description: z.string().min(1, { message: "Description is required" }),
@@ -38,6 +39,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
     handleSubmit,
     formState: { errors },
     watch,
+    control,
   } = useForm<ActionItemFormSchema>({
     resolver: zodResolver(actionItemSchema),
     defaultValues: {
@@ -53,6 +55,44 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
   });
 
   const progress = watch("progress");
+  const selectedAssigneeIds = watch("assigneeIds");
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+  );
+  // Without department context default to conservative permissions: only super-admins are admins here.
+  const isAdmin = isSuperAdmin;
+  const isEditor = false;
+  const currentUserId = (user as unknown as { id?: string })?.id;
+  const isAssignee = Boolean(
+    (actionItem?.assignees || []).some((u) => u.id === currentUserId) ||
+      (selectedAssigneeIds || []).includes(currentUserId || "")
+  );
+  const canEditQuill = isAdmin || isAssignee;
+  const isViewer = !canEditQuill;
+
+  const quillModules = {
+    toolbar: canEditQuill
+      ? [
+          ["bold", "italic", "underline", "strike"],
+          [{ header: 1 }, { header: 2 }],
+          ["blockquote", "code-block"],
+          [{ list: "ordered" }, { list: "bullet" }],
+          ["link"],
+        ]
+      : false,
+  } as const;
+  const quillFormats = [
+    "header",
+    "bold",
+    "italic",
+    "underline",
+    "strike",
+    "blockquote",
+    "code-block",
+    "list",
+    "bullet",
+    "link",
+  ];
 
   const onSubmit = (data: ActionItemFormSchema) => {
     const assignees = mockUsers.filter((u) => data.assigneeIds.includes(u.id));
@@ -68,13 +108,6 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
           : "not-started",
     });
   };
-  const isSuperAdmin = Boolean(
-    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
-  );
-  // Without department context default to conservative permissions: only super-admins are admins here.
-  const isAdmin = isSuperAdmin;
-  const isEditor = false;
-  const isViewer = !isSuperAdmin;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -208,12 +241,18 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Action Taken
                 </label>
-                <textarea
-                  {...register("actionTaken")}
-                  className="w-full px-3 py-2 border border-gray-300 dark:bg-gray-700 dark:text-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
-                  rows={2}
-                  placeholder="Describe what has been done..."
-                  readOnly={isViewer}
+                <Controller
+                  name="actionTaken"
+                  control={control}
+                  render={({ field }) => (
+                    <ReactQuill
+                      value={field.value || ""}
+                      onChange={(v: string) => !isViewer && field.onChange(v)}
+                      modules={quillModules}
+                      formats={quillFormats}
+                      readOnly={isViewer}
+                    />
+                  )}
                 />
                 {errors.actionTaken && (
                   <p className="text-red-500 text-xs mt-1">
@@ -226,11 +265,18 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Remarks
                 </label>
-                <textarea
-                  {...register("remarks")}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent"
-                  rows={2}
-                  placeholder="Any additional notes or comments..."
+                <Controller
+                  name="remarks"
+                  control={control}
+                  render={({ field }) => (
+                    <ReactQuill
+                      value={field.value || ""}
+                      onChange={(v: string) => !isViewer && field.onChange(v)}
+                      modules={quillModules}
+                      formats={quillFormats}
+                      readOnly={isViewer}
+                    />
+                  )}
                 />
                 {errors.remarks && (
                   <p className="text-red-500 text-xs mt-1">

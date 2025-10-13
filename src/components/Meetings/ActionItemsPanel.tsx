@@ -12,6 +12,7 @@ import {
 } from "react-hook-form";
 import Select from "react-select";
 import ReactQuill from "react-quill";
+import "react-quill/dist/quill.snow.css";
 import { Chip } from "../Common/Chip";
 import { Slider } from "../Common/Slider";
 import { FileUpload } from "../Common/FileUpload";
@@ -59,19 +60,18 @@ const ActionItemsPanel: React.FC<Props> = ({
   zRegister,
   isEditMode = false,
 }) => {
+  console.log("This is the isAdmin:", isAdmin);
+  console.log("This is the isEditor:", isEditor);
   // Rich text editor configuration for action taken and remarks
-  const quillModules = {
-    toolbar:
-      isAdmin || isEditor
-        ? [
-            ["bold", "italic", "underline", "strike"],
-            [{ header: 1 }, { header: 2 }],
-            ["blockquote", "code-block"],
-            [{ list: "ordered" }, { list: "bullet" }],
-            ["link"],
-          ]
-        : false,
-  };
+  // Use the same controls as Agendas, but show the toolbar only when the
+  // current user can edit these fields (i.e., assigned to the item)
+  const quillToolbar = [
+    ["bold", "italic", "underline", "strike"],
+    [{ header: 1 }, { header: 2 }],
+    ["blockquote", "code-block"],
+    [{ list: "ordered" }, { list: "bullet" }],
+    ["link"],
+  ];
   const quillFormats = [
     "header",
     "bold",
@@ -413,7 +413,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                               onChange={(v: string) =>
                                 canEditOwn && field.onChange(v)
                               }
-                              modules={quillModules}
+                              modules={{ toolbar: quillToolbar }}
                               formats={quillFormats}
                               readOnly={false}
                             />
@@ -443,7 +443,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                               onChange={(v: string) =>
                                 canEditOwn && field.onChange(v)
                               }
-                              modules={quillModules}
+                              modules={{ toolbar: quillToolbar }}
                               formats={quillFormats}
                               readOnly={false}
                             />
