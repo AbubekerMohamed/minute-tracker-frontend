@@ -322,15 +322,15 @@ export const Meetings: React.FC = () => {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600 dark:text-gray-300">
             {t("Meetings")}
           </p>
-          <p className="text-2xl font-bold text-gray-900">
+          <p className="text-2xl font-bold text-gray-900 dark:text-gray-300">
             {filteredMeetings.length}
           </p>
         </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600 dark:text-gray-300">
             {t("Scheduled")}
           </p>
@@ -338,7 +338,7 @@ export const Meetings: React.FC = () => {
             {filteredMeetings.filter((m) => m.status === "scheduled").length}
           </p>
         </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600 dark:text-gray-300">
             {t("Completed")}
           </p>
@@ -346,7 +346,7 @@ export const Meetings: React.FC = () => {
             {filteredMeetings.filter((m) => m.status === "completed").length}
           </p>
         </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600 dark:text-gray-300">
             {t("Cancelled")}
           </p>
@@ -354,7 +354,7 @@ export const Meetings: React.FC = () => {
             {filteredMeetings.filter((m) => m.status === "cancelled").length}
           </p>
         </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
           <p className="text-sm text-gray-600 dark:text-gray-300">
             {t("Action Items")}
           </p>

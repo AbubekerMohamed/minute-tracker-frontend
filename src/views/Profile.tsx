@@ -18,6 +18,14 @@ const Profile: React.FC = () => {
   const [message, setMessage] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [isUploading, setIsUploading] = React.useState(false);
+  // Change password local state
+  const [oldPassword, setOldPassword] = React.useState("");
+  const [newPassword, setNewPassword] = React.useState("");
+  const [confirmPassword, setConfirmPassword] = React.useState("");
+  const [changingPwd, setChangingPwd] = React.useState(false);
+  const [pwdMessage, setPwdMessage] = React.useState<string | null>(null);
+  const [pwdError, setPwdError] = React.useState<string | null>(null);
+  const [showChangePassword, setShowChangePassword] = React.useState(false);
 
   React.useEffect(() => {
     if (user) {
@@ -82,6 +90,46 @@ const Profile: React.FC = () => {
     }
   };
 
+  const changePassword = async () => {
+    if (!user) return;
+    setChangingPwd(true);
+    setPwdMessage(null);
+    setPwdError(null);
+
+    try {
+      if (!oldPassword || !newPassword || !confirmPassword) {
+        setPwdError("Please fill in all password fields");
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        setPwdError("New passwords do not match");
+        return;
+      }
+      if (newPassword.length < 6) {
+        setPwdError("New password must be at least 6 characters");
+        return;
+      }
+
+      const res = await authFetch(`/api/auth/change-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ oldPassword, newPassword }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({} as { message: string }));
+        throw new Error(data?.message || "Failed to change password");
+      }
+      setPwdMessage("Password changed successfully");
+      setOldPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch {
+      setPwdError("Failed to change password");
+    } finally {
+      setChangingPwd(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -91,19 +139,23 @@ const Profile: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-50 py-8 px-4 sm:px-6">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 py-8 px-4 sm:px-6">
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Your Profile</h1>
-          <p className="text-gray-600 mt-2">Manage your personal information</p>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-300">
+            Your Profile
+          </h1>
+          <p className="text-gray-600 dark:text-gray-300 mt-2">
+            Manage your personal information
+          </p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden transition-all duration-300 hover:shadow-2xl">
+        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden transition-all duration-300 hover:shadow-2xl">
           <div className="p-1 bg-gradient-to-r from-teal-500 to-teal-600"></div>
 
           <div className="p-6 sm:p-8">
             {message && (
-              <div className="mb-5 p-3 rounded-lg bg-green-50 border border-green-200 flex items-center animate-fadeIn">
+              <div className="mb-5 p-3 rounded-lg bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 flex items-center animate-fadeIn">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   className="h-5 w-5 text-green-600 mr-2"
@@ -229,10 +281,115 @@ const Profile: React.FC = () => {
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition duration-300"
+                    className="w-full pl-10 pr-4 py-3 border bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition duration-300"
                     placeholder="Enter your full name"
                   />
                 </div>
+              </div>
+
+              {/* Change Password Section */}
+              <div className="pt-2 border-t border-gray-100 dark:border-gray-700">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-300">
+                    Change Password
+                  </h2>
+                  {!showChangePassword ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowChangePassword(true)}
+                      className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-xl transition-colors duration-300"
+                    >
+                      Change Password
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setShowChangePassword(false)}
+                      className="px-4 py-2 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl transition-colors duration-300 border border-gray-300 dark:border-gray-700"
+                    >
+                      Hide
+                    </button>
+                  )}
+                </div>
+
+                {showChangePassword && (
+                  <>
+                    {pwdMessage && (
+                      <div className="mb-4 p-3 rounded-lg bg-green-50 dark:bg-green-900/30 border border-green-200 dark:border-green-800 text-green-700">
+                        {pwdMessage}
+                      </div>
+                    )}
+                    {pwdError && (
+                      <div className="mb-4 p-3 rounded-lg bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700">
+                        {pwdError}
+                      </div>
+                    )}
+                    <div className="grid grid-cols-1 gap-4">
+                      <div>
+                        <label
+                          htmlFor="oldPassword"
+                          className="block text-sm font-medium text-gray-700 mb-2"
+                        >
+                          Current Password
+                        </label>
+                        <input
+                          id="oldPassword"
+                          type="password"
+                          value={oldPassword}
+                          onChange={(e) => setOldPassword(e.target.value)}
+                          className="w-full px-4 py-3 border bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition duration-300"
+                          placeholder="Enter current password"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="newPassword"
+                          className="block text-sm font-medium text-gray-700 mb-2"
+                        >
+                          New Password
+                        </label>
+                        <input
+                          id="newPassword"
+                          type="password"
+                          value={newPassword}
+                          onChange={(e) => setNewPassword(e.target.value)}
+                          className="w-full px-4 py-3 border bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition duration-300"
+                          placeholder="Enter new password"
+                        />
+                      </div>
+                      <div>
+                        <label
+                          htmlFor="confirmPassword"
+                          className="block text-sm font-medium text-gray-700 mb-2"
+                        >
+                          Confirm New Password
+                        </label>
+                        <input
+                          id="confirmPassword"
+                          type="password"
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          className="w-full px-4 py-3 border bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-300 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition duration-300"
+                          placeholder="Re-enter new password"
+                        />
+                      </div>
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={changePassword}
+                          disabled={changingPwd}
+                          className={`px-4 py-3 text-center text-white rounded-xl font-medium transition-all duration-300 ${
+                            changingPwd
+                              ? "bg-teal-400 cursor-not-allowed"
+                              : "bg-teal-600 hover:bg-teal-700 shadow-md hover:shadow-lg"
+                          }`}
+                        >
+                          {changingPwd ? "Updating..." : "Update Password"}
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
 
               {/* Action Buttons */}
@@ -240,7 +397,7 @@ const Profile: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate(-1)}
-                  className="flex-1 px-4 py-3 text-center bg-white border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-colors duration-300 font-medium"
+                  className="flex-1 px-4 py-3 text-center bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-50 transition-colors duration-300 font-medium"
                 >
                   Cancel
                 </button>
