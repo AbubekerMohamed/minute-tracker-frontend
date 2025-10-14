@@ -289,12 +289,16 @@ export const MeetingFormBase: React.FC<{
     >
   >({});
 
-  // Preload attendance when meeting is in-progress and we have an id
+  // Preload attendance when meeting is in-progress or completed and we have an id
   React.useEffect(() => {
     const meetingId = (getValues("id") as string) || "";
     const meetingStatus = getValues("status") as string | undefined;
     let cancelled = false;
-    if (!meetingId || meetingStatus !== "in-progress") return;
+    if (
+      !meetingId ||
+      (meetingStatus !== "in-progress" && meetingStatus !== "completed")
+    )
+      return;
     (async () => {
       try {
         const res = await (
@@ -565,8 +569,9 @@ export const MeetingFormBase: React.FC<{
         </div>
       </div>
 
-      {/* Attendance panel: visible when status is in-progress */}
-      {watch("status") === "in-progress" && (
+      {/* Attendance panel: visible when status is in-progress or completed */}
+      {(watch("status") === "in-progress" ||
+        watch("status") === "completed") && (
         <div className="mt-2 border border-gray-200 rounded-lg">
           <div className="flex items-center justify-between px-3 py-2 bg-gray-50 rounded-t-lg">
             <div className="text-sm font-medium">Attendance</div>
@@ -614,12 +619,25 @@ export const MeetingFormBase: React.FC<{
               const combinedUsers = editorUsers.filter((u) =>
                 combinedIds.has(u.id)
               );
+              const meetingIdForToggle =
+                ((watch as unknown as (n: string) => unknown)("id") as
+                  | string
+                  | undefined) ||
+                (getValues("id") as string) ||
+                "";
+              const statusForToggle =
+                ((watch as unknown as (n: string) => unknown)("status") as
+                  | string
+                  | undefined) ||
+                (getValues("status") as string) ||
+                "";
               return combinedUsers.map((u) => (
                 <AttendanceToggleRow
                   key={u.id}
                   user={u}
                   initialStatus={attendanceByUser[u.id]?.status}
-                  getValues={getValues}
+                  meetingId={meetingIdForToggle}
+                  canToggle={statusForToggle === "in-progress"}
                   onStatusChange={(newStatus) => {
                     setAttendanceByUser((prev) => ({
                       ...prev,
@@ -779,21 +797,22 @@ export const MeetingFormBase: React.FC<{
 const AttendanceToggleRow: React.FC<{
   user: User;
   initialStatus?: "present" | "absent" | "late" | "excused";
-  getValues: ReturnType<typeof useForm>["getValues"];
+  meetingId: string;
+  canToggle: boolean;
   onStatusChange?: (status: "present" | "absent" | "late" | "excused") => void;
-}> = ({ user, initialStatus, getValues, onStatusChange }) => {
+}> = ({ user, initialStatus, meetingId, canToggle, onStatusChange }) => {
   const [status, setStatus] = React.useState<
     "present" | "absent" | "late" | "excused" | undefined
   >(initialStatus);
   const [busy, setBusy] = React.useState(false);
-  const meetingId = (getValues("id") as string) || "";
+  // React to any change from parent-provided initial status
 
   React.useEffect(() => {
     setStatus(initialStatus);
   }, [initialStatus]);
 
   const toggle = async () => {
-    if (!meetingId || busy) return;
+    if (!meetingId || busy || !canToggle) return;
     setBusy(true);
     try {
       const next: "present" | "absent" =
@@ -803,6 +822,7 @@ const AttendanceToggleRow: React.FC<{
       ).markAttendance(meetingId, user.id, {
         status: next,
         checkIn: next === "present",
+        checkOut: next !== "present",
         source: "manual",
       });
       const savedStatus = (response?.status as typeof next) || next;
@@ -835,11 +855,16 @@ const AttendanceToggleRow: React.FC<{
       <button
         type="button"
         onClick={toggle}
-        disabled={!meetingId || busy}
+        disabled={!meetingId || busy || !canToggle}
         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${
           status === "present" ? "bg-green-500" : "bg-gray-300"
         }`}
         aria-pressed={status === "present"}
+        title={
+          canToggle
+            ? "Toggle attendance"
+            : "Attendance can only be modified while meeting is in-progress"
+        }
       >
         <span
           className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform duration-200 ${

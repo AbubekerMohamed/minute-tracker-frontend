@@ -58,4 +58,12 @@ export const markAttendance = async (
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
-  }).then((r) => r.json());
+  }).then(async (r) => {
+    const data = await r.json().catch(() => null);
+    if (!r.ok) {
+      const message =
+        (data && (data.message as string)) || "Attendance update failed";
+      throw new Error(message);
+    }
+    return data;
+  });
