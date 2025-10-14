@@ -202,6 +202,10 @@ const ActionItemsPanel: React.FC<Props> = ({
             const allowedAttendeeIdsSet = new Set<string>(
               (watch("attendees") || []) as string[]
             );
+            // include guest attendees with full parity for assignment
+            (watch("alsoInAttendance") || ([] as string[])).forEach((id) =>
+              allowedAttendeeIdsSet.add(id)
+            );
             const selectedGroupIds = (watch("groupIds") || []) as string[];
             selectedGroupIds.forEach((gid) => {
               const g = groups.find((gr) => gr.id === gid);

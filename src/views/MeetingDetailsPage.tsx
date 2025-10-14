@@ -166,11 +166,22 @@ export const MeetingDetailsPage: React.FC = () => {
     }
   };
 
-  if (loading) return <AppLoader />;
-  if (!meeting) return <div className="p-8">Not found</div>;
   const isSuperAdmin = Boolean(
     (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
   );
+  const groupUsers: User[] = React.useMemo(() => {
+    const collected: User[] = [];
+    for (const g of meeting?.groups || []) {
+      const obj = g as unknown as { [key: string]: unknown };
+      const usersUnknown = obj["users"];
+      if (Array.isArray(usersUnknown)) {
+        collected.push(...(usersUnknown as User[]));
+      }
+    }
+    return collected;
+  }, [meeting]);
+  if (loading) return <AppLoader />;
+  if (!meeting) return <div className="p-8">Not found</div>;
   // If current user is an editor for the meeting's department, only show their assigned action items
   const restrictActionItemsToAssigned = !isSuperAdmin && myRole === "editor";
   const visibleActionItems = (meeting.actionItems || []).filter((ai) => {
@@ -259,94 +270,197 @@ export const MeetingDetailsPage: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-gradient-to-r from-teal-50 to-green-50 dark:bg-gray-700 dark:from-teal-900 dark:to-green-900 rounded-2xl p-6 my-4 shadow-lg border border-gray-100">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Groups Section */}
-                  <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-md border border-gray-200">
-                    <div className="flex items-center mb-4">
-                      <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 rounded-lg flex items-center justify-center mr-3">
-                        <UserIcon className="w-4 h-4 text-white" />
+              {/* Attendees */}
+              {
+                <div className="mt-6">
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-5 shadow-md border border-gray-200">
+                    <div className="flex items-center mb-3 justify-between">
+                      <div className="flex items-center">
+                        <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 rounded-lg flex items-center justify-center mr-3">
+                          <UserIcon className="w-4 h-4 text-white" />
+                        </div>
+                        <div className="font-semibold text-gray-800 dark:text-gray-300">
+                          Attendees
+                        </div>
+                        <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200 text-xs font-medium rounded-full">
+                          {(() => {
+                            const groupUserIds = new Set<string>(
+                              groupUsers.map((u) => u.id)
+                            );
+                            const selectedIds = new Set<string>([
+                              ...((meeting.attendees || []).map((u) => u.id) ||
+                                []),
+                              ...((meeting.alsoInAttendance || []).map(
+                                (u) => u.id
+                              ) || []),
+                              ...Array.from(groupUserIds),
+                            ]);
+                            return selectedIds.size;
+                          })()}
+                        </span>
                       </div>
-                      <h3 className=" font-semibold text-gray-800 dark:text-gray-300">
-                        Groups
-                      </h3>
-                      <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200 text-xs font-medium rounded-full">
-                        {meeting.groups?.length || 0}
-                      </span>
                     </div>
+                    {/* Groups Section */}
+                    <div className="bg-white dark:bg-gray-800 rounded-xl p-2 shadow-md border border-gray-200 mb-2">
+                      <div className="flex items-center mb-2">
+                        <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 rounded-lg flex items-center justify-center mr-3">
+                          <UserIcon className="w-4 h-4 text-white" />
+                        </div>
+                        <h3 className=" font-semibold text-gray-800 dark:text-gray-300">
+                          Groups
+                        </h3>
+                        <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200 text-xs font-medium rounded-full">
+                          {meeting.groups?.length || 0}
+                        </span>
+                      </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      {meeting.groups && meeting.groups.length ? (
-                        meeting.groups.map((g) => (
-                          <div
-                            key={g.id}
-                            className="flex items-center px-3 py-2 bg-gradient-to-r from-teal-50 to-teal-100 border border-teal-200 dark:bg-gray-700 dark:from-teal-900 dark:to-teal-900 dark:border-teal-200 rounded-full shadow-sm hover:shadow-md transition-shadow duration-200"
-                          >
-                            <div className="w-2 h-2 bg-teal-500 rounded-full mr-2"></div>
-                            <span className="text-sm font-medium text-teal-800 dark:text-teal-200">
-                              {g.name}
+                      <div className="flex flex-wrap gap-2">
+                        {meeting.groups && meeting.groups.length ? (
+                          meeting.groups.map((g) => (
+                            <div
+                              key={g.id}
+                              className="flex items-center px-3 py-2 bg-gradient-to-r from-teal-50 to-teal-100 border border-teal-200 dark:bg-gray-700 dark:from-teal-900 dark:to-teal-900 dark:border-teal-200 rounded-full shadow-sm hover:shadow-md transition-shadow duration-200"
+                            >
+                              <div className="w-2 h-2 bg-teal-500 rounded-full mr-2"></div>
+                              <span className="text-sm font-medium text-teal-800 dark:text-teal-200">
+                                {g.name}
+                              </span>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="flex items-center justify-center py-3">
+                            <div className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center mr-2">
+                              <Info className="w-3 h-3 text-gray-500" />
+                            </div>
+                            <span className="text-gray-500 text-sm dark:text-gray-300">
+                              No groups assigned
                             </span>
                           </div>
-                        ))
-                      ) : (
-                        <div className="flex items-center justify-center py-3">
-                          <div className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center mr-2">
-                            <Info className="w-3 h-3 text-gray-500" />
-                          </div>
-                          <span className="text-gray-500 text-sm dark:text-gray-300">
-                            No groups assigned
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Attendees Section */}
-                  <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-md border border-gray-200">
-                    <div className="flex items-center mb-4">
-                      <div className="w-8 h-8 bg-gradient-to-r from-indigo-400 to-indigo-600 rounded-lg flex items-center justify-center mr-3">
-                        <UserIcon className="w-4 h-4 text-white" />
+                        )}
                       </div>
-                      <h3 className=" font-semibold text-gray-800 dark:text-gray-300">
-                        Attendees
-                      </h3>
-                      <span className="ml-2 px-2 py-1 bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200 text-xs font-medium rounded-full">
-                        {meeting.attendees?.length || 0}
-                      </span>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      {meeting.attendees?.length ? (
-                        meeting.attendees.map((u: User) => (
-                          <div
-                            key={u.id}
-                            className="flex items-center px-3 py-2 bg-gradient-to-r from-indigo-50 to-indigo-100 border border-indigo-200 dark:bg-gray-700 dark:from-indigo-900 dark:to-indigo-900 dark:border-indigo-200 rounded-full shadow-sm hover:shadow-md transition-shadow duration-200 group"
-                          >
-                            <div className="w-7 h-7 bg-indigo-500 rounded-full flex items-center justify-center text-white text-xs font-bold mr-2">
-                              {u.name.charAt(0).toUpperCase()}
-                            </div>
-                            <span className="text-sm font-medium text-indigo-800 dark:text-indigo-200">
-                              {u.name}
-                            </span>
-                            <div className="ml-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                              <div className="w-2 h-2 bg-indigo-400 rounded-full animate-pulse"></div>
-                            </div>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="flex items-center justify-center py-3">
-                          <div className="w-6 h-6 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center mr-2">
-                            <Info className="w-3 h-3 text-gray-500" />
-                          </div>
-                          <span className="text-gray-500 text-sm dark:text-gray-300">
-                            No attendees yet
-                          </span>
+                    {/* Attendees Section (includes attendees, alsoInAttendance, and group users) */}
+                    <div className="bg-white dark:bg-gray-800 rounded-xl p-2 shadow-md border border-gray-200">
+                      <div className="flex items-center mb-4">
+                        <div className="w-8 h-8 bg-gradient-to-r from-indigo-400 to-indigo-600 rounded-lg flex items-center justify-center mr-3">
+                          <UserIcon className="w-4 h-4 text-white" />
                         </div>
-                      )}
+                        <h3 className=" font-semibold text-gray-800 dark:text-gray-300">
+                          Attendees
+                        </h3>
+                        <span className="ml-2 px-2 py-1 bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200 text-xs font-medium rounded-full">
+                          {(() => {
+                            const groupUserIds = new Set<string>(
+                              groupUsers.map((u) => u.id)
+                            );
+                            const selectedIds = new Set<string>([
+                              ...((meeting.attendees || []).map((u) => u.id) ||
+                                []),
+                              ...((meeting.alsoInAttendance || []).map(
+                                (u) => u.id
+                              ) || []),
+                              ...Array.from(groupUserIds),
+                            ]);
+                            return selectedIds.size;
+                          })()}
+                        </span>
+                      </div>
+
+                      {(() => {
+                        const userMap = new Map<string, User>();
+                        (meeting.attendees || []).forEach((u) =>
+                          userMap.set(u.id, u)
+                        );
+                        (meeting.alsoInAttendance || []).forEach((u) =>
+                          userMap.set(u.id, u)
+                        );
+                        groupUsers.forEach((u) => userMap.set(u.id, u));
+                        const combinedIds = Array.from(userMap.keys());
+
+                        if (combinedIds.length === 0) {
+                          return (
+                            <div className="flex items-center justify-center py-3">
+                              <div className="w-6 h-6 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center mr-2">
+                                <Info className="w-3 h-3 text-gray-500" />
+                              </div>
+                              <span className="text-gray-500 text-sm dark:text-gray-300">
+                                No attendees yet
+                              </span>
+                            </div>
+                          );
+                        }
+
+                        return (
+                          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                            {combinedIds.map((uid) => {
+                              const u = userMap.get(uid);
+                              return (
+                                <div
+                                  key={uid}
+                                  className={`flex items-center justify-between border bg-gray-50 border-gray-200 rounded-lg px-3 py-2`}
+                                >
+                                  <div className="flex items-center gap-3 min-w-0">
+                                    <div
+                                      className={`w-2 h-2 rounded-full bg-gray-400`}
+                                    />
+                                    <div className="min-w-0">
+                                      <div className="text-sm font-medium truncate">
+                                        {u?.name || uid}
+                                      </div>
+                                      {u?.email && (
+                                        <div className="text-xs text-gray-500 truncate">
+                                          {u.email}
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        );
+                      })()}
                     </div>
                   </div>
                 </div>
-              </div>
+              }
+
+              {/* Attendance (in-progress/completed) */}
+              {(meeting.status === "in-progress" ||
+                meeting.status === "completed") && (
+                <div className="mt-6">
+                  <div className="bg-white dark:bg-gray-800 rounded-lg p-5 shadow-md border border-gray-200">
+                    <div className="flex items-center mb-3 justify-between">
+                      <div className="flex items-center">
+                        <div className="w-8 h-8 bg-gradient-to-r from-green-400 to-emerald-600 rounded-lg flex items-center justify-center mr-3">
+                          <UserIcon className="w-4 h-4 text-white" />
+                        </div>
+                        <div className="font-semibold text-gray-800 dark:text-gray-300">
+                          Attendance
+                        </div>
+                        <span className="ml-2 px-2 py-1 bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 text-xs font-medium rounded-full">
+                          {(() => {
+                            const groupUserIds = new Set<string>(
+                              groupUsers.map((u) => u.id)
+                            );
+                            const selectedIds = new Set<string>([
+                              ...((meeting.attendees || []).map((u) => u.id) ||
+                                []),
+                              ...((meeting.alsoInAttendance || []).map(
+                                (u) => u.id
+                              ) || []),
+                              ...Array.from(groupUserIds),
+                            ]);
+                            return selectedIds.size;
+                          })()}
+                        </span>
+                      </div>
+                    </div>
+                    <AttendanceList meetingId={meeting.id} meeting={meeting} />
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -589,7 +703,7 @@ export const MeetingDetailsPage: React.FC = () => {
 
           {/* Documents */}
           <div className="mt-6">
-            <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-md border border-gray-200">
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-5 shadow-md border border-gray-200">
               <div className="space-y-3">
                 <div className="flex items-center mb-2 justify-between">
                   <div className="flex items-center">
@@ -655,9 +769,11 @@ export const MeetingDetailsPage: React.FC = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex items-center justify-center py-4 text-gray-500 dark:text-gray-300">
-                    <Info className="w-4 h-4 mr-2" /> No documents
-                  </div>
+                  documentsExpanded && (
+                    <div className="flex items-center justify-center py-4 text-gray-500 dark:text-gray-300">
+                      <Info className="w-4 h-4 mr-2" /> No documents
+                    </div>
+                  )
                 )}
               </div>
             </div>
@@ -665,7 +781,7 @@ export const MeetingDetailsPage: React.FC = () => {
         </div>
 
         <div className="mt-6">
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow-md border border-gray-200">
+          <div className="bg-white dark:bg-gray-800 rounded-lg p-5 shadow-md border border-gray-200">
             <div className="flex items-center mb-4">
               <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 dark:bg-gray-700 dark:from-teal-900 dark:to-teal-900 rounded-lg flex items-center justify-center mr-3">
                 <CheckSquare className="w-4 h-4 text-white" />
@@ -912,6 +1028,128 @@ export const MeetingDetailsPage: React.FC = () => {
           )}
         </div>
       </>
+    </div>
+  );
+};
+
+const AttendanceList: React.FC<{ meetingId: string; meeting: Meeting }> = ({
+  meetingId,
+  meeting,
+}) => {
+  const [records, setRecords] = React.useState<
+    Array<{
+      userId: string;
+      status?: "present" | "absent" | "late" | "excused";
+      checkedInAt?: string | null;
+      checkedOutAt?: string | null;
+    }>
+  >([]);
+
+  React.useEffect(() => {
+    let cancel = false;
+    (async () => {
+      try {
+        const res = await authFetch(`/api/meetings/${meetingId}/attendance`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancel && Array.isArray(data)) setRecords(data as typeof records);
+      } catch {
+        // ignore
+      }
+    })();
+    return () => {
+      cancel = true;
+    };
+  }, [meetingId]);
+
+  const groupUsersLocal: User[] = React.useMemo(() => {
+    const collected: User[] = [];
+    for (const g of meeting?.groups || []) {
+      const obj = g as unknown as { [key: string]: unknown };
+      const usersUnknown = obj["users"];
+      if (Array.isArray(usersUnknown)) {
+        collected.push(...(usersUnknown as User[]));
+      }
+    }
+    return collected;
+  }, [meeting]);
+
+  const userMap = React.useMemo(() => {
+    const map = new Map<string, User>();
+    (meeting.attendees || []).forEach((u) => map.set(u.id, u));
+    (meeting.alsoInAttendance || []).forEach((u) => map.set(u.id, u));
+    (groupUsersLocal || []).forEach((u) => map.set(u.id, u));
+    return map;
+  }, [meeting, groupUsersLocal]);
+
+  const combinedIds = React.useMemo(() => {
+    const set = new Set<string>();
+    (meeting.attendees || []).forEach((u) => set.add(u.id));
+    (meeting.alsoInAttendance || []).forEach((u) => set.add(u.id));
+    (groupUsersLocal || []).forEach((u) => set.add(u.id));
+    return Array.from(set);
+  }, [meeting, groupUsersLocal]);
+
+  const statusByUser: Record<string, string | undefined> = React.useMemo(() => {
+    const map: Record<string, string | undefined> = {};
+    (records || []).forEach((r) => {
+      if (r && r.userId) map[r.userId] = r.status;
+    });
+    return map;
+  }, [records]);
+
+  if (combinedIds.length === 0)
+    return (
+      <div className="flex items-center justify-center py-4 text-gray-500 dark:text-gray-300">
+        <Info className="w-4 h-4 mr-2" /> No attendees to display
+      </div>
+    );
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      {combinedIds.map((uid) => {
+        const u = userMap.get(uid);
+        const status = statusByUser[uid] || "absent";
+        const color =
+          status === "present"
+            ? "bg-green-50 border-green-200"
+            : status === "late"
+            ? "bg-yellow-50 border-yellow-200"
+            : status === "excused"
+            ? "bg-blue-50 border-blue-200"
+            : "bg-gray-50 border-gray-200";
+        const dot =
+          status === "present"
+            ? "bg-green-500"
+            : status === "late"
+            ? "bg-yellow-500"
+            : status === "excused"
+            ? "bg-blue-500"
+            : "bg-gray-400";
+        return (
+          <div
+            key={uid}
+            className={`flex items-center justify-between border ${color} rounded-lg px-3 py-2`}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className={`w-2 h-2 rounded-full ${dot}`} />
+              <div className="min-w-0">
+                <div className="text-sm font-medium truncate">
+                  {u?.name || uid}
+                </div>
+                {u?.email && (
+                  <div className="text-xs text-gray-500 truncate">
+                    {u.email}
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="text-xs font-medium text-gray-600 capitalize">
+              {status}
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 };

@@ -220,6 +220,7 @@ export const Meetings: React.FC = () => {
     : meetings.filter(
         (m) =>
           (m.attendees || []).some((a) => a.id === user?.id) ||
+          (m.alsoInAttendance || []).some((a) => a.id === user?.id) ||
           m.createdBy?.id === user?.id ||
           // Add department admin check if needed
           false // This would need additional logic to check department roles
