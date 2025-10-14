@@ -16,6 +16,7 @@ export interface Meeting {
   reference: string;
   summary: string;
   attendees: User[];
+  alsoInAttendance?: User[];
   groups?: { id: string; name: string }[];
   groupIds?: string[];
   status: "scheduled" | "in-progress" | "completed" | "cancelled";

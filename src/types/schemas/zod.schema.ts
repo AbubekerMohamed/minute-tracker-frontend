@@ -49,6 +49,7 @@ export const meetingSchema = z
     summary: z.string().min(1, { message: "Summary is required" }),
     status: z.enum(["scheduled", "in-progress", "completed", "cancelled"]),
     attendees: z.array(z.string()).optional(),
+    alsoInAttendance: z.array(z.string()).optional(),
     groupIds: z.array(z.string()).optional(),
     departmentId: z.string().optional(),
     actionItems: z.array(actionItemSchema).optional(),
@@ -79,7 +80,8 @@ export const meetingSchema = z
       // Either attendees or groupIds must be provided (but not both required)
       return (
         (data.attendees && data.attendees.length > 0) ||
-        (data.groupIds && data.groupIds.length > 0)
+        (data.groupIds && data.groupIds.length > 0) ||
+        (data.alsoInAttendance && data.alsoInAttendance.length > 0)
       );
     },
     {
@@ -114,6 +116,7 @@ export const adminMeetingSchema = z
     reference: z.string().min(1, { message: "Reference is required" }),
     summary: z.string().min(1, { message: "Summary is required" }),
     attendees: z.array(z.string()).optional(),
+    alsoInAttendance: z.array(z.string()).optional(),
     groupIds: z.array(z.string()).optional(),
     departmentId: z.string().min(1, { message: "Department is required" }),
     agendas: z
@@ -137,7 +140,8 @@ export const adminMeetingSchema = z
       // Either attendees or groupIds must be provided (but not both required)
       return (
         (data.attendees && data.attendees.length > 0) ||
-        (data.groupIds && data.groupIds.length > 0)
+        (data.groupIds && data.groupIds.length > 0) ||
+        (data.alsoInAttendance && data.alsoInAttendance.length > 0)
       );
     },
     {

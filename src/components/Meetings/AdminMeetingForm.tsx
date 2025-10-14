@@ -53,6 +53,7 @@ export const AdminMeetingForm: React.FC<{
       reference: "",
       summary: "",
       attendees: [],
+      alsoInAttendance: [],
       groupIds: [],
       agendas: [],
       documents: [],
@@ -242,6 +243,22 @@ export const AdminMeetingForm: React.FC<{
   }, [departmentIdWatched, setValue]);
 
   const allUsers = departmentUsers;
+  const [allSystemUsers, setAllSystemUsers] = React.useState<User[]>([]);
+  React.useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const res = await authFetch("/api/users");
+        if (!mounted) return;
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data)) setAllSystemUsers(data as User[]);
+      } catch {}
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, []);
   const allGroups = groups;
 
   const wrappedSubmit = (data: unknown) =>
@@ -430,6 +447,32 @@ export const AdminMeetingForm: React.FC<{
               }}
               classNamePrefix="react-select"
               placeholder="Select individual attendees"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1">
+              Guest Attendees (All Users)
+            </label>
+            <Select
+              isMulti
+              options={allSystemUsers.map((u) => ({
+                value: u.id,
+                label: `${u.name} (${u.email})`,
+              }))}
+              value={allSystemUsers
+                .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
+                .map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }))}
+              onChange={(
+                selected: MultiValue<{ value: string; label: string }>
+              ) => {
+                setValue(
+                  "alsoInAttendance",
+                  selected.map((s) => s.value)
+                );
+              }}
+              classNamePrefix="react-select"
+              placeholder="Select guest attendees from all users"
             />
           </div>
 

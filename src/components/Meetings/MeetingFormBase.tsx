@@ -66,6 +66,7 @@ export const MeetingFormBase: React.FC<{
       summary: "",
       status: "scheduled",
       attendees: [],
+      alsoInAttendance: [],
       actionItems: [],
       agendas: [],
       documents: [],
@@ -143,6 +144,7 @@ export const MeetingFormBase: React.FC<{
 
   // Auto-sync assignees: when attendees or groups change, remove assigneeIds that are no longer in the allowed attendee set
   const watchedAttendees = watch("attendees");
+  const watchedAlsoGuests = watch("alsoInAttendance");
   const watchedGroupIds = watch("groupIds");
   const { getAdminIds } = useDeptRole();
 
@@ -190,6 +192,8 @@ export const MeetingFormBase: React.FC<{
   React.useEffect(() => {
     // build a set of allowed attendee ids from selected individual attendees + users in selected groups
     const attendeeSet = new Set<string>((watchedAttendees || []) as string[]);
+    // Include guests with full parity
+    (watchedAlsoGuests || []).forEach((uid: string) => attendeeSet.add(uid));
 
     (watchedGroupIds || []).forEach((gid) => {
       const g = groups.find((gr) => gr.id === gid);
@@ -507,6 +511,32 @@ export const MeetingFormBase: React.FC<{
             </p>
           )}
           <label className="block text-sm font-medium mb-1 mt-4">
+            Guest Attendees (All Users)
+            <ReadOnlyIcon show={makeReadOnly()} />
+          </label>
+          <Select
+            isMulti
+            options={users.map((u) => ({
+              value: u.id,
+              label: `${u.name} (${u.email})`,
+            }))}
+            value={users
+              .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
+              .map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }))}
+            onChange={(
+              selected: MultiValue<{ value: string; label: string }>
+            ) => {
+              if (makeReadOnly()) return;
+              setValue(
+                "alsoInAttendance",
+                selected.map((s) => s.value)
+              );
+            }}
+            isDisabled={makeReadOnly()}
+            classNamePrefix="react-select"
+            placeholder="Select guest attendees from all users (optional)"
+          />
+          <label className="block text-sm font-medium mb-1 mt-4">
             Attendees (Groups)
             <ReadOnlyIcon show={makeReadOnly()} />
           </label>
@@ -564,6 +594,10 @@ export const MeetingFormBase: React.FC<{
               // Build unique eligible attendees from selected users and selected groups' editor users
               const selectedUserIds = new Set<string>(
                 (watch("attendees") || []) as string[]
+              );
+              // include guests
+              (watch("alsoInAttendance") || []).forEach((uid: string) =>
+                selectedUserIds.add(uid)
               );
               const selectedGroupIds = (watch("groupIds") || []) as string[];
               const groupUserIds = new Set<string>();

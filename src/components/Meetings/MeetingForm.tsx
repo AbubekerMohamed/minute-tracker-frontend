@@ -29,6 +29,7 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({
         summary: "",
         status: "scheduled",
         attendees: [],
+        alsoInAttendance: [],
         actionItems: [
           {
             description: "",

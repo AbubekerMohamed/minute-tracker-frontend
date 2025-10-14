@@ -61,7 +61,14 @@ const AdminCreateMeeting: React.FC = () => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(data),
+        body: JSON.stringify({
+          ...data,
+          // ensure arrays exist
+          attendees: Array.isArray(data.attendees) ? data.attendees : [],
+          alsoInAttendance: Array.isArray((data as any).alsoInAttendance)
+            ? (data as any).alsoInAttendance
+            : [],
+        }),
       });
 
       if (response.ok) {

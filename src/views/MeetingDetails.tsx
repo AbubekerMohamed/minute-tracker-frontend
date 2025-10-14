@@ -183,6 +183,8 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
                 summary: meeting.summary,
                 status: meeting.status,
                 attendees: meeting.attendees?.map((u) => u.id) || [],
+                alsoInAttendance:
+                  meeting.alsoInAttendance?.map((u) => u.id) || [],
                 actionItems:
                   meeting.actionItems?.map((ai) => ({
                     id: ai.id,
