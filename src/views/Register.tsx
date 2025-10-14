@@ -247,7 +247,7 @@ export default function Register() {
         <h2 className="text-xl font-semibold mb-2">
           {t("Register")}
           <span className="text-xl font-normal"> {t("to")} </span>
-          <span className="text-teal-600 font-normal">MinuteTrack</span>
+          <span className="text-teal-600 font-normal">Task Tracker</span>
         </h2>
         {error && (
           <div className="text-red-500 mb-2 dark:text-red-500">{t(error)}</div>

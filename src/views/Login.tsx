@@ -178,7 +178,7 @@ export const Login: React.FC = () => {
         <h2 className="text-xl font-semibold mb-2">
           {t("Login")}
           <span className="font-normal"> {t("to")} </span>
-          <span className="text-teal-600 font-normal">MinuteTrack</span>
+          <span className="text-teal-600 font-normal">Task Tracker</span>
         </h2>
         {/* {error && <div className="text-red-500 mb-2">{error}</div>} */}
         <label htmlFor="email" className=" pb-1 dark:text-gray-300">

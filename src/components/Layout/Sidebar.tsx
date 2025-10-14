@@ -79,7 +79,7 @@ export const Sidebar: React.FC = () => {
           className="object-contain w-full h-10"
         />
         <h1 className="font-semibold text-gray-900 dark:text-white pl-2">
-          MinuteTrack
+          Task Tracker
         </h1>
         <p className="text-sm text-gray-600 dark:text-gray-300 pl-2">
           {t("Meeting Management")}
