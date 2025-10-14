@@ -31,7 +31,7 @@ export const ActionItems: React.FC = () => {
 
   // Fetch departments and add All option
   useEffect(() => {
-    console.log("Fetching accessible departments for ActionItems...");
+    // console.log("Fetching accessible departments for ActionItems...");
     authFetch("/api/departments/accessible")
       .then(async (res) => {
         if (!res.ok) {

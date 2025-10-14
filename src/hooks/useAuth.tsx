@@ -10,14 +10,7 @@ import { authFetch } from "../services/api";
 
 interface AuthContextType {
   user: User | null;
-  login: (
-    email: string,
-    password: string
-  ) => Promise<{
-    success: boolean;
-    needsVerification?: boolean;
-    email?: string;
-  }>;
+  login: (email: string, password: string) => Promise<boolean>;
   verifyAndLogin: (email: string, code: string) => Promise<boolean>;
   logout: () => void;
   isAuthenticated: boolean;
@@ -80,19 +73,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const backendBaseUrl =
         import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
 
-      console.log(
-        "Login request: ",
-        email,
-        password,
-        "backend base url: ",
-        backendBaseUrl
-      );
+      // console.log(
+      //   "Login request: ",
+      //   email,
+      //   password,
+      //   "backend base url: ",
+      //   backendBaseUrl
+      // );
       const res = await fetch(backendBaseUrl + "/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      console.log("Login response: ", res);
+      // console.log("Login response: ", res);
       if (!res.ok) {
         // Handle unverified account case (403 with resend flag)
         if (res.status === 403) {
@@ -135,10 +128,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       return { success: true } as const;
     })();
 
-    // Backward compatibility: return boolean, but callers should use the object via typing
-    // For existing callers expecting boolean, true only when fully authenticated
-    // @ts-ignore – legacy signature support in existing views
-    return result;
+    // Return boolean: true only when fully authenticated
+    if (typeof result === "object") {
+      return Boolean(result.success && !result.needsVerification);
+    }
+    return Boolean(result);
   };
 
   const verifyAndLogin = async (
@@ -152,7 +146,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, code }),
     });
-    console.log("Verify response: ", res);
+    // console.log("Verify response: ", res);
     if (!res.ok) {
       try {
         const errorData = await res.json();

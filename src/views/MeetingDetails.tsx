@@ -77,7 +77,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
   }, [fetchMeeting]);
 
   const handleUpdate: SubmitHandler<MeetingFormInput> = async (data) => {
-    console.log("Updating meeting with data:", data);
+    // console.log("Updating meeting with data:", data);
     setLoading(true);
     try {
       // Prepare attendees and actionItems for backend — sanitize to avoid passing Prisma-only fields

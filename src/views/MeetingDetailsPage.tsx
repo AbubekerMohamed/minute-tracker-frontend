@@ -13,6 +13,7 @@ import {
   PenTool,
   Download,
   Edit,
+  Building2,
 } from "lucide-react";
 import ReactQuill from "react-quill";
 import { Chip } from "../components/Common/Chip";
@@ -202,6 +203,21 @@ export const MeetingDetailsPage: React.FC = () => {
       </button>
       <>
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+          <div className="flex items-center gap-4 p-2 mb-2 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm">
+            <div className="flex items-center gap-3 flex-1">
+              <div className="flex items-center justify-center w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg">
+                <Building2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+              </div>
+              <div>
+                <div className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+                  Meeting from Department
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                  {meeting.department?.name}
+                </h3>
+              </div>
+            </div>
+          </div>
           <div className="flex justify-between items-start">
             <div>
               <div className=" font-semibold text-gray-500 dark:text-gray-300">

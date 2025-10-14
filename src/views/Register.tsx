@@ -90,13 +90,13 @@ export default function Register() {
   const handleSubmitForm = async (data: RegisterFormData) => {
     setError("");
     try {
-      console.log("Registration request: ", data);
+      // console.log("Registration request: ", data);
       const res = await fetch(backendBaseUrl + "/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      console.log("Registration response: ", res);
+      // console.log("Registration response: ", res);
 
       if (!res.ok) {
         const errorData = await res.json().catch(() => ({}));
@@ -110,8 +110,8 @@ export default function Register() {
       setShowVerification(true);
       setCountdown(3600); // Reset countdown to 1 hour
       setIsResendDisabled(true); // Disable resend button
-    } catch (error: unknown) {
-      console.log("The registration error is: ", error);
+    } catch {
+      // console.log("The registration error is: ", error);
       const errorMessage = "Registration failed";
       toast.error(errorMessage);
       setError(errorMessage);

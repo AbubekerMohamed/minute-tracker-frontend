@@ -4,14 +4,15 @@ import {
   AdminMeetingForm,
   AdminMeetingFormInput,
 } from "../components/Meetings/AdminMeetingForm";
-import { User, Group } from "../types";
+import { Group } from "../types";
 import { authFetch } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
+import toast from "react-hot-toast";
 
 const AdminCreateMeeting: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [users, setUsers] = useState<User[]>([]);
+  // Users are fetched by the form as needed (department-based and all-system lists)
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
@@ -29,15 +30,7 @@ const AdminCreateMeeting: React.FC = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [usersRes, groupsRes] = await Promise.all([
-          authFetch("/api/users"),
-          authFetch("/api/groups"),
-        ]);
-
-        if (usersRes.ok) {
-          const usersData = await usersRes.json();
-          setUsers(usersData);
-        }
+        const groupsRes = await authFetch("/api/groups");
 
         if (groupsRes.ok) {
           const groupsData = await groupsRes.json();
@@ -65,15 +58,17 @@ const AdminCreateMeeting: React.FC = () => {
           ...data,
           // ensure arrays exist
           attendees: Array.isArray(data.attendees) ? data.attendees : [],
-          alsoInAttendance: Array.isArray((data as any).alsoInAttendance)
-            ? (data as any).alsoInAttendance
+          alsoInAttendance: Array.isArray(
+            (data as unknown as { alsoInAttendance: string[] }).alsoInAttendance
+          )
+            ? (data as unknown as { alsoInAttendance: string[] })
+                .alsoInAttendance
             : [],
         }),
       });
 
       if (response.ok) {
-        const createdMeeting = await response.json();
-        console.log("Meeting created successfully:", createdMeeting);
+        toast.success("Meeting created successfully!");
         navigate("/meetings");
       } else {
         const errorData = await response.json();
@@ -82,9 +77,8 @@ const AdminCreateMeeting: React.FC = () => {
           `Error creating meeting: ${errorData.message || "Unknown error"}`
         );
       }
-    } catch (error) {
-      console.error("Error creating meeting:", error);
-      alert("Error creating meeting. Please try again.");
+    } catch {
+      toast.error("Failed to create meeting. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -137,8 +131,7 @@ const AdminCreateMeeting: React.FC = () => {
         </div>
 
         <AdminMeetingForm
-          users={users}
-          groups={groups}
+          groups={groups as Group[]}
           onSave={handleSave}
           onCancel={handleCancel}
           loading={loading}
