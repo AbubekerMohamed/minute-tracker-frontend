@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "react-hot-toast";
 import { RefreshCw } from "lucide-react";
+import zamzamLogo from "../assets/images/zamzam_logo_transparent_white.png";
 
 const registerSchema = z.object({
   email: z
@@ -171,11 +172,7 @@ export default function Register() {
   if (showVerification) {
     return (
       <div className="flex bg-gradient-to-tr from-teal-400 to-teal-600 flex-col items-center justify-center min-h-screen">
-        <img
-          src="src/assets/images/zamzam_logo_transparent_white.png"
-          alt="Zamzam Logo"
-          className="mb-2 max-w-sm"
-        />
+        <img src={zamzamLogo} alt="Zamzam Logo" className="mb-2 max-w-sm" />
         <form
           onSubmit={handleVerify}
           className="bg-white p-8 rounded shadow-md w-80 text-center dark:bg-gray-800 dark:text-gray-300"
@@ -297,16 +294,14 @@ export default function Register() {
           </span>
         )}
         <button
-          className="w-full bg-teal-600 text-white py-2 rounded font-semibold dark:bg-teal-900 dark:text-white"
+          className="w-full bg-teal-600 hover:bg-teal-800 text-white py-2 rounded font-semibold dark:bg-teal-900 dark:hover:bg-teal-600 dark:text-white"
           type="submit"
         >
           {t("Register")}
         </button>
       </form>
       <div className="mt-4 text-center">
-        <span className="text-gray-600 dark:text-gray-300">
-          {t("Already have an account?")}
-        </span>
+        <span className="text-gray-600">{t("Already have an account?")} </span>
         <Link
           to="/login"
           className="text-white hover:underline font-semibold dark:text-white"
