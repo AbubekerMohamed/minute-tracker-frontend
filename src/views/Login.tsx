@@ -8,6 +8,7 @@ import { Eye, EyeOff, RefreshCw } from "lucide-react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import zamzamLogo from "../assets/images/zamzam_logo_transparent_white.png";
 
 const loginSchema = z.object({
   email: z
@@ -166,16 +167,12 @@ export const Login: React.FC = () => {
 
   return (
     <div className="flex bg-gradient-to-tr from-teal-400 to-teal-600 flex-col items-center justify-center min-h-screen">
-      <img
-        src="src\assets\images\zamzam_logo_transparent_white.png"
-        alt="Zamzam Logo"
-        className="mb-2 max-w-sm"
-      />
+      <img src={zamzamLogo} alt="Zamzam Logo" className="mb-2 max-w-sm" />
       <form
         onSubmit={handleSubmit(handleSubmitForm)}
         className="bg-white dark:bg-gray-800 p-8 rounded shadow-md w-96"
       >
-        <h2 className="text-xl font-semibold mb-2">
+        <h2 className="text-xl font-semibold dark:text-gray-50 mb-2">
           {t("Login")}
           <span className="font-normal"> {t("to")} </span>
           <span className="text-teal-600 font-normal">Task Tracker</span>
@@ -281,9 +278,7 @@ export const Login: React.FC = () => {
         )}
       </form>
       <div className="mt-4 text-center">
-        <span className="text-gray-600 dark:text-gray-300">
-          {t("Don't have an account?")}
-        </span>
+        <span className="text-gray-600">{t("Don't have an account?")} </span>
         <Link
           to="/register"
           className="text-white dark:text-white hover:underline font-semibold"
