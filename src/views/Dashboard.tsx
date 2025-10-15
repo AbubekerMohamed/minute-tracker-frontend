@@ -17,7 +17,7 @@ export const Dashboard: React.FC = () => {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [departmentsCount, setDepartmentsCount] = useState<number>(0);
   const [loading, setLoading] = useState(true);
-  const backendBaseUrl = import.meta.env.VITE_BACKEND_BASE_URL || "";
+  const backendBaseUrl = "";
 
   useEffect(() => {
     const fetchAll = async () => {

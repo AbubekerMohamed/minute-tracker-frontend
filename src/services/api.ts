@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const backendBaseUrl = import.meta.env.VITE_BACKEND_BASE_URL || "";
+const backendBaseUrl = "";
 
 export const api = axios.create({
   baseURL: backendBaseUrl,

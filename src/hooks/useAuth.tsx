@@ -70,7 +70,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const login = async (email: string, password: string): Promise<boolean> => {
     const result = await (async () => {
-      const backendBaseUrl = import.meta.env.VITE_BACKEND_BASE_URL || "";
+      const backendBaseUrl = "";
 
       // console.log(
       //   "Login request: ",
@@ -138,8 +138,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     email: string,
     code: string
   ): Promise<boolean> => {
-    const backendBaseUrl =
-      import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
+    const backendBaseUrl = "";
     const res = await fetch(backendBaseUrl + "/api/auth/verify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

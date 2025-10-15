@@ -12,7 +12,7 @@ APPWRITE_API_KEY=your-api-key
 APPWRITE_BUCKET_ID=action-item-attachments
 
 # Frontend Configuration
-VITE_BACKEND_BASE_URL=http://localhost:4000
+VITE_BACKEND_BASE_URL=
 ```
 
 ## Appwrite Setup Steps

@@ -16,7 +16,7 @@ export const Reports: React.FC = () => {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
-  const backendBaseUrl = import.meta.env.VITE_BACKEND_BASE_URL || "";
+  const backendBaseUrl = "";
   const [query, setQuery] = useState("");
 
   useEffect(() => {

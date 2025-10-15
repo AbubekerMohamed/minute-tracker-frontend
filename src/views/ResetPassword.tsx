@@ -32,7 +32,7 @@ export default function ResetPassword() {
   const token = searchParams.get("token") || location.state?.token || "";
 
   const [error, setError] = useState("");
-  const backendBaseUrl = import.meta.env.VITE_BACKEND_BASE_URL || "";
+  const backendBaseUrl = "";
 
   // Redirect if no token or email is provided
   useEffect(() => {
