@@ -1,8 +1,7 @@
 import { User, Group, SuggestedActionItem } from "../types";
 import axios from "axios";
 import { authFetch } from "./api";
-const backendBaseUrl =
-  import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
+const backendBaseUrl = import.meta.env.VITE_BACKEND_BASE_URL || "";
 
 // Use backend proxy to avoid browser CORS/network issues. Backend route: /api/n8n/suggest
 const N8N_PROXY = backendBaseUrl + "/api/n8n/suggest";

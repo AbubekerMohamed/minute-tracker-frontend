@@ -14,8 +14,7 @@ export const ForgotPassword: React.FC = () => {
   const { t } = useTranslation();
   const [error, setError] = useState("");
   const navigate = useNavigate();
-  const backendBaseUrl =
-    import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
+  const backendBaseUrl = import.meta.env.VITE_BACKEND_BASE_URL || "";
 
   const {
     register,

@@ -33,8 +33,7 @@ export default function Register() {
   const [isResendDisabled, setIsResendDisabled] = useState(true);
   const [resending, setResending] = useState(false);
   const navigate = useNavigate();
-  const backendBaseUrl =
-    import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
+  const backendBaseUrl = import.meta.env.VITE_BACKEND_BASE_URL || "";
   const { isAuthenticated, loading } = useAuth();
 
   const {

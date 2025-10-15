@@ -24,8 +24,7 @@ export const Users: React.FC = () => {
   });
   const [creating, setCreating] = useState(false);
   const [generatingResetLink, setGeneratingResetLink] = useState(false);
-  const backendBaseUrl =
-    import.meta.env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
+  const backendBaseUrl = import.meta.env.VITE_BACKEND_BASE_URL || "";
 
   // Check if current user is super admin
   const isSuperAdmin = Boolean(

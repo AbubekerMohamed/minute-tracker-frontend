@@ -9,5 +9,13 @@ export default defineConfig({
   },
   server: {
     host: true,
+    proxy: {
+      // If backend is HTTPS with self-signed cert during dev, use:
+      "/api": {
+        target: "http://localhost:4000",
+        changeOrigin: true,
+        secure: false, // allow self-signed when proxying in Node
+      },
+    },
   },
 });
