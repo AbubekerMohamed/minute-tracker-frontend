@@ -128,7 +128,10 @@ export const MeetingCard: React.FC<MeetingCardProps> = ({
             <img
               key={attendee.id}
               className="h-8 w-8 rounded-full border-2 border-white"
-              src={attendee.avatar || "https://avatar.iran.liara.run/public"}
+              src={
+                attendee.avatar ||
+                "https://ui-avatars.com/api/?name=" + attendee.name
+              }
               alt={attendee.name}
               title={attendee.name}
             />

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { ActionItem } from "../types";
-import { User, Calendar, Edit3, Tag, Gauge } from "lucide-react";
+import { User, Calendar, Edit3, Tag, Gauge, ListTodo } from "lucide-react";
 import AppLoader from "../components/Common/Loader";
 import { ActionItemForm } from "../components/Forms/ActionItemForm";
 import { authFetch } from "../services/api";
@@ -80,11 +80,11 @@ export const ActionItemDetails: React.FC = () => {
         />
       ) : (
         <div>
-          <h2 className="text-2xl font-bold mb-2 text-gray-900">
+          <h2 className="text-2xl font-bold mb-2 text-gray-900 dark:text-gray-50">
             {actionItem.description}
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-700 mb-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-700 dark:text-gray-300 mb-4">
             <div className="flex items-center gap-2">
               <User className="h-4 w-4 text-teal-600" />
               <span>{actionItem.assignees.map((a) => a.name).join(", ")}</span>
@@ -102,20 +102,24 @@ export const ActionItemDetails: React.FC = () => {
             <span
               className={`px-3 py-1 rounded-full text-xs font-medium border ${
                 actionItem.status === "completed"
-                  ? "bg-green-50 text-green-800 border-green-200"
+                  ? "bg-green-50 text-green-800 border-green-200 dark:bg-green-900 dark:text-green-100 dark:border-green-700"
                   : actionItem.status === "in-progress"
-                  ? "bg-blue-50 text-blue-800 border-blue-200"
+                  ? "bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-900 dark:text-blue-100 dark:border-blue-700"
                   : actionItem.status === "overdue"
-                  ? "bg-red-50 text-red-800 border-red-200"
-                  : "bg-gray-50 text-gray-800 border-gray-200"
+                  ? "bg-red-50 text-red-800 border-red-200 dark:bg-red-900 dark:text-red-100 dark:border-red-700"
+                  : "bg-gray-50 text-gray-800 border-gray-200 dark:bg-gray-800 dark:text-gray-100 dark:border-gray-700"
               }`}
             >
+              <span className="inline-flex items-center justify-center mr-2 py-1 text-xs font-medium">
+                <ListTodo className="h-3 w-3" />
+              </span>
+
               {actionItem.status.replace("-", " ")}
             </span>
           </div>
 
           <div className="mb-4">
-            <div className="flex items-center justify-between text-sm text-gray-600 mb-2">
+            <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-300 mb-2">
               <span className="inline-flex items-center gap-2">
                 <Gauge className="h-4 w-4 text-teal-600" /> Progress
               </span>
@@ -142,8 +146,8 @@ export const ActionItemDetails: React.FC = () => {
           </div>
 
           {actionItem.remarks && (
-            <div className="bg-blue-50 rounded-lg p-4 mb-4 border border-blue-100">
-              <div className="text-sm text-gray-700">
+            <div className="bg-blue-50 dark:bg-gray-800 rounded-lg p-4 mb-4 border border-blue-100">
+              <div className="text-sm text-gray-700 dark:text-gray-300">
                 <span className="font-medium">Latest update: </span>
                 <div
                   className="prose max-w-none mt-1"
@@ -154,8 +158,8 @@ export const ActionItemDetails: React.FC = () => {
           )}
 
           {actionItem.actionTaken && (
-            <div className="bg-white rounded-lg p-4 mb-4 border border-gray-100">
-              <div className="text-sm text-gray-700">
+            <div className="bg-white dark:bg-gray-800 rounded-lg p-4 mb-4 border border-gray-100">
+              <div className="text-sm text-gray-700 dark:text-gray-300">
                 <span className="font-medium">Action taken: </span>
                 <div
                   className="prose max-w-none mt-1"

@@ -82,7 +82,9 @@ const AgendasPanel: React.FC<Props> = ({
                     readOnly={!isAdmin}
                   />
                 ) : (
-                  <div className="text-sm font-medium">{title}</div>
+                  <div className="text-sm font-medium dark:text-white">
+                    {i + 1}. {title}
+                  </div>
                 )}
               </div>
               <button

@@ -212,7 +212,7 @@ export const MeetingDetailsPage: React.FC = () => {
                 <div className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
                   Meeting from Department
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 dark:text-white">
+                <h3 className="text-xl font-bold text-gray-600 dark:text-gray-400">
                   {meeting.department?.name}
                 </h3>
               </div>
@@ -223,7 +223,9 @@ export const MeetingDetailsPage: React.FC = () => {
             <div className=" font-semibold text-gray-500 dark:text-gray-300">
               Title
             </div>
-            <h3 className="text-2xl font-bold">{meeting.title}</h3>
+            <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-50">
+              {meeting.title}
+            </h3>
 
             <div className="flex items-center gap-6 mt-1 flex-wrap">
               <div className="mt-2">
@@ -414,18 +416,18 @@ export const MeetingDetailsPage: React.FC = () => {
                             return (
                               <div
                                 key={uid}
-                                className={`flex items-center justify-between border bg-gray-50 border-gray-200 rounded-lg px-3 py-2`}
+                                className={`flex items-center justify-between border bg-gray-50 border-gray-200 dark:bg-gray-800 rounded-lg px-3 py-2`}
                               >
                                 <div className="flex items-center gap-3 min-w-0">
                                   <div
                                     className={`w-2 h-2 rounded-full bg-gray-400`}
                                   />
                                   <div className="min-w-0">
-                                    <div className="text-sm font-medium truncate">
+                                    <div className="text-sm font-medium truncate text-black dark:text-gray-50">
                                       {u?.name || uid}
                                     </div>
                                     {u?.email && (
-                                      <div className="text-xs text-gray-500 truncate">
+                                      <div className="text-xs text-gray-500 truncate dark:text-gray-300">
                                         {u.email}
                                       </div>
                                     )}
@@ -1115,20 +1117,22 @@ const AttendanceList: React.FC<{ meetingId: string; meeting: Meeting }> = ({
         const status = statusByUser[uid] || "absent";
         const color =
           status === "present"
-            ? "bg-green-50 border-green-200"
+            ? "bg-green-50 border-green-200 dark:bg-green-900 dark:border-green-700"
             : status === "late"
-            ? "bg-yellow-50 border-yellow-200"
+            ? "bg-yellow-50 border-yellow-200 dark:bg-yellow-900 dark:border-yellow-700"
             : status === "excused"
-            ? "bg-blue-50 border-blue-200"
-            : "bg-gray-50 border-gray-200";
+            ? "bg-blue-50 border-blue-200 dark:bg-blue-900 dark:border-blue-700"
+            : "bg-gray-50 border-gray-200 dark:bg-gray-800 dark:border-gray-700";
+
         const dot =
           status === "present"
-            ? "bg-green-500"
+            ? "bg-green-500 dark:bg-green-400"
             : status === "late"
-            ? "bg-yellow-500"
+            ? "bg-yellow-500 dark:bg-yellow-400"
             : status === "excused"
-            ? "bg-blue-500"
-            : "bg-gray-400";
+            ? "bg-blue-500 dark:bg-blue-400"
+            : "bg-gray-400 dark:bg-gray-500";
+
         return (
           <div
             key={uid}
@@ -1137,17 +1141,17 @@ const AttendanceList: React.FC<{ meetingId: string; meeting: Meeting }> = ({
             <div className="flex items-center gap-3 min-w-0">
               <div className={`w-2 h-2 rounded-full ${dot}`} />
               <div className="min-w-0">
-                <div className="text-sm font-medium truncate">
+                <div className="text-sm font-medium truncate text-black dark:text-gray-50">
                   {u?.name || uid}
                 </div>
                 {u?.email && (
-                  <div className="text-xs text-gray-500 truncate">
+                  <div className="text-xs text-gray-500 truncate  dark:text-gray-300">
                     {u.email}
                   </div>
                 )}
               </div>
             </div>
-            <div className="text-xs font-medium text-gray-600 capitalize">
+            <div className="text-xs font-medium text-gray-600 dark:text-gray-300 capitalize">
               {status}
             </div>
           </div>

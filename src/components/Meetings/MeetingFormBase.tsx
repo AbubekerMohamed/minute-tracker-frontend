@@ -729,7 +729,7 @@ export const MeetingFormBase: React.FC<{
             <button
               type="button"
               onClick={() => appendDocument({ title: "", description: "" })}
-              className="mt-2 bg-gray-100 text-gray-700 dark:text-gray-300 rounded px-3 py-1"
+              className="mt-2 bg-gray-100 text-gray-700  dark:bg-gray-600 dark:text-gray-300 rounded px-3 py-1"
             >
               + Add Document
             </button>

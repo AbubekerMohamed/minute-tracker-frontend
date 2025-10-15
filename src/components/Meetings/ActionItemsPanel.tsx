@@ -279,20 +279,24 @@ const ActionItemsPanel: React.FC<Props> = ({
 
                 {expanded && (
                   <div className=" space-y-2 py-2">
-                    <div className=" space-y-2 p-2 bg-teal-50 rounded-lg">
+                    <div className=" space-y-2 p-2 bg-teal-50 dark:bg-gray-800 rounded-lg">
                       <div>
-                        <label className="text-xs text-gray-600 block">
+                        <label className="text-xs text-gray-600 dark:text-gray-300 block">
                           Description
                         </label>
                         <div className="flex items-center gap-2 ">
-                          {<span className=" text-gray-900">#{vIdx + 1}</span>}
+                          {
+                            <span className=" text-gray-900 dark:text-gray-300">
+                              #{vIdx + 1}
+                            </span>
+                          }
                           <input
                             type="text"
                             {...zRegister(
                               `actionItems.${idx}.description` as any
                             )}
                             placeholder="Description"
-                            className="border border-gray-300 rounded px-2 py-1 w-full"
+                            className="border dark:bg-gray-800 dark:text-gray-50 border-gray-300 dark:border-gray-600 rounded px-2 py-1 w-full"
                             readOnly={!canEditItem}
                           />
                           <button
@@ -303,7 +307,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                                 [cardKey]: !expanded,
                               }))
                             }
-                            className="p-2 hover:bg-teal-400 bg-teal-200 rounded-full"
+                            className="p-2 hover:bg-teal-400 bg-teal-200 dark:bg-teal-600 rounded-full"
                             aria-expanded={expanded}
                           >
                             <ChevronDown
@@ -317,7 +321,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                       </div>
 
                       <div>
-                        <label className="text-xs text-gray-600 block">
+                        <label className="text-xs text-gray-600 dark:text-gray-300 block">
                           Assignees
                         </label>
                         <Select
@@ -346,7 +350,7 @@ const ActionItemsPanel: React.FC<Props> = ({
 
                       <div className="flex gap-2">
                         <div className="flex-1">
-                          <label className="text-xs text-gray-600 block">
+                          <label className="text-xs text-gray-600 dark:text-gray-300 block">
                             Deadline
                           </label>
                           <input
@@ -373,12 +377,12 @@ const ActionItemsPanel: React.FC<Props> = ({
                               );
                             }}
                             disabled={!isAdmin}
-                            className="border border-gray-300 rounded px-2 py-1 w-full"
+                            className="border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-50  rounded px-2 py-1 w-full"
                           />
                         </div>
                         <div className="flex-1 flex items-center justify-between">
                           <div>
-                            <label className="text-xs text-gray-600 block">
+                            <label className="text-xs text-gray-600 dark:text-gray-300 block">
                               Priority
                             </label>
                             <select
@@ -403,7 +407,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                       </div>
                     </div>
                     <div className="mt-2 ">
-                      <label className=" text-gray-600 block">
+                      <label className=" text-gray-600 dark:text-gray-300 block">
                         Action Taken
                       </label>
                       <Controller
@@ -420,10 +424,11 @@ const ActionItemsPanel: React.FC<Props> = ({
                               modules={{ toolbar: quillToolbar }}
                               formats={quillFormats}
                               readOnly={false}
+                              className="dark:text-gray-50"
                             />
                           ) : (
                             <div
-                              className="prose max-w-none text-sm text-gray-800 mt-1"
+                              className="prose max-w-none text-sm text-gray-800  dark:text-gray-50 mt-1"
                               dangerouslySetInnerHTML={{
                                 __html:
                                   field.value ||
@@ -435,7 +440,9 @@ const ActionItemsPanel: React.FC<Props> = ({
                       />
                     </div>
                     <div>
-                      <label className=" text-gray-600 block">Remarks</label>
+                      <label className=" text-gray-600 dark:text-gray-300 block">
+                        Remarks
+                      </label>
                       <Controller
                         control={control}
                         name={`actionItems.${idx}.remarks` as any}
@@ -450,10 +457,11 @@ const ActionItemsPanel: React.FC<Props> = ({
                               modules={{ toolbar: quillToolbar }}
                               formats={quillFormats}
                               readOnly={false}
+                              className="dark:text-gray-50"
                             />
                           ) : (
                             <div
-                              className="prose max-w-none text-sm text-gray-800 mt-1"
+                              className="prose max-w-none text-sm text-gray-800 dark:text-gray-50 mt-1"
                               // remarks stored as HTML by ReactQuill – render safely
                               dangerouslySetInnerHTML={{
                                 __html:
@@ -468,7 +476,7 @@ const ActionItemsPanel: React.FC<Props> = ({
 
                     {/* File Attachments Section */}
                     <div>
-                      <label className="text-gray-600 block mb-2">
+                      <label className="text-gray-600 dark:text-gray-300 block mb-2">
                         Attachments
                       </label>
                       <Controller
@@ -505,7 +513,9 @@ const ActionItemsPanel: React.FC<Props> = ({
                     </div>
 
                     <div className="flex space-x-2">
-                      <label className=" text-gray-600 block">Progress</label>
+                      <label className=" text-gray-600 dark:text-gray-300 block">
+                        Progress
+                      </label>
                       <Slider
                         min={0}
                         max={1}
@@ -536,7 +546,9 @@ const ActionItemsPanel: React.FC<Props> = ({
                       />
                       <div className="flex flex-row space-x-2 items-center">
                         <div>
-                          <label className=" text-gray-600">Status</label>
+                          <label className=" text-gray-600 dark:text-gray-300">
+                            Status
+                          </label>
                         </div>
                         <div>
                           <Chip color={statusColors[statusValue]}>
@@ -795,14 +807,14 @@ const ActionItemsPanel: React.FC<Props> = ({
                 setIsSuggesting(false);
               }
             }}
-            className="mt-2 ml-2 bg-teal-600 text-white rounded px-3 py-1"
+            className="mt-2 ml-2 bg-teal-600 dark:bg-teal-400 text-white dark:text-black rounded px-3 py-1"
             disabled={isSuggesting}
             aria-busy={isSuggesting}
           >
             {isSuggesting ? (
               <span className="flex items-center">
                 <svg
-                  className="animate-spin mr-2 h-4 w-4 text-white"
+                  className="animate-spin mr-2 h-4 w-4 text-white dark:text-black"
                   xmlns="http://www.w3.org/2000/svg"
                   fill="none"
                   viewBox="0 0 24 24"

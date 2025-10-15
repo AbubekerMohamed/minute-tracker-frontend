@@ -73,7 +73,7 @@ export const TaskChart: React.FC<TaskChartProps> = ({ actionItems }) => {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-50 mb-4">
           Task Status Distribution
         </h3>
         <ResponsiveContainer width="100%" height={250}>
@@ -110,7 +110,7 @@ export const TaskChart: React.FC<TaskChartProps> = ({ actionItems }) => {
       </div>
 
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-50 mb-4">
           Tasks by Priority
         </h3>
         <ResponsiveContainer width="100%" height={250}>

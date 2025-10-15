@@ -196,11 +196,24 @@ export const Reports: React.FC = () => {
                 <tr key={item.user.id}>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
-                      <img
-                        className="h-8 w-8 rounded-full"
-                        src={getAvatarUrl(item.user.avatar) || item.user.avatar}
-                        alt={item.user.name}
-                      />
+                      {item.user.avatar ? (
+                        <img
+                          className="h-8 w-8 rounded-full"
+                          src={
+                            getAvatarUrl(item.user.avatar) || item.user.avatar
+                          }
+                          alt={item.user.name}
+                        />
+                      ) : (
+                        <img
+                          className="h-8 w-8 rounded-full"
+                          src={
+                            "https://ui-avatars.com/api/?name=" + item.user.name
+                          }
+                          alt={item.user.name}
+                        />
+                      )}
+
                       <div className="ml-4">
                         <div className="text-sm font-medium text-gray-900 dark:text-gray-300">
                           {item.user.name}

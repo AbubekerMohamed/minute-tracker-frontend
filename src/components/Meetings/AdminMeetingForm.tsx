@@ -549,7 +549,7 @@ export const AdminMeetingForm: React.FC<{
             <button
               type="button"
               onClick={() => appendDocument({ title: "", description: "" })}
-              className="bg-gray-100 text-gray-700 rounded px-3 py-1 text-sm hover:bg-gray-200"
+              className="bg-gray-100 dark:bg-gray-600 dark:text-gray-300 text-gray-700 rounded px-3 py-1 text-sm hover:bg-gray-200"
             >
               + Add Document
             </button>
