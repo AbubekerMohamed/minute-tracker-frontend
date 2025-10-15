@@ -7,17 +7,17 @@ interface NotificationListProps {
 }
 
 export const NotificationList = ({ userId }: NotificationListProps) => {
-  const { notifications, loading, markNotificationAsRead } =
+  const { unreadNotifications, loading, markNotificationAsRead } =
     useNotifications(userId);
 
   if (loading) return <div>Loading notifications...</div>;
 
   return (
     <div className="space-y-2">
-      {notifications.length === 0 ? (
+      {unreadNotifications.length === 0 ? (
         <p className="text-gray-500">No new notifications</p>
       ) : (
-        notifications.map((notification) => (
+        unreadNotifications.map((notification) => (
           <div
             key={notification.id}
             className="p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"

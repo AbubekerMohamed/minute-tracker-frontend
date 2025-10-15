@@ -1,19 +1,20 @@
 import { useEffect, useState } from "react";
 import {
   getUnreadNotifications,
+  getAllNotifications,
   markAsRead,
 } from "../services/notificationService";
 import { Notification } from "../types";
 
 export const useNotifications = (userId: string) => {
-  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [allNotifications, setAllNotifications] = useState<Notification[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const fetchNotifications = async () => {
+  const fetchAllNotifications = async () => {
     setLoading(true);
     try {
-      const data = await getUnreadNotifications(userId);
-      setNotifications(data);
+      const data = await getAllNotifications(userId);
+      setAllNotifications(data);
     } catch (error) {
       console.error("Failed to fetch notifications", error);
     } finally {
@@ -24,7 +25,9 @@ export const useNotifications = (userId: string) => {
   const markNotificationAsRead = async (id: string) => {
     try {
       await markAsRead(id);
-      setNotifications((prev) => prev.filter((n) => n.id !== id));
+      setAllNotifications((prev) =>
+        prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+      );
     } catch (error) {
       console.error("Failed to mark notification as read", error);
     }
@@ -32,14 +35,24 @@ export const useNotifications = (userId: string) => {
 
   useEffect(() => {
     if (userId) {
-      fetchNotifications();
-      const interval = setInterval(fetchNotifications, 60000); // Refresh every minute
+      fetchAllNotifications();
+      const interval = setInterval(fetchAllNotifications, 60000); // Refresh every minute
       return () => clearInterval(interval);
     } else {
       // Clear notifications when user logs out
-      setNotifications([]);
+      setAllNotifications([]);
     }
   }, [userId]);
 
-  return { notifications, loading, markNotificationAsRead };
+  const unreadNotifications = allNotifications.filter((n) => !n.read);
+  const readNotifications = allNotifications.filter((n) => n.read);
+
+  return {
+    allNotifications,
+    unreadNotifications,
+    readNotifications,
+    loading,
+    markNotificationAsRead,
+    refreshNotifications: fetchAllNotifications,
+  };
 };

@@ -18,14 +18,17 @@ import Popup from "reactjs-popup";
 import "reactjs-popup/dist/index.css";
 import { isActive } from "../../utils/extensionFuns";
 import zamzamFull from "../../assets/images/zamzam_full_transparent.png";
+import zamzamFullWhite from "../../assets/images/zamzam_logo_transparent_white.png";
 import zamzamIcon from "../../assets/images/zamzam_icon_transparent.png";
 import { useTranslation } from "react-i18next";
 import { authFetch } from "../../services/api";
+import { useTheme } from "../../hooks/useTheme";
 
 export const Sidebar: React.FC = () => {
   const { user, logout } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const isDark = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const [hasDeptMembership, setHasDeptMembership] = useState<boolean>(false);
@@ -74,7 +77,7 @@ export const Sidebar: React.FC = () => {
     <div className="bg-white dark:bg-gray-800 shadow-lg h-screen overflow-hidden flex flex-col md:w-52 w-full">
       <div className="p-2 border-b border-gray-200 dark:border-gray-700">
         <img
-          src={zamzamFull}
+          src={isDark ? zamzamFullWhite : zamzamFull}
           alt="Zamzam Logo"
           className="object-contain w-full h-10"
         />

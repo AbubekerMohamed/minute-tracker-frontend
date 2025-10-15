@@ -14,7 +14,7 @@ export const NotificationPane: React.FC<Props> = ({
   onClose,
   userId,
 }) => {
-  const { notifications, loading, markNotificationAsRead } =
+  const { unreadNotifications, loading, markNotificationAsRead } =
     useNotifications(userId);
 
   return (
@@ -54,13 +54,13 @@ export const NotificationPane: React.FC<Props> = ({
             <div className="p-3 text-sm text-gray-500">
               Loading notifications...
             </div>
-          ) : notifications.length === 0 ? (
+          ) : unreadNotifications.length === 0 ? (
             <div className="p-3 text-sm text-gray-500 dark:text-gray-300">
               You're all caught up.
             </div>
           ) : (
             <div className="space-y-2">
-              {notifications.map((n) => (
+              {unreadNotifications.map((n) => (
                 <div
                   key={n.id}
                   className="p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"

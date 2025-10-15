@@ -419,8 +419,15 @@ export const MeetingDetailsPage: React.FC = () => {
                                 className={`flex items-center justify-between border bg-gray-50 border-gray-200 dark:bg-gray-800 rounded-lg px-3 py-2`}
                               >
                                 <div className="flex items-center gap-3 min-w-0">
-                                  <div
-                                    className={`w-2 h-2 rounded-full bg-gray-400`}
+                                  <img
+                                    key={u?.id}
+                                    className="h-8 w-8 rounded-full border-2 bg-gray-50 dark:bg-gray-800 border-white dark:border-gray-600"
+                                    src={
+                                      "https://ui-avatars.com/api/?name=" +
+                                      u?.name
+                                    }
+                                    alt={u?.name}
+                                    title={u?.name}
                                   />
                                   <div className="min-w-0">
                                     <div className="text-sm font-medium truncate text-black dark:text-gray-50">
@@ -664,7 +671,7 @@ export const MeetingDetailsPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => toggleSection(aid, "resolution")}
-                                className="p-1 text-gray-600 hover:bg-gray-100 rounded"
+                                className="p-1 text-gray-600 dark:text-gray-300 hover:bg-gray-100 rounded"
                                 aria-expanded={isSectionExpanded(
                                   aid,
                                   "resolution"
@@ -1124,22 +1131,19 @@ const AttendanceList: React.FC<{ meetingId: string; meeting: Meeting }> = ({
             ? "bg-blue-50 border-blue-200 dark:bg-blue-900 dark:border-blue-700"
             : "bg-gray-50 border-gray-200 dark:bg-gray-800 dark:border-gray-700";
 
-        const dot =
-          status === "present"
-            ? "bg-green-500 dark:bg-green-400"
-            : status === "late"
-            ? "bg-yellow-500 dark:bg-yellow-400"
-            : status === "excused"
-            ? "bg-blue-500 dark:bg-blue-400"
-            : "bg-gray-400 dark:bg-gray-500";
-
         return (
           <div
             key={uid}
             className={`flex items-center justify-between border ${color} rounded-lg px-3 py-2`}
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className={`w-2 h-2 rounded-full ${dot}`} />
+              <img
+                key={u?.id}
+                className="h-8 w-8 rounded-full border-2 bg-gray-50 dark:bg-gray-800 border-white dark:border-gray-600"
+                src={"https://ui-avatars.com/api/?name=" + u?.name}
+                alt={u?.name}
+                title={u?.name}
+              />
               <div className="min-w-0">
                 <div className="text-sm font-medium truncate text-black dark:text-gray-50">
                   {u?.name || uid}

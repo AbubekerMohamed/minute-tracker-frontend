@@ -16,8 +16,8 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
   const { user } = useAuth();
   const { t } = useTranslation();
-  const { notifications } = useNotifications(user?.id || "");
-  const unreadCount = notifications.length;
+  const { unreadNotifications } = useNotifications(user?.id || "");
+  const unreadCount = unreadNotifications.length;
   const [openPane, setOpenPane] = React.useState(false);
 
   return (

@@ -191,7 +191,7 @@ export default function Departments() {
         <div className="flex items-start justify-between">
           <div>
             <button onClick={onOpen} className="text-left">
-              <h3 className="text-lg font-semibold text-blue-700 dark:text-blue-300">
+              <h3 className="text-lg font-semibold text-teal-700 dark:text-teal-300">
                 {dept.name}
               </h3>
             </button>
@@ -203,12 +203,17 @@ export default function Departments() {
             <div className="text-sm text-gray-500 dark:text-gray-300">
               Members
             </div>
-            <div className="text-xl font-bold">{memberCount ?? "—"}</div>
+            <div className="text-xl font-bold text-black dark:text-gray-300">
+              {memberCount ?? "—"}
+            </div>
           </div>
         </div>
         <div className="mt-3 flex items-center justify-between text-sm text-gray-600 dark:text-gray-300">
           <div>{childCount ?? "—"} sub-departments</div>
-          <div className="px-2 py-1 bg-gray-50 dark:bg-gray-700 rounded">
+          <div
+            className="px-2 py-1 bg-gray-50 dark:bg-gray-700 rounded hover:bg-gray-500 cursor-pointer"
+            onClick={onOpen}
+          >
             View
           </div>
         </div>
@@ -219,7 +224,7 @@ export default function Departments() {
   return (
     <div className="p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">
+        <h2 className="text-xl font-semibold dark:text-gray-300">
           {currentDeptName ?? "Departments"}
         </h2>
         <Guard can={currentId ? !!canCreateChildDept : !!canCreateTopLevel}>
@@ -246,7 +251,9 @@ export default function Departments() {
 
       <Guard can={!!canManageCurrent && !!currentId}>
         <div className="mt-6 p-3 border rounded">
-          <h4 className="font-medium mb-2">Add members</h4>
+          <h4 className="font-medium mb-2 text-gray-500 dark:text-gray-300">
+            Add members
+          </h4>
           <div className="grid gap-2 md:grid-cols-3 items-center">
             <div className="md:col-span-2">
               <Select
@@ -349,7 +356,9 @@ export default function Departments() {
       {/* Current Members List */}
       {currentId && members.length > 0 && (
         <div className="mt-6 p-4 border rounded-lg">
-          <h4 className="font-medium mb-4 text-lg">Department Members</h4>
+          <h4 className="font-medium mb-4 text-lg text-gray-500 dark:text-gray-300">
+            Department Members
+          </h4>
 
           {/* Owner Section */}
           {members
