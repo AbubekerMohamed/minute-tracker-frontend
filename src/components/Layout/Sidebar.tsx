@@ -71,7 +71,7 @@ export const Sidebar: React.FC = () => {
 
   // Sidebar content as a component for reuse
   const SidebarContent = (
-    <div className="bg-white dark:bg-gray-800 shadow-lg h-full flex flex-col md:w-52 w-full">
+    <div className="bg-white dark:bg-gray-800 shadow-lg h-screen overflow-hidden flex flex-col md:w-52 w-full">
       <div className="p-2 border-b border-gray-200 dark:border-gray-700">
         <img
           src={zamzamFull}
@@ -85,7 +85,7 @@ export const Sidebar: React.FC = () => {
           {t("Meeting Management")}
         </p>
       </div>
-      <nav className="flex-1 p-4 space-y-2">
+      <nav className="flex-1 min-h-0 overflow-y-auto p-4 space-y-2">
         {navigation.map((item) => {
           const Icon = item.icon;
           const isActiveResult: boolean = isActive(location.pathname, item.id);
@@ -107,7 +107,7 @@ export const Sidebar: React.FC = () => {
         })}
       </nav>
       {/* User dropdown using reactjs-popup */}
-      <div className="relative py-2 px-4 border-t border-gray-200 dark:border-gray-700">
+      <div className="relative py-2 px-4 border-t border-gray-200 dark:border-gray-700 shrink-0 bg-white dark:bg-gray-800">
         <Popup
           trigger={
             <div className="flex items-center space-x-3 cursor-pointer">
@@ -188,7 +188,7 @@ export const Sidebar: React.FC = () => {
       {/* Mobile sidebar drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex">
-          <div className="w-64 h-full bg-white dark:bg-gray-800 shadow-lg relative">
+          <div className="w-64 h-screen bg-white dark:bg-gray-800 shadow-lg relative">
             <button
               className="absolute top-4 right-4 z-50 bg-gray-100 dark:bg-gray-700 rounded-full p-1"
               onClick={() => setMobileOpen(false)}
@@ -206,7 +206,7 @@ export const Sidebar: React.FC = () => {
       )}
 
       {/* Desktop sidebar */}
-      <div className="hidden md:flex md:static top-0 left-0 h-full z-30 transition-all duration-200">
+      <div className="hidden md:flex md:static top-0 left-0 h-screen z-30 transition-all duration-200">
         <div className="h-full w-64 flex">{SidebarContent}</div>
       </div>
     </>
