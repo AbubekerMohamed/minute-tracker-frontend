@@ -267,7 +267,7 @@ export const Reports: React.FC = () => {
       {/* Recent Meetings Summary - Admin Only */}
       {isSuperAdmin && (
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-50 mb-4">
             Recent Meetings Summary
           </h3>
           <div className="space-y-4">

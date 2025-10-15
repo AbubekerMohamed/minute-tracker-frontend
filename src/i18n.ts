@@ -5,18 +5,16 @@ import LanguageDetector from "i18next-browser-languagedetector";
 const resources = {
   en: {
     translation: {
-      // Add all English translations here
       Welcome: "Welcome",
       Settings: "Settings",
       Dashboard: "Dashboard",
       Login: "Login",
-      // "Register": "Register", // removed duplicate
+
       Logout: "Logout",
       Users: "Users",
       Meetings: "Meetings",
       Notifications: "Notifications",
       Reports: "Reports",
-      // "Action Items": "Action Items", // removed duplicate
       "Forgot Password": "Forgot Password",
       "Reset Password": "Reset Password",
       Verification: "Verification",
@@ -58,7 +56,7 @@ const resources = {
       Scheduled: "Scheduled",
       Cancelled: "Cancelled",
       "Total Meetings": "Total Meetings",
-      "Action Items": "Action Items",
+      "Action Items": "Tasks",
       "No meetings found": "No meetings found",
       "Meeting created successfully!": "Meeting created successfully!",
       "Comprehensive overview of all meetings with action item status":
@@ -156,8 +154,7 @@ const resources = {
       New: "New",
       "Click to preview, double-click to open pane":
         "Click to preview, double-click to open pane",
-      // Action Items specific
-      "Search action items...": "Search action items...",
+      "Search action items...": "Search tasks...",
 
       // Dashboard specific
       "My Tasks": "My Tasks",
@@ -245,8 +242,8 @@ const resources = {
       Forbidden: "Forbidden",
       "Not found": "Not found",
       // Dashboard specific translations
-      "Total Action Items": "Total Action Items",
-      "My Action Items": "My Action Items",
+      "Total Action Items": "Total Tasks",
+      "My Action Items": "My Tasks",
       "Completed Tasks": "Completed Tasks",
       "My Completed Tasks": "My Completed Tasks",
 
@@ -260,18 +257,17 @@ const resources = {
   },
   am: {
     translation: {
-      // Add all Amharic translations here
       Welcome: "እንኳን ደህና መጡ",
       Settings: "ቅንብሮች",
       Dashboard: "ዳሽቦርድ",
       Login: "ግባ",
-      // "Register": "ይመዝገቡ", // removed duplicate
+
       Logout: "ውጣ",
       Users: "ተጠቃሚዎች",
       Meetings: "ስብሰባዎች",
       Notifications: "ማሳወቂያዎች",
       Reports: "ሪፖርቶች",
-      // "Action Items": "የተደረጉ ነገሮች", // removed duplicate
+
       "Forgot Password": "የይለፍ ቃል ረሳት",
       "Reset Password": "የይለፍ ቃል ዳግም አዘጋጅ",
       Verification: "ማረጋገጫ",
