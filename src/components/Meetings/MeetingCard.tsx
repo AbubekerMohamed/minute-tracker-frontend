@@ -1,5 +1,12 @@
 import React from "react";
-import { Calendar, Users, CheckSquare, Clock } from "lucide-react";
+import {
+  Calendar,
+  Users,
+  CheckSquare,
+  NotebookTabs,
+  MapPin,
+  Building2,
+} from "lucide-react";
 import { Meeting } from "../../types";
 import { format } from "date-fns";
 import { getProgressColor } from "../../utils/extensionFuns";
@@ -45,8 +52,14 @@ export const MeetingCard: React.FC<MeetingCardProps> = ({
             {meeting.title}
           </h3>
           {meeting.department?.name && (
-            <div className="text-xs text-gray-500 mb-1 dark:text-gray-300">
-              Dept: {meeting.department.name}
+            <div className="flex items-center space-x-1">
+              <Building2 className="h-4 w-4 text-gray-500 dark:text-gray-300" />
+              <div className="text-xs text-gray-500 mb-1 dark:text-gray-300">
+                Belongs to Dept:{" "}
+              </div>
+              <div className="text-xs text-gray-500 mb-1 dark:text-gray-300">
+                {meeting.department.name}
+              </div>
             </div>
           )}
           <div className="flex items-center space-x-4 text-sm text-gray-600 dark:text-gray-300">
@@ -59,12 +72,12 @@ export const MeetingCard: React.FC<MeetingCardProps> = ({
               </span>
             </div>
             <div className="flex items-center space-x-1">
-              <Clock className="h-4 w-4" />
+              <NotebookTabs className="h-4 w-4" />
               <span>{meeting.reference}</span>
             </div>
             {meeting.venue && (
               <div className="flex items-center space-x-1">
-                <span className="text-gray-500 dark:text-gray-300">📍</span>
+                <MapPin className="h-4 w-4" />
                 <span>{meeting.venue}</span>
               </div>
             )}

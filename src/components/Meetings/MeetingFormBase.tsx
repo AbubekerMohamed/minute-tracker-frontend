@@ -347,7 +347,7 @@ export const MeetingFormBase: React.FC<{
     <form onSubmit={handleSubmit(wrappedSubmit)} className="space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1">
+          <label className="block text-sm text-black dark:text-gray-300 font-medium mb-1">
             Title
             <ReadOnlyIcon show={makeReadOnly()} />
           </label>
@@ -355,14 +355,14 @@ export const MeetingFormBase: React.FC<{
             type="text"
             {...zRegister("title")}
             readOnly={makeReadOnly()}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white  rounded-lg px-3 py-2"
           />
           {errors.title && (
             <p className="text-red-500 text-sm mt-1">{errors.title.message}</p>
           )}
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">
+          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
             Reference
             <ReadOnlyIcon show={makeReadOnly()} />
           </label>
@@ -370,7 +370,7 @@ export const MeetingFormBase: React.FC<{
             type="text"
             {...zRegister("reference")}
             readOnly={makeReadOnly()}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2"
           />
           {errors.reference && (
             <p className="text-red-500 text-sm mt-1">
@@ -379,7 +379,7 @@ export const MeetingFormBase: React.FC<{
           )}
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">
+          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
             Venue
             <ReadOnlyIcon show={makeReadOnly()} />
           </label>
@@ -387,7 +387,7 @@ export const MeetingFormBase: React.FC<{
             type="text"
             {...zRegister("venue")}
             readOnly={makeReadOnly()}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2"
             placeholder="Meeting location or venue"
           />
           {errors.venue && (
@@ -395,7 +395,9 @@ export const MeetingFormBase: React.FC<{
           )}
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">Start Time</label>
+          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
+            Start Time
+          </label>
           <Controller
             control={control}
             name="startTime"
@@ -416,13 +418,15 @@ export const MeetingFormBase: React.FC<{
                   )
                 }
                 disabled={!isAdmin}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2"
               />
             )}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">End Time</label>
+          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
+            End Time
+          </label>
           <Controller
             control={control}
             name="endTime"
@@ -443,20 +447,20 @@ export const MeetingFormBase: React.FC<{
                   )
                 }
                 disabled={!isAdmin}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2"
               />
             )}
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">
+          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
             Status
             <ReadOnlyIcon show={makeReadOnly()} />
           </label>
           <select
             {...zRegister("status")}
             disabled={makeReadOnly()}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2"
+            className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2"
           >
             <option value="scheduled">Scheduled</option>
             <option value="in-progress">In Progress</option>
@@ -467,14 +471,14 @@ export const MeetingFormBase: React.FC<{
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium mb-1">
+          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
             Summary
             <ReadOnlyIcon show={makeReadOnly()} />
           </label>
           <textarea
             {...zRegister("summary")}
             readOnly={makeReadOnly()}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 h-40"
+            className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2 h-40"
           />
           {errors.summary && (
             <p className="text-red-500 text-sm mt-1">
@@ -483,7 +487,7 @@ export const MeetingFormBase: React.FC<{
           )}
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1">
+          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
             Attendees (Users)
             <ReadOnlyIcon show={makeReadOnly()} />
           </label>
@@ -508,13 +512,14 @@ export const MeetingFormBase: React.FC<{
             isDisabled={makeReadOnly()}
             classNamePrefix="react-select"
             placeholder="Select individual attendees (optional)"
+            // className="bg-white dark:bg-gray-800 text-black dark:text-white"
           />
           {errors.attendees && (
             <p className="text-red-500 text-sm mt-1">
               {errors.attendees.message}
             </p>
           )}
-          <label className="block text-sm font-medium mb-1 mt-4">
+          <label className="block text-sm font-medium mb-1 mt-4 text-black dark:text-gray-300">
             Guest Attendees (All Users)
             <ReadOnlyIcon show={makeReadOnly()} />
           </label>
@@ -539,8 +544,9 @@ export const MeetingFormBase: React.FC<{
             isDisabled={makeReadOnly()}
             classNamePrefix="react-select"
             placeholder="Select guest attendees from all users (optional)"
+            // className="bg-white dark:bg-gray-800 text-black dark:text-white"
           />
-          <label className="block text-sm font-medium mb-1 mt-4">
+          <label className="block text-sm font-medium mb-1 mt-4 text-black dark:text-gray-300">
             Attendees (Groups)
             <ReadOnlyIcon show={makeReadOnly()} />
           </label>
@@ -565,6 +571,7 @@ export const MeetingFormBase: React.FC<{
             isDisabled={makeReadOnly()}
             classNamePrefix="react-select"
             placeholder="Select groups (optional)"
+            // className="bg-white dark:bg-gray-800 text-black dark:text-white"
           />
         </div>
       </div>
@@ -572,8 +579,8 @@ export const MeetingFormBase: React.FC<{
       {/* Attendance panel: visible when status is in-progress or completed */}
       {(watch("status") === "in-progress" ||
         watch("status") === "completed") && (
-        <div className="mt-2 border border-gray-200 rounded-lg">
-          <div className="flex items-center justify-between px-3 py-2 bg-gray-50 rounded-t-lg">
+        <div className="mt-2 border border-gray-200 dark:border-gray-700 rounded-lg">
+          <div className="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-gray-800 text-black dark:text-gray-50 rounded-t-lg">
             <div className="text-sm font-medium">Attendance</div>
             {/* <button
               type="button"
@@ -653,7 +660,7 @@ export const MeetingFormBase: React.FC<{
 
       <div>
         <div className="flex items-center justify-between">
-          <label className=" text-sm font-medium mb-1 flex items-center">
+          <label className=" text-sm font-medium mb-1 flex items-center text-black dark:text-gray-300">
             <button
               type="button"
               onClick={() => setAgendasExpanded((s) => !s)}
@@ -663,7 +670,7 @@ export const MeetingFormBase: React.FC<{
               <ChevronDown
                 className={`h-4 w-4 transition-transform duration-200 ${
                   agendasExpanded ? "rotate-0" : "-rotate-90"
-                } text-gray-600`}
+                } text-gray-600 dark:text-gray-300`}
               />
             </button>
             Agendas
@@ -683,7 +690,7 @@ export const MeetingFormBase: React.FC<{
                     resolution: "",
                   })
                 }
-                className="mt-0 bg-gray-100 text-gray-700 rounded px-3 py-1 text-sm"
+                className="mt-0 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded px-3 py-1 text-sm"
               >
                 + Add Agenda
               </button>
@@ -707,7 +714,9 @@ export const MeetingFormBase: React.FC<{
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1">Documents</label>
+        <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
+          Documents
+        </label>
         <DocumentsPanel
           fields={documentFields}
           watch={watch}
@@ -720,7 +729,7 @@ export const MeetingFormBase: React.FC<{
             <button
               type="button"
               onClick={() => appendDocument({ title: "", description: "" })}
-              className="mt-2 bg-gray-100 text-gray-700 rounded px-3 py-1"
+              className="mt-2 bg-gray-100 text-gray-700 dark:text-gray-300 rounded px-3 py-1"
             >
               + Add Document
             </button>
@@ -729,7 +738,7 @@ export const MeetingFormBase: React.FC<{
       </div>
       <div>
         <div className="flex items-center justify-between">
-          <label className=" text-sm font-medium mb-1 flex items-center">
+          <label className=" text-sm font-medium mb-1 flex items-center text-black dark:text-gray-300">
             <button
               type="button"
               onClick={() => setActionItemsExpanded((s) => !s)}
@@ -739,7 +748,7 @@ export const MeetingFormBase: React.FC<{
               <ChevronDown
                 className={`h-4 w-4 transition-transform duration-200 ${
                   actionItemsExpanded ? "rotate-0" : "-rotate-90"
-                } text-gray-600`}
+                } text-gray-600 dark:text-gray-300`}
               />
             </button>
             Action Items (Optional)
@@ -777,7 +786,7 @@ export const MeetingFormBase: React.FC<{
           <button
             type="button"
             onClick={onCancel}
-            className="bg-gray-200 text-gray-700 rounded px-4 py-2"
+            className="bg-gray-200 text-gray-700 dark:text-gray-300 rounded px-4 py-2"
           >
             Cancel
           </button>
@@ -843,13 +852,17 @@ const AttendanceToggleRow: React.FC<{
             className="h-8 w-8 rounded-full object-cover flex-shrink-0"
           />
         ) : (
-          <div className="h-8 w-8 rounded-full bg-gray-300 flex items-center justify-center text-xs text-gray-700 flex-shrink-0">
+          <div className="h-8 w-8 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-xs text-gray-700 dark:text-gray-300 flex-shrink-0">
             {user.name?.slice(0, 1).toUpperCase() || "?"}
           </div>
         )}
         <div className="min-w-0">
-          <div className="text-sm font-medium truncate">{user.name}</div>
-          <div className="text-xs text-gray-500 truncate">{user.email}</div>
+          <div className="text-sm font-medium truncate dark:text-gray-300">
+            {user.name}
+          </div>
+          <div className="text-xs text-gray-500 truncate dark:text-gray-300">
+            {user.email}
+          </div>
         </div>
       </div>
       <button
@@ -857,7 +870,7 @@ const AttendanceToggleRow: React.FC<{
         onClick={toggle}
         disabled={!meetingId || busy || !canToggle}
         className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${
-          status === "present" ? "bg-green-500" : "bg-gray-300"
+          status === "present" ? "bg-green-500" : "bg-gray-300 dark:bg-gray-700"
         }`}
         aria-pressed={status === "present"}
         title={
@@ -867,7 +880,7 @@ const AttendanceToggleRow: React.FC<{
         }
       >
         <span
-          className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform duration-200 ${
+          className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-gray-700 transition-transform duration-200 ${
             status === "present" ? "translate-x-5" : "translate-x-1"
           }`}
         />

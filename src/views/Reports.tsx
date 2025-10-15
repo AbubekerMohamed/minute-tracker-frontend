@@ -129,65 +129,69 @@ export const Reports: React.FC = () => {
     <div className="space-y-6">
       {/* Summary Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
             {isSuperAdmin ? "Total Meetings" : "My Meetings"}
           </h3>
-          <p className="text-2xl font-bold text-gray-900 mt-2">
+          <p className="text-2xl font-bold text-gray-900 dark:text-gray-300 mt-2">
             {userMeetings.length}
           </p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
             {isSuperAdmin ? "Total Action Items" : "My Action Items"}
           </h3>
-          <p className="text-2xl font-bold text-gray-900 mt-2">{totalTasks}</p>
+          <p className="text-2xl font-bold text-gray-900 dark:text-gray-300 mt-2">
+            {totalTasks}
+          </p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
             {isSuperAdmin ? "Completion Rate" : "My Completion Rate"}
           </h3>
-          <p className="text-2xl font-bold text-green-600 mt-2">
+          <p className="text-2xl font-bold text-green-600 dark:text-green-300 mt-2">
             {completionRate}%
           </p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
             {isSuperAdmin ? t("Overdue Tasks") : t("My Overdue Tasks")}
           </h3>
-          <p className="text-2xl font-bold text-red-600 mt-2">{overdueTasks}</p>
+          <p className="text-2xl font-bold text-red-600 dark:text-red-300 mt-2">
+            {overdueTasks}
+          </p>
         </div>
       </div>
 
       {/* Team Performance Table */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
+        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-300 mb-4">
           {isSuperAdmin
             ? t("Team Performance Overview")
             : t("My Performance Overview")}
         </h3>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+            <thead className="bg-gray-50 dark:bg-gray-800">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   {isSuperAdmin ? t("Team Member") : t("Name")}
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   {isSuperAdmin ? t("Assigned Tasks") : t("My Tasks")}
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   {t("Completed")}
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   {t("Completion Rate")}
                 </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
                   {t("Performance")}
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
               {userWorkload.map((item) => (
                 <tr key={item.user.id}>
                   <td className="px-6 py-4 whitespace-nowrap">
@@ -198,28 +202,28 @@ export const Reports: React.FC = () => {
                         alt={item.user.name}
                       />
                       <div className="ml-4">
-                        <div className="text-sm font-medium text-gray-900">
+                        <div className="text-sm font-medium text-gray-900 dark:text-gray-300">
                           {item.user.name}
                         </div>
-                        <div className="text-sm text-gray-500 capitalize"></div>
+                        <div className="text-sm text-gray-500 capitalize dark:text-gray-300"></div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-300">
                     {item.assigned}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-300">
                     {item.completed}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="flex items-center">
-                      <div className="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                      <div className="w-16 bg-gray-200 dark:bg-gray-800 rounded-full h-2 mr-2">
                         <div
                           className="bg-green-600 h-2 rounded-full"
                           style={{ width: `${item.completionRate}%` }}
                         ></div>
                       </div>
-                      <span className="text-sm text-gray-900">
+                      <span className="text-sm text-gray-900 dark:text-gray-300">
                         {item.completionRate}%
                       </span>
                     </div>
@@ -250,7 +254,7 @@ export const Reports: React.FC = () => {
 
       {/* Recent Meetings Summary - Admin Only */}
       {isSuperAdmin && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">
             Recent Meetings Summary
           </h3>
@@ -260,7 +264,7 @@ export const Reports: React.FC = () => {
                 placeholder="Search meetings by title or reference..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="border border-teal-600 focus:border-teal-900 rounded px-2 py-1 w-full"
+                className="border border-teal-600 focus:border-teal-900 dark:border-teal-300 dark:focus:border-teal-300 dark:bg-gray-800 dark:text-gray-300 rounded px-2 py-1 w-full"
               />
             </div>
             {meetings
@@ -288,32 +292,32 @@ export const Reports: React.FC = () => {
                   >
                     <div className="flex items-start justify-between">
                       <div className="">
-                        <h4 className="font-medium text-gray-900">
+                        <h4 className="font-medium text-gray-900 dark:text-gray-300">
                           {meeting.title}
                         </h4>
-                        <p className="text-sm text-gray-600 mt-1">
+                        <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
                           {meeting.startTime
                             ? format(new Date(meeting.startTime), "MMM d, yyyy")
                             : "TBD"}{" "}
                           • {meeting.reference}
                           {meeting.venue && ` • ${meeting.venue}`}
                         </p>
-                        <p className="text-sm text-gray-700 mt-2 max-w-md line-clamp-2">
+                        <p className="text-sm text-gray-700 dark:text-gray-300  mt-2 max-w-md line-clamp-2">
                           {meeting.summary}
                         </p>
                       </div>
                       <div className="text-right">
-                        <div className="text-sm text-gray-600">
+                        <div className="text-sm text-gray-600 dark:text-gray-300">
                           {completedActions}/{totalActions} actions completed
                         </div>
                         <div className="flex items-center mt-1">
-                          <div className="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                          <div className="w-16 bg-gray-200 dark:bg-gray-800 rounded-full h-2 mr-2">
                             <div
                               className="bg-green-600 h-2 rounded-full"
                               style={{ width: `${completionRate}%` }}
                             ></div>
                           </div>
-                          <span className="text-sm font-medium">
+                          <span className="text-sm font-medium dark:text-gray-300">
                             {completionRate}%
                           </span>
                         </div>
@@ -342,7 +346,7 @@ export const Reports: React.FC = () => {
                                 toast.error("Failed to download report");
                               }
                             }}
-                            className="flex items-center space-x-1 bg-green-600 text-white px-3 py-2 rounded-lg text-sm hover:bg-green-700 transition-colors"
+                            className="flex items-center space-x-1 bg-green-600 text-white dark:text-gray-300 px-3 py-2 rounded-lg text-sm hover:bg-green-700 transition-colors"
                           >
                             <Download className="h-4 w-4" />
                             <span>Download Report</span>

@@ -131,8 +131,12 @@ export const Users: React.FC = () => {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">Team Members</h2>
-          <p className="text-gray-600">Manage users and their memberships</p>
+          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-300">
+            Team Members
+          </h2>
+          <p className="text-gray-600 dark:text-gray-300">
+            Manage users and their memberships
+          </p>
         </div>
         <div className="flex gap-2">
           <button
@@ -154,7 +158,7 @@ export const Users: React.FC = () => {
       {/* Modal for creating user */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
-          <div className="bg-white rounded-lg shadow-lg p-8 w-full max-w-md relative">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 w-full max-w-md relative">
             <button
               className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
               onClick={() => setShowModal(false)}
@@ -235,20 +239,26 @@ export const Users: React.FC = () => {
 
       {/* Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600">Total Users</h3>
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
+            Total Users
+          </h3>
           <p className="text-2xl font-bold text-gray-900 mt-2">
             {users.length}
           </p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600">Verified</h3>
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
+            Verified
+          </h3>
           <p className="text-2xl font-bold text-green-600 mt-2">
             {users.filter((u) => u.verified).length}
           </p>
         </div>
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600">Groups</h3>
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
+            Groups
+          </h3>
           <p className="text-2xl font-bold text-blue-600 mt-2">
             {groups.length}
           </p>
@@ -256,19 +266,21 @@ export const Users: React.FC = () => {
       </div>
 
       {/* Groups Overview */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-          <h3 className="text-lg font-semibold text-gray-900">Groups</h3>
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6">
+        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-300">
+            Groups
+          </h3>
           <button
-            className="bg-blue-700 text-white px-3 py-1 rounded hover:bg-purple-700"
+            className="bg-blue-700 text-white px-3 py-1 rounded hover:bg-blue-700"
             onClick={() => (window.location.href = "/groups")}
           >
             + Create Group
           </button>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <thead className="bg-gray-50 dark:bg-gray-800">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Name
@@ -284,31 +296,33 @@ export const Users: React.FC = () => {
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
               {groups.map((group) => (
                 <tr
                   key={group.id}
-                  className="cursor-pointer hover:bg-gray-50"
+                  className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800"
                   onClick={() =>
                     (window.location.href = `/groups/${group.id}/edit`)
                   }
                 >
-                  <td className="px-6 py-4 whitespace-nowrap font-semibold">
+                  <td className="px-6 py-4 text-gray-900 dark:text-gray-300 whitespace-nowrap font-semibold">
                     {group.name}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-6 py-4 text-gray-900 dark:text-gray-300 whitespace-nowrap">
                     {group.type || "-"}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-6 py-4 text-gray-900 dark:text-gray-300 whitespace-nowrap">
                     {group.description || "-"}
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-6 py-4 text-gray-900 dark:text-gray-300 whitespace-nowrap">
                     {group.users && group.users.length > 0 ? (
                       (group.users as Array<Pick<User, "id" | "name">>)
                         .map((u) => u.name)
                         .join(", ")
                     ) : (
-                      <span className="text-gray-400">No users</span>
+                      <span className="text-gray-400 dark:text-gray-300">
+                        No users
+                      </span>
                     )}
                   </td>
                 </tr>
@@ -319,9 +333,9 @@ export const Users: React.FC = () => {
       </div>
 
       {/* User list */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-900">
+      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-300">
             User Management
           </h3>
         </div>
@@ -329,7 +343,7 @@ export const Users: React.FC = () => {
           {/* Reset Link Modal */}
           {showResetLinkModal && selectedUser && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
-              <div className="bg-white rounded-lg shadow-lg p-8 w-full max-w-md relative">
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 w-full max-w-md relative">
                 <button
                   className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
                   onClick={() => setShowResetLinkModal(false)}
@@ -337,13 +351,13 @@ export const Users: React.FC = () => {
                   <X className="h-5 w-5" />
                 </button>
                 <h2 className="text-xl font-bold mb-4">Password Reset Link</h2>
-                <p className="mb-4 text-gray-600">
+                <p className="mb-4 text-gray-600 dark:text-gray-300">
                   Send a password reset link to {selectedUser.email}?
                 </p>
 
                 {resetLinkGenerated ? (
-                  <div className="bg-green-50 border border-green-200 rounded-md p-4 mb-4">
-                    <p className="text-green-700">
+                  <div className="bg-green-50 border border-green-200 dark:border-green-800 rounded-md p-4 mb-4">
+                    <p className="text-green-700 dark:text-green-300">
                       Password reset link has been sent!
                     </p>
                   </div>
@@ -351,7 +365,7 @@ export const Users: React.FC = () => {
                   <button
                     onClick={handleGenerateResetLink}
                     disabled={generatingResetLink}
-                    className="w-full bg-teal-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center justify-center"
+                    className="w-full bg-teal-600 text-white py-2 rounded-lg hover:bg-teal-700 transition-colors flex items-center justify-center"
                   >
                     {generatingResetLink ? (
                       <>
@@ -366,15 +380,15 @@ export const Users: React.FC = () => {
 
                 <button
                   onClick={() => setShowResetLinkModal(false)}
-                  className="w-full mt-3 bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200 transition-colors"
+                  className="w-full mt-3 bg-gray-100 text-gray-700 dark:text-gray-300 py-2 rounded-lg hover:bg-gray-200 transition-colors"
                 >
                   Close
                 </button>
               </div>
             </div>
           )}
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50">
+          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+            <thead className="bg-gray-50 dark:bg-gray-800">
               <tr>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   User
@@ -387,10 +401,13 @@ export const Users: React.FC = () => {
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
               {users.map((user) => {
                 return (
-                  <tr key={user.id} className="hover:bg-gray-50">
+                  <tr
+                    key={user.id}
+                    className="hover:bg-gray-50 dark:hover:bg-gray-800"
+                  >
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <img
@@ -402,10 +419,10 @@ export const Users: React.FC = () => {
                           alt={user.name}
                         />
                         <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900">
+                          <div className="text-sm font-medium text-gray-900 dark:text-gray-300">
                             {user.name}
                           </div>
-                          <div className="text-sm text-gray-500 flex items-center">
+                          <div className="text-sm text-gray-500 flex items-center dark:text-gray-300">
                             <Mail className="h-3 w-3 mr-1" />
                             {user.email}
                           </div>
@@ -416,7 +433,7 @@ export const Users: React.FC = () => {
                       <span
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${
                           user.verified
-                            ? "bg-green-100 text-green-800"
+                            ? "bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100"
                             : "bg-gray-100 text-gray-800"
                         }`}
                       >
@@ -431,9 +448,9 @@ export const Users: React.FC = () => {
                           onClick={() =>
                             handleVerifyToggle(user.id, !user.verified)
                           }
-                          className={`text-xs px-2 py-1 rounded ${
+                          className={`text-xs px-2 py-1 rounded dark:bg-gray-800 dark:text-gray-300 ${
                             user.verified
-                              ? "bg-green-100 text-green-800"
+                              ? "bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100"
                               : "bg-gray-100 text-gray-800"
                           }`}
                         >
@@ -441,7 +458,7 @@ export const Users: React.FC = () => {
                         </button>
                         {isSuperAdmin && (
                           <button
-                            className="px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800 hover:bg-blue-200 flex items-center"
+                            className="px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800 hover:bg-blue-200 dark:bg-blue-800 dark:text-blue-100 flex items-center"
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedUser(user);

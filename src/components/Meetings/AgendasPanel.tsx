@@ -78,7 +78,7 @@ const AgendasPanel: React.FC<Props> = ({
                         e.target.value
                       )
                     }
-                    className="w-full border rounded px-2 py-1"
+                    className="w-full border rounded px-2 py-1 bg-gray-50 dark:bg-gray-800 text-black dark:text-gray-300"
                     readOnly={!isAdmin}
                   />
                 ) : (
@@ -119,6 +119,7 @@ const AgendasPanel: React.FC<Props> = ({
                         modules={quillModules}
                         formats={quillFormats}
                         readOnly={!isAdmin}
+                        className="text-black dark:text-gray-300"
                       />
                     )}
                   />
@@ -138,6 +139,7 @@ const AgendasPanel: React.FC<Props> = ({
                         modules={quillModules}
                         formats={quillFormats}
                         readOnly={!isAdmin}
+                        className="text-black dark:text-gray-300"
                       />
                     )}
                   />
@@ -157,6 +159,7 @@ const AgendasPanel: React.FC<Props> = ({
                         modules={quillModules}
                         formats={quillFormats}
                         readOnly={!isAdmin}
+                        className="text-black dark:text-gray-300"
                       />
                     )}
                   />
@@ -176,6 +179,7 @@ const AgendasPanel: React.FC<Props> = ({
                         modules={quillModules}
                         formats={quillFormats}
                         readOnly={!isAdmin}
+                        className="text-black dark:text-gray-300"
                       />
                     )}
                   />
