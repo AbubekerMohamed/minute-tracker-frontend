@@ -8,6 +8,7 @@ import { authFetch } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { getAvatarUrl } from "../services/appwrite";
+import { filterAssignableUsers } from "../utils/userFilter";
 
 export const Reports: React.FC = () => {
   const { t } = useTranslation();
@@ -27,7 +28,7 @@ export const Reports: React.FC = () => {
     ]).then(([ai, mt, us]) => {
       setActionItems(Array.isArray(ai) ? ai : []);
       setMeetings(Array.isArray(mt) ? mt : []);
-      setUsers(Array.isArray(us) ? us : []);
+      setUsers(filterAssignableUsers(Array.isArray(us) ? us : []));
       setLoading(false);
     });
   }, [backendBaseUrl]);

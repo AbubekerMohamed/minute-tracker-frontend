@@ -4,6 +4,7 @@ import { User } from "../types";
 import AppLoader from "../components/Common/Loader";
 import { MeetingDetails } from "./MeetingDetails";
 import { authFetch } from "../services/api";
+import { filterAssignableUsers } from "../utils/userFilter";
 
 export const MeetingEditPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -15,7 +16,7 @@ export const MeetingEditPage: React.FC = () => {
     if (!id) return;
     authFetch(`/api/users`)
       .then(async (res) => (res.ok ? res.json() : []))
-      .then((data) => setUsers(Array.isArray(data) ? data : []))
+      .then((data) => setUsers(filterAssignableUsers(Array.isArray(data) ? data : [])))
       .finally(() => setLoading(false));
   }, [id]);
 

@@ -7,6 +7,7 @@ import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
 import AppLoader from "../components/Common/Loader";
 import { ActionItem, Group, User } from "../types";
+import { filterAssignableUsers } from "../utils/userFilter";
 
 type FormShape = {
   actionItems: Array<{
@@ -68,7 +69,7 @@ const ActionItemEditPage: React.FC = () => {
         const gs = groupsRes.ok ? ((await groupsRes.json()) as Group[]) : [];
         if (!active) return;
         setItem(it);
-        setUsers(Array.isArray(us) ? us : []);
+        setUsers(filterAssignableUsers(Array.isArray(us) ? us : []));
         setGroups(Array.isArray(gs) ? gs : []);
         if (it) {
           replace([

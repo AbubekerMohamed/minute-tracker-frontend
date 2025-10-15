@@ -21,6 +21,7 @@ import { User, Meeting } from "../types";
 
 import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
+import { filterAssignableUsers } from "../utils/userFilter";
 
 export const MeetingDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -83,7 +84,7 @@ export const MeetingDetailsPage: React.FC = () => {
       .finally(() => setLoading(false));
     authFetch(`/api/users`)
       .then(async (res) => (res.ok ? res.json() : []))
-      .then((data) => setUsers(data as User[]))
+      .then((data) => setUsers(filterAssignableUsers(data as User[])))
       .catch((err) => console.error("Failed to fetch users", err));
   }, [id]);
 

@@ -121,10 +121,10 @@ const AdminCreateMeeting: React.FC = () => {
     <div className="container mx-auto px-4 py-8 bg-white dark:bg-gray-800">
       <div className="max-w-4xl mx-auto">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-300 mb-2">
             Create Meeting Appointment
           </h1>
-          <p className="text-gray-600">
+          <p className="text-gray-600 dark:text-gray-300">
             Create a new meeting appointment for attendees. This will send
             notifications to all selected attendees.
           </p>

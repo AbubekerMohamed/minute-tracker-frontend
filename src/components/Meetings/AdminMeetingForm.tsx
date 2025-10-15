@@ -7,6 +7,7 @@ import { adminMeetingSchema } from "../../types/schemas/zod.schema";
 import { useAuth } from "../../hooks/useAuth";
 import { z } from "zod";
 import { authFetch } from "../../services/api";
+import { filterAssignableUsers } from "../../utils/userFilter";
 
 export type AdminMeetingFormInput = z.infer<typeof adminMeetingSchema>;
 
@@ -252,8 +253,11 @@ export const AdminMeetingForm: React.FC<{
         if (!mounted) return;
         if (!res.ok) return;
         const data = await res.json();
-        if (Array.isArray(data)) setAllSystemUsers(data as User[]);
-      } catch {}
+        if (Array.isArray(data))
+          setAllSystemUsers(filterAssignableUsers(data as User[]));
+      } catch (error) {
+        console.error("Failed to fetch users:", error);
+      }
     })();
     return () => {
       mounted = false;
@@ -300,7 +304,7 @@ export const AdminMeetingForm: React.FC<{
   return (
     <form onSubmit={handleSubmit(wrappedSubmit)} className="space-y-6">
       <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-sm border">
-        <h2 className="text-xl font-semibold mb-4">
+        <h2 className="text-xl font-semibold dark:text-gray-300 mb-4">
           Create Meeting Appointment
         </h2>
 
@@ -372,11 +376,13 @@ export const AdminMeetingForm: React.FC<{
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Venue</label>
+            <label className="block text-sm font-medium mb-1 dark:text-gray-300">
+              Venue
+            </label>
             <input
               type="text"
               {...zRegister("venue")}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2"
+              className="w-full border border-gray-300 dark:bg-gray-600 dark:text-gray-300 rounded-lg px-3 py-2"
               placeholder="Meeting location or venue"
             />
             {errors.venue && (
@@ -387,12 +393,12 @@ export const AdminMeetingForm: React.FC<{
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">
+            <label className="block text-sm font-medium mb-1 dark:text-gray-300">
               Department *
             </label>
             <select
               {...zRegister("departmentId")}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white"
+              className="w-full border border-gray-300 dark:bg-gray-600 dark:text-gray-300 rounded-lg px-3 py-2 bg-white"
             >
               <option value="">Select department</option>
               {adminDepartments.map((d) => (
@@ -410,10 +416,12 @@ export const AdminMeetingForm: React.FC<{
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-1">Summary *</label>
+          <label className="block text-sm font-medium mb-1 dark:text-gray-300">
+            Summary *
+          </label>
           <textarea
             {...zRegister("summary")}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 min-h-[100px]"
+            className="w-full border border-gray-300 dark:bg-gray-600 dark:text-gray-300 rounded-lg px-3 py-2 min-h-[100px]"
             placeholder="Meeting summary"
           />
           {errors.summary && (
@@ -425,7 +433,7 @@ export const AdminMeetingForm: React.FC<{
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
           <div>
-            <label className="block text-sm font-medium mb-1">
+            <label className="block text-sm font-medium mb-1 dark:text-gray-300">
               Attendees (Users)
             </label>
             <Select
@@ -451,7 +459,7 @@ export const AdminMeetingForm: React.FC<{
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">
+            <label className="block text-sm font-medium mb-1 dark:text-gray-300">
               Guest Attendees (All Users)
             </label>
             <Select
@@ -477,7 +485,7 @@ export const AdminMeetingForm: React.FC<{
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">
+            <label className="block text-sm font-medium mb-1 dark:text-gray-300">
               Attendees (Groups)
             </label>
             <Select
@@ -508,11 +516,13 @@ export const AdminMeetingForm: React.FC<{
 
         <div className="mt-6">
           <div className="flex items-center justify-between mb-2">
-            <label className="text-sm font-medium">Agendas (Optional)</label>
+            <label className="text-sm font-medium dark:text-gray-300">
+              Agendas (Optional)
+            </label>
             <button
               type="button"
               onClick={() => appendAgenda({ title: "" })}
-              className="bg-gray-100 text-gray-700 rounded px-3 py-1 text-sm hover:bg-gray-200"
+              className="bg-gray-100 dark:bg-gray-600 dark:text-gray-300 text-gray-700 rounded px-3 py-1 text-sm hover:bg-gray-200"
             >
               + Add Agenda
             </button>
@@ -523,7 +533,7 @@ export const AdminMeetingForm: React.FC<{
               <input
                 type="text"
                 {...zRegister(`agendas.${index}.title`)}
-                className="flex-1 border border-gray-300 rounded-lg px-3 py-2"
+                className="flex-1 border border-gray-300 dark:bg-gray-600 dark:text-gray-300 rounded-lg px-3 py-2"
                 placeholder="Agenda title"
               />
               <button
@@ -545,7 +555,9 @@ export const AdminMeetingForm: React.FC<{
 
         <div className="mt-6">
           <div className="flex items-center justify-between mb-2">
-            <label className="text-sm font-medium">Documents (Optional)</label>
+            <label className="text-sm font-medium dark:text-gray-300">
+              Documents (Optional)
+            </label>
             <button
               type="button"
               onClick={() => appendDocument({ title: "", description: "" })}
@@ -560,13 +572,13 @@ export const AdminMeetingForm: React.FC<{
               <input
                 type="text"
                 {...zRegister(`documents.${index}.title`)}
-                className="w-1/3 border border-gray-300 rounded-lg px-3 py-2"
+                className="w-1/3 border border-gray-300 rounded-lg dark:bg-gray-600 dark:text-gray-300 px-3 py-2"
                 placeholder="Document title"
               />
               <input
                 type="text"
                 {...zRegister(`documents.${index}.description`)}
-                className="flex-1 border border-gray-300 rounded-lg px-3 py-2"
+                className="flex-1 border border-gray-300 rounded-lg dark:bg-gray-600 dark:text-gray-300 px-3 py-2"
                 placeholder="Document description (optional)"
               />
               <button
@@ -607,7 +619,7 @@ export const AdminMeetingForm: React.FC<{
           </button>
           <button
             type="submit"
-            className="bg-teal-600 text-white rounded px-4 py-2 hover:bg-teal-700 disabled:opacity-50"
+            className="bg-teal-600 dark:bg-teal-400 dark:hover:bg-teal-500 text-white rounded px-4 py-2 hover:bg-teal-700 disabled:opacity-50"
             disabled={loading}
           >
             {submitButtonText}

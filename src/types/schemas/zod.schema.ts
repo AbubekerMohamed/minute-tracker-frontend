@@ -112,7 +112,7 @@ export const adminMeetingSchema = z
         message: "End time is required",
       })
     ),
-    venue: z.string().optional(),
+    venue: z.string().min(1, { message: "Venue is required" }),
     reference: z.string().min(1, { message: "Reference is required" }),
     summary: z.string().min(1, { message: "Summary is required" }),
     attendees: z.array(z.string()).optional(),
