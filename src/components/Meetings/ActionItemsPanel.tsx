@@ -116,6 +116,8 @@ const ActionItemsPanel: React.FC<Props> = ({
 
   // local UI state for suggestion request
   const [isSuggesting, setIsSuggesting] = React.useState(false);
+  const [showCancelSuggest, setShowCancelSuggest] = React.useState(false);
+  const suggestAbortRef = React.useRef<AbortController | null>(null);
   // per-item expanded state map keyed by server id or index
   const [expandedMap, setExpandedMap] = React.useState<Record<string, boolean>>(
     {}
@@ -203,8 +205,8 @@ const ActionItemsPanel: React.FC<Props> = ({
               (watch("attendees") || []) as string[]
             );
             // include guest attendees with full parity for assignment
-            (watch("alsoInAttendance") || ([] as string[])).forEach((id) =>
-              allowedAttendeeIdsSet.add(id)
+            (watch("alsoInAttendance") || ([] as string[])).forEach(
+              (id: string) => allowedAttendeeIdsSet.add(id)
             );
             const selectedGroupIds = (watch("groupIds") || []) as string[];
             selectedGroupIds.forEach((gid) => {
@@ -751,94 +753,131 @@ const ActionItemsPanel: React.FC<Props> = ({
           </button>
         )}
         {isAdmin && !isEditMode && (
-          <button
-            type="button"
-            onClick={async () => {
-              setIsSuggesting(true);
-              try {
-                const values = getValues();
-                const payload: MeetingPayload = {
-                  title: values.title,
-                  startTime:
-                    values.startTime instanceof Date
-                      ? values.startTime.toISOString()
-                      : values.startTime ?? null,
-                  endTime:
-                    values.endTime instanceof Date
-                      ? values.endTime.toISOString()
-                      : values.endTime ?? null,
-                  venue: values.venue,
-                  reference: values.reference,
-                  summary: values.summary,
-                  attendees: (values.attendees || []).map((id: string) => {
-                    const u = users.find((uu) => uu.id === id);
-                    return u ? { id: u.id, name: u.name } : { id, name: id };
-                  }),
-                  agendas: values.agendas,
-                  documents: values.documents,
-                  groupIds: values.groupIds,
-                  groups: undefined,
-                };
-                console.log("payload:", payload);
-                const suggestions = await suggestActionItemsForMeeting(payload);
-                console.log("Suggestions:", suggestions);
-                if (!suggestions || !suggestions.length) {
-                  toast.error("No suggestions returned");
-                  return;
+          <div className="inline-flex items-center">
+            <button
+              type="button"
+              onClick={async () => {
+                if (isSuggesting) return;
+                setIsSuggesting(true);
+                setShowCancelSuggest(false);
+                // setup abort + delayed cancel button reveal
+                const controller = new AbortController();
+                suggestAbortRef.current = controller;
+                const cancelRevealTimer = setTimeout(() => {
+                  setShowCancelSuggest(true);
+                }, 4000);
+                try {
+                  const values = getValues();
+                  const payload: MeetingPayload = {
+                    title: values.title,
+                    startTime:
+                      values.startTime instanceof Date
+                        ? values.startTime.toISOString()
+                        : values.startTime ?? null,
+                    endTime:
+                      values.endTime instanceof Date
+                        ? values.endTime.toISOString()
+                        : values.endTime ?? null,
+                    venue: values.venue,
+                    reference: values.reference,
+                    summary: values.summary,
+                    attendees: (values.attendees || []).map((id: string) => {
+                      const u = users.find((uu) => uu.id === id);
+                      return u ? { id: u.id, name: u.name } : { id, name: id };
+                    }),
+                    agendas: values.agendas,
+                    documents: values.documents,
+                    groupIds: values.groupIds,
+                    groups: undefined,
+                  };
+                  console.log("payload:", payload);
+                  const suggestions = await suggestActionItemsForMeeting(
+                    payload,
+                    {
+                      signal: controller.signal,
+                      timeoutMs: 60000,
+                    }
+                  );
+                  console.log("Suggestions:", suggestions);
+                  if (!suggestions || !suggestions.length) {
+                    toast.error("No suggestions returned");
+                    return;
+                  }
+                  suggestions.forEach((s) =>
+                    append({
+                      description: s.description,
+                      assigneeIds: (s.assignees || []).map((a) => a.id),
+                      deadline: s.deadline ? new Date(s.deadline) : new Date(),
+                      priority: s.priority,
+                      progress: 0,
+                      remarks: "",
+                      actionTaken: "",
+                      attachments: [],
+                      status: "not-started",
+                      suggested: true,
+                    })
+                  );
+                } catch (err) {
+                  console.error("Failed to fetch suggestions:", err);
+                  if ((err as any)?.name === "CanceledError") {
+                    toast("Suggestion request cancelled");
+                  } else {
+                    toast.error("Failed to fetch suggestions");
+                  }
+                } finally {
+                  setIsSuggesting(false);
+                  setShowCancelSuggest(false);
+                  clearTimeout(cancelRevealTimer);
+                  if (suggestAbortRef.current?.signal?.aborted) {
+                    // no-op
+                  }
+                  suggestAbortRef.current = null;
                 }
-                suggestions.forEach((s) =>
-                  append({
-                    description: s.description,
-                    assigneeIds: (s.assignees || []).map((a) => a.id),
-                    deadline: s.deadline ? new Date(s.deadline) : new Date(),
-                    priority: s.priority,
-                    progress: 0,
-                    remarks: "",
-                    actionTaken: "",
-                    attachments: [],
-                    status: "not-started",
-                    suggested: true,
-                  })
-                );
-              } catch (err) {
-                console.error("Failed to fetch suggestions:", err);
-                toast.error("Failed to fetch suggestions");
-              } finally {
-                setIsSuggesting(false);
-              }
-            }}
-            className="mt-2 ml-2 bg-teal-600 dark:bg-teal-400 text-white dark:text-black rounded px-3 py-1"
-            disabled={isSuggesting}
-            aria-busy={isSuggesting}
-          >
-            {isSuggesting ? (
-              <span className="flex items-center">
-                <svg
-                  className="animate-spin mr-2 h-4 w-4 text-white dark:text-black"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  ></circle>
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                  ></path>
-                </svg>
-                Suggesting action items...
-              </span>
-            ) : (
-              "Suggest Action Items"
+              }}
+              className="mt-2 ml-2 bg-teal-600 dark:bg-teal-400 text-white dark:text-black rounded px-3 py-1"
+              disabled={isSuggesting}
+              aria-busy={isSuggesting}
+            >
+              {isSuggesting ? (
+                <span className="flex items-center">
+                  <svg
+                    className="animate-spin mr-2 h-4 w-4 text-white dark:text-black"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                    ></path>
+                  </svg>
+                  Suggesting action items...
+                </span>
+              ) : (
+                "Suggest Action Items"
+              )}
+            </button>
+            {isSuggesting && showCancelSuggest && (
+              <button
+                type="button"
+                onClick={() => {
+                  suggestAbortRef.current?.abort();
+                }}
+                className="mt-2 ml-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded px-3 py-1"
+              >
+                Cancel
+              </button>
             )}
-          </button>
+          </div>
         )}
       </div>
     </div>

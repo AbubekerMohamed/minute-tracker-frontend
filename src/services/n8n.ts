@@ -63,7 +63,8 @@ async function fetchGroupsFromBackend(): Promise<Group[]> {
  * Returns an array of suggested items from n8n.
  */
 export async function suggestActionItemsForMeeting(
-  meeting: MeetingPayload
+  meeting: MeetingPayload,
+  options?: { signal?: AbortSignal; timeoutMs?: number }
 ): Promise<SuggestedActionItem[]> {
   const payload: MeetingPayload = {
     title: meeting.title,
@@ -114,13 +115,20 @@ export async function suggestActionItemsForMeeting(
   let axiosRespData: unknown = null;
   try {
     console.log("Sending request to n8n proxy:", payload);
-    const r = await axios.post(N8N_PROXY, payload);
+    const r = await axios.post(N8N_PROXY, payload, {
+      signal: options?.signal,
+      timeout: options?.timeoutMs,
+    });
     axiosRespData = r.data;
     console.log("n8n proxy status:", r.status);
     console.log("n8n proxy response body (data):", axiosRespData);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (err: any) {
     // Improve logging for network/CORS errors
+    if (axios.isCancel && axios.isCancel(err)) {
+      console.warn("n8n suggestion request was cancelled");
+      return [];
+    }
     console.error("Failed to call n8n webhook via proxy", err?.message || err);
     if (err?.config) console.error("axios config:", err.config);
     if (err?.request)
