@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,7 +13,8 @@ type ForgotFormData = z.infer<typeof forgotSchema>;
 export const ForgotPassword: React.FC = () => {
   const { t } = useTranslation();
   const [error, setError] = useState("");
-  const navigate = useNavigate();
+  const [success, setSuccess] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const backendBaseUrl = "";
 
   const {
@@ -26,6 +27,8 @@ export const ForgotPassword: React.FC = () => {
 
   const handleSubmitForm = async (data: ForgotFormData) => {
     setError("");
+    setSuccess("");
+    setSubmitting(true);
     try {
       const res = await fetch(backendBaseUrl + "/api/auth/forgot-password", {
         method: "POST",
@@ -33,9 +36,16 @@ export const ForgotPassword: React.FC = () => {
         body: JSON.stringify(data),
       });
       if (!res.ok) throw new Error("Failed");
-      navigate("/reset-password", { state: { email: data.email } });
+      // Stay on this page and show success message to check email
+      setSuccess(
+        t(
+          "Please check your inbox and follow the link to set a new password."
+        ) as string
+      );
     } catch {
       setError("Failed to send reset email");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -48,6 +58,11 @@ export const ForgotPassword: React.FC = () => {
       >
         <h2 className="text-xl font-semibold mb-4">{t("Forgot Password")}</h2>
         {error && <div className="text-red-500 mb-2">{t(error)}</div>}
+        {success && (
+          <div className="text-green-600 dark:text-green-400 mb-2 text-sm">
+            {success}
+          </div>
+        )}
         <label
           htmlFor="email"
           className="block text-sm font-medium mb-1 dark:text-gray-300"
@@ -68,10 +83,11 @@ export const ForgotPassword: React.FC = () => {
           </span>
         )}
         <button
-          className="w-full bg-teal-600 text-white dark:bg-teal-600 dark:text-white py-2  font-semibold rounded"
+          className="w-full bg-teal-600 text-white dark:bg-teal-600 dark:text-white py-2  font-semibold rounded disabled:opacity-60"
           type="submit"
+          disabled={submitting}
         >
-          {t("Send Reset Link")}
+          {submitting ? t("Sending...") : t("Send Reset Link")}
         </button>
       </form>
       <div className="mt-4 text-center">
