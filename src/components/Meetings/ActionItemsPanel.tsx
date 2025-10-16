@@ -60,8 +60,8 @@ const ActionItemsPanel: React.FC<Props> = ({
   zRegister,
   isEditMode = false,
 }) => {
-  console.log("This is the isAdmin:", isAdmin);
-  console.log("This is the isEditor:", isEditor);
+  // console.log("This is the isAdmin:", isAdmin);
+  // console.log("This is the isEditor:", isEditor);
   // Rich text editor configuration for action taken and remarks
   // Use the same controls as Agendas, but show the toolbar only when the
   // current user can edit these fields (i.e., assigned to the item)
