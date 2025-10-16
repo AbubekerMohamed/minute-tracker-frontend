@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useNotifications } from "../hooks/useNotifications";
 import { Bell, CheckCheck, Search, Filter } from "lucide-react";
@@ -9,6 +10,7 @@ type FilterType = "unread" | "read";
 
 export const Notifications = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const {
     unreadNotifications,
     readNotifications,
@@ -182,9 +184,16 @@ export const Notifications = () => {
                         {n.message}
                       </p>
                       {n.actionItemId && (
-                        <div className="mt-2 text-xs text-teal-600 dark:text-teal-400">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/actions/${n.actionItemId}`);
+                          }}
+                          className="mt-2 text-xs text-teal-600 dark:text-teal-400 underline hover:text-teal-800 dark:hover:text-teal-300"
+                        >
                           Related to action item
-                        </div>
+                        </button>
                       )}
                     </div>
                   </div>

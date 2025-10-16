@@ -1,4 +1,5 @@
 import { useNotifications } from "../../hooks/useNotifications";
+import { useNavigate } from "react-router-dom";
 import { Chip } from "../Common/Chip";
 import { formatDistanceToNow } from "date-fns";
 
@@ -9,6 +10,7 @@ interface NotificationListProps {
 export const NotificationList = ({ userId }: NotificationListProps) => {
   const { unreadNotifications, loading, markNotificationAsRead } =
     useNotifications(userId);
+  const navigate = useNavigate();
 
   if (loading) return <div>Loading notifications...</div>;
 
@@ -35,9 +37,16 @@ export const NotificationList = ({ userId }: NotificationListProps) => {
               </Chip>
             </div>
             {notification.actionItemId && (
-              <div className="mt-2 text-xs text-gray-500 dark:text-gray-300">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/actions/${notification.actionItemId}`);
+                }}
+                className="mt-2 text-xs text-teal-600 underline hover:text-teal-800"
+              >
                 Related to action item
-              </div>
+              </button>
             )}
           </div>
         ))

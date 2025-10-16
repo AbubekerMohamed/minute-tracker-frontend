@@ -287,6 +287,25 @@ export const Meetings: React.FC = () => {
               <option value="cancelled">{t("Cancelled")}</option>
             </select>
           </div>
+          {/* Departments List */}
+          <div className="flex items-center space-x-2 rounded-lg shadow-sm p-2">
+            <p className="text-sm text-gray-600 mb-2 dark:text-gray-300">
+              {t("Departments")}
+            </p>
+            <div className="flex items-center">
+              <select
+                value={selectedDepartmentId || ""}
+                onChange={(e) => setSelectedDepartmentId(e.target.value)}
+                className="block w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
+              >
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
         </div>
         {(isSuperAdmin ||
           myRole === "owner" ||
@@ -299,26 +318,6 @@ export const Meetings: React.FC = () => {
             <span>{t("New Meeting")}</span>
           </button>
         )}
-      </div>
-
-      {/* Departments List */}
-      <div className="flex items-center space-x-2 rounded-lg shadow-sm p-2">
-        <p className="text-sm text-gray-600 mb-2 dark:text-gray-300">
-          {t("Departments")}
-        </p>
-        <div className="flex items-center">
-          <select
-            value={selectedDepartmentId || ""}
-            onChange={(e) => setSelectedDepartmentId(e.target.value)}
-            className="block w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
-          >
-            {departments.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
 
       {/* Stats */}

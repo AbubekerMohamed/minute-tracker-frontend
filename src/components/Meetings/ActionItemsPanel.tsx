@@ -391,7 +391,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                               {...(zRegister as unknown as any)(
                                 `actionItems.${idx}.priority`
                               )}
-                              className="border border-gray-300 rounded px-2 py-1 w-fit"
+                              className="border border-gray-300 bg-gray-50 dark:bg-gray-800 rounded px-2 py-1 w-fit"
                               disabled={!isAdmin}
                             >
                               <option value="low">Low</option>

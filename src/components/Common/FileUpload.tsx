@@ -136,7 +136,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     <div className="space-y-3">
       {/* Upload Area */}
       <div
-        className={`border-2 border-dashed rounded-lg p-4 text-center transition-colors ${
+        className={` bg-gray-50 dark:bg-gray-800 border-2 border-dashed rounded-lg p-4 text-center transition-colors ${
           disabled || uploading
             ? "border-gray-300 bg-gray-50 dark:bg-gray-700 cursor-not-allowed"
             : "border-teal-300 bg-teal-50 hover:bg-teal-100 cursor-pointer"
@@ -161,7 +161,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             </p>
           </div>
         ) : (
-          <div className="flex flex-col items-center">
+          <div className="flex flex-col items-center ">
             <Upload className="h-8 w-8 text-teal-600 mb-2" />
             <p className="text-sm text-gray-600 dark:text-gray-300">
               Click to upload files or drag and drop

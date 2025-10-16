@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { X } from "lucide-react";
 import { useNotifications } from "../../hooks/useNotifications";
 import { formatDistanceToNow } from "date-fns";
@@ -16,6 +17,7 @@ export const NotificationPane: React.FC<Props> = ({
 }) => {
   const { unreadNotifications, loading, markNotificationAsRead } =
     useNotifications(userId);
+  const navigate = useNavigate();
 
   return (
     <div
@@ -80,9 +82,16 @@ export const NotificationPane: React.FC<Props> = ({
                     </span>
                   </div>
                   {n.actionItemId && (
-                    <div className="mt-2 text-xs text-gray-500 dark:text-gray-300">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        navigate(`/actions/${n.actionItemId}`);
+                      }}
+                      className="mt-2 text-xs text-teal-600 underline hover:text-teal-800"
+                    >
                       Related to action item
-                    </div>
+                    </button>
                   )}
                 </div>
               ))}
