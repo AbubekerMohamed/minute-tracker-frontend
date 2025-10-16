@@ -4,6 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import zamzamLogo from "../assets/images/zamzam_logo_transparent_white.png";
 
 const resetSchema = z
   .object({
@@ -107,11 +108,16 @@ export default function ResetPassword() {
 
   return (
     <div className="flex bg-gradient-to-tr from-teal-500  to-slate-900 flex-col items-center justify-center min-h-screen">
+      <img src={zamzamLogo} alt="Zamzam Logo" className="mb-2 max-w-sm" />
       <form
         onSubmit={handleSubmit(handleSubmitForm)}
         className="bg-white p-8 rounded shadow-md w-80 text-center dark:bg-gray-800 dark:text-gray-300"
       >
+        <p className="text-teal-800 dark:text-teal-400">
+          Welcome to Task Tracker
+        </p>
         <h2 className="text-2xl mb-4">{t("Reset Password")}</h2>
+
         {email && (
           <p className="mb-4">
             {t("Enter your new password for")} <b>{email}</b>

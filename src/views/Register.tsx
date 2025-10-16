@@ -231,11 +231,7 @@ export default function Register() {
 
   return (
     <div className="flex bg-gradient-to-tr from-teal-500  to-slate-900 flex-col items-center justify-center min-h-screen">
-      <img
-        src="src/assets/images/zamzam_logo_transparent_white.png"
-        alt="Zamzam Logo"
-        className="mb-2 max-w-sm"
-      />
+      <img src={zamzamLogo} alt="Zamzam Logo" className="mb-2 max-w-sm" />
       <form
         onSubmit={handleSubmit(handleSubmitForm)}
         className="bg-white p-8 rounded shadow-md w-96 dark:bg-gray-800 dark:text-gray-300"
