@@ -166,7 +166,7 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="flex bg-gradient-to-tr from-teal-400 to-teal-600 flex-col items-center justify-center min-h-screen">
+    <div className="flex bg-gradient-to-tr from-teal-500  to-slate-900 flex-col items-center justify-center min-h-screen">
       <img src={zamzamLogo} alt="Zamzam Logo" className="mb-2 max-w-sm" />
       <form
         onSubmit={handleSubmit(handleSubmitForm)}

@@ -40,7 +40,7 @@ export const ForgotPassword: React.FC = () => {
   };
 
   return (
-    <div className="flex bg-gradient-to-tr from-teal-400 to-teal-600 flex-col items-center justify-center min-h-screen">
+    <div className="flex bg-gradient-to-tr from-teal-500  to-slate-900 flex-col items-center justify-center min-h-screen">
       <img
         src="src\assets\images\zamzam_logo_transparent_white.png"
         alt="Zamzam Logo"
@@ -79,7 +79,9 @@ export const ForgotPassword: React.FC = () => {
         </button>
       </form>
       <div className="mt-4 text-center">
-        <span className="text-gray-600 dark:text-gray-300">{t("Back to")}</span>
+        <span className="text-gray-600 dark:text-gray-300">
+          {t("Back to")}{" "}
+        </span>
         <Link
           to="/login"
           className="text-white dark:text-white hover:underline font-semibold"
