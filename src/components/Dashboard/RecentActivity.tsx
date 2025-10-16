@@ -43,20 +43,28 @@ export const RecentActivity: React.FC = () => {
     return Clock;
   };
 
-  // Filter audit logs based on super-admin status (user.role removed)
+  // Filter audit logs based on super-admin status; fall back if user-specific logs are absent
   const isAdmin = Boolean(
     (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
   );
+  const myLogs = auditLogs.filter((log) => log.userId === user?.id);
   const visibleLogs = isAdmin
     ? auditLogs
-    : auditLogs.filter((log) => log.userId === user?.id);
+    : myLogs.length > 0
+    ? myLogs
+    : auditLogs;
 
-  // Sort by timestamp and take the most recent 5
+  // Normalize timestamp field (support createdAt/updatedAt fallback) and sort recent first
   const recentLogs = visibleLogs
-    .sort(
-      (a, b) =>
-        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-    )
+    .map((log) => {
+      const ts =
+        (log as unknown as { timestamp?: string }).timestamp ||
+        (log as unknown as { createdAt?: string }).createdAt ||
+        (log as unknown as { updatedAt?: string }).updatedAt ||
+        "";
+      return { ...log, _ts: ts } as AuditLog & { _ts: string };
+    })
+    .sort((a, b) => new Date(b._ts).getTime() - new Date(a._ts).getTime())
     .slice(0, 5);
 
   if (loading) {

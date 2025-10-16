@@ -1,5 +1,5 @@
 import React from "react";
-import { Calendar, Clock, AlertTriangle, User } from "lucide-react";
+import { Calendar, AlertTriangle, User } from "lucide-react";
 import { ActionItem } from "../../types";
 import { format, addDays } from "date-fns";
 import { useNavigate } from "react-router-dom";
@@ -56,13 +56,6 @@ export const UpcomingDeadlines: React.FC<UpcomingDeadlinesProps> = ({
   const navigate = useNavigate();
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-          Upcoming Deadlines
-        </h3>
-        <Clock className="h-5 w-5 text-gray-400" />
-      </div>
-
       <div className="space-y-4">
         {upcomingTasks.slice(0, 5).map((task) => {
           const isOverdue = new Date(task.deadline) < new Date();
