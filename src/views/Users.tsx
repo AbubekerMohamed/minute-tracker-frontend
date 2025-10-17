@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { api } from "../services/api";
-import { UserPlus, Mail, Shield, X, RefreshCw, Key } from "lucide-react";
+import {
+  UserPlus,
+  Mail,
+  Shield,
+  X,
+  RefreshCw,
+  Key,
+  Edit,
+  Trash2,
+} from "lucide-react";
 import { User, Group } from "../types";
 import axios from "axios";
 import AppLoader from "../components/Common/Loader";
@@ -14,6 +23,8 @@ export const Users: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [showResetLinkModal, setShowResetLinkModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [resetLinkGenerated, setResetLinkGenerated] = useState(false);
   const [form, setForm] = useState({
@@ -24,7 +35,12 @@ export const Users: React.FC = () => {
   });
   const [creating, setCreating] = useState(false);
   const [generatingResetLink, setGeneratingResetLink] = useState(false);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const backendBaseUrl = "";
+
+  const [editForm, setEditForm] = useState<{ name: string }>({ name: "" });
+  const [search, setSearch] = useState("");
 
   // Check if current user is super admin
   const isSuperAdmin = Boolean(
@@ -123,7 +139,67 @@ export const Users: React.FC = () => {
     }
   };
 
+  const openEditUser = (u: User) => {
+    setSelectedUser(u);
+    setEditForm({ name: u.name || "" });
+    setShowEditModal(true);
+  };
+
+  const submitEditUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedUser) return;
+    setSavingEdit(true);
+    try {
+      const res = await api.put(`/api/users/${selectedUser.id}`, {
+        name: editForm.name,
+      });
+      const updated = res.data as User;
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === updated.id ? { ...u, name: updated.name } : u
+        )
+      );
+      toast.success("User name updated");
+      setShowEditModal(false);
+      setSelectedUser(null);
+    } catch {
+      toast.error("Failed to update user");
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  const openDeleteUser = (u: User) => {
+    setSelectedUser(u);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDeleteUser = async () => {
+    if (!selectedUser) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/api/users/${selectedUser.id}`);
+      setUsers((prev) => prev.filter((u) => u.id !== selectedUser.id));
+      toast.success("User deleted");
+      setShowDeleteModal(false);
+      setSelectedUser(null);
+    } catch {
+      toast.error("Failed to delete user");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   if (loading) return <AppLoader />;
+
+  const normalizedQuery = search.trim().toLowerCase();
+  const filteredUsers = normalizedQuery
+    ? users.filter(
+        (u) =>
+          (u.name || "").toLowerCase().includes(normalizedQuery) ||
+          (u.email || "").toLowerCase().includes(normalizedQuery)
+      )
+    : users;
 
   return (
     <div className="space-y-6 bg-white dark:bg-gray-800">
@@ -333,12 +409,116 @@ export const Users: React.FC = () => {
 
       {/* User list */}
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between gap-3">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-300">
             User Management
           </h3>
+          <div className="w-full max-w-sm">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by name or email..."
+              className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-black dark:text-gray-200 rounded-lg px-3 py-2"
+            />
+          </div>
         </div>
         <div className="overflow-x-auto">
+          {/* Edit User Modal */}
+          {showEditModal && selectedUser && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 w-full max-w-md relative">
+                <button
+                  className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
+                  onClick={() => setShowEditModal(false)}
+                >
+                  <X className="h-5 w-5" />
+                </button>
+                <h2 className="text-xl font-bold mb-4">Edit User Name</h2>
+                <form onSubmit={submitEditUser} className="space-y-4">
+                  <div>
+                    <label className="block text-sm font-medium mb-1">
+                      Name
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={editForm.name}
+                      onChange={(e) => setEditForm({ name: e.target.value })}
+                      className="w-full border border-gray-300 rounded-lg px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-1">
+                      Email
+                    </label>
+                    <input
+                      type="email"
+                      value={selectedUser.email}
+                      readOnly
+                      className="w-full border border-gray-200 bg-gray-50 dark:bg-gray-900 rounded-lg px-3 py-2 text-gray-600"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Email cannot be changed.
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowEditModal(false)}
+                      className="flex-1 bg-gray-100 text-gray-700 dark:text-gray-300 py-2 rounded-lg hover:bg-gray-200 transition-colors"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={savingEdit}
+                      className="flex-1 bg-teal-600 text-white py-2 rounded-lg hover:bg-teal-700 transition-colors"
+                    >
+                      {savingEdit ? "Saving..." : "Save"}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {/* Delete Confirmation Modal */}
+          {showDeleteModal && selectedUser && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
+              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 w-full max-w-md relative">
+                <button
+                  className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
+                  onClick={() => setShowDeleteModal(false)}
+                >
+                  <X className="h-5 w-5" />
+                </button>
+                <h2 className="text-xl font-bold mb-4">Delete User</h2>
+                <p className="mb-4 text-gray-600 dark:text-gray-300">
+                  Are you sure you want to delete user{" "}
+                  <span className="font-semibold">{selectedUser.name}</span>?
+                  This action cannot be undone.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowDeleteModal(false)}
+                    className="flex-1 bg-gray-100 text-gray-700 dark:text-gray-300 py-2 rounded-lg hover:bg-gray-200 transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={confirmDeleteUser}
+                    disabled={deleting}
+                    className="flex-1 bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition-colors"
+                  >
+                    {deleting ? "Deleting..." : "Delete"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
           {/* Reset Link Modal */}
           {showResetLinkModal && selectedUser && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
@@ -401,7 +581,7 @@ export const Users: React.FC = () => {
               </tr>
             </thead>
             <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
-              {users.map((user) => {
+              {filteredUsers.map((user) => {
                 return (
                   <tr
                     key={user.id}
@@ -443,18 +623,14 @@ export const Users: React.FC = () => {
 
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <div className="flex items-center space-x-2">
-                        <button
-                          onClick={() =>
-                            handleVerifyToggle(user.id, !user.verified)
-                          }
-                          className={`text-xs px-2 py-1 rounded dark:bg-gray-800 dark:text-gray-300 ${
-                            user.verified
-                              ? "bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100"
-                              : "bg-gray-100 text-gray-800"
-                          }`}
-                        >
-                          {user.verified ? "Unverify" : "Verify"}
-                        </button>
+                        {!user.verified && (
+                          <button
+                            onClick={() => handleVerifyToggle(user.id, true)}
+                            className={`text-xs px-2 py-1 rounded bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300`}
+                          >
+                            Verify
+                          </button>
+                        )}
                         {isSuperAdmin && (
                           <button
                             className="px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800 hover:bg-blue-200 dark:bg-blue-800 dark:text-blue-100 flex items-center"
@@ -467,6 +643,30 @@ export const Users: React.FC = () => {
                           >
                             <Key className="h-3 w-3 mr-1" />
                             Reset Link
+                          </button>
+                        )}
+                        {isSuperAdmin && (
+                          <button
+                            className="px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 flex items-center"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openEditUser(user);
+                            }}
+                          >
+                            <Edit className="h-3 w-3 mr-1" />
+                            Edit Name
+                          </button>
+                        )}
+                        {isSuperAdmin && (
+                          <button
+                            className="px-2 py-1 rounded text-xs font-medium bg-red-100 text-red-800 hover:bg-red-200 dark:bg-red-900 dark:text-red-100 flex items-center"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openDeleteUser(user);
+                            }}
+                          >
+                            <Trash2 className="h-3 w-3 mr-1" />
+                            Delete
                           </button>
                         )}
                       </div>
