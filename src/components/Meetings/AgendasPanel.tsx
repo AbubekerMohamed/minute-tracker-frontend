@@ -105,7 +105,7 @@ const AgendasPanel: React.FC<Props> = ({
             </div>
 
             {isExpanded && (
-              <div className="mt-2 space-y-4">
+              <div className="mt-2 pb-2 space-y-4">
                 <div>
                   <label className="text-xs block mb-1 dark:text-gray-300">
                     Comments{" "}
@@ -121,7 +121,7 @@ const AgendasPanel: React.FC<Props> = ({
                         modules={quillModules}
                         formats={quillFormats}
                         readOnly={!isAdmin}
-                        className="text-black dark:text-gray-300"
+                        className="text-black dark:text-gray-300 max-h-[50vh] overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 pb-2 [&_.ql-editor]:pr-2 mb-4"
                       />
                     )}
                   />
@@ -141,7 +141,7 @@ const AgendasPanel: React.FC<Props> = ({
                         modules={quillModules}
                         formats={quillFormats}
                         readOnly={!isAdmin}
-                        className="text-black dark:text-gray-300"
+                        className="text-black dark:text-gray-300 pb-2 max-h-[50vh] overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2 mb-4"
                       />
                     )}
                   />
@@ -161,7 +161,7 @@ const AgendasPanel: React.FC<Props> = ({
                         modules={quillModules}
                         formats={quillFormats}
                         readOnly={!isAdmin}
-                        className="text-black dark:text-gray-300"
+                        className="text-black dark:text-gray-300 pb-2 max-h-[50vh] overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2 mb-4"
                       />
                     )}
                   />
@@ -181,7 +181,7 @@ const AgendasPanel: React.FC<Props> = ({
                         modules={quillModules}
                         formats={quillFormats}
                         readOnly={!isAdmin}
-                        className="text-black dark:text-gray-300"
+                        className="text-black dark:text-gray-300 pb-2 max-h-[50vh] overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2 mb-4"
                       />
                     )}
                   />

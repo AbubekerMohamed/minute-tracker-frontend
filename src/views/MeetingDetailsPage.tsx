@@ -573,6 +573,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                   readOnly={true}
                                   theme="snow"
                                   modules={{ toolbar: false }}
+                                  className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
                                 />
                               </div>
                             </div>
@@ -615,6 +616,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                   readOnly={true}
                                   theme="snow"
                                   modules={{ toolbar: false }}
+                                  className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
                                 />
                               </div>
                             </div>
@@ -657,6 +659,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                   readOnly={true}
                                   theme="snow"
                                   modules={{ toolbar: false }}
+                                  className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
                                 />
                               </div>
                             </div>
@@ -699,6 +702,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                   readOnly={true}
                                   theme="snow"
                                   modules={{ toolbar: false }}
+                                  className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
                                 />
                               </div>
                             </div>
@@ -965,6 +969,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                   readOnly={true}
                                   theme="snow"
                                   modules={{ toolbar: false }}
+                                  className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
                                 />
                               </div>
                             </div>
@@ -980,6 +985,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                   readOnly={true}
                                   theme="snow"
                                   modules={{ toolbar: false }}
+                                  className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
                                 />
                               </div>
                             </div>

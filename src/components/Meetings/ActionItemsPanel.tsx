@@ -426,7 +426,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                               modules={{ toolbar: quillToolbar }}
                               formats={quillFormats}
                               readOnly={false}
-                              className="dark:text-gray-50"
+                              className="dark:text-gray-50 pb-2 max-h-[50vh] overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
                             />
                           ) : (
                             <div
@@ -459,7 +459,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                               modules={{ toolbar: quillToolbar }}
                               formats={quillFormats}
                               readOnly={false}
-                              className="dark:text-gray-50"
+                              className="dark:text-gray-50 pb-2 max-h-[50vh] overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
                             />
                           ) : (
                             <div

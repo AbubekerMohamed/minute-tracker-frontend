@@ -251,6 +251,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
                       modules={quillModules}
                       formats={quillFormats}
                       readOnly={isViewer}
+                      className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
                     />
                   )}
                 />
@@ -275,6 +276,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
                       modules={quillModules}
                       formats={quillFormats}
                       readOnly={isViewer}
+                      className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
                     />
                   )}
                 />

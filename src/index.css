@@ -8,14 +8,6 @@ body {
   font-family: "Inter", sans-serif;
 }
 
-/* Hide scrollbar but keep scroll functionality */
-::-webkit-scrollbar {
-  display: none;
-}
-html {
-  scrollbar-width: none; /* Firefox */
-}
-
 /* SimpleMDE tweaks */
 .editor-toolbar {
   background: #f9fafb;
