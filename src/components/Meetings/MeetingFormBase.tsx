@@ -700,7 +700,7 @@ export const MeetingFormBase: React.FC<{
 
         <div
           className={`overflow-hidden transition-all duration-300 ${
-            agendasExpanded ? "max-h-[2000px] mt-2" : "max-h-0"
+            agendasExpanded ? "max-h-[1000000px] mt-2" : "max-h-0"
           }`}
         >
           <AgendasPanel

@@ -563,7 +563,7 @@ export const MeetingDetailsPage: React.FC = () => {
                               className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
                               style={{
                                 maxHeight: isSectionExpanded(aid, "comments")
-                                  ? 1000
+                                  ? 1000000
                                   : 0,
                               }}
                             >
@@ -605,7 +605,7 @@ export const MeetingDetailsPage: React.FC = () => {
                               className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
                               style={{
                                 maxHeight: isSectionExpanded(aid, "discussion")
-                                  ? 1000
+                                  ? 1000000
                                   : 0,
                               }}
                             >
@@ -647,7 +647,7 @@ export const MeetingDetailsPage: React.FC = () => {
                               className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
                               style={{
                                 maxHeight: isSectionExpanded(aid, "responses")
-                                  ? 1000
+                                  ? 1000000
                                   : 0,
                               }}
                             >
@@ -689,7 +689,7 @@ export const MeetingDetailsPage: React.FC = () => {
                               className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
                               style={{
                                 maxHeight: isSectionExpanded(aid, "resolution")
-                                  ? 1000
+                                  ? 1000000
                                   : 0,
                               }}
                             >
