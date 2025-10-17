@@ -378,12 +378,9 @@ export const Reports: React.FC = () => {
                         <div className="flex items-center">
                           {item.user.avatar ? (
                             <img
-                              className="h-8 w-8 rounded-full"
-                              src={
-                                getAvatarUrl(item.user.avatar) ||
-                                item.user.avatar
-                              }
+                              src={getAvatarUrl(item.user.avatar)}
                               alt={item.user.name}
+                              className="h-8 w-8 rounded-full"
                             />
                           ) : (
                             <img
@@ -610,9 +607,7 @@ export const Reports: React.FC = () => {
                       {item.user.avatar ? (
                         <img
                           className="h-8 w-8 rounded-full"
-                          src={
-                            getAvatarUrl(item.user.avatar) || item.user.avatar
-                          }
+                          src={getAvatarUrl(item.user.avatar)}
                           alt={item.user.name}
                         />
                       ) : (
