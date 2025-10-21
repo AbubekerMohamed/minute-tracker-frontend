@@ -27,6 +27,7 @@ import AppLoader from "./components/Common/Loader";
 import { useTranslation } from "react-i18next";
 import Profile from "./views/Profile";
 import DepartmentsPage from "./views/DepartmentsPage";
+import GuidelinesViewer from "./views/GuidelinesViewer";
 
 const AppContent: React.FC = () => {
   const { user, isAuthenticated, loading } = useAuth();
@@ -69,7 +70,8 @@ const AppContent: React.FC = () => {
     if (p.startsWith("/groups")) return t("Groups");
     if (p.startsWith("/departments")) return "Departments";
     if (p.startsWith("/profile")) return t("Profile");
-    return t("Page Not Found");
+    if (p.startsWith("/guidelines")) return "Guidelines";
+    return t("-");
   };
 
   return (
@@ -119,6 +121,7 @@ const AppContent: React.FC = () => {
             <Route path="/settings" element={<Settings />} />
             <Route path="*" element={<NotFound />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/guidelines" element={<GuidelinesViewer />} />
           </Routes>
         </main>
       </div>

@@ -1,5 +1,5 @@
 import React from "react";
-import { Bell, Plus } from "lucide-react";
+import { Bell, FileText, Plus } from "lucide-react";
 import { NotificationList } from "../Notifications/NotificationList";
 import Popup from "reactjs-popup";
 import "reactjs-popup/dist/index.css";
@@ -7,6 +7,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useNotifications } from "../../hooks/useNotifications";
 import NotificationPane from "../Notifications/NotificationPane";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 interface HeaderProps {
   title: string;
@@ -19,6 +20,12 @@ export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
   const { unreadNotifications } = useNotifications(user?.id || "");
   const unreadCount = unreadNotifications.length;
   const [openPane, setOpenPane] = React.useState(false);
+
+  const navigate = useNavigate();
+
+  const openGuidelines = () => {
+    navigate("/guidelines");
+  };
 
   return (
     <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 pl-10 md:pl-0">
@@ -41,6 +48,15 @@ export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
           )}
 
           <div className="relative">
+            {/* Guidelines Icon */}
+            <button
+              onClick={openGuidelines}
+              className="p-2 text-gray-600 hover:bg-teal-50 rounded-lg transition-colors"
+              title="View  Guidelines"
+              aria-label="View  Guidelines"
+            >
+              <FileText className="h-5 w-5" />
+            </button>
             <Popup
               trigger={
                 <button
