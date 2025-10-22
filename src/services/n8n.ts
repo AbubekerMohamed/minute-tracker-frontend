@@ -47,13 +47,13 @@ async function fetchGroupsFromBackend(): Promise<Group[]> {
   try {
     const r = await authFetch("/api/groups");
     if (!r.ok) {
-      console.error("Failed to fetch groups from backend:", r.status);
+      // console.error("Failed to fetch groups from backend:", r.status);
       return [];
     }
     const data = (await r.json()) as Group[];
     return Array.isArray(data) ? data : [];
-  } catch (err) {
-    console.error("Failed to fetch groups from backend", err);
+  } catch {
+    // console.error("Failed to fetch groups from backend", err);
     return [];
   }
 }
@@ -110,33 +110,33 @@ export async function suggestActionItemsForMeeting(
     Array.from(userMap.values()).forEach((u) => merged.set(u.id, u));
     payload.attendees = Array.from(merged.values());
   }
-  console.log("Sending payload to n8n:", payload);
+  // console.log("Sending payload to n8n:", payload);
   // Use axios with timeout and handle network/CORS errors gracefully
   let axiosRespData: unknown = null;
   try {
-    console.log("Sending request to n8n proxy:", payload);
+    // console.log("Sending request to n8n proxy:", payload);
     const r = await axios.post(N8N_PROXY, payload, {
       signal: options?.signal,
       timeout: options?.timeoutMs,
     });
     axiosRespData = r.data;
-    console.log("n8n proxy status:", r.status);
-    console.log("n8n proxy response body (data):", axiosRespData);
+    // console.log("n8n proxy status:", r.status);
+    // console.log("n8n proxy response body (data):", axiosRespData);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (err: any) {
     // Improve logging for network/CORS errors
     if (axios.isCancel && axios.isCancel(err)) {
-      console.warn("n8n suggestion request was cancelled");
+      // console.warn("n8n suggestion request was cancelled");
       return [];
     }
-    console.error("Failed to call n8n webhook via proxy", err?.message || err);
+    // console.error("Failed to call n8n webhook via proxy", err?.message || err);
     if (err?.config) console.error("axios config:", err.config);
     if (err?.request)
-      console.error(
-        "axios request made but no response (possible CORS or network):",
-        err.request
-      );
-    return [];
+      // console.error(
+      //   "axios request made but no response (possible CORS or network):",
+      //   err.request
+      // );
+      return [];
   }
 
   if (!axiosRespData) return [];

@@ -551,8 +551,8 @@ export const Reports: React.FC = () => {
                                 a.click();
                                 a.remove();
                                 window.URL.revokeObjectURL(url);
-                              } catch (err) {
-                                console.error("Error downloading report:", err);
+                              } catch {
+                                // console.error("Error downloading report:", err);
                                 toast.error("Failed to download report");
                               }
                             }}
@@ -744,7 +744,8 @@ export const Reports: React.FC = () => {
                           <button
                             onClick={async () => {
                               try {
-                                console.log("Downloading report...");
+                                // console.log("Downloading report...");
+                                toast.success("Downloading report...");
                                 const res = await authFetch(
                                   `/api/meetings-reports/${meeting.id}/download`
                                 );
@@ -760,8 +761,8 @@ export const Reports: React.FC = () => {
                                 a.click();
                                 a.remove();
                                 window.URL.revokeObjectURL(url);
-                              } catch (err) {
-                                console.error("Error downloading report:", err);
+                              } catch {
+                                // console.error("Error downloading report:", err);
                                 toast.error("Failed to download report");
                               }
                             }}

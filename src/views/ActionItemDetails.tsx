@@ -6,6 +6,7 @@ import AppLoader from "../components/Common/Loader";
 import { ActionItemForm } from "../components/Forms/ActionItemForm";
 import { authFetch } from "../services/api";
 import { format } from "date-fns";
+import { toast } from "react-hot-toast";
 
 export const ActionItemDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -63,10 +64,12 @@ export const ActionItemDetails: React.FC = () => {
                 const updated = await res.json();
                 setActionItem(updated);
               } else {
-                console.error("Failed to update action item");
+                toast.error("Failed to update action item");
+                // console.error("Failed to update action item");
               }
-            } catch (err) {
-              console.error(err);
+            } catch {
+              toast.error("Failed to update action item");
+              // console.error(err);
             } finally {
               setEditing(false);
               // remove edit param from URL

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  getUnreadNotifications,
   getAllNotifications,
   markAsRead,
 } from "../services/notificationService";
@@ -15,8 +14,8 @@ export const useNotifications = (userId: string) => {
     try {
       const data = await getAllNotifications(userId);
       setAllNotifications(data);
-    } catch (error) {
-      console.error("Failed to fetch notifications", error);
+    } catch {
+      // console.error("Failed to fetch notifications", error);
     } finally {
       setLoading(false);
     }
@@ -28,8 +27,8 @@ export const useNotifications = (userId: string) => {
       setAllNotifications((prev) =>
         prev.map((n) => (n.id === id ? { ...n, read: true } : n))
       );
-    } catch (error) {
-      console.error("Failed to mark notification as read", error);
+    } catch {
+      // console.error("Failed to mark notification as read", error);
     }
   };
 

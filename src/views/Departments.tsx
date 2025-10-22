@@ -7,6 +7,7 @@ import {
   DepartmentForm,
   DepartmentFormInput,
 } from "../components/Departments/DepartmentForm";
+import { toast } from "react-hot-toast";
 
 export default function Departments() {
   const { user } = useAuth();
@@ -319,9 +320,9 @@ export default function Departments() {
                       `/api/departments/${currentId}/members`
                     );
                     setMembers(refreshed.ok ? await refreshed.json() : []);
-                  } catch (err) {
-                    console.error(err);
-                    window.alert("Failed to add members");
+                  } catch {
+                    // console.error(err);
+                    toast.error("Failed to add members");
                   }
                 }}
               />
@@ -476,9 +477,9 @@ export default function Departments() {
                               setMembers(
                                 refreshed.ok ? await refreshed.json() : []
                               );
-                            } catch (err) {
-                              console.error("Error updating role:", err);
-                              window.alert("Failed to update member role");
+                            } catch {
+                              // console.error("Error updating role:", err);
+                              toast.error("Failed to update member role");
                             } finally {
                               setMemberActionLoading(null);
                             }
@@ -539,7 +540,7 @@ export default function Departments() {
 
                             if (!res.ok) {
                               const err = await res.json().catch(() => ({}));
-                              window.alert(
+                              toast.error(
                                 getErrorMessage(err) ||
                                   "Failed to remove member"
                               );
@@ -553,9 +554,9 @@ export default function Departments() {
                             setMembers(
                               refreshed.ok ? await refreshed.json() : []
                             );
-                          } catch (err) {
-                            console.error("Error removing member:", err);
-                            window.alert("Failed to remove member");
+                          } catch {
+                            // console.error("Error removing member:", err);
+                            toast.error("Failed to remove member");
                           } finally {
                             setMemberActionLoading(null);
                           }

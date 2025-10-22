@@ -45,16 +45,14 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
       const contentType = res.headers.get("content-type") || "";
 
       if (!res.ok) {
-        const text = await res.text();
-        console.error("Failed to fetch meeting:", res.status, text);
+        // console.error("Failed to fetch meeting:", res.status, text);
         toast.error("Failed to fetch meeting");
         setMeeting(null);
         return;
       }
 
       if (!contentType.includes("application/json")) {
-        const text = await res.text();
-        console.error("Expected JSON but received:", text);
+        // console.error("Expected JSON but received:", text);
         toast.error("Unexpected response from server");
         setMeeting(null);
         return;
@@ -62,8 +60,8 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
 
       const data = (await res.json()) as Meeting;
       setMeeting(data);
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // console.error(err);
       toast.error("Failed to fetch meeting");
       setMeeting(null);
     } finally {
@@ -118,8 +116,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
       });
 
       if (!res.ok) {
-        const text = await res.text();
-        console.error("Update failed:", res.status, text);
+        // console.error("Update failed:", res.status, text);
         throw new Error("Update failed");
       }
 
@@ -135,8 +132,8 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
       toast.success("Meeting updated successfully");
       // after successful update return to details page
       onBack();
-    } catch (error) {
-      console.log("This is the error in update", error);
+    } catch {
+      // console.log("This is the error in update", error);
       toast.error("Failed to update meeting");
     } finally {
       setLoading(false);

@@ -36,8 +36,8 @@ const AdminCreateMeeting: React.FC = () => {
           const groupsData = await groupsRes.json();
           setGroups(groupsData);
         }
-      } catch (error) {
-        console.error("Error fetching data:", error);
+      } catch {
+        // console.error("Error fetching data:", error);
       } finally {
         setDataLoading(false);
       }
@@ -72,8 +72,8 @@ const AdminCreateMeeting: React.FC = () => {
         navigate("/meetings");
       } else {
         const errorData = await response.json();
-        console.error("Error creating meeting:", errorData);
-        alert(
+        // console.error("Error creating meeting:", errorData);
+        toast.error(
           `Error creating meeting: ${errorData.message || "Unknown error"}`
         );
       }

@@ -789,7 +789,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                     groupIds: values.groupIds,
                     groups: undefined,
                   };
-                  console.log("payload:", payload);
+                  // console.log("payload:", payload);
                   const suggestions = await suggestActionItemsForMeeting(
                     payload,
                     {
@@ -797,7 +797,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                       timeoutMs: 60000,
                     }
                   );
-                  console.log("Suggestions:", suggestions);
+                  // console.log("Suggestions:", suggestions);
                   if (!suggestions || !suggestions.length) {
                     toast.error("No suggestions returned");
                     return;
@@ -819,7 +819,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                     })
                   );
                 } catch (err) {
-                  console.error("Failed to fetch suggestions:", err);
+                  // console.error("Failed to fetch suggestions:", err);
                   if ((err as any)?.name === "CanceledError") {
                     toast("Suggestion request cancelled");
                   } else {

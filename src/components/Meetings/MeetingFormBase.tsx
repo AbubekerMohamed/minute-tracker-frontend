@@ -161,14 +161,14 @@ export const MeetingFormBase: React.FC<{
         const res = await authFetch(`/api/groups`);
         if (!mounted) return;
         if (!res.ok) {
-          console.error("Failed to fetch groups:", res.status);
+          // console.error("Failed to fetch groups:", res.status);
           setLocalGroups([]);
           return;
         }
         const data = await res.json();
         if (Array.isArray(data)) setLocalGroups(data as Group[]);
-      } catch (err) {
-        console.error("Failed to fetch groups", err);
+      } catch {
+        // console.error("Failed to fetch groups", err);
       } finally {
         // no-op
       }

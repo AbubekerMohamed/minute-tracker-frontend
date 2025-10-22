@@ -54,12 +54,12 @@ export default function ResetPassword() {
     setError("");
     try {
       // Log outgoing request details for diagnostics
-      console.log("[ResetPassword] submitting reset:", {
-        backendBaseUrl,
-        email,
-        hasToken: Boolean(token),
-        tokenPreview: token ? token.slice(0, 16) + "..." : null,
-      });
+      // console.log("[ResetPassword] submitting reset:", {
+      //   backendBaseUrl,
+      //   email,
+      //   hasToken: Boolean(token),
+      //   tokenPreview: token ? token.slice(0, 16) + "..." : null,
+      // });
 
       const res = await fetch(backendBaseUrl + "/api/auth/reset-password", {
         method: "POST",
@@ -79,11 +79,11 @@ export default function ResetPassword() {
         responseData = { raw: text };
       }
 
-      console.log("[ResetPassword] response:", {
-        status: res.status,
-        ok: res.ok,
-        body: responseData,
-      });
+      // console.log("[ResetPassword] response:", {
+      //   status: res.status,
+      //   ok: res.ok,
+      //   body: responseData,
+      // });
 
       if (!res.ok) {
         throw new Error(responseData.message || "Reset failed");
@@ -96,13 +96,9 @@ export default function ResetPassword() {
             "Password reset successful. You can now log in with your new password.",
         },
       });
-    } catch (error) {
-      console.error("Reset password error: ", error);
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Password reset failed. The link may have expired."
-      );
+    } catch {
+      // console.error("Reset password error: ", error);
+      setError("Password reset failed. The link may have expired.");
     }
   };
 

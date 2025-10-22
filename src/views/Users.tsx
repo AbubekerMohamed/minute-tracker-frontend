@@ -57,8 +57,7 @@ export const Users: React.FC = () => {
         setGroups(gr);
         setLoading(false);
       })
-      .catch((error) => {
-        console.error("Error fetching data:", error);
+      .catch(() => {
         setLoading(false);
       });
   }, [backendBaseUrl]);
@@ -67,8 +66,8 @@ export const Users: React.FC = () => {
     try {
       await api.patch(`/api/users/${userId}/verify`, { verified });
       setUsers(users.map((u) => (u.id === userId ? { ...u, verified } : u)));
-    } catch (error) {
-      console.error("Error updating verification:", error);
+    } catch {
+      // console.error("Error updating verification:", error);
     }
   };
 

@@ -105,14 +105,11 @@ export const Login: React.FC = () => {
         return;
       }
       toast.error("Invalid email or password");
-    } catch (error) {
-      console.error("Login error: ", error);
+    } catch {
+      // console.error("Login error: ", error);
       // Check if it's our custom error message
-      if (error instanceof Error && error.message) {
-        toast.error(error.message);
-      } else {
-        toast.error("Invalid email or password");
-      }
+
+      toast.error("Invalid email or password");
     }
   };
 
@@ -134,8 +131,8 @@ export const Login: React.FC = () => {
       } else {
         toast.error("Failed to resend verification code");
       }
-    } catch (error) {
-      console.error("Resend code error: ", error);
+    } catch {
+      // console.error("Resend code error: ", error);
       toast.error("Failed to resend verification code");
     } finally {
       setResending(false);

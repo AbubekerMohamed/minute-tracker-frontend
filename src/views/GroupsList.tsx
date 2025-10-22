@@ -17,7 +17,7 @@ export default function GroupsList() {
       .then((res) => {
         if (mounted) setGroups(res.data);
       })
-      .catch((err) => console.error(err))
+      .catch(() => {})
       .finally(() => mounted && setLoading(false));
     return () => {
       mounted = false;

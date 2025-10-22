@@ -39,8 +39,8 @@ export const Dashboard: React.FC = () => {
         setActionItems(Array.isArray(aiJson) ? aiJson : []);
         setMeetings(Array.isArray(mtJson) ? mtJson : []);
         setDepartmentsCount(Array.isArray(deptJson) ? deptJson.length : 0);
-      } catch (err) {
-        console.error("Failed to fetch dashboard data", err);
+      } catch {
+        // console.error("Failed to fetch dashboard data", err);
         setActionItems([]);
         setMeetings([]);
         setDepartmentsCount(0);

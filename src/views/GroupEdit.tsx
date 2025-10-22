@@ -40,7 +40,7 @@ export default function GroupEdit() {
           setGroup(grp);
         }
       })
-      .catch((err) => console.error(err))
+      .catch(() => {})
       .finally(() => mounted && setLoading(false));
     return () => {
       mounted = false;
@@ -71,8 +71,7 @@ export default function GroupEdit() {
         });
         navigate(`/groups/${res.data.id}/edit`);
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
       toast.error("Failed to save group");
     } finally {
       setSaving(false);
@@ -85,8 +84,8 @@ export default function GroupEdit() {
     try {
       await api.delete(`/api/groups/${id}`);
       navigate("/groups");
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // console.error(err);
       toast.error("Failed to delete group");
     }
   };

@@ -45,16 +45,15 @@ export const Meetings: React.FC = () => {
 
   // Load departments first
   useEffect(() => {
-    console.log("Fetching accessible departments...");
+    // console.log("Fetching accessible departments...");
     authFetch("/api/departments/accessible")
       .then(async (res) => {
         if (!res.ok) {
-          const errorText = await res.text();
-          console.error(
-            "Failed to fetch accessible departments:",
-            res.status,
-            errorText
-          );
+          // console.error(
+          //   "Failed to fetch accessible departments:",
+          //   res.status,
+          //   errorText
+          // );
           return [];
         }
         return res.json();
@@ -69,8 +68,8 @@ export const Meetings: React.FC = () => {
         // Default select first department if available
         if (withAll.length > 0) setSelectedDepartmentId(withAll[0].id);
       })
-      .catch((error) => {
-        console.error("Error fetching accessible departments:", error);
+      .catch(() => {
+        // console.error("Error fetching accessible departments:", error);
         setDepartments([]);
       });
   }, [t]);
@@ -127,8 +126,7 @@ export const Meetings: React.FC = () => {
     authFetch(url)
       .then(async (res) => {
         if (!res.ok) {
-          const text = await res.text().catch(() => "");
-          console.error("Failed to fetch meetings:", res.status, text);
+          // console.error("Failed to fetch meetings:", res.status, text);
           toast.error("Failed to load meetings");
           return [] as Meeting[];
         }
@@ -175,20 +173,20 @@ export const Meetings: React.FC = () => {
         ? selectedDepartmentId
         : undefined;
 
-      console.log("[handleSaveMeeting] Form data:", data);
-      console.log("[handleSaveMeeting] Form department:", formDept);
-      console.log(
-        "[handleSaveMeeting] Selected department:",
-        selectedDepartmentId
-      );
-      console.log("[handleSaveMeeting] Effective department:", effectiveDept);
+      // console.log("[handleSaveMeeting] Form data:", data);
+      // console.log("[handleSaveMeeting] Form department:", formDept);
+      // console.log(
+      //   "[handleSaveMeeting] Selected department:",
+      //   selectedDepartmentId
+      // );
+      // console.log("[handleSaveMeeting] Effective department:", effectiveDept);
 
       if (!effectiveDept) {
         throw new Error("Please select a valid department for the meeting");
       }
 
       const payload = { ...data, departmentId: effectiveDept };
-      console.log("[handleSaveMeeting] Sending payload:", payload);
+      // console.log("[handleSaveMeeting] Sending payload:", payload);
 
       const res = await authFetch("/api/meetings/admin", {
         method: "POST",
@@ -197,18 +195,16 @@ export const Meetings: React.FC = () => {
       });
       if (!res.ok) {
         const errorData = await res.json();
-        console.error("[handleSaveMeeting] Error response:", errorData);
+        // console.error("[handleSaveMeeting] Error response:", errorData);
         throw new Error(errorData.message || "Failed to create meeting");
       }
       const newMeeting = await res.json();
       setMeetings((prev) => [newMeeting, ...prev]);
       setShowAddForm(false);
       toast.success("Meeting created successfully!");
-    } catch (error) {
-      console.error("Error creating meeting", error);
-      toast.error(
-        error instanceof Error ? error.message : "Error creating meeting"
-      );
+    } catch {
+      // console.error("Error creating meeting", error);
+      toast.error("Error creating meeting");
     } finally {
       setCreating(false);
     }

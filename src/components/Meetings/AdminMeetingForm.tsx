@@ -85,14 +85,14 @@ export const AdminMeetingForm: React.FC<{
         const res = await fetch(`/api/groups`);
         if (!mounted) return;
         if (!res.ok) {
-          console.error("Failed to fetch groups:", res.status);
+          // console.error("Failed to fetch groups:", res.status);
           setLocalGroups([]);
           return;
         }
         const data = await res.json();
         if (Array.isArray(data)) setLocalGroups(data as Group[]);
-      } catch (err) {
-        console.error("Failed to fetch groups", err);
+      } catch {
+        // console.error("Failed to fetch groups", err);
       }
     })();
     return () => {
@@ -132,10 +132,10 @@ export const AdminMeetingForm: React.FC<{
                 currentDept === "") &&
               data.length > 0
             ) {
-              console.log(
-                "[AdminMeetingForm] Super admin setting default department:",
-                data[0].id
-              );
+              // console.log(
+              //   "[AdminMeetingForm] Super admin setting default department:",
+              //   data[0].id
+              // );
               setValue("departmentId", data[0].id, { shouldValidate: true });
             }
           }
@@ -165,20 +165,20 @@ export const AdminMeetingForm: React.FC<{
             (!currentDept || currentDept === undefined || currentDept === "") &&
             admins.length > 0
           ) {
-            console.log(
-              "[AdminMeetingForm] Setting default department:",
-              admins[0].id
-            );
+            // console.log(
+            //   "[AdminMeetingForm] Setting default department:",
+            //   admins[0].id
+            // );
             setValue("departmentId", admins[0].id, { shouldValidate: true });
           }
           // If user has no owner departments, they don't have access
           if (admins.length === 0) {
-            console.log("[AdminMeetingForm] User has no owner departments");
+            // console.log("[AdminMeetingForm] User has no owner departments");
             setHasAdminAccess(false);
           }
         }
-      } catch (err) {
-        console.error("Error fetching admin departments:", err);
+      } catch {
+        // console.error("Error fetching admin departments:", err);
         setAdminDepartments([]);
         setHasAdminAccess(false);
       } finally {
@@ -231,8 +231,8 @@ export const AdminMeetingForm: React.FC<{
           })
           .filter(Boolean);
         setDepartmentUsers(usersFromDept as User[]);
-      } catch (err) {
-        console.error("Failed to load department users", err);
+      } catch {
+        // console.error("Failed to load department users", err);
         setDepartmentUsers([]);
         setValue("attendees", []);
       }
@@ -255,8 +255,8 @@ export const AdminMeetingForm: React.FC<{
         const data = await res.json();
         if (Array.isArray(data))
           setAllSystemUsers(filterAssignableUsers(data as User[]));
-      } catch (error) {
-        console.error("Failed to fetch users:", error);
+      } catch {
+        // console.error("Failed to fetch users:", error);
       }
     })();
     return () => {

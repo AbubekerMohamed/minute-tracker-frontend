@@ -73,8 +73,6 @@ export const MeetingDetailsPage: React.FC = () => {
     authFetch(`/api/meetings/${id}`)
       .then(async (res) => {
         if (!res.ok) {
-          const text = await res.text().catch(() => "");
-          console.error("Failed to fetch meeting:", res.status, text);
           setMeeting(null);
           return null;
         }
@@ -85,7 +83,7 @@ export const MeetingDetailsPage: React.FC = () => {
     authFetch(`/api/users`)
       .then(async (res) => (res.ok ? res.json() : []))
       .then((data) => setUsers(filterAssignableUsers(data as User[])))
-      .catch((err) => console.error("Failed to fetch users", err));
+      .catch(() => {});
   }, [id]);
 
   // fetch current user's effective role for meeting's department
@@ -125,14 +123,11 @@ export const MeetingDetailsPage: React.FC = () => {
         method: "DELETE",
       });
       if (!res.ok) {
-        const text = await res.text();
-        console.error("Delete failed:", res.status, text);
         throw new Error("Delete failed");
       }
       toast.success("Meeting deleted");
       navigate(-1);
-    } catch (err) {
-      console.error(err);
+    } catch {
       toast.error("Failed to delete meeting");
     } finally {
       setLoading(false);

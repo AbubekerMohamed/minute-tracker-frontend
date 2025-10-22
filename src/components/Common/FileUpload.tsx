@@ -39,8 +39,8 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       try {
         const metas = await getFilesMetadata(files);
         setUploadedFiles(metas);
-      } catch (e) {
-        console.log("Error fetching file metadata:", e);
+      } catch {
+        // console.log("Error fetching file metadata:", e);
         // ignore metadata errors; UI will show generic names
       }
     })();
@@ -86,8 +86,8 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
       onFilesChange([...files, ...newFileIds]);
       toast.success(`${selectedFiles.length} file(s) uploaded successfully`);
-    } catch (error) {
-      console.error("Upload error:", error);
+    } catch {
+      // console.error("Upload error:", error);
       toast.error("Failed to upload files");
     } finally {
       setUploading(false);
@@ -105,17 +105,17 @@ export const FileUpload: React.FC<FileUploadProps> = ({
       onFilesChange(newFiles);
       setUploadedFiles((prev) => prev.filter((file) => file.id !== fileId));
       toast.success("File removed successfully");
-    } catch (error) {
-      console.error("Delete error:", error);
+    } catch {
+      // console.error("Delete error:", error);
       toast.error("Failed to remove file");
     }
   };
   const handleDownloadFile = async (fileId: string, fileName: string) => {
     try {
-      console.log("Downloading file:", fileId, fileName);
+      // console.log("Downloading file:", fileId, fileName);
       const downloadUrl = getFileDownloadUrl(fileId);
       const resp = await authFetch(downloadUrl);
-      console.log("Download response:", resp);
+      // console.log("Download response:", resp);
       if (!resp.ok) throw new Error("Download failed");
       const blob = await resp.blob();
       const url = window.URL.createObjectURL(blob);

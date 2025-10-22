@@ -142,8 +142,8 @@ export default function Register() {
         setCountdown(3600); // Reset countdown to 1 hour
         setIsResendDisabled(true); // Disable resend button
       }
-    } catch (error: unknown) {
-      console.log("The resend error is: ", error);
+    } catch {
+      // console.log("The resend error is: ", error);
       const errorMessage = "Failed to resend code";
       toast.error(errorMessage);
       setError(errorMessage);

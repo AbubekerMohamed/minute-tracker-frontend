@@ -35,12 +35,12 @@ export const ActionItems: React.FC = () => {
     authFetch("/api/departments/accessible")
       .then(async (res) => {
         if (!res.ok) {
-          const errorText = await res.text().catch(() => "");
-          console.error(
-            "Failed to fetch accessible departments:",
-            res.status,
-            errorText
-          );
+          // const errorText = await res.text().catch(() => "");
+          // console.error(
+          //   "Failed to fetch accessible departments:",
+          //   res.status,
+          //   errorText
+          // );
           return [];
         }
         return res.json();
@@ -54,8 +54,8 @@ export const ActionItems: React.FC = () => {
         setDepartments(withAll);
         if (withAll.length > 0) setSelectedDepartmentId(withAll[0].id);
       })
-      .catch((err) => {
-        console.error("Error fetching accessible departments:", err);
+      .catch(() => {
+        // console.error("Error fetching accessible departments:", err);
         setDepartments([]);
       });
   }, [t]);

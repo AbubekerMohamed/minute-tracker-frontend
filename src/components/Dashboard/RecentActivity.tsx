@@ -24,8 +24,8 @@ export const RecentActivity: React.FC = () => {
 
         setAuditLogs(Array.isArray(logs) ? logs : []);
         setUsers(Array.isArray(usersData) ? usersData : []);
-      } catch (error) {
-        console.error("Failed to fetch activity data:", error);
+      } catch {
+        // console.error("Failed to fetch activity data:", error);
         setAuditLogs([]);
         setUsers([]);
       } finally {
