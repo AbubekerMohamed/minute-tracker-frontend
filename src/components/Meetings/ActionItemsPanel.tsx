@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
-import { ChevronDown } from "lucide-react";
+import { Bot, ChevronDown } from "lucide-react";
 import {
   FieldArrayWithId,
   UseFormSetValue,
@@ -760,7 +760,6 @@ const ActionItemsPanel: React.FC<Props> = ({
                 if (isSuggesting) return;
                 setIsSuggesting(true);
                 setShowCancelSuggest(false);
-                // setup abort + delayed cancel button reveal
                 const controller = new AbortController();
                 suggestAbortRef.current = controller;
                 const cancelRevealTimer = setTimeout(() => {
@@ -803,6 +802,8 @@ const ActionItemsPanel: React.FC<Props> = ({
                     toast.error("No suggestions returned");
                     return;
                   }
+                  const message = `Suggestions generated successfully. Added ${suggestions.length} items.`;
+                  toast.success(message);
                   suggestions.forEach((s) =>
                     append({
                       description: s.description,
@@ -834,46 +835,54 @@ const ActionItemsPanel: React.FC<Props> = ({
                   suggestAbortRef.current = null;
                 }
               }}
-              className="mt-2 ml-2 bg-teal-600 dark:bg-teal-400 text-white dark:text-black rounded px-3 py-1"
+              className="mt-2 ml-2 bg-gradient-to-r from-teal-600 to-blue-800 text-white rounded px-4 py-2 flex items-center transition-all min-w-[220px] justify-center"
               disabled={isSuggesting}
               aria-busy={isSuggesting}
             >
               {isSuggesting ? (
-                <span className="flex items-center">
-                  <svg
-                    className="animate-spin mr-2 h-4 w-4 text-white dark:text-black"
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-25"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="4"
-                    ></circle>
-                    <path
-                      className="opacity-75"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                    ></path>
-                  </svg>
-                  Suggesting action items...
-                </span>
+                <div className="flex items-center">
+                  {/* Animated Bot Icon */}
+                  <div className="relative mr-3">
+                    <Bot size={18} className="text-white" />
+                    <div className="absolute inset-0 rounded-full border-2 border-teal-300 animate-ping opacity-50"></div>
+                  </div>
+
+                  {/* Single dynamic text - NO absolute positioning */}
+                  <span className="transition-opacity duration-500">
+                    {showCancelSuggest
+                      ? "Please be patient..."
+                      : "Generating suggestions..."}
+                  </span>
+                </div>
               ) : (
-                "Suggest Action Items"
+                <div className="flex items-center">
+                  <Bot size={18} className="mr-2" />
+                  <span>Suggest Action Items (AI)</span>
+                </div>
               )}
             </button>
+
             {isSuggesting && showCancelSuggest && (
               <button
                 type="button"
                 onClick={() => {
                   suggestAbortRef.current?.abort();
                 }}
-                className="mt-2 ml-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded px-3 py-1"
+                className="mt-2 ml-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded px-3 py-2 flex items-center"
               >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="mr-1"
+                >
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
                 Cancel
               </button>
             )}
