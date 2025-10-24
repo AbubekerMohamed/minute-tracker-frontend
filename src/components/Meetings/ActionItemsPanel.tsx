@@ -794,7 +794,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                     payload,
                     {
                       signal: controller.signal,
-                      timeoutMs: 60000,
+                      timeoutMs: 30000000,
                     }
                   );
                   // console.log("Suggestions:", suggestions);
