@@ -68,6 +68,10 @@ export const MeetingDetailsPage: React.FC = () => {
   const [documentsExpanded, setDocumentsExpanded] = useState(false);
   const toggleDocuments = () => setDocumentsExpanded((p) => !p);
 
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [editingStatus, setEditingStatus] = useState(false);
+  const [localStatus, setLocalStatus] = useState(meeting?.status);
+
   useEffect(() => {
     if (!id) return;
     authFetch(`/api/meetings/${id}`)
@@ -85,6 +89,10 @@ export const MeetingDetailsPage: React.FC = () => {
       .then((data) => setUsers(filterAssignableUsers(data as User[])))
       .catch(() => {});
   }, [id]);
+
+  useEffect(() => {
+    setLocalStatus(meeting?.status);
+  }, [meeting?.status]);
 
   // fetch current user's effective role for meeting's department
   useEffect(() => {
@@ -197,6 +205,105 @@ export const MeetingDetailsPage: React.FC = () => {
       >
         &larr; Back
       </button>
+      {/* --- Insert status editing UI ABOVE the main meeting card --- */}
+      {/* Show only if user can edit */}
+      <div className="max-w-7xl mx-auto px-8 pt-5">
+        {(isSuperAdmin || myRole === "owner" || myRole === "admin") && (
+          <div className="mb-4 flex items-center gap-3">
+            <div className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Meeting Status:
+            </div>
+            {!editingStatus ? (
+              <button
+                type="button"
+                className={`inline-block px-3 py-1 rounded-full font-semibold text-xs capitalize focus:outline-none
+              ${
+                localStatus === "completed"
+                  ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                  : localStatus === "cancelled"
+                  ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+                  : localStatus === "in-progress"
+                  ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                  : "bg-gray-200 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
+              }
+            `}
+                onClick={() => setEditingStatus(true)}
+                title="Click to change status"
+              >
+                {localStatus || "-"}
+              </button>
+            ) : (
+              <>
+                <select
+                  value={localStatus}
+                  onChange={(e) =>
+                    setLocalStatus(
+                      e.target.value as
+                        | "scheduled"
+                        | "in-progress"
+                        | "completed"
+                        | "cancelled"
+                    )
+                  }
+                  className="px-2 py-1 border rounded mr-2"
+                  disabled={updatingStatus}
+                >
+                  <option value="scheduled">Scheduled</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                <button
+                  onClick={async () => {
+                    setUpdatingStatus(true);
+                    try {
+                      const res = await authFetch(
+                        `/api/meetings/${meeting.id}`,
+                        {
+                          method: "PUT",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ status: localStatus }),
+                        }
+                      );
+                      if (!res.ok) throw new Error("Failed to update status");
+                      toast.success("Status updated");
+                      setEditingStatus(false);
+                      // Re-fetch meeting info (reuse effect or forcibly update)
+                      setMeeting({
+                        ...meeting,
+                        status: localStatus as
+                          | "scheduled"
+                          | "in-progress"
+                          | "completed"
+                          | "cancelled",
+                      });
+                    } catch {
+                      toast.error("Failed to update status");
+                    } finally {
+                      setUpdatingStatus(false);
+                      window.location.reload();
+                    }
+                  }}
+                  className="px-3 py-1 bg-teal-600 text-white rounded mr-2 disabled:bg-gray-300"
+                  disabled={updatingStatus}
+                >
+                  Save
+                </button>
+                <button
+                  onClick={() => {
+                    setEditingStatus(false);
+                    setLocalStatus(meeting?.status);
+                  }}
+                  className="px-3 py-1 bg-gray-200 text-gray-800 rounded disabled:bg-gray-100"
+                  disabled={updatingStatus}
+                >
+                  Cancel
+                </button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
       <>
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 overflow-hidden">
           <div className="flex items-center gap-4 p-2 mb-2 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm">
