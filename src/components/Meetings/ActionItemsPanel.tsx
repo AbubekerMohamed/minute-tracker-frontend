@@ -789,37 +789,36 @@ const ActionItemsPanel: React.FC<Props> = ({
                     groupIds: values.groupIds,
                     groups: undefined,
                   };
-                  // console.log("payload:", payload);
-                  const suggestions = await suggestActionItemsForMeeting(
-                    payload,
-                    {
-                      signal: controller.signal,
-                      timeoutMs: 30000000,
-                    }
-                  );
-                  // console.log("Suggestions:", suggestions);
-                  if (!suggestions || !suggestions.length) {
+                  // Streaming: append each suggestion as it comes in
+                  let suggestionCount = 0;
+                  await suggestActionItemsForMeeting(payload, {
+                    signal: controller.signal,
+                    timeoutMs: 30000000,
+                    onItem: (s) => {
+                      append({
+                        description: s.description,
+                        assigneeIds: (s.assignees || []).map((a) => a.id),
+                        deadline: s.deadline
+                          ? new Date(s.deadline)
+                          : new Date(),
+                        priority: s.priority,
+                        progress: 0,
+                        remarks: "",
+                        actionTaken: "",
+                        attachments: [],
+                        status: "not-started",
+                        suggested: true,
+                      });
+                      suggestionCount += 1;
+                    },
+                  });
+                  if (!suggestionCount) {
                     toast.error("No suggestions returned");
                     return;
                   }
-                  const message = `Suggestions generated successfully. Added ${suggestions.length} items.`;
+                  const message = `Suggestions generated successfully. Added ${suggestionCount} items.`;
                   toast.success(message);
-                  suggestions.forEach((s) =>
-                    append({
-                      description: s.description,
-                      assigneeIds: (s.assignees || []).map((a) => a.id),
-                      deadline: s.deadline ? new Date(s.deadline) : new Date(),
-                      priority: s.priority,
-                      progress: 0,
-                      remarks: "",
-                      actionTaken: "",
-                      attachments: [],
-                      status: "not-started",
-                      suggested: true,
-                    })
-                  );
                 } catch (err) {
-                  // console.error("Failed to fetch suggestions:", err);
                   if ((err as any)?.name === "CanceledError") {
                     toast("Suggestion request cancelled");
                   } else {
