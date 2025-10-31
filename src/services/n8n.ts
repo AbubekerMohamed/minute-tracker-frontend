@@ -41,20 +41,23 @@ export async function suggestActionItemsForMeeting(
     onItem?: (item: SuggestedActionItem) => void; // 👈 callback for each item
   }
 ): Promise<SuggestedActionItem[]> {
+  console.log("Calling the backend n8n proxy");
   const resp = await fetch(`${N8N_PROXY}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(meeting),
     signal: options?.signal,
   });
-
+  console.log("The response from the backend n8n proxy is this", resp);
   if (!resp.body) {
     console.error("No response body from /suggest");
     return [];
   }
 
   const reader = resp.body.getReader();
+  console.log("The reader from the backend n8n proxy is this", reader);
   const decoder = new TextDecoder();
+  console.log("The decoder from the backend n8n proxy is this", decoder);
   let buffer = "";
   const collected: SuggestedActionItem[] = [];
 
@@ -75,14 +78,10 @@ export async function suggestActionItemsForMeeting(
       if (data === "[DONE]") continue;
 
       try {
-        const cleaned = data
-          .replace(/```json/g, "")
-          .replace(/```/g, "")
-          .replace(/\\n/g, "")
-          .replace(/\r/g, "")
-          .trim();
-        const parsed = JSON.parse(cleaned) as SuggestedActionItem;
+        console.log("the data from backend is this", data);
+        const parsed = JSON.parse(data) as SuggestedActionItem;
         // basic validation: skip empty descriptions
+        console.log("the parsed is this", parsed);
         if (
           !parsed ||
           !parsed.description ||
@@ -92,8 +91,9 @@ export async function suggestActionItemsForMeeting(
         }
         collected.push(parsed);
         if (options?.onItem) options.onItem(parsed);
-      } catch {
+      } catch (error) {
         // ignore invalid json fragment for this event
+        console.log("the error in frontend parsing is this", error);
       }
     }
   }

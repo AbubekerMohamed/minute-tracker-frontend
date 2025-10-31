@@ -791,6 +791,10 @@ const ActionItemsPanel: React.FC<Props> = ({
                   };
                   // Streaming: append each suggestion as it comes in
                   let suggestionCount = 0;
+                  console.log(
+                    "the payload is this",
+                    JSON.stringify(payload, null, 2)
+                  );
                   await suggestActionItemsForMeeting(payload, {
                     signal: controller.signal,
                     timeoutMs: 30000000,
