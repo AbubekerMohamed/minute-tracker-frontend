@@ -74,6 +74,9 @@ export const meetingSchema = z
         })
       )
       .optional(),
+    // Action item notification fields (optional)
+    notifyActionItemsOption: z.enum(["none", "all", "selected"]).optional(),
+    notifyActionItemAssignees: z.array(z.string()).optional(),
   })
   .refine(
     (data) => {

@@ -20,6 +20,7 @@ import { z } from "zod";
 import ActionItemsPanel from "./ActionItemsPanel";
 import AgendasPanel from "./AgendasPanel";
 import DocumentsPanel from "./DocumentsPanel";
+import { ActionItemNotificationModal } from "./ActionItemNotificationModal";
 export type MeetingFormInput = z.infer<typeof meetingSchema>;
 
 export const MeetingFormBase: React.FC<{
@@ -241,6 +242,7 @@ export const MeetingFormBase: React.FC<{
     });
   }, [
     watchedAttendees,
+    watchedAlsoGuests,
     watchedGroupIds,
     actionItemFields.length,
     actionItemFields,
@@ -339,8 +341,52 @@ export const MeetingFormBase: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [watch("status"), getValues]);
 
+  const [showActionItemNotificationModal, setShowActionItemNotificationModal] =
+    React.useState(false);
+  const [pendingFormData, setPendingFormData] =
+    React.useState<MeetingFormInput | null>(null);
+
   const wrappedSubmit = (data: unknown) => {
-    return onSave(data as MeetingFormInput);
+    const formData = data as MeetingFormInput;
+
+    // Check if there are new action items (items without IDs)
+    const actionItems = formData.actionItems || [];
+    const newActionItems = actionItems.filter(
+      (item) => !item.id && item.assigneeIds && item.assigneeIds.length > 0
+    );
+
+    // If there are new action items with assignees, show notification modal
+    if (newActionItems.length > 0) {
+      setPendingFormData(formData);
+      setShowActionItemNotificationModal(true);
+      return;
+    }
+
+    // Otherwise, proceed with normal submission
+    return onSave(formData);
+  };
+
+  const handleActionItemNotificationConfirm = (notificationData: {
+    notifyOption: "none" | "all" | "selected";
+    notifyAssignees?: string[];
+  }) => {
+    if (!pendingFormData) return;
+
+    // Merge notification data with form data
+    const finalData: MeetingFormInput = {
+      ...pendingFormData,
+      notifyActionItemsOption: notificationData.notifyOption,
+      notifyActionItemAssignees: notificationData.notifyAssignees,
+    };
+
+    setShowActionItemNotificationModal(false);
+    setPendingFormData(null);
+    onSave(finalData);
+  };
+
+  const handleActionItemNotificationCancel = () => {
+    setShowActionItemNotificationModal(false);
+    setPendingFormData(null);
   };
 
   return (
@@ -807,6 +853,19 @@ export const MeetingFormBase: React.FC<{
           </button>
         </div>
       )}
+
+      <ActionItemNotificationModal
+        isOpen={showActionItemNotificationModal}
+        onClose={handleActionItemNotificationCancel}
+        onConfirm={handleActionItemNotificationConfirm}
+        newActionItems={
+          pendingFormData?.actionItems?.filter(
+            (item) =>
+              !item.id && item.assigneeIds && item.assigneeIds.length > 0
+          ) || []
+        }
+        allUsers={users}
+      />
     </form>
   );
 };
