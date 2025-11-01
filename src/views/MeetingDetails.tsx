@@ -207,6 +207,8 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
                     responses: ag.responses || "",
                     resolution: ag.resolution || "",
                   })) || [],
+                createdBy: meeting.createdBy,
+                createdById: meeting.createdBy?.id,
                 documents:
                   meeting.documents?.map((d) => ({
                     id: d.id,

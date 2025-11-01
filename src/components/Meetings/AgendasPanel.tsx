@@ -18,6 +18,8 @@ type Props = {
   watch: UseFormWatch<any>;
   setValue: UseFormSetValue<any>;
   isAdmin: boolean;
+  remove?: (idx: number) => void;
+  isOwner: boolean;
 };
 
 const AgendasPanel: React.FC<Props> = ({
@@ -26,6 +28,8 @@ const AgendasPanel: React.FC<Props> = ({
   watch,
   setValue,
   isAdmin,
+  remove,
+  isOwner,
 }) => {
   const [expandedMap, setExpandedMap] = React.useState<Record<string, boolean>>(
     {}
@@ -186,6 +190,17 @@ const AgendasPanel: React.FC<Props> = ({
                     )}
                   />
                 </div>
+              </div>
+            )}
+            {isOwner && remove && (
+              <div className="mt-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                <button
+                  type="button"
+                  onClick={() => remove(i)}
+                  className="text-red-500 hover:underline text-sm"
+                >
+                  Remove
+                </button>
               </div>
             )}
           </div>

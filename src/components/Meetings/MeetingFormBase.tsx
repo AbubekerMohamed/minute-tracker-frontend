@@ -114,13 +114,27 @@ export const MeetingFormBase: React.FC<{
   const isEditor = false;
   const isViewer = !canEdit;
 
+  // Check if current user is the meeting owner (creator)
+  const meetingCreatedById =
+    (defaultValues as { createdBy?: { id?: string }; createdById?: string })
+      ?.createdBy?.id ||
+    (defaultValues as { createdById?: string })?.createdById;
+  const isMeetingOwner = Boolean(
+    user?.id && meetingCreatedById && user.id === meetingCreatedById
+  );
+  const isOwner = isSuperAdmin || isMeetingOwner;
+
   const {
     fields: actionItemFields,
     append,
     remove,
   } = useFieldArray({ control, name: "actionItems" });
 
-  const { fields: agendaFields, append: appendAgenda } = useFieldArray({
+  const {
+    fields: agendaFields,
+    append: appendAgenda,
+    remove: removeAgenda,
+  } = useFieldArray({
     control,
     name: "agendas",
   });
@@ -276,8 +290,9 @@ export const MeetingFormBase: React.FC<{
     ) : null;
 
   // Collapsible panels state
-  const [agendasExpanded, setAgendasExpanded] = React.useState(true);
-  const [actionItemsExpanded, setActionItemsExpanded] = React.useState(true);
+  const [agendasExpanded, setAgendasExpanded] = React.useState(false);
+  const [documentsExpanded, setDocumentsExpanded] = React.useState(false);
+  const [actionItemsExpanded, setActionItemsExpanded] = React.useState(false);
 
   // Attendance preload state keyed by userId
   const [attendanceByUser, setAttendanceByUser] = React.useState<
@@ -763,32 +778,56 @@ export const MeetingFormBase: React.FC<{
             watch={watch}
             setValue={setValue}
             isAdmin={isAdmin}
+            remove={removeAgenda}
+            isOwner={isOwner}
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
-          Documents
-        </label>
-        <DocumentsPanel
-          fields={documentFields}
-          watch={watch}
-          setValue={setValue}
-          isAdmin={isAdmin}
-          remove={remove}
-        />
-        {isAdmin && (
-          <div>
+        <div className="flex items-center justify-between">
+          <label className=" text-sm font-medium mb-1 flex items-center text-black dark:text-gray-300">
             <button
               type="button"
-              onClick={() => appendDocument({ title: "", description: "" })}
-              className="mt-2 bg-gray-100 text-gray-700  dark:bg-gray-600 dark:text-gray-300 rounded px-3 py-1"
+              onClick={() => setDocumentsExpanded((s) => !s)}
+              aria-expanded={documentsExpanded}
+              className="flex items-center gap-2 text-left p-0 mr-2"
             >
-              + Add Document
+              <ChevronDown
+                className={`h-4 w-4 transition-transform duration-200 ${
+                  documentsExpanded ? "rotate-0" : "-rotate-90"
+                } text-gray-600 dark:text-gray-300`}
+              />
             </button>
-          </div>
-        )}
+            Documents
+          </label>
+
+          {isAdmin && (
+            <div>
+              <button
+                type="button"
+                onClick={() => appendDocument({ title: "", description: "" })}
+                className="mt-0 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded px-3 py-1 text-sm"
+              >
+                + Add Document
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div
+          className={`overflow-hidden transition-all duration-300 ${
+            documentsExpanded ? "max-h-[1000000px] mt-2" : "max-h-0"
+          }`}
+        >
+          <DocumentsPanel
+            fields={documentFields}
+            watch={watch}
+            setValue={setValue}
+            isAdmin={isAdmin}
+            remove={remove}
+          />
+        </div>
       </div>
       <div>
         <div className="flex items-center justify-between">
