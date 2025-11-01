@@ -8,6 +8,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { z } from "zod";
 import { authFetch } from "../../services/api";
 import { filterAssignableUsers } from "../../utils/userFilter";
+import { NotificationModal } from "./NotificationModal";
 
 export type AdminMeetingFormInput = z.infer<typeof adminMeetingSchema>;
 
@@ -36,6 +37,10 @@ export const AdminMeetingForm: React.FC<{
   >([]);
   const [hasAdminAccess, setHasAdminAccess] = React.useState(false);
   const [accessCheckLoading, setAccessCheckLoading] = React.useState(true);
+  const [showNotificationModal, setShowNotificationModal] =
+    React.useState(false);
+  const [pendingFormData, setPendingFormData] =
+    React.useState<AdminMeetingFormInput | null>(null);
 
   const {
     control,
@@ -265,8 +270,39 @@ export const AdminMeetingForm: React.FC<{
   }, []);
   const allGroups = groups;
 
-  const wrappedSubmit = (data: unknown) =>
-    onSave(data as AdminMeetingFormInput);
+  const wrappedSubmit = (data: unknown) => {
+    // Intercept form submission to show notification modal
+    const formData = data as AdminMeetingFormInput;
+    setPendingFormData(formData);
+    setShowNotificationModal(true);
+  };
+
+  const handleNotificationConfirm = (notificationData: {
+    notifyOption: "none" | "all" | "selected";
+    notifyAttendees?: string[];
+    notifyGuestAttendees?: string[];
+    notifyGroupMemberIds?: string[];
+  }) => {
+    if (!pendingFormData) return;
+
+    // Merge notification data with form data
+    const finalData: AdminMeetingFormInput = {
+      ...pendingFormData,
+      notifyOption: notificationData.notifyOption,
+      notifyAttendees: notificationData.notifyAttendees,
+      notifyGuestAttendees: notificationData.notifyGuestAttendees,
+      notifyGroupMemberIds: notificationData.notifyGroupMemberIds,
+    };
+
+    setShowNotificationModal(false);
+    setPendingFormData(null);
+    onSave(finalData);
+  };
+
+  const handleNotificationCancel = () => {
+    setShowNotificationModal(false);
+    setPendingFormData(null);
+  };
 
   const readErrorMessage = (err: unknown) => {
     if (!err) return "";
@@ -626,6 +662,18 @@ export const AdminMeetingForm: React.FC<{
           </button>
         </div>
       </div>
+
+      <NotificationModal
+        isOpen={showNotificationModal}
+        onClose={handleNotificationCancel}
+        onConfirm={handleNotificationConfirm}
+        attendees={watch("attendees") || []}
+        guestAttendees={watch("alsoInAttendance") || []}
+        groupIds={watch("groupIds") || []}
+        allUsers={allUsers}
+        allGuestUsers={allSystemUsers}
+        groups={allGroups}
+      />
     </form>
   );
 };

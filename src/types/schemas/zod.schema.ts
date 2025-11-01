@@ -134,6 +134,11 @@ export const adminMeetingSchema = z
         })
       )
       .optional(),
+    // Notification fields (optional)
+    notifyOption: z.enum(["none", "all", "selected"]).optional(),
+    notifyAttendees: z.array(z.string()).optional(),
+    notifyGuestAttendees: z.array(z.string()).optional(),
+    notifyGroupMemberIds: z.array(z.string()).optional(),
   })
   .refine(
     (data) => {
