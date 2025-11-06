@@ -155,6 +155,10 @@ const resources = {
       "Click to preview, double-click to open pane":
         "Click to preview, double-click to open pane",
       "Search action items...": "Search tasks...",
+      Grid: "Grid",
+      List: "List",
+      attendees: "attendees",
+      Untitled: "Untitled",
 
       // Dashboard specific
       "My Tasks": "My Tasks",
@@ -399,6 +403,10 @@ const resources = {
         "ለመይተት ጠቅ ያድርጉ፣ ፓኔ ለመክፈት ሁለት ጊዜ ጠቅ ያድርጉ",
       // Action Items specific
       "Search action items...": "የተደረጉ ነገሮችን ፍለጋ...",
+      Grid: "መረብ",
+      List: "ዝርዝር",
+      attendees: "ተሳታፊዎች",
+      Untitled: "ርዕስ የለሽ",
 
       // Dashboard specific
       "My Tasks": "የእኔ ስራዎች",

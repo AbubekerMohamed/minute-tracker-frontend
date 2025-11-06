@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, Search, Filter } from "lucide-react";
+import { Plus, Search, Filter, ChevronRight } from "lucide-react";
 import { MeetingCard } from "../components/Meetings/MeetingCard";
 import { Meeting, ActionItem, Group } from "../types";
 import { useAuth } from "../hooks/useAuth";
@@ -12,6 +12,8 @@ import AppLoader from "../components/Common/Loader";
 import { useNavigate } from "react-router-dom";
 import { authFetch } from "../services/api";
 import { useTranslation } from "react-i18next";
+import { ViewToggle } from "../components/Common/ViewToggle";
+import { getMeetingStatusColor } from "../utils/extensionFuns";
 
 type DepartmentLite = { id: string; name: string };
 
@@ -25,6 +27,7 @@ export const Meetings: React.FC = () => {
   );
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [view, setView] = useState<"grid" | "list">("grid");
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   // users state removed — AdminMeetingForm loads department users itself
   const [groups, setGroups] = useState<Group[]>([]);
@@ -73,6 +76,29 @@ export const Meetings: React.FC = () => {
         setDepartments([]);
       });
   }, [t]);
+
+  // Persisted view preference
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("mt_view_meetings");
+      if (saved === "grid" || saved === "list") {
+        setView(saved);
+      } else {
+        setView("grid");
+      }
+    } catch {
+      // ignore read errors
+    }
+  }, []);
+
+  const handleChangeView = (next: "grid" | "list") => {
+    setView(next);
+    try {
+      localStorage.setItem("mt_view_meetings", next);
+    } catch {
+      // ignore write errors
+    }
+  };
 
   // Check if user has owner role in any department
   useEffect(() => {
@@ -283,24 +309,32 @@ export const Meetings: React.FC = () => {
               <option value="cancelled">{t("Cancelled")}</option>
             </select>
           </div>
-          {/* Departments List */}
-          <div className="flex items-center space-x-2 rounded-lg shadow-sm p-2">
-            <p className="text-sm text-gray-600 mb-2 dark:text-gray-300">
-              {t("Departments")}
-            </p>
-            <div className="flex items-center">
-              <select
-                value={selectedDepartmentId || ""}
-                onChange={(e) => setSelectedDepartmentId(e.target.value)}
-                className="block w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
-              >
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
+          {/* Departments List + View toggle */}
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2 rounded-lg shadow-sm p-2">
+              <p className="text-sm text-gray-600 mb-2 dark:text-gray-300">
+                {t("Departments")}
+              </p>
+              <div className="flex items-center">
+                <select
+                  value={selectedDepartmentId || ""}
+                  onChange={(e) => setSelectedDepartmentId(e.target.value)}
+                  className="block w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
+                >
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
+            <ViewToggle
+              value={view}
+              onChange={handleChangeView}
+              gridLabel={t("Grid") as string}
+              listLabel={t("List") as string}
+            />
           </div>
         </div>
         {(isSuperAdmin ||
@@ -367,16 +401,61 @@ export const Meetings: React.FC = () => {
         </div>
       </div>
 
-      {/* Meetings Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        {filteredMeetings.map((meeting) => (
-          <MeetingCard
-            key={meeting.id}
-            meeting={meeting}
-            onClick={() => navigate(`/meetings/${meeting.id}`)}
-          />
-        ))}
-      </div>
+      {/* Meetings: Grid or List */}
+      {view === "grid" ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          {filteredMeetings.map((meeting) => (
+            <MeetingCard
+              key={meeting.id}
+              meeting={meeting}
+              onClick={() => navigate(`/meetings/${meeting.id}`)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filteredMeetings.map((meeting) => {
+            const attendeeCount =
+              (meeting.attendees?.length || 0) +
+              (meeting.alsoInAttendance?.length || 0);
+            const dateText = meeting.startTime
+              ? new Date(meeting.startTime).toLocaleDateString()
+              : "";
+            const metaText = [meeting.reference, dateText]
+              .filter(Boolean)
+              .join(" • ");
+            return (
+              <div
+                key={meeting.id}
+                className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer flex items-center justify-between"
+                onClick={() => navigate(`/meetings/${meeting.id}`)}
+              >
+                <div className="min-w-0 pr-3">
+                  <p className="truncate font-medium text-gray-900 dark:text-gray-200">
+                    {meeting.title || t("Untitled")}
+                  </p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
+                    {metaText}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0 text-sm text-gray-600 dark:text-gray-300">
+                  <span
+                    className={`px-2 py-0.5 rounded-full border border-gray-300 dark:border-gray-600 ${getMeetingStatusColor(
+                      meeting.status
+                    )}`}
+                  >
+                    {t(meeting.status || "status")}
+                  </span>
+                  <span className="text-sm text-gray-500 dark:text-gray-400">
+                    {attendeeCount} {t("attendees")}
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-gray-400" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {filteredMeetings.length === 0 && (
         <div className="text-center py-12">

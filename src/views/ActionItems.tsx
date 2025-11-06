@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Search, Filter } from "lucide-react";
+import { Search, Filter, ChevronRight } from "lucide-react";
 import { ActionItemCard } from "../components/ActionItems/ActionItemCard";
 import { ActionItem } from "../types";
 import AppLoader from "../components/Common/Loader";
@@ -7,6 +7,8 @@ import { useNavigate } from "react-router-dom";
 import { authFetch } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
 import { useTranslation } from "react-i18next";
+import { ViewToggle } from "../components/Common/ViewToggle";
+import { getPriorityColor, getStatusColor } from "../utils/extensionFuns";
 
 type DepartmentLite = { id: string; name: string };
 const ALL_DEPTS = "__ALL__";
@@ -16,6 +18,7 @@ export const ActionItems: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
+  const [view, setView] = useState<"grid" | "list">("grid");
   const navigate = useNavigate();
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [departments, setDepartments] = useState<DepartmentLite[]>([]);
@@ -28,6 +31,29 @@ export const ActionItems: React.FC = () => {
   const isSuperAdmin = Boolean(
     (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
   );
+
+  // Persisted view preference
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("mt_view_action_items");
+      if (saved === "grid" || saved === "list") {
+        setView(saved);
+      } else {
+        setView("grid");
+      }
+    } catch {
+      // ignore read errors (e.g., privacy mode)
+    }
+  }, []);
+
+  const handleChangeView = (next: "grid" | "list") => {
+    setView(next);
+    try {
+      localStorage.setItem("mt_view_action_items", next);
+    } catch {
+      // ignore write errors (e.g., storage full or disabled)
+    }
+  };
 
   // Fetch departments and add All option
   useEffect(() => {
@@ -163,24 +189,32 @@ export const ActionItems: React.FC = () => {
             </select>
           </div>
         </div>
-        {/* Department switcher */}
-        <div className="flex items-center space-x-2 rounded-lg shadow-sm p-2">
-          <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
-            {t("Departments")}
-          </p>
-          <div className="flex items-center">
-            <select
-              value={selectedDepartmentId || ""}
-              onChange={(e) => setSelectedDepartmentId(e.target.value)}
-              className="block w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
-            >
-              {departments.map((d) => (
-                <option key={d.id} value={d.id}>
-                  {d.name}
-                </option>
-              ))}
-            </select>
+        {/* Department switcher + View toggle */}
+        <div className="flex items-center gap-3">
+          <div className="flex items-center space-x-2 rounded-lg shadow-sm p-2">
+            <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
+              {t("Departments")}
+            </p>
+            <div className="flex items-center">
+              <select
+                value={selectedDepartmentId || ""}
+                onChange={(e) => setSelectedDepartmentId(e.target.value)}
+                className="block w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
+              >
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
+          <ViewToggle
+            value={view}
+            onChange={handleChangeView}
+            gridLabel={t("Grid") as string}
+            listLabel={t("List") as string}
+          />
         </div>
       </div>
 
@@ -245,16 +279,65 @@ export const ActionItems: React.FC = () => {
         </div>
       </div>
 
-      {/* Action Items Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        {sortedItems.map((item) => (
-          <ActionItemCard
-            key={item.id}
-            actionItem={item}
-            onClick={() => navigate(`/actions/${item.id}`)}
-          />
-        ))}
-      </div>
+      {/* Action Items: Grid or List */}
+      {view === "grid" ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          {sortedItems.map((item) => (
+            <ActionItemCard
+              key={item.id}
+              actionItem={item}
+              onClick={() => navigate(`/actions/${item.id}`)}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {sortedItems.map((item) => {
+            const assignees = Array.isArray(item.assignees)
+              ? item.assignees.map((a) => a.name).join(", ")
+              : "";
+            const deadlineText = item.deadline
+              ? new Date(item.deadline).toLocaleDateString()
+              : "";
+            return (
+              <div
+                key={item.id}
+                className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer flex items-center justify-between"
+                onClick={() => navigate(`/actions/${item.id}`)}
+              >
+                <div className="min-w-0 pr-3">
+                  <p className="truncate font-medium text-gray-900 dark:text-gray-200">
+                    {item.description || t("Untitled")}
+                  </p>
+                  <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
+                    {assignees}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0 text-sm text-gray-600 dark:text-gray-300">
+                  <span
+                    className={`px-2 py-0.5 rounded-full border border-gray-300 dark:border-gray-600 ${getStatusColor(
+                      item.status
+                    )}`}
+                  >
+                    {t(item.status || "status")}
+                  </span>
+                  {item.priority && (
+                    <span
+                      className={`px-2 py-0.5 rounded-full border border-gray-300 dark:border-gray-600 ${getPriorityColor(
+                        item.priority
+                      )}`}
+                    >
+                      {t(item.priority)}
+                    </span>
+                  )}
+                  {deadlineText && <span>{deadlineText}</span>}
+                  <ChevronRight className="h-4 w-4 text-gray-400" />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {filteredItems.length === 0 && (
         <div className="text-center py-12">
