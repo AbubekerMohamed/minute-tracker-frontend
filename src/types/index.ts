@@ -84,6 +84,7 @@ export interface Document {
   title: string;
   description?: string;
   url?: string;
+  attachments?: string[];
   createdAt?: string;
   updatedAt?: string;
 }

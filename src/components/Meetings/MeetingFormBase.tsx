@@ -10,6 +10,7 @@ import {
 } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { meetingSchema } from "../../types/schemas/zod.schema";
+import { deleteDocumentFile } from "../../services/appwrite";
 import { useAuth } from "../../hooks/useAuth";
 import { authFetch } from "../../services/api";
 import { getAvatarUrl } from "../../services/appwrite";
@@ -403,6 +404,41 @@ export const MeetingFormBase: React.FC<{
     setShowActionItemNotificationModal(false);
     setPendingFormData(null);
   };
+
+  // Purge staged document uploads (those attached to documents without ids)
+  const purgeStagedDocumentUploads = async () => {
+    try {
+      const docs =
+        (getValues("documents") as Array<{
+          id?: string;
+          attachments?: string[];
+        }>) || [];
+      const stagedIds = new Set<string>();
+      for (const d of docs) {
+        if (!d || d.id) continue; // only documents not yet saved
+        const att: string[] = Array.isArray(d?.attachments)
+          ? d.attachments || []
+          : [];
+        for (const fid of att) stagedIds.add(fid);
+      }
+      if (stagedIds.size === 0) return;
+      await Promise.allSettled(
+        Array.from(stagedIds).map((fid) => deleteDocumentFile(fid))
+      );
+    } catch {
+      // best-effort
+    }
+  };
+
+  // Best-effort purge on page unload (only affects staged files that never got saved)
+  React.useEffect(() => {
+    const onBeforeUnload = () => {
+      void purgeStagedDocumentUploads();
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <form onSubmit={handleSubmit(wrappedSubmit)} className="space-y-4">
@@ -878,7 +914,10 @@ export const MeetingFormBase: React.FC<{
         <div className="flex justify-end gap-2">
           <button
             type="button"
-            onClick={onCancel}
+            onClick={async () => {
+              await purgeStagedDocumentUploads();
+              onCancel();
+            }}
             className="bg-gray-200 text-gray-700 dark:text-gray-300 rounded px-4 py-2"
           >
             Cancel

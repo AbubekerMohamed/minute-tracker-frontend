@@ -21,6 +21,11 @@ import { User, Meeting } from "../types";
 
 import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
+import {
+  getDocumentFileDownloadUrl,
+  getDocumentFilesMetadata,
+  getDocumentFileViewUrl,
+} from "../services/appwrite";
 import { filterAssignableUsers } from "../utils/userFilter";
 
 export const MeetingDetailsPage: React.FC = () => {
@@ -34,6 +39,7 @@ export const MeetingDetailsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [users, setUsers] = useState<User[]>([]);
   const [downloading, setDownloading] = useState(false);
+  const [fileNameById, setFileNameById] = useState<Record<string, string>>({});
   // which agendas are expanded in the details view
   const [expandedAgendaIds, setExpandedAgendaIds] = useState<
     Record<string, boolean>
@@ -93,6 +99,26 @@ export const MeetingDetailsPage: React.FC = () => {
   useEffect(() => {
     setLocalStatus(meeting?.status);
   }, [meeting?.status]);
+
+  // Prefetch filenames for document attachments to display original names
+  useEffect(() => {
+    (async () => {
+      try {
+        const ids = new Set<string>();
+        (meeting?.documents || []).forEach((d) =>
+          (d.attachments || []).forEach((fid) => ids.add(fid))
+        );
+        const toFetch = Array.from(ids).filter((id) => !fileNameById[id]);
+        if (toFetch.length === 0) return;
+        const metas = await getDocumentFilesMetadata(toFetch);
+        const map: Record<string, string> = {};
+        metas.forEach((m) => (map[m.id] = m.name));
+        setFileNameById((prev) => ({ ...prev, ...map }));
+      } catch {
+        // ignore
+      }
+    })();
+  }, [meeting, fileNameById]);
 
   // fetch current user's effective role for meeting's department
   useEffect(() => {
@@ -163,8 +189,7 @@ export const MeetingDetailsPage: React.FC = () => {
       a.remove();
       window.URL.revokeObjectURL(url);
       toast.success("Download started");
-    } catch (err) {
-      console.error(err);
+    } catch {
       toast.error("Failed to download document");
     } finally {
       setDownloading(false);
@@ -872,6 +897,89 @@ export const MeetingDetailsPage: React.FC = () => {
                                 {d.description}
                               </div>
                             )}
+                            {/* Attachments list (download-only) */}
+                            {Array.isArray(d.attachments) &&
+                              d.attachments.length > 0 && (
+                                <div className="mt-2 space-y-1">
+                                  {d.attachments.map((fid, fidx) => (
+                                    <div
+                                      key={fid}
+                                      className="flex items-center justify-between bg-white/60 dark:bg-gray-800/60 rounded px-2 py-1"
+                                    >
+                                      <div className="text-xs text-gray-700 dark:text-gray-200 truncate">
+                                        {fileNameById[fid] ||
+                                          `Attachment ${fidx + 1}`}
+                                      </div>
+                                      <div className="flex items-center gap-2">
+                                        <button
+                                          type="button"
+                                          onClick={async () => {
+                                            try {
+                                              // Prefer correct documents bucket endpoint and preserve original filename
+                                              const downloadUrl =
+                                                getDocumentFileDownloadUrl(fid);
+                                              let resp = await authFetch(
+                                                downloadUrl
+                                              );
+                                              if (!resp.ok) {
+                                                // Fallback to view endpoint (some storage setups only allow view)
+                                                const viewUrl =
+                                                  getDocumentFileViewUrl(fid);
+                                                resp = await authFetch(viewUrl);
+                                              }
+                                              if (!resp.ok)
+                                                throw new Error(
+                                                  "Download failed"
+                                                );
+                                              const blob = await resp.blob();
+                                              const url =
+                                                window.URL.createObjectURL(
+                                                  blob
+                                                );
+                                              const a =
+                                                document.createElement("a");
+                                              a.href = url;
+                                              try {
+                                                const metas =
+                                                  await getDocumentFilesMetadata(
+                                                    [fid]
+                                                  );
+                                                const fname =
+                                                  metas && metas[0]?.name;
+                                                a.download =
+                                                  fname ||
+                                                  `attachment-${fidx + 1}`;
+                                              } catch {
+                                                a.download = `attachment-${
+                                                  fidx + 1
+                                                }`;
+                                              }
+                                              document.body.appendChild(a);
+                                              a.click();
+                                              a.remove();
+                                              window.URL.revokeObjectURL(url);
+                                            } catch (err) {
+                                              console.log(
+                                                "Failed to download file",
+                                                err
+                                              );
+
+                                              toast.error(
+                                                "Failed to download file"
+                                              );
+                                            }
+                                          }}
+                                          className="p-1 text-gray-600 hover:text-teal-700 dark:text-gray-300 dark:hover:text-teal-300"
+                                          title="Download"
+                                        >
+                                          <Download className="h-4 w-4" />
+                                        </button>
+                                        {/* No delete in details page */}
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
                           </div>
                           {d.url && (
                             <a
@@ -884,6 +992,7 @@ export const MeetingDetailsPage: React.FC = () => {
                             </a>
                           )}
                         </div>
+                        {/* Upload moved to edit form Documents panel */}
                       </div>
                     ))}
                   </div>

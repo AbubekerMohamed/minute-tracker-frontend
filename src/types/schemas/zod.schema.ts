@@ -71,6 +71,7 @@ export const meetingSchema = z
           id: z.string().optional(),
           title: z.string().min(1, { message: "Document title is required" }),
           description: z.string().optional(),
+          attachments: z.array(z.string()).optional(),
         })
       )
       .optional(),
@@ -134,6 +135,7 @@ export const adminMeetingSchema = z
         z.object({
           title: z.string().min(1, { message: "Document title is required" }),
           description: z.string().optional(),
+          attachments: z.array(z.string()).optional(),
         })
       )
       .optional(),

@@ -61,7 +61,6 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
       const data = (await res.json()) as Meeting;
       setMeeting(data);
     } catch {
-      // console.error(err);
       toast.error("Failed to fetch meeting");
       setMeeting(null);
     } finally {
@@ -96,6 +95,12 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
               ? item.deadline.toISOString()
               : item.deadline,
           assigneeIds: Array.isArray(item.assigneeIds) ? item.assigneeIds : [],
+        })),
+        documents: (data.documents || []).map((d) => ({
+          id: d.id,
+          title: d.title,
+          description: d.description || "",
+          attachments: Array.isArray(d.attachments) ? d.attachments : [],
         })),
       };
       // Map form groupIds -> Prisma nested set for update (narrowly typed)
@@ -207,13 +212,15 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
                     responses: ag.responses || "",
                     resolution: ag.resolution || "",
                   })) || [],
-                createdBy: meeting.createdBy,
-                createdById: meeting.createdBy?.id,
+
                 documents:
                   meeting.documents?.map((d) => ({
                     id: d.id,
                     title: d.title || "",
                     description: d.description || "",
+                    attachments: Array.isArray(d.attachments)
+                      ? d.attachments
+                      : [],
                   })) || [],
               }
             : undefined

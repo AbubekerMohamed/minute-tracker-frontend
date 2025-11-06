@@ -72,3 +72,49 @@ export const getFilesMetadata = async (
     )
     .map((r) => r.value);
 };
+
+// Document-specific helpers (separate bucket endpoints)
+export const uploadDocumentFile = async (file: File): Promise<UploadedFile> => {
+  const form = new FormData();
+  form.append("file", file);
+  const response = await authFetch("/api/files/documents/upload", {
+    method: "POST",
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    body: form as any,
+    headers: {},
+  });
+  if (!response.ok) throw new Error("Failed to upload document file");
+  return (await response.json()) as UploadedFile;
+};
+
+export const deleteDocumentFile = async (fileId: string): Promise<void> => {
+  const response = await authFetch(`/api/files/documents/${fileId}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) throw new Error("Failed to delete document file");
+};
+
+export const getDocumentFileDownloadUrl = (fileId: string): string => {
+  return `/api/files/documents/${fileId}/download`;
+};
+
+export const getDocumentFileViewUrl = (fileId: string): string => {
+  return `/api/files/documents/${fileId}/view`;
+};
+
+export const getDocumentFilesMetadata = async (
+  fileIds: string[]
+): Promise<UploadedFile[]> => {
+  const results = await Promise.allSettled(
+    fileIds.map((id) =>
+      authFetch(`/api/files/documents/${id}`, { method: "GET" }).then((r) =>
+        r.ok ? r.json() : Promise.reject()
+      )
+    )
+  );
+  return results
+    .filter(
+      (r): r is PromiseFulfilledResult<UploadedFile> => r.status === "fulfilled"
+    )
+    .map((r) => r.value);
+};
