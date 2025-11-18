@@ -767,6 +767,13 @@ const ActionItemsPanel: React.FC<Props> = ({
                 }, 4000);
                 try {
                   const values = getValues();
+                  const filteredAgendas =
+                    (values.agendas || []).map((agenda: any) => ({
+                      id: agenda?.id,
+                      title: agenda?.title,
+                      resolution: agenda?.resolution,
+                    })) || [];
+
                   const payload: MeetingPayload = {
                     title: values.title,
                     startTime:
@@ -784,7 +791,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                       const u = users.find((uu) => uu.id === id);
                       return u ? { id: u.id, name: u.name } : { id, name: id };
                     }),
-                    agendas: values.agendas,
+                    agendas: filteredAgendas,
                     documents: values.documents,
                     groupIds: values.groupIds,
                     groups: undefined,
