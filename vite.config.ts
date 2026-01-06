@@ -22,8 +22,9 @@ export default defineConfig(({ mode }) => {
         "X-Powered-By": "",
       },
       cors: {
-        origin: [env.VITE_FRONTEND_URL || "http://localhost:5173"],
+        origin: env.VITE_FRONTEND_URL || "http://localhost:5173",
         credentials: true,
+        methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
       },
       proxy: {
         "/api": {
@@ -46,8 +47,9 @@ export default defineConfig(({ mode }) => {
         "X-Powered-By": "",
       },
       cors: {
-        origin: [env.VITE_FRONTEND_URL || "http://localhost:5173"],
+        origin: env.VITE_FRONTEND_URL || "http://localhost:5173",
         credentials: true,
+        methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
       },
     },
   };
