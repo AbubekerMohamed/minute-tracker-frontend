@@ -46,14 +46,14 @@ export default defineConfig(({ mode }) => {
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "X-XSS-Protection": "1; mode=block",
-        'Server': '', // Overwrites the default 'Vite' header
+        'Server': 'MinuteTack', // Hides the default 'Vite/x.x.x' header
       },
       cors: {
         origin: [env.VITE_FRONTEND_URL || "http://localhost:5173"],
         credentials: true,
         methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
       },
-      allowedHosts: [env.VITE_FRONTEND_URL || "http://localhost:5173"],
+      allowedHosts: [env.VITE_FRONTEND_URL ? env.VITE_FRONTEND_URL.replace(/^https?:\/\//, "").split(":")[0] : "localhost"],
     },
   };
 });
