@@ -19,7 +19,8 @@ export default defineConfig(({ mode }) => {
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "X-XSS-Protection": "1; mode=block",
-        'Server': 'Webserver', // Overwrites the default 'Vite' header
+        'Server': '', // Overwrites the default 'Vite' header
+    "Access-Control-Allow-Origin": [env.VITE_FRONTEND_URL || "http://localhost:5173"],
       },
       cors: {
         origin: [env.VITE_FRONTEND_URL || "http://localhost:5173"],
@@ -46,7 +47,8 @@ export default defineConfig(({ mode }) => {
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "X-XSS-Protection": "1; mode=block",
-        'Server': 'MinuteTack', // Hides the default 'Vite/x.x.x' header
+        'Server': '', // Hides the default 'Vite/x.x.x' header
+        "Access-Control-Allow-Origin": [env.VITE_FRONTEND_URL || "http://localhost:5173"],
       },
       cors: {
         origin: [env.VITE_FRONTEND_URL || "http://localhost:5173"],
