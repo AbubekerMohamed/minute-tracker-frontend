@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => {
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "X-XSS-Protection": "1; mode=block",
         'Server': '', // Overwrites the default 'Vite' header
-    "Access-Control-Allow-Origin": [env.VITE_FRONTEND_URL || "http://localhost:5173"],
+    "Access-Control-Allow-Origin": env.VITE_FRONTEND_URL || "http://localhost:5173",
       },
       cors: {
         origin: [env.VITE_FRONTEND_URL || "http://localhost:5173"],
@@ -48,7 +48,7 @@ export default defineConfig(({ mode }) => {
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "X-XSS-Protection": "1; mode=block",
         'Server': '', // Hides the default 'Vite/x.x.x' header
-        "Access-Control-Allow-Origin": [env.VITE_FRONTEND_URL || "http://localhost:5173"],
+        "Access-Control-Allow-Origin": env.VITE_FRONTEND_URL || "http://localhost:5173",
       },
       cors: {
         origin: [env.VITE_FRONTEND_URL || "http://localhost:5173"],
