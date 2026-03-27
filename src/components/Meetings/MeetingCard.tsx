@@ -1,7 +1,6 @@
 import React from "react";
 import {
   Calendar,
-  Users,
   CheckSquare,
   NotebookTabs,
   MapPin,
@@ -61,10 +60,7 @@ export const MeetingCard: React.FC<MeetingCardProps> = ({
                   : "TBD"}
               </span>
             </div>
-            <div className="flex items-center space-x-1">
-              <NotebookTabs className="h-4 w-4" />
-              <span>{meeting.reference}</span>
-            </div>
+
             {meeting.venue && (
               <div className="flex items-center space-x-1">
                 <MapPin className="h-4 w-4" />
@@ -81,13 +77,13 @@ export const MeetingCard: React.FC<MeetingCardProps> = ({
 
       <div className="flex items-center justify-between">
         <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-1">
-            <Users className="h-4 w-4 text-gray-400" />
-            <span className="text-sm text-gray-600 dark:text-gray-300">
-              {(meeting.attendees || []).length} attendees
+          <div className="flex items-center space-x-1 flex-1 overflow-hidden">
+            <NotebookTabs className="h-4 w-4 flex-shrink-0 text-gray-400" />
+            <span className="text-sm text-gray-600 dark:text-gray-300 font-medium truncate max-w-[150px]" title={meeting.reference}>
+              {meeting.reference}
             </span>
           </div>
-          <div className="flex items-center space-x-1">
+          <div className="flex items-center space-x-1 flex-shrink-0">
             <CheckSquare className="h-4 w-4 text-gray-400" />
             <span className="text-sm text-gray-600 dark:text-gray-300">
               {completedActions}/{totalActions} actions completed
@@ -112,21 +108,41 @@ export const MeetingCard: React.FC<MeetingCardProps> = ({
           </div>
         )}
       </div>
-      <div className="flex items-center justify-between">
-        <div className="flex -space-x-2 mt-4">
-          {(meeting.attendees || []).slice(0, 3).map((attendee) => (
-            <img
-              key={attendee.id}
-              className="h-8 w-8 rounded-full border-2 border-white"
-              src={"https://ui-avatars.com/api/?name=" + attendee.name}
-              alt={attendee.name}
-              title={attendee.name}
-            />
-          ))}
-          {(meeting.attendees || []).length > 3 && (
-            <div className="h-8 w-8 rounded-full border-2 border-white bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-              <span className="text-xs text-gray-600">
-                +{(meeting.attendees || []).length - 3}
+      <div className="flex items-center justify-between mt-4 pt-4 border-t border-gray-100 dark:border-gray-700">
+        <div className="flex -space-x-2">
+          {(meeting.attendees || []).slice(0, 2).map((attendee) => {
+            const hasAvatar = !!attendee.avatar;
+            const initials = attendee.name
+              ? attendee.name
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")
+                  .substring(0, 2)
+                  .toUpperCase()
+              : "U";
+
+            return hasAvatar ? (
+              <img
+                key={attendee.id}
+                className="h-8 w-8 rounded-full border-2 border-white dark:border-gray-800 object-cover z-10"
+                src={attendee.avatar}
+                alt={attendee.name}
+                title={attendee.name}
+              />
+            ) : (
+              <div
+                key={attendee.id}
+                className="h-8 w-8 rounded-full border-2 border-white dark:border-gray-800 bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-200 flex items-center justify-center text-xs font-semibold z-10"
+                title={attendee.name}
+              >
+                {initials}
+              </div>
+            );
+          })}
+          {(meeting.attendees || []).length > 2 && (
+            <div className="h-8 w-8 rounded-full border-2 border-white dark:border-gray-800 bg-gray-100 dark:bg-gray-700 flex items-center justify-center z-0">
+              <span className="text-xs font-medium text-gray-600 dark:text-gray-300">
+                +{(meeting.attendees || []).length - 2}
               </span>
             </div>
           )}

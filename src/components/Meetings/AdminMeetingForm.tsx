@@ -1,7 +1,7 @@
 import Select, { MultiValue } from "react-select";
 import React from "react";
 import { User, Group } from "../../types";
-import { useForm, useFieldArray, SubmitHandler } from "react-hook-form";
+import { useForm, useFieldArray, SubmitHandler, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { adminMeetingSchema } from "../../types/schemas/zod.schema";
 import { useAuth } from "../../hooks/useAuth";
@@ -46,6 +46,7 @@ export const AdminMeetingForm: React.FC<{
     control,
     watch,
     setValue,
+    getValues,
     register: zRegister,
     handleSubmit,
     formState: { errors },
@@ -383,10 +384,34 @@ export const AdminMeetingForm: React.FC<{
             <label className="block text-sm font-medium mb-1 dark:text-gray-300">
               Start Time *
             </label>
-            <input
-              type="datetime-local"
-              {...zRegister("startTime")}
-              className="w-full border border-gray-300 dark:bg-gray-700 dark:text-gray-300 rounded-lg px-3 py-2"
+            <Controller
+              control={control}
+              name="startTime"
+              render={({ field }) => (
+                <input
+                  type="datetime-local"
+                  {...field}
+                  value={
+                    field.value instanceof Date
+                      ? new Date(field.value.getTime() - field.value.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+                      : typeof field.value === "string" && field.value
+                      ? (() => { const d = new Date(field.value); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); })()
+                      : ""
+                  }
+                  onChange={(e) => {
+                    const newDate = e.target.value ? new Date(e.target.value) : null;
+                    field.onChange(newDate);
+                    if (newDate) {
+                      const currentEndTime = getValues("endTime");
+                      const end = currentEndTime ? new Date(currentEndTime) : new Date(newDate);
+                      if (!currentEndTime) end.setHours(end.getHours() + 1);
+                      end.setFullYear(newDate.getFullYear(), newDate.getMonth(), newDate.getDate());
+                      setValue("endTime", end, { shouldValidate: true, shouldDirty: true });
+                    }
+                  }}
+                  className="w-full border border-gray-300 dark:bg-gray-700 dark:text-gray-300 rounded-lg px-3 py-2"
+                />
+              )}
             />
             {errors.startTime && (
               <p className="text-red-500 text-sm mt-1 dark:text-red-500">
@@ -399,10 +424,35 @@ export const AdminMeetingForm: React.FC<{
             <label className="block text-sm font-medium mb-1 dark:text-gray-300">
               End Time *
             </label>
-            <input
-              type="datetime-local"
-              {...zRegister("endTime")}
-              className="w-full border border-gray-300 dark:bg-gray-700 dark:text-gray-300  rounded-lg px-3 py-2"
+            <Controller
+              control={control}
+              name="endTime"
+              render={({ field }) => {
+                const timeString = field.value instanceof Date
+                  ? field.value.toTimeString().slice(0, 5)
+                  : typeof field.value === "string" && field.value
+                  ? new Date(field.value).toTimeString().slice(0, 5)
+                  : "";
+                return (
+                  <input
+                    type="time"
+                    value={timeString}
+                    onChange={(e) => {
+                      const timeVal = e.target.value;
+                      if (!timeVal) {
+                        field.onChange(null);
+                        return;
+                      }
+                      const [hrs, mins] = timeVal.split(':');
+                      const baseDateVal = getValues("startTime");
+                      const baseDate = baseDateVal ? new Date(baseDateVal) : new Date();
+                      baseDate.setHours(parseInt(hrs, 10), parseInt(mins, 10), 0, 0);
+                      field.onChange(baseDate);
+                    }}
+                    className="w-full border border-gray-300 dark:bg-gray-700 dark:text-gray-300 rounded-lg px-3 py-2"
+                  />
+                );
+              }}
             />
             {errors.endTime && (
               <p className="text-red-500 text-sm mt-1">

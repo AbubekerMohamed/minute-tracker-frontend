@@ -81,6 +81,18 @@ export const meetingSchema = z
   })
   .refine(
     (data) => {
+      if (data.startTime && data.endTime) {
+        return data.endTime > data.startTime;
+      }
+      return true;
+    },
+    {
+      message: "End time must be later than start time",
+      path: ["endTime"],
+    }
+  )
+  .refine(
+    (data) => {
       // Either attendees or groupIds must be provided (but not both required)
       return (
         (data.attendees && data.attendees.length > 0) ||
@@ -145,6 +157,18 @@ export const adminMeetingSchema = z
     notifyGuestAttendees: z.array(z.string()).optional(),
     notifyGroupMemberIds: z.array(z.string()).optional(),
   })
+  .refine(
+    (data) => {
+      if (data.startTime && data.endTime) {
+        return data.endTime > data.startTime;
+      }
+      return true;
+    },
+    {
+      message: "End time must be later than start time",
+      path: ["endTime"],
+    }
+  )
   .refine(
     (data) => {
       // Either attendees or groupIds must be provided (but not both required)

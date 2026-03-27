@@ -504,16 +504,22 @@ export const MeetingFormBase: React.FC<{
                 {...field}
                 value={
                   field.value instanceof Date
-                    ? field.value.toISOString().slice(0, 16)
-                    : typeof field.value === "string"
-                    ? new Date(field.value).toISOString().slice(0, 16)
+                    ? new Date(field.value.getTime() - field.value.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
+                    : typeof field.value === "string" && field.value
+                    ? (() => { const d = new Date(field.value); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); })()
                     : ""
                 }
-                onChange={(e) =>
-                  field.onChange(
-                    e.target.value ? new Date(e.target.value) : null
-                  )
-                }
+                onChange={(e) => {
+                  const newDate = e.target.value ? new Date(e.target.value) : null;
+                  field.onChange(newDate);
+                  if (newDate) {
+                    const currentEndTime = getValues("endTime");
+                    const end = currentEndTime ? new Date(currentEndTime) : new Date(newDate);
+                    if (!currentEndTime) end.setHours(end.getHours() + 1);
+                    end.setFullYear(newDate.getFullYear(), newDate.getMonth(), newDate.getDate());
+                    setValue("endTime", end, { shouldValidate: true, shouldDirty: true });
+                  }
+                }}
                 disabled={!isAdmin}
                 className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2"
               />
@@ -527,26 +533,33 @@ export const MeetingFormBase: React.FC<{
           <Controller
             control={control}
             name="endTime"
-            render={({ field }) => (
-              <input
-                type="datetime-local"
-                {...field}
-                value={
-                  field.value instanceof Date
-                    ? field.value.toISOString().slice(0, 16)
-                    : typeof field.value === "string"
-                    ? new Date(field.value).toISOString().slice(0, 16)
-                    : ""
-                }
-                onChange={(e) =>
-                  field.onChange(
-                    e.target.value ? new Date(e.target.value) : null
-                  )
-                }
-                disabled={!isAdmin}
-                className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2"
-              />
-            )}
+            render={({ field }) => {
+              const timeString = field.value instanceof Date
+                ? field.value.toTimeString().slice(0, 5)
+                : typeof field.value === "string" && field.value
+                ? new Date(field.value).toTimeString().slice(0, 5)
+                : "";
+              return (
+                <input
+                  type="time"
+                  value={timeString}
+                  onChange={(e) => {
+                    const timeVal = e.target.value;
+                    if (!timeVal) {
+                      field.onChange(null);
+                      return;
+                    }
+                    const [hrs, mins] = timeVal.split(':');
+                    const baseDateVal = getValues("startTime");
+                    const baseDate = baseDateVal ? new Date(baseDateVal) : new Date();
+                    baseDate.setHours(parseInt(hrs, 10), parseInt(mins, 10), 0, 0);
+                    field.onChange(baseDate);
+                  }}
+                  disabled={!isAdmin}
+                  className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2"
+                />
+              );
+            }}
           />
         </div>
         <div>
