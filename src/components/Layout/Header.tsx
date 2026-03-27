@@ -1,5 +1,5 @@
 import React from "react";
-import { Bell, FileText, Plus } from "lucide-react";
+import { Bell, FileText, Plus, PanelLeftClose, PanelLeft } from "lucide-react";
 import { NotificationList } from "../Notifications/NotificationList";
 import Popup from "reactjs-popup";
 import "reactjs-popup/dist/index.css";
@@ -12,9 +12,16 @@ import { useNavigate } from "react-router-dom";
 interface HeaderProps {
   title: string;
   onNewAction?: () => void;
+  sidebarOpen?: boolean;
+  onToggleSidebar?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
+export const Header: React.FC<HeaderProps> = ({
+  title,
+  onNewAction,
+  sidebarOpen,
+  onToggleSidebar,
+}) => {
   const { user } = useAuth();
   const { t } = useTranslation();
   const { unreadNotifications } = useNotifications(user?.id || "");
@@ -28,9 +35,28 @@ export const Header: React.FC<HeaderProps> = ({ title, onNewAction }) => {
   };
 
   return (
-    <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 pl-10 md:pl-0">
-      <div className="flex items-center justify-between px-6 py-1">
-        <div>
+    <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 h-16 flex items-center shrink-0">
+      <div className="flex items-center justify-between px-4 sm:px-6 w-full">
+        <div className="flex items-center space-x-3">
+          {onToggleSidebar && (
+            <button
+              onClick={onToggleSidebar}
+              className="flex p-2 text-gray-600 hover:bg-teal-50 dark:text-gray-300 dark:hover:bg-teal-900/30 rounded-lg transition-all duration-300 transform active:scale-90"
+              title={sidebarOpen ? t("Close Sidebar") : t("Open Sidebar")}
+            >
+              <div
+                className={`transition-all duration-300 transform ${
+                  sidebarOpen ? "rotate-0" : "rotate-180"
+                }`}
+              >
+                {sidebarOpen ? (
+                  <PanelLeftClose className="h-5 w-5" />
+                ) : (
+                  <PanelLeft className="h-5 w-5 text-teal-600" />
+                )}
+              </div>
+            </button>
+          )}
           <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
             {title}
           </h1>

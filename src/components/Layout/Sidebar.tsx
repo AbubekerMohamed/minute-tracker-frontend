@@ -10,7 +10,6 @@ import {
   Bell,
   Settings,
   LogOut,
-  Menu,
   X as CloseIcon,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
@@ -24,12 +23,16 @@ import { useTranslation } from "react-i18next";
 import { authFetch } from "../../services/api";
 import { useTheme } from "../../hooks/useTheme";
 
-export const Sidebar: React.FC = () => {
+interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
   const { user, logout } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const isDark = useTheme();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const [hasDeptMembership, setHasDeptMembership] = useState<boolean>(false);
   const isSuperAdmin = Boolean(
@@ -74,21 +77,24 @@ export const Sidebar: React.FC = () => {
 
   // Sidebar content as a component for reuse
   const SidebarContent = (
-    <div className="bg-white dark:bg-gray-800 shadow-lg h-screen overflow-hidden flex flex-col md:w-52 w-full">
-      <div className="p-2 border-b border-gray-200 dark:border-gray-700">
+    <div className="bg-white dark:bg-gray-800 shadow-lg h-screen overflow-hidden flex flex-col w-full">
+      <div className="p-2 border-b border-gray-200 dark:border-gray-700 flex flex-col items-center shrink-0">
         <img
-          src={isDark ? zamzamFullWhite : zamzamFull}
+          src={isOpen ? (isDark ? zamzamFullWhite : zamzamFull) : zamzamIcon}
           alt="Zamzam Logo"
-          className="object-contain w-full h-10"
+          className={`object-contain transition-all duration-300 ${isOpen ? "w-full h-10" : "w-8 h-8 mt-2 mb-2"}`}
         />
-        <h1 className="font-semibold text-gray-900 dark:text-white pl-2">
-          Task Tracker
-        </h1>
-        <p className="text-sm text-gray-600 dark:text-gray-300 pl-2">
-          {t("Meeting Management")}
-        </p>
+        <div className={`w-full transition-all duration-300 overflow-hidden flex flex-col items-start ${isOpen ? "max-h-20 opacity-100 mt-1" : "max-h-0 opacity-0 m-0"}`}>
+          <h1 className="font-semibold text-gray-900 dark:text-white pl-2 whitespace-nowrap">
+            Task Tracker
+          </h1>
+          <p className="text-sm text-gray-600 dark:text-gray-300 pl-2 whitespace-nowrap">
+            {t("Meeting Management")}
+          </p>
+        </div>
       </div>
-      <nav className="flex-1 min-h-0 overflow-y-auto p-4 space-y-2">
+
+      <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-4 px-2 sm:px-4 space-y-2 custom-scrollbar">
         {navigation.map((item) => {
           const Icon = item.icon;
           const isActiveResult: boolean = isActive(location.pathname, item.id);
@@ -96,36 +102,42 @@ export const Sidebar: React.FC = () => {
             <Link
               key={item.id}
               to={item.id}
-              onClick={() => setMobileOpen(false)}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
+              onClick={() => {
+                if (window.innerWidth < 768 && onClose) onClose();
+              }}
+              className={`w-full flex items-center px-3 sm:px-4 py-3 text-left transition-colors ${isOpen ? "rounded-lg" : "justify-center"} ${
                 isActiveResult
                   ? "bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 border-r-2 border-teal-700 dark:border-teal-500"
                   : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
               }`}
             >
-              <Icon className="h-5 w-5" />
-              <span className="font-medium">{item.name}</span>
+              <Icon className="h-5 w-5 shrink-0" />
+              <span className={`font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ${isOpen ? "ml-3 max-w-[200px] opacity-100" : "max-w-0 opacity-0 ml-0"}`}>
+                {item.name}
+              </span>
             </Link>
+
           );
         })}
       </nav>
       {/* User dropdown using reactjs-popup */}
-      <div className="relative py-2 px-4 border-t border-gray-200 dark:border-gray-700 shrink-0 bg-white dark:bg-gray-800">
+      <div className={`relative py-2 ${isOpen ? "px-4" : "px-2"} border-t border-gray-200 dark:border-gray-700 shrink-0 bg-white dark:bg-gray-800 flex justify-center`}>
         <Popup
           trigger={
-            <div className="flex items-center space-x-3 cursor-pointer">
+            <div className={`flex items-center ${isOpen ? "space-x-3" : "justify-center"} cursor-pointer`}>
               <img
-                className="h-10 w-10 rounded-full object-contain"
+                className="h-10 w-10 rounded-full object-contain shrink-0"
                 src={user?.avatar || zamzamIcon}
                 alt={user?.name}
               />
-              <div className="flex-1 min-w-0">
+              <div className={`flex-1 min-w-0 transition-all duration-300 overflow-hidden ${isOpen ? "max-w-[200px] opacity-100" : "max-w-0 opacity-0 m-0"}`}>
                 <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
                   {user?.name}
                 </p>
                 <p className="text-xs text-gray-500 dark:text-gray-400 capitalize"></p>
               </div>
             </div>
+
           }
           position="top right"
           on="click"
@@ -178,39 +190,39 @@ export const Sidebar: React.FC = () => {
 
   return (
     <>
-      {/* Mobile sidebar toggle button */}
-      <button
-        className="fixed top-4 left-4 z-40 md:hidden bg-white dark:bg-gray-800 rounded-full p-2 shadow-md"
-        onClick={() => setMobileOpen(true)}
-        aria-label="Open sidebar"
-        style={{ display: mobileOpen ? "none" : undefined }}
-      >
-        <Menu className="h-6 w-6 text-gray-700 dark:text-gray-300" />
-      </button>
+      {/* Mobile sidebar toggle button - REMOVED, now in Header */}
 
       {/* Mobile sidebar drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex">
-          <div className="w-64 h-screen bg-white dark:bg-gray-800 shadow-lg relative">
-            <button
-              className="absolute top-4 right-4 z-50 bg-gray-100 dark:bg-gray-700 rounded-full p-1"
-              onClick={() => setMobileOpen(false)}
-              aria-label="Close sidebar"
-            >
-              <CloseIcon className="h-6 w-6 text-gray-700 dark:text-gray-300" />
-            </button>
-            {SidebarContent}
-          </div>
-          <div
-            className="flex-1 bg-black bg-opacity-30 dark:bg-black dark:bg-opacity-50"
-            onClick={() => setMobileOpen(false)}
-          />
+      <div
+        className={`fixed inset-0 z-50 flex transition-opacity duration-300 md:hidden ${
+          isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+        }`}
+      >
+        <div
+          className={`w-64 h-screen bg-white dark:bg-gray-800 shadow-lg relative transform transition-transform duration-300 ease-in-out ${
+            isOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <button
+            className="absolute top-4 right-4 z-50 bg-gray-100 dark:bg-gray-700 rounded-full p-1 hover:bg-gray-200"
+            onClick={onClose}
+            aria-label="Close sidebar"
+          >
+            <CloseIcon className="h-6 w-6 text-gray-700 dark:text-gray-300" />
+          </button>
+          {SidebarContent}
         </div>
-      )}
+        <div
+          className="flex-1 bg-black bg-opacity-30 dark:bg-black dark:bg-opacity-50"
+          onClick={onClose}
+        />
+      </div>
 
       {/* Desktop sidebar */}
-      <div className="hidden md:flex md:static top-0 left-0 h-screen z-30 transition-all duration-200">
-        <div className="h-full w-64 flex">{SidebarContent}</div>
+      <div
+        className={`hidden md:flex md:static top-0 left-0 h-screen z-30 transition-all duration-300 ease-in-out border-r border-gray-200 dark:border-gray-700 w-full`}
+      >
+        <div className="h-full w-full flex">{SidebarContent}</div>
       </div>
     </>
   );

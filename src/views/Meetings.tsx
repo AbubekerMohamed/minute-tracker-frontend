@@ -284,24 +284,24 @@ export const Meetings: React.FC = () => {
   return (
     <div className="space-y-6 bg-white dark:bg-gray-800">
       {/* Header Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-4 sm:space-y-0">
-        <div className="flex items-center space-x-4">
-          <div className="relative">
+      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-4 w-full xl:w-auto">
+          <div className="relative flex-grow sm:flex-grow-0 min-w-[200px]">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 dark:text-gray-300 text-gray-400 h-4 w-4" />
             <input
               type="text"
               placeholder={t("Search meetings...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
             />
           </div>
-          <div className="relative">
+          <div className="relative flex-grow sm:flex-grow-0 min-w-[150px]">
             <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 dark:text-gray-300 text-gray-400 h-4 w-4" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent appearance-none bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
+              className="w-full pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent appearance-none bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
             >
               <option value="all">{t("All Status")}</option>
               <option value="scheduled">{t("Scheduled")}</option>
@@ -310,24 +310,22 @@ export const Meetings: React.FC = () => {
             </select>
           </div>
           {/* Departments List + View toggle */}
-          <div className="flex items-center space-x-3">
-            <div className="flex items-center space-x-2 rounded-lg shadow-sm p-2">
-              <p className="text-sm text-gray-600 mb-2 dark:text-gray-300">
+          <div className="flex items-center gap-3 flex-wrap flex-grow sm:flex-grow-0">
+            <div className="flex items-center gap-2 flex-grow sm:flex-grow-0">
+              <p className="text-sm text-gray-600 dark:text-gray-300 font-medium shrink-0">
                 {t("Departments")}
               </p>
-              <div className="flex items-center">
-                <select
-                  value={selectedDepartmentId || ""}
-                  onChange={(e) => setSelectedDepartmentId(e.target.value)}
-                  className="block w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
-                >
-                  {departments.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <select
+                value={selectedDepartmentId || ""}
+                onChange={(e) => setSelectedDepartmentId(e.target.value)}
+                className="block w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300 min-w-[150px]"
+              >
+                {departments.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
             </div>
             <ViewToggle
               value={view}
