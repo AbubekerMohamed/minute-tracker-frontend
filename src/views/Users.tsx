@@ -1,682 +1,358 @@
-import React, { useEffect, useState } from "react";
-import { api } from "../services/api";
-import {
-  UserPlus,
-  Mail,
-  Shield,
-  X,
-  RefreshCw,
-  Key,
-  Edit,
-  Trash2,
-} from "lucide-react";
-import { User, Group } from "../types";
+import React, { useEffect, useState, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import { useTranslation } from "react-i18next";
 import axios from "axios";
-import AppLoader from "../components/Common/Loader";
-import toast from "react-hot-toast";
+import { 
+  UserPlus, 
+  Shield, 
+  Mail, 
+  X, 
+  Key, 
+  Edit, 
+  Trash2, 
+  Users as UsersIcon,
+  CheckCircle2,
+  Clock
+} from "lucide-react";
+
+import { ControlPanel, ViewMode } from "../components/Common/ControlPanel";
+import { ListView, StatusPill, Column } from "../components/Common/ListView";
+import { KanbanView, KanbanCardFooter } from "../components/Common/KanbanView";
+import { ActivityView } from "../components/Common/ActivityView";
+import { CalendarView } from "../components/Common/CalendarView";
+
+import { User, Group } from "../types";
+import { api } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
+import AppLoader from "../components/Common/Loader";
+import { UserAvatar } from "../components/Common/UserAvatar";
+import { getAvatarUrl } from "../services/appwrite";
 
 export const Users: React.FC = () => {
-  const { user } = useAuth();
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { user: currentUser } = useAuth();
+
+  const [view, setView] = useState<ViewMode>("list");
   const [users, setUsers] = useState<User[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
-  const [showResetLinkModal, setShowResetLinkModal] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [resetLinkGenerated, setResetLinkGenerated] = useState(false);
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    password: "",
-    sendResetLink: true,
-  });
-  const [creating, setCreating] = useState(false);
-  const [generatingResetLink, setGeneratingResetLink] = useState(false);
-  const [savingEdit, setSavingEdit] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const backendBaseUrl = "";
+  const [searchChips, setSearchChips] = useState<string[]>([]);
+  
+  const isSuperAdmin = Boolean((currentUser as any)?.isSuperAdmin);
 
-  const [editForm, setEditForm] = useState<{ name: string }>({ name: "" });
-  const [search, setSearch] = useState("");
-
-  // Check if current user is super admin
-  const isSuperAdmin = Boolean(
-    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
-  );
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const [uRes, gRes] = await Promise.all([
+        api.get("/api/users"),
+        api.get("/api/groups")
+      ]);
+      setUsers(Array.isArray(uRes.data) ? uRes.data : []);
+      setGroups(Array.isArray(gRes.data) ? gRes.data : []);
+    } catch {
+      toast.error("Failed to load users and groups");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    Promise.all([
-      axios.get(backendBaseUrl + "/api/users").then((res) => res.data),
-      axios.get(backendBaseUrl + "/api/groups").then((res) => res.data),
-    ])
-      .then(([us, gr]) => {
-        setUsers(us);
-        setGroups(gr);
-        setLoading(false);
-      })
-      .catch(() => {
-        setLoading(false);
-      });
-  }, [backendBaseUrl]);
+    fetchData();
+  }, []);
 
-  const handleVerifyToggle = async (userId: string, verified: boolean) => {
+  const filteredUsers = useMemo(() => {
+    if (searchChips.length === 0) return users;
+    return users.filter(u => 
+      searchChips.every(chip => 
+        u.name?.toLowerCase().includes(chip.toLowerCase()) || 
+        u.email?.toLowerCase().includes(chip.toLowerCase())
+      )
+    );
+  }, [users, searchChips]);
+
+  // --- View Mappings ---
+
+  const listColumns: Column<User>[] = [
+    { 
+      header: "User", 
+      key: "name",
+      render: (u) => (
+        <div className="flex items-center gap-3">
+          <UserAvatar 
+            name={u.name} 
+            avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined} 
+            size="sm" 
+          />
+          <div className="flex flex-col">
+            <span className="font-bold text-slate-800 dark:text-white">{u.name}</span>
+            <span className="text-[11px] text-slate-400 font-medium">{u.email}</span>
+          </div>
+        </div>
+      )
+    },
+    { 
+      header: "Status", 
+      key: "verified",
+      render: (u) => <StatusPill label={u.verified ? "Verified" : "Unverified"} type={u.verified ? "success" : "neutral"} />
+    },
+    { 
+      header: "Groups", 
+      key: "groups",
+      render: (u) => (
+        <div className="flex flex-wrap gap-1">
+          {groups.filter(g => g.users?.some(gu => (gu as any).id === u.id)).map(g => (
+            <span key={g.id} className="text-[10px] font-bold bg-blue-50 text-blue-600 px-1.5 py-0.5 rounded-[3px] border border-blue-100">
+              {g.name}
+            </span>
+          ))}
+        </div>
+      )
+    },
+    {
+      header: "Actions",
+      key: "actions",
+      render: (u) => (
+        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded text-slate-400 hover:text-[var(--color-primary)]">
+            <Key className="h-3.5 w-3.5" />
+          </button>
+          <button className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded text-slate-400 hover:text-[var(--color-primary)]">
+            <Edit className="h-3.5 w-3.5" />
+          </button>
+          <button className="p-1.5 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded text-slate-400 hover:text-rose-500">
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )
+    }
+  ];
+
+  const kanbanColumns = useMemo(() => {
+    return [
+      { id: "verified", title: "Verified Team", items: filteredUsers.filter(u => u.verified) },
+      { id: "unverified", title: "Pending Verification", items: filteredUsers.filter(u => !u.verified) }
+    ];
+  }, [filteredUsers]);
+
+  // Multi-selection state for list view
+  const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
+  
+  const handleSelect = (id: string) => {
+    setSelectedUserIds(prev => 
+      prev.includes(id) ? prev.filter(mid => mid !== id) : [...prev, id]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedUserIds.length === filteredUsers.length) {
+      setSelectedUserIds([]);
+    } else {
+      setSelectedUserIds(filteredUsers.map(u => u.id));
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (!window.confirm(`Are you sure you want to delete ${selectedUserIds.length} users?`)) return;
+    setLoading(true);
     try {
-      await api.patch(`/api/users/${userId}/verify`, { verified });
-      setUsers(users.map((u) => (u.id === userId ? { ...u, verified } : u)));
+      await Promise.all(selectedUserIds.map(id => api.delete(`/api/users/${id}`)));
+      setUsers(prev => prev.filter(u => !selectedUserIds.includes(u.id)));
+      setSelectedUserIds([]);
+      toast.success("Users deleted successfully");
     } catch {
-      // console.error("Error updating verification:", error);
-    }
-  };
-
-  const handleCreateUser = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setCreating(true);
-    try {
-      let res;
-      if (form.sendResetLink) {
-        // Use the new endpoint for creating user with reset link
-        const token = localStorage.getItem("token");
-        res = await api.post(
-          "/api/users/create-with-reset",
-          {
-            name: form.name,
-            email: form.email,
-          },
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-        toast.success("User created and password reset link sent");
-      } else {
-        // Use the regular endpoint
-        res = await api.post("/api/users", {
-          ...form,
-        });
-      }
-      setUsers((prev) => [res.data, ...prev]);
-      setShowModal(false);
-      setForm({ name: "", email: "", password: "", sendResetLink: true });
-    } catch (error: unknown) {
-      const errorMessage =
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message || "Error creating user";
-      toast.error(errorMessage);
+      toast.error("Failed to delete some users");
     } finally {
-      setCreating(false);
+      setLoading(false);
     }
   };
 
-  const handleGenerateResetLink = async () => {
-    if (!selectedUser) return;
-
-    setGeneratingResetLink(true);
-    try {
-      const token = localStorage.getItem("token");
-      await api.post(
-        `/api/users/${selectedUser.id}/generate-reset-link`,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-      setResetLinkGenerated(true);
-      toast.success("Password reset link sent to user's email");
-    } catch (error: unknown) {
-      const errorMessage =
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message || "Error generating reset link";
-      toast.error(errorMessage);
-    } finally {
-      setGeneratingResetLink(false);
-    }
-  };
-
-  const openEditUser = (u: User) => {
-    setSelectedUser(u);
-    setEditForm({ name: u.name || "" });
-    setShowEditModal(true);
-  };
-
-  const submitEditUser = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedUser) return;
-    setSavingEdit(true);
-    try {
-      const res = await api.put(`/api/users/${selectedUser.id}`, {
-        name: editForm.name,
-      });
-      const updated = res.data as User;
-      setUsers((prev) =>
-        prev.map((u) =>
-          u.id === updated.id ? { ...u, name: updated.name } : u
-        )
-      );
-      toast.success("User name updated");
-      setShowEditModal(false);
-      setSelectedUser(null);
-    } catch {
-      toast.error("Failed to update user");
-    } finally {
-      setSavingEdit(false);
-    }
-  };
-
-  const openDeleteUser = (u: User) => {
-    setSelectedUser(u);
-    setShowDeleteModal(true);
-  };
-
-  const confirmDeleteUser = async () => {
-    if (!selectedUser) return;
-    setDeleting(true);
-    try {
-      await api.delete(`/api/users/${selectedUser.id}`);
-      setUsers((prev) => prev.filter((u) => u.id !== selectedUser.id));
-      toast.success("User deleted");
-      setShowDeleteModal(false);
-      setSelectedUser(null);
-    } catch {
-      toast.error("Failed to delete user");
-    } finally {
-      setDeleting(false);
-    }
+  const handleBulkExport = () => {
+    const selected = filteredUsers.filter(u => selectedUserIds.includes(u.id));
+    const csv = [
+      ["Name", "Email", "Status"],
+      ...selected.map(u => [u.name, u.email, u.verified ? "Verified" : "Unverified"])
+    ].map(row => row.join(",")).join("\n");
+    
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `users_export_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    toast.success("Export generated");
   };
 
   if (loading) return <AppLoader />;
 
-  const normalizedQuery = search.trim().toLowerCase();
-  const filteredUsers = normalizedQuery
-    ? users.filter(
-        (u) =>
-          (u.name || "").toLowerCase().includes(normalizedQuery) ||
-          (u.email || "").toLowerCase().includes(normalizedQuery)
-      )
-    : users;
-
   return (
-    <div className="space-y-6 bg-white dark:bg-gray-800">
-      {/* Header */}
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-300">
-            Team Members
-          </h2>
-          <p className="text-gray-600 dark:text-gray-300">
-            Manage users and their memberships
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <button
-            className="flex items-center space-x-2 bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors"
+    <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">
+      <ControlPanel 
+        title="Team Management"
+        breadcrumbs={[{ label: "Organization" }, { label: "Users" }]}
+        activeView={view}
+        onViewChange={setView}
+        onSearch={setSearchChips}
+        placeholder="Search users..."
+      />
+
+      <div className="p-6 overflow-hidden flex-1 flex flex-col">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+             <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
+               <button className="px-3 py-1 bg-white dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">Users</button>
+               <button 
+                 onClick={() => navigate("/groups")}
+                 className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500 hover:text-slate-800 transition-colors"
+                >
+                  Groups
+                </button>
+             </div>
+             <div className="h-4 w-[1px] bg-slate-300 dark:bg-slate-600 mx-1" />
+             
+             {selectedUserIds.length > 0 && view === "list" ? (
+               <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-200">
+                  <span className="text-[12px] font-bold text-slate-500 mr-2">{selectedUserIds.length} selected</span>
+                  <button 
+                    onClick={handleBulkExport}
+                    className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-bold hover:bg-slate-200 transition-colors"
+                  >
+                    Export
+                  </button>
+                  <button 
+                    onClick={handleBulkDelete}
+                    className="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-[4px] text-[12px] font-bold hover:bg-rose-100 transition-colors"
+                  >
+                    Delete
+                  </button>
+               </div>
+             ) : (
+               <span className="text-[12px] font-bold text-slate-400">{filteredUsers.length} Users active</span>
+             )}
+          </div>
+          
+          <button 
             onClick={() => setShowModal(true)}
+            className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-black hover:opacity-90 shadow-md shadow-[var(--color-primary)]/20 transition-all"
           >
-            <UserPlus className="h-4 w-4" />
-            <span>Add User</span>
+            <UserPlus className="h-4 w-4 stroke-[3px]" />
+            INVITE USER
           </button>
-          <button
-            className="flex items-center space-x-2 bg-blue-800 text-white px-4 py-2 rounded-lg hover:bg-blue-900 transition-colors"
-            onClick={() => (window.location.href = "/groups")}
-          >
-            <span>New Group</span>
-          </button>
+        </div>
+
+        <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          {view === "list" && (
+            <ListView 
+              data={filteredUsers} 
+              columns={listColumns} 
+              onRowClick={(u) => navigate(`/users/${u.id}`)}
+              selectedIds={selectedUserIds}
+              onSelect={handleSelect}
+              onSelectAll={handleSelectAll}
+            />
+          )}
+
+          {view === "kanban" && (
+            <KanbanView 
+              columns={kanbanColumns} 
+              renderCard={(u) => (
+                <div onClick={() => navigate(`/users/${u.id}`)} className="cursor-pointer">
+                  <div className="flex items-start gap-3 mb-3">
+                    <UserAvatar 
+                      name={u.name} 
+                      avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined} 
+                      size="md" 
+                    />
+                    <div className="flex flex-col flex-1 min-w-0">
+                      <h4 className="text-[14px] font-bold text-slate-800 dark:text-white truncate">{u.name}</h4>
+                      <p className="text-[11px] text-slate-400 font-medium truncate">{u.email}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between">
+                     <StatusPill label={u.verified ? "Verified" : "Pending"} type={u.verified ? "success" : "neutral"} />
+                     <div className="flex -space-x-2">
+                        {groups.filter(g => g.users?.some(gu => (gu as any).id === u.id)).slice(0, 3).map(g => (
+                          <div key={g.id} className="w-5 h-5 rounded-full bg-blue-100 border border-white flex items-center justify-center text-[8px] font-bold text-blue-600" title={g.name}>
+                            {g.name.charAt(0)}
+                          </div>
+                        ))}
+                     </div>
+                  </div>
+                  <KanbanCardFooter />
+                </div>
+              )}
+            />
+          )}
+
+          {view === "activity" && (
+            <ActivityView 
+              data={filteredUsers}
+              getActivities={(u) => [
+                { id: `${u.id}-l`, type: "todo", dueDate: "Today", status: u.verified ? "completed" : "planned" }
+              ]}
+              renderTitle={(u) => (
+                <div className="flex items-center gap-3">
+                  <div className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+                    <UsersIcon className="h-4 w-4 text-slate-400" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[14px] font-bold text-slate-800 dark:text-white leading-none">{u.name}</span>
+                    <span className="text-[11px] text-slate-400">{u.email}</span>
+                  </div>
+                </div>
+              )}
+            />
+          )}
+
+          {view === "calendar" && (
+            <CalendarView 
+              events={filteredUsers.map(u => ({
+                id: u.id,
+                title: u.name,
+                start: new Date() // Use joined date if available
+              }))} 
+            />
+          )}
         </div>
       </div>
 
-      {/* Modal for creating user */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
-          <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 w-full max-w-md relative">
-            <button
-              className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
-              onClick={() => setShowModal(false)}
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <h2 className="text-xl font-bold mb-4">Add User</h2>
-            <form onSubmit={handleCreateUser} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-1">Name</label>
-                <input
-                  type="text"
-                  required
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">Email</label>
-                <input
-                  type="email"
-                  required
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2"
-                />
-              </div>
-
-              {isSuperAdmin && (
-                <div className="flex items-center">
-                  <input
-                    type="checkbox"
-                    id="sendResetLink"
-                    checked={form.sendResetLink}
-                    onChange={(e) =>
-                      setForm({ ...form, sendResetLink: e.target.checked })
-                    }
-                    className="h-4 w-4 text-teal-600 border-gray-300 rounded"
-                  />
-                  <label
-                    htmlFor="sendResetLink"
-                    className="ml-2 block text-sm text-gray-700"
-                  >
-                    Create with random password and send reset link
-                  </label>
-                </div>
-              )}
-
-              {!form.sendResetLink && (
-                <div>
-                  <label className="block text-sm font-medium mb-1">
-                    Password
-                  </label>
-                  <input
-                    type="password"
-                    required={!form.sendResetLink}
-                    value={form.password}
-                    onChange={(e) =>
-                      setForm({ ...form, password: e.target.value })
-                    }
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2"
-                  />
-                </div>
-              )}
-
-              <button
-                type="submit"
-                className="w-full bg-teal-600 text-white py-2 rounded-lg hover:bg-teal-700 transition-colors"
-                disabled={creating}
-              >
-                {creating ? "Creating..." : "Add User"}
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-[6px] shadow-2xl p-8 w-full max-w-md animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">INVITE TEAM MEMBER</h2>
+              <button onClick={() => setShowModal(false)} className="p-1 hover:bg-slate-100 rounded-full transition-colors">
+                <X className="h-5 w-5 text-slate-400" />
               </button>
+            </div>
+            
+            <form className="space-y-5">
+              <div className="space-y-1">
+                <label className="text-[12px] font-bold text-slate-400 uppercase tracking-widest">Full Name</label>
+                <input 
+                  type="text" 
+                  className="w-full bg-slate-50 dark:bg-slate-900 border-b-2 border-slate-200 dark:border-slate-700 p-2 focus:border-[var(--color-primary)] outline-none transition-all text-slate-900 dark:text-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-[12px] font-bold text-slate-400 uppercase tracking-widest">Email Address</label>
+                <input 
+                  type="email" 
+                  className="w-full bg-slate-50 dark:bg-slate-900 border-b-2 border-slate-200 dark:border-slate-700 p-2 focus:border-[var(--color-primary)] outline-none transition-all text-slate-900 dark:text-white"
+                />
+              </div>
+              
+              <div className="pt-4">
+                <button className="w-full bg-[var(--color-primary)] text-white py-3 rounded-[4px] font-black text-[14px] shadow-lg shadow-[var(--color-primary)]/20 active:scale-95 transition-all">
+                  SEND INVITATION
+                </button>
+              </div>
             </form>
           </div>
         </div>
       )}
-
-      {/* Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
-            Total Users
-          </h3>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-300 mt-2">
-            {users.length}
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
-            Verified
-          </h3>
-          <p className="text-2xl font-bold text-green-600 mt-2">
-            {users.filter((u) => u.verified).length}
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
-            Groups
-          </h3>
-          <p className="text-2xl font-bold text-blue-600 mt-2">
-            {groups.length}
-          </p>
-        </div>
-      </div>
-
-      {/* Groups Overview */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-6">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-300">
-            Groups
-          </h3>
-          <button
-            className="bg-blue-700 text-white px-3 py-1 rounded hover:bg-blue-700"
-            onClick={() => (window.location.href = "/groups")}
-          >
-            + Create Group
-          </button>
-        </div>
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead className="bg-gray-50 dark:bg-gray-800">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Name
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Type
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Description
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Users
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
-              {groups.map((group) => (
-                <tr
-                  key={group.id}
-                  className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800"
-                  onClick={() =>
-                    (window.location.href = `/groups/${group.id}/edit`)
-                  }
-                >
-                  <td className="px-6 py-4 text-gray-900 dark:text-gray-300 whitespace-nowrap font-semibold">
-                    {group.name}
-                  </td>
-                  <td className="px-6 py-4 text-gray-900 dark:text-gray-300 whitespace-nowrap">
-                    {group.type || "-"}
-                  </td>
-                  <td className="px-6 py-4 text-gray-900 dark:text-gray-300 whitespace-nowrap">
-                    {group.description || "-"}
-                  </td>
-                  <td className="px-6 py-4 text-gray-900 dark:text-gray-300 whitespace-nowrap">
-                    {group.users && group.users.length > 0 ? (
-                      (group.users as Array<Pick<User, "id" | "name">>)
-                        .map((u) => u.name)
-                        .join(", ")
-                    ) : (
-                      <span className="text-gray-400 dark:text-gray-300">
-                        No users
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* User list */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between gap-3">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-300">
-            User Management
-          </h3>
-          <div className="w-full max-w-sm">
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by name or email..."
-              className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-black dark:text-gray-200 rounded-lg px-3 py-2"
-            />
-          </div>
-        </div>
-        <div className="overflow-x-auto">
-          {/* Edit User Modal */}
-          {showEditModal && selectedUser && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 w-full max-w-md relative">
-                <button
-                  className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
-                  onClick={() => setShowEditModal(false)}
-                >
-                  <X className="h-5 w-5" />
-                </button>
-                <h2 className="text-xl font-bold mb-4">Edit User Name</h2>
-                <form onSubmit={submitEditUser} className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-1">
-                      Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={editForm.name}
-                      onChange={(e) => setEditForm({ name: e.target.value })}
-                      className="w-full border border-gray-300 rounded-lg px-3 py-2"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-1">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      value={selectedUser.email}
-                      readOnly
-                      className="w-full border border-gray-200 bg-gray-50 dark:bg-gray-900 rounded-lg px-3 py-2 text-gray-600"
-                    />
-                    <p className="text-xs text-gray-500 mt-1">
-                      Email cannot be changed.
-                    </p>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowEditModal(false)}
-                      className="flex-1 bg-gray-100 text-gray-700 dark:text-gray-300 py-2 rounded-lg hover:bg-gray-200 transition-colors"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={savingEdit}
-                      className="flex-1 bg-teal-600 text-white py-2 rounded-lg hover:bg-teal-700 transition-colors"
-                    >
-                      {savingEdit ? "Saving..." : "Save"}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          )}
-
-          {/* Delete Confirmation Modal */}
-          {showDeleteModal && selectedUser && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 w-full max-w-md relative">
-                <button
-                  className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
-                  onClick={() => setShowDeleteModal(false)}
-                >
-                  <X className="h-5 w-5" />
-                </button>
-                <h2 className="text-xl font-bold mb-4">Delete User</h2>
-                <p className="mb-4 text-gray-600 dark:text-gray-300">
-                  Are you sure you want to delete user{" "}
-                  <span className="font-semibold">{selectedUser.name}</span>?
-                  This action cannot be undone.
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowDeleteModal(false)}
-                    className="flex-1 bg-gray-100 text-gray-700 dark:text-gray-300 py-2 rounded-lg hover:bg-gray-200 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={confirmDeleteUser}
-                    disabled={deleting}
-                    className="flex-1 bg-red-600 text-white py-2 rounded-lg hover:bg-red-700 transition-colors"
-                  >
-                    {deleting ? "Deleting..." : "Delete"}
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-          {/* Reset Link Modal */}
-          {showResetLinkModal && selectedUser && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-30">
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 w-full max-w-md relative">
-                <button
-                  className="absolute top-2 right-2 text-gray-400 hover:text-gray-600"
-                  onClick={() => setShowResetLinkModal(false)}
-                >
-                  <X className="h-5 w-5" />
-                </button>
-                <h2 className="text-xl font-bold mb-4">Password Reset Link</h2>
-                <p className="mb-4 text-gray-600 dark:text-gray-300">
-                  Send a password reset link to {selectedUser.email}?
-                </p>
-
-                {resetLinkGenerated ? (
-                  <div className="bg-green-50 border border-green-200 dark:border-green-800 rounded-md p-4 mb-4">
-                    <p className="text-green-700 dark:text-green-300">
-                      Password reset link has been sent!
-                    </p>
-                  </div>
-                ) : (
-                  <button
-                    onClick={handleGenerateResetLink}
-                    disabled={generatingResetLink}
-                    className="w-full bg-teal-600 text-white py-2 rounded-lg hover:bg-teal-700 transition-colors flex items-center justify-center"
-                  >
-                    {generatingResetLink ? (
-                      <>
-                        <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                        Sending...
-                      </>
-                    ) : (
-                      <>Send Reset Link</>
-                    )}
-                  </button>
-                )}
-
-                <button
-                  onClick={() => setShowResetLinkModal(false)}
-                  className="w-full mt-3 bg-gray-100 text-gray-700 dark:text-gray-300 py-2 rounded-lg hover:bg-gray-200 transition-colors"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          )}
-          <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
-            <thead className="bg-gray-50 dark:bg-gray-800">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  User
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
-              {filteredUsers.map((user) => {
-                return (
-                  <tr
-                    key={user.id}
-                    className="hover:bg-gray-50 dark:hover:bg-gray-800"
-                  >
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <div className="flex items-center">
-                        <img
-                          className="h-10 w-10 rounded-full"
-                          src={
-                            user.avatar ||
-                            "https://ui-avatars.com/api/?name=" + user.name
-                          }
-                          alt={user.name}
-                        />
-                        <div className="ml-4">
-                          <div className="text-sm font-medium text-gray-900 dark:text-gray-300">
-                            {user.name}
-                          </div>
-                          <div className="text-sm text-gray-500 flex items-center dark:text-gray-300">
-                            <Mail className="h-3 w-3 mr-1" />
-                            {user.email}
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span
-                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${
-                          user.verified
-                            ? "bg-green-100 text-green-800 dark:bg-green-800 dark:text-green-100"
-                            : "bg-gray-100 text-gray-800"
-                        }`}
-                      >
-                        <Shield className="h-3 w-3 mr-1" />
-                        {user.verified ? "Verified" : "Unverified"}
-                      </span>
-                    </td>
-
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <div className="flex items-center space-x-2">
-                        {!user.verified && (
-                          <button
-                            onClick={() => handleVerifyToggle(user.id, true)}
-                            className={`text-xs px-2 py-1 rounded bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300`}
-                          >
-                            Verify
-                          </button>
-                        )}
-                        {isSuperAdmin && (
-                          <button
-                            className="px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800 hover:bg-blue-200 dark:bg-blue-800 dark:text-blue-100 flex items-center"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setSelectedUser(user);
-                              setResetLinkGenerated(false);
-                              setShowResetLinkModal(true);
-                            }}
-                          >
-                            <Key className="h-3 w-3 mr-1" />
-                            Reset Link
-                          </button>
-                        )}
-                        {isSuperAdmin && (
-                          <button
-                            className="px-2 py-1 rounded text-xs font-medium bg-gray-100 text-gray-800 hover:bg-gray-200 dark:bg-gray-700 dark:text-gray-200 flex items-center"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              openEditUser(user);
-                            }}
-                          >
-                            <Edit className="h-3 w-3 mr-1" />
-                            Edit Name
-                          </button>
-                        )}
-                        {isSuperAdmin && (
-                          <button
-                            className="px-2 py-1 rounded text-xs font-medium bg-red-100 text-red-800 hover:bg-red-200 dark:bg-red-900 dark:text-red-100 flex items-center"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              openDeleteUser(user);
-                            }}
-                          >
-                            <Trash2 className="h-3 w-3 mr-1" />
-                            Delete
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
     </div>
   );
 };

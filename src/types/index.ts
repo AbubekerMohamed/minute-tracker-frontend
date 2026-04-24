@@ -54,8 +54,43 @@ export interface ActionItem {
   createdAt: string;
   updatedAt: string;
   isRolledOver?: boolean;
-  // When true the item was suggested by an external automation (n8n)
   suggested?: boolean;
+
+  // Advanced Task Management
+  parentId?: string;
+  parent?: ActionItem;
+  subtasks?: ActionItem[];
+  startDate?: string;
+  duration?: number;
+  location?: string;
+  tags?: Tag[];
+  dependencies?: TaskDependency[];
+  dependedOnBy?: TaskDependency[];
+  recurringConfigId?: string;
+  recurringConfig?: RecurringTaskConfig;
+}
+
+export interface Tag {
+  id: string;
+  name: string;
+  color: string;
+}
+
+export interface TaskDependency {
+  id: string;
+  fromId: string;
+  toId: string;
+  type: "FS" | "SS" | "FF" | "SF";
+  fromTask?: ActionItem;
+  toTask?: ActionItem;
+}
+
+export interface RecurringTaskConfig {
+  id: string;
+  frequency: "daily" | "weekly" | "monthly" | "yearly";
+  interval: number;
+  nextRun: string;
+  lastRun?: string;
 }
 
 export interface SuggestedActionItem {

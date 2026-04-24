@@ -140,6 +140,15 @@ export const mockActionItems: ActionItem[] = [
     progress: 0,
     remarks: 'Ensure alignment with Ansar objectives.',
     actionTaken: 'Develop and finalize documents for Ansar Digital Financing.',
+    tags: [
+      { id: '1', name: 'NIST-Phase 1', color: '#3b82f6' },
+      { id: '2', name: 'High Risk', color: '#ef4444' }
+    ],
+    subtasks: [
+      { id: 'ST-01', description: 'Draft initial policy', status: 'completed', progress: 100, assignees: [] },
+      { id: 'ST-02', description: 'Internal review', status: 'in-progress', progress: 50, assignees: [] },
+      { id: 'ST-03', description: 'Legal approval', status: 'not-started', progress: 0, assignees: [] }
+    ],
     createdBy: {
       id: '1',
       name: 'Digital Team',

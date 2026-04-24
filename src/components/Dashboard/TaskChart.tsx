@@ -4,11 +4,8 @@ import {
   Bar,
   XAxis,
   YAxis,
-  CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  PieChart,
-  Pie,
   Cell,
 } from "recharts";
 import { ActionItem } from "../../types";
@@ -18,22 +15,18 @@ interface TaskChartProps {
 }
 
 export const TaskChart: React.FC<TaskChartProps> = ({ actionItems }) => {
-  // Generate status data from real action items
-  const statusData = [
+  const data = [
     {
-      name: "Not Started",
-      value: actionItems.filter((item) => item.status === "not-started").length,
-      color: "#6b7280",
+      name: "Total",
+      value: actionItems.length,
     },
     {
-      name: "In Progress",
-      value: actionItems.filter((item) => item.status === "in-progress").length,
-      color: "#3b82f6",
+      name: "Pending",
+      value: actionItems.filter((item) => item.status === "not-started" || item.status === "in-progress").length,
     },
     {
       name: "Completed",
       value: actionItems.filter((item) => item.status === "completed").length,
-      color: "#10b981",
     },
     {
       name: "Overdue",
@@ -43,93 +36,53 @@ export const TaskChart: React.FC<TaskChartProps> = ({ actionItems }) => {
           new Date(item.deadline) < new Date() && item.status !== "completed";
         return isOverdueByStatus || isOverdueByDeadline;
       }).length,
-      color: "#ef4444",
     },
   ];
 
-  // Generate priority data from real action items
-  const priorityData = [
-    {
-      name: "Low",
-      count: actionItems.filter((item) => item.priority === "low").length,
-      color: "#10b981",
-    },
-    {
-      name: "Medium",
-      count: actionItems.filter((item) => item.priority === "medium").length,
-      color: "#f59e0b",
-    },
-    {
-      name: "High",
-      count: actionItems.filter((item) => item.priority === "high").length,
-      color: "#ef4444",
-    },
-    {
-      name: "Critical",
-      count: actionItems.filter((item) => item.priority === "critical").length,
-      color: "#7c3aed",
-    },
+  const colors = [
+    "var(--theme-primary)",
+    "var(--theme-secondary)",
+    "#10b981", // emerald-500
+    "#f43f5e", // rose-500
   ];
+
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-50 mb-4">
-          Task Status Distribution
-        </h3>
-        <ResponsiveContainer width="100%" height={250}>
-          <PieChart>
-            <Pie
-              data={statusData}
-              cx="50%"
-              cy="50%"
-              innerRadius={60}
-              outerRadius={100}
-              paddingAngle={5}
-              dataKey="value"
-            >
-              {statusData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
-              ))}
-            </Pie>
-            <Tooltip />
-          </PieChart>
-        </ResponsiveContainer>
-        <div className="grid grid-cols-2 gap-4 mt-4">
-          {statusData.map((item) => (
-            <div key={item.name} className="flex items-center space-x-2">
-              <div
-                className="w-3 h-3 rounded-full"
-                style={{ backgroundColor: item.color }}
-              ></div>
-              <span className="text-sm text-gray-600">
-                {item.name}: {item.value}
-              </span>
-            </div>
+    <ResponsiveContainer width="100%" height="100%">
+      <BarChart
+        data={data}
+        margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+        barSize={40}
+      >
+        <XAxis 
+          dataKey="name" 
+          axisLine={false} 
+          tickLine={false} 
+          tick={{ fill: "#64748b", fontSize: 11, fontWeight: 600 }}
+          dy={10}
+        />
+        <YAxis 
+          axisLine={false} 
+          tickLine={false} 
+          tick={{ fill: "#64748b", fontSize: 11, fontWeight: 600 }}
+        />
+        <Tooltip 
+          cursor={{ fill: "rgba(0,0,0,0.02)" }}
+          contentStyle={{ 
+            borderRadius: "6px", 
+            border: "1px solid var(--border-input, #e2e8f0)", 
+            backgroundColor: "var(--theme-surface, #ffffff)",
+            boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
+            fontSize: "12px",
+            fontWeight: "bold",
+            color: "var(--text-main, #0f172a)"
+          }}
+        />
+        <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+          {data.map((entry, index) => (
+            <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
           ))}
-        </div>
-      </div>
-
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-50 mb-4">
-          Tasks by Priority
-        </h3>
-        <ResponsiveContainer width="100%" height={250}>
-          <BarChart
-            data={priorityData}
-            margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" />
-            <YAxis />
-            <Tooltip />
-            <Bar dataKey="count" radius={[4, 4, 0, 0]}>
-              {priorityData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={entry.color} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
+        </Bar>
+      </BarChart>
+    </ResponsiveContainer>
   );
 };

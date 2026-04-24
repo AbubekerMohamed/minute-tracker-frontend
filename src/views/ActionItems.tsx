@@ -1,13 +1,33 @@
-import React, { useState, useEffect } from "react";
-import { Search, Filter, ChevronRight } from "lucide-react";
-import { ActionItemCard } from "../components/ActionItems/ActionItemCard";
-import { ActionItem } from "../types";
-import AppLoader from "../components/Common/Loader";
+import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
-import { authFetch } from "../services/api";
-import { useAuth } from "../hooks/useAuth";
 import { useTranslation } from "react-i18next";
-import { ViewToggle } from "../components/Common/ViewToggle";
+import { 
+  Plus, 
+  CheckCircle2, 
+  Clock, 
+  AlertTriangle, 
+  User as UserIcon,
+  Filter as FilterIcon
+} from "lucide-react";
+
+import { ListLayout } from "../components/Common/ListLayout";
+import { KanbanBoard } from "../components/Common/KanbanBoard";
+import { CalendarView } from "../components/Common/CalendarView";
+import { GanttView } from "../components/Common/GanttView";
+import { MapView } from "../components/Common/MapView";
+import { PivotView } from "../components/Common/PivotView";
+import { ControlPanel, ViewMode } from "../components/Common/ControlPanel";
+import { ListView, StatusPill, Column } from "../components/Common/ListView";
+import { KanbanView, KanbanCardFooter } from "../components/Common/KanbanView";
+import { ActivityView, Activity } from "../components/Common/ActivityView";
+import { CalendarEvent } from "../components/Common/CalendarView";
+import { UserAvatar } from "../components/Common/UserAvatar";
+import { getAvatarUrl } from "../services/appwrite";
+
+import { ActionItem } from "../types";
+import { useAuth } from "../hooks/useAuth";
+import { authFetch } from "../services/api";
+import AppLoader from "../components/Common/Loader";
 import { getPriorityColor, getStatusColor } from "../utils/extensionFuns";
 
 type DepartmentLite = { id: string; name: string };
@@ -15,343 +35,365 @@ const ALL_DEPTS = "__ALL__";
 
 export const ActionItems: React.FC = () => {
   const { t } = useTranslation();
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [priorityFilter, setPriorityFilter] = useState("all");
-  const [view, setView] = useState<"grid" | "list">("grid");
   const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const [view, setView] = useState<ViewMode>("kanban");
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [departments, setDepartments] = useState<DepartmentLite[]>([]);
-  const [selectedDepartmentId, setSelectedDepartmentId] = useState<
-    string | null
-  >(null);
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [searchChips, setSearchChips] = useState<string[]>([]);
 
-  const { user } = useAuth();
-  const isSuperAdmin = Boolean(
-    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
-  );
+  const isSuperAdmin = Boolean((user as any)?.isSuperAdmin);
 
-  // Persisted view preference
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem("mt_view_action_items");
-      if (saved === "grid" || saved === "list") {
-        setView(saved);
-      } else {
-        setView("grid");
-      }
-    } catch {
-      // ignore read errors (e.g., privacy mode)
-    }
-  }, []);
-
-  const handleChangeView = (next: "grid" | "list") => {
-    setView(next);
-    try {
-      localStorage.setItem("mt_view_action_items", next);
-    } catch {
-      // ignore write errors (e.g., storage full or disabled)
-    }
-  };
-
-  // Fetch departments and add All option
-  useEffect(() => {
-    // console.log("Fetching accessible departments for ActionItems...");
-    authFetch("/api/departments/accessible")
-      .then(async (res) => {
-        if (!res.ok) {
-          // const errorText = await res.text().catch(() => "");
-          // console.error(
-          //   "Failed to fetch accessible departments:",
-          //   res.status,
-          //   errorText
-          // );
-          return [];
-        }
-        return res.json();
-      })
-      .then((data: DepartmentLite[]) => {
-        const items = Array.isArray(data) ? data : [];
+    const fetchBase = async () => {
+      try {
+        const [deptRes, aiRes] = await Promise.all([
+          authFetch("/api/departments/accessible"),
+          authFetch("/api/action-items")
+        ]);
+        
+        const deptsData = deptRes.ok ? await deptRes.json() : [];
+        const aiData = aiRes.ok ? await aiRes.json() : [];
+        
         const withAll = [
           { id: ALL_DEPTS, name: t("All") as string },
-          ...items.map((d) => ({ id: d.id, name: d.name })),
+          ...deptsData.map((d: any) => ({ id: d.id, name: d.name }))
         ];
         setDepartments(withAll);
         if (withAll.length > 0) setSelectedDepartmentId(withAll[0].id);
-      })
-      .catch(() => {
-        // console.error("Error fetching accessible departments:", err);
-        setDepartments([]);
-      });
+        setActionItems(Array.isArray(aiData) ? aiData : []);
+      } catch {
+        setActionItems([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchBase();
   }, [t]);
 
-  // Fetch action items (optionally filter by department via client-side using meeting.departmentId)
-  useEffect(() => {
-    setLoading(true);
-    authFetch("/api/action-items")
-      .then(async (res) => (res.ok ? res.json() : []))
-      .then((data: ActionItem[]) =>
-        setActionItems(Array.isArray(data) ? data : [])
-      )
-      .finally(() => setLoading(false));
-  }, []);
+  const filteredItems = useMemo(() => {
+    let items = isSuperAdmin 
+      ? actionItems 
+      : actionItems.filter(it => it.assignees?.some(a => a.id === user?.id));
 
-  // Visibility: non-super-admins only see items assigned to them
-  const visibleItemsAll = isSuperAdmin
-    ? actionItems
-    : actionItems.filter((it) => it.assignees?.some((a) => a.id === user?.id));
-
-  // Filter by department selection (All shows all)
-  const visibleItemsByDept =
-    !selectedDepartmentId || selectedDepartmentId === ALL_DEPTS
-      ? visibleItemsAll
-      : visibleItemsAll.filter(
-          (it: ActionItem & { meeting?: { departmentId?: string } }) =>
-            Boolean(
-              it.meeting && it.meeting.departmentId === selectedDepartmentId
-            )
-        );
-
-  const filteredItems = visibleItemsByDept.filter((item) => {
-    const matchesSearch =
-      item.description?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (item.assignees &&
-        item.assignees.some((a) =>
-          a.name.toLowerCase().includes(searchTerm.toLowerCase())
-        ));
-
-    // Enhanced status matching (support "overdue")
-    let matchesStatus = false;
-    if (statusFilter === "all") {
-      matchesStatus = true;
-    } else if (statusFilter === "overdue") {
-      const isOverdueByStatus = item.status === "overdue";
-      const isOverdueByDeadline =
-        new Date(item.deadline) < new Date() && item.status !== "completed";
-      matchesStatus = isOverdueByStatus || isOverdueByDeadline;
-    } else {
-      matchesStatus = item.status === statusFilter;
+    if (selectedDepartmentId && selectedDepartmentId !== ALL_DEPTS) {
+      items = items.filter(it => (it as any).meeting?.departmentId === selectedDepartmentId);
     }
 
-    const matchesPriority =
-      priorityFilter === "all" || item.priority === priorityFilter;
-    return matchesSearch && matchesStatus && matchesPriority;
-  });
+    if (searchChips.length > 0) {
+      items = items.filter(it => 
+        searchChips.every(chip => {
+          const lowerChip = chip.toLowerCase();
+          
+          // Predefined Filters Logic
+          if (lowerChip === "my tasks") return it.assignees?.some(a => a.id === user?.id);
+          if (lowerChip === "overdue") return it.status === "overdue" || (new Date(it.deadline) < new Date() && it.status !== "completed");
+          if (lowerChip === "high priority") return it.priority === "high" || it.priority === "critical";
+          if (lowerChip === "completed") return it.status === "completed";
+          
+          // Group By prefix (UI only for now)
+          if (lowerChip.startsWith("group by:")) return true;
 
-  const sortedItems = [...filteredItems].sort((a, b) => {
-    const aTime = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
-    const bTime = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
-    return bTime - aTime;
-  });
+          return (
+            it.description?.toLowerCase().includes(lowerChip) ||
+            it.status?.toLowerCase().includes(lowerChip) ||
+            it.priority?.toLowerCase().includes(lowerChip) ||
+            it.location?.toLowerCase().includes(lowerChip)
+          );
+        })
+      );
+    }
+
+    return items.sort((a, b) => new Date(b.updatedAt || b.createdAt).getTime() - new Date(a.updatedAt || a.createdAt).getTime());
+  }, [actionItems, isSuperAdmin, user?.id, selectedDepartmentId, searchChips]);
+
+  const handleMove = async (itemId: string, fromCol: string, toCol: string) => {
+    try {
+      const res = await authFetch(`/api/action-items/${itemId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: toCol })
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setActionItems(prev => prev.map(it => it.id === itemId ? updated : it));
+      }
+    } catch {
+      // Silently fail or toast
+    }
+  };
+
+  // --- View Mappings ---
+
+  const listColumns: Column<ActionItem>[] = [
+    { header: "Task", key: "description", className: "font-bold" },
+    { 
+      header: "Assignees", 
+      key: "assignees",
+      render: (it) => (
+        <div className="flex items-center gap-1">
+          {it.assignees?.map((a, i) => (
+            <UserAvatar 
+              key={i} 
+              name={a.name} 
+              avatar={a.avatar ? getAvatarUrl(a.avatar) : undefined} 
+              size="xs" 
+              className="-ml-2 first:ml-0 ring-2 ring-white dark:ring-slate-800"
+            />
+          ))}
+        </div>
+      )
+    },
+    { 
+      header: "Priority", 
+      key: "priority",
+      render: (it) => (
+        <div className="flex items-center gap-0.5">
+          {["low", "medium", "high", "critical"].map((p, i) => (
+            <span
+              key={p}
+              className={`text-[14px] ${
+                i <= ["low", "medium", "high", "critical"].indexOf(it.priority)
+                  ? "text-yellow-400"
+                  : "text-gray-200 dark:text-gray-700"
+              }`}
+            >
+              ★
+            </span>
+          ))}
+        </div>
+      )
+    },
+    {
+      header: "Tags",
+      key: "tags",
+      render: (it) => (
+        <div className="flex flex-wrap gap-1">
+          {it.tags?.map(t => (
+            <span key={t.id} className="px-1.5 py-0.5 rounded text-[9px] font-bold text-white uppercase" style={{backgroundColor: t.color}}>
+              {t.name}
+            </span>
+          ))}
+        </div>
+      )
+    },
+    { 
+      header: "Deadline", 
+      key: "deadline",
+      render: (it) => it.deadline ? new Date(it.deadline).toLocaleDateString() : "-"
+    },
+    { 
+      header: "Status", 
+      key: "status",
+      render: (it) => {
+        const typeMap: Record<string, any> = { completed: "success", "in-progress": "primary", overdue: "danger", "not-started": "neutral" };
+        return <StatusPill label={it.status} type={typeMap[it.status] || "neutral"} />;
+      }
+    }
+  ];
+
+  const kanbanColumns = useMemo(() => {
+    const stages = ["not-started", "in-progress", "completed", "overdue"];
+    return stages.map(s => ({
+      id: s,
+      title: s.replace("-", " "),
+      items: filteredItems.filter(it => it.status === s)
+    }));
+  }, [filteredItems]);
+
+  const calendarEvents: CalendarEvent[] = filteredItems.map(it => ({
+    id: it.id,
+    title: it.description || "Untitled",
+    start: it.deadline ? new Date(it.deadline) : new Date(),
+    color: it.priority === "critical" ? "#f43f5e" : it.priority === "high" ? "#f59e0b" : "var(--color-primary)"
+  }));
+
+  // Multi-selection state for list view
+  const [selectedItemIds, setSelectedItemIds] = useState<string[]>([]);
+  
+  const handleSelect = (id: string) => {
+    setSelectedItemIds(prev => 
+      prev.includes(id) ? prev.filter(mid => mid !== id) : [...prev, id]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedItemIds.length === filteredItems.length) {
+      setSelectedItemIds([]);
+    } else {
+      setSelectedItemIds(filteredItems.map(it => it.id));
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (!window.confirm(`Are you sure you want to delete ${selectedItemIds.length} tasks?`)) return;
+    setLoading(true);
+    try {
+      await Promise.all(selectedItemIds.map(id => authFetch(`/api/action-items/${id}`, { method: "DELETE" })));
+      setActionItems(prev => prev.filter(it => !selectedItemIds.includes(it.id)));
+      setSelectedItemIds([]);
+      toast.success("Tasks deleted successfully");
+    } catch {
+      toast.error("Failed to delete some tasks");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleBulkExport = () => {
+    const selected = filteredItems.filter(it => selectedItemIds.includes(it.id));
+    const csv = [
+      ["Task", "Priority", "Deadline", "Status"],
+      ...selected.map(it => [it.description, it.priority, it.deadline, it.status])
+    ].map(row => row.join(",")).join("\n");
+    
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `tasks_export_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    toast.success("Export generated");
+  };
 
   if (loading) return <AppLoader />;
 
   return (
-    <div className="space-y-6 bg-white dark:bg-gray-800">
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
-        <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-300 h-4 w-4" />
-            <input
-              type="text"
-              placeholder={t("Search action items...")}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
-            />
-          </div>
-          <div className="flex space-x-2">
-            <div className="relative">
-              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-300 h-4 w-4" />
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent appearance-none bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
-              >
-                <option value="all">{t("All Status")}</option>
-                <option value="not-started">{t("Not Started")}</option>
-                <option value="in-progress">{t("In Progress")}</option>
-                <option value="completed">{t("Completed")}</option>
-                <option value="overdue">{t("Overdue")}</option>
-              </select>
-            </div>
-            <select
-              value={priorityFilter}
-              onChange={(e) => setPriorityFilter(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent appearance-none bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
-            >
-              <option value="all">{t("All Priorities")}</option>
-              <option value="low">{t("Low")}</option>
-              <option value="medium">{t("Medium")}</option>
-              <option value="high">{t("High")}</option>
-              <option value="critical">{t("Critical")}</option>
-            </select>
-          </div>
-        </div>
-        {/* Department switcher + View toggle */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center space-x-2 rounded-lg shadow-sm p-2">
-            <p className="text-sm text-gray-600 dark:text-gray-300 mb-2">
-              {t("Departments")}
-            </p>
-            <div className="flex items-center">
-              <select
-                value={selectedDepartmentId || ""}
-                onChange={(e) => setSelectedDepartmentId(e.target.value)}
-                className="block w-full max-w-sm px-4 py-2 border border-gray-300 rounded-md shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
-              >
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <ViewToggle
-            value={view}
-            onChange={handleChangeView}
-            gridLabel={t("Grid") as string}
-            listLabel={t("List") as string}
-          />
-        </div>
-      </div>
+    <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">
+      <ControlPanel 
+        title="Tasks"
+        breadcrumbs={[{ label: "Operations" }, { label: "Tasks" }]}
+        activeView={view}
+        onViewChange={setView}
+        onSearch={setSearchChips}
+        placeholder="Search tasks..."
+      />
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">
-            {t("Total")}
-          </p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-300">
-            {visibleItemsByDept.length}
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">
-            {t("In Progress")}
-          </p>
-          <p className="text-2xl font-bold text-teal-600">
-            {
-              visibleItemsByDept.filter((item) => item.status === "in-progress")
-                .length
-            }
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">
-            {t("Completed")}
-          </p>
-          <p className="text-2xl font-bold text-green-600">
-            {
-              visibleItemsByDept.filter((item) => item.status === "completed")
-                .length
-            }
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">
-            {t("Overdue")}
-          </p>
-          <p className="text-2xl font-bold text-red-600">
-            {
-              visibleItemsByDept.filter((item) => {
-                const isOverdueByStatus = item.status === "overdue";
-                const isOverdueByDeadline =
-                  new Date(item.deadline) < new Date() &&
-                  item.status !== "completed";
-                return isOverdueByStatus || isOverdueByDeadline;
-              }).length
-            }
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">
-            {t("Not Started")}
-          </p>
-          <p className="text-2xl font-bold text-gray-600">
-            {
-              visibleItemsByDept.filter((item) => item.status === "not-started")
-                .length
-            }
-          </p>
-        </div>
-      </div>
-
-      {/* Action Items: Grid or List */}
-      {view === "grid" ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-          {sortedItems.map((item) => (
-            <ActionItemCard
-              key={item.id}
-              actionItem={item}
-              onClick={() => navigate(`/actions/${item.id}`)}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {sortedItems.map((item) => {
-            const assignees = Array.isArray(item.assignees)
-              ? item.assignees.map((a) => a.name).join(", ")
-              : "";
-            const deadlineText = item.deadline
-              ? new Date(item.deadline).toLocaleDateString()
-              : "";
-            return (
-              <div
-                key={item.id}
-                className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer flex items-center justify-between"
-                onClick={() => navigate(`/actions/${item.id}`)}
-              >
-                <div className="min-w-0 pr-3">
-                  <p className="truncate font-medium text-gray-900 dark:text-gray-200">
-                    {item.description || t("Untitled")}
-                  </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
-                    {assignees}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0 text-sm text-gray-600 dark:text-gray-300">
-                  <span
-                    className={`px-2 py-0.5 rounded-full border border-gray-300 dark:border-gray-600 ${getStatusColor(
-                      item.status
-                    )}`}
+      <div className="p-6 overflow-hidden flex-1 flex flex-col">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+             <select
+               value={selectedDepartmentId || ""}
+               onChange={(e) => setSelectedDepartmentId(e.target.value)}
+               className="px-3 py-1.5 bg-[var(--sheet-bg)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold text-slate-700 dark:text-slate-300 outline-none focus:border-[var(--color-primary)] transition-all shadow-sm"
+             >
+               {departments.map((d) => (
+                 <option key={d.id} value={d.id}>{d.name}</option>
+               ))}
+             </select>
+             
+             {selectedItemIds.length > 0 && view === "list" ? (
+               <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-200">
+                  <span className="text-[12px] font-bold text-slate-500 mr-2">{selectedItemIds.length} selected</span>
+                  <button 
+                    onClick={handleBulkExport}
+                    className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-bold hover:bg-slate-200 transition-colors"
                   >
-                    {t(item.status || "status")}
-                  </span>
-                  {item.priority && (
-                    <span
-                      className={`px-2 py-0.5 rounded-full border border-gray-300 dark:border-gray-600 ${getPriorityColor(
-                        item.priority
-                      )}`}
-                    >
-                      {t(item.priority)}
-                    </span>
-                  )}
-                  {deadlineText && <span>{deadlineText}</span>}
-                  <ChevronRight className="h-4 w-4 text-gray-400" />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {filteredItems.length === 0 && (
-        <div className="text-center py-12">
-          <div className="text-gray-400 dark:text-gray-300 mb-4">
-            <Search className="h-16 w-16 mx-auto" />
+                    Export
+                  </button>
+                  <button 
+                    onClick={handleBulkDelete}
+                    className="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-[4px] text-[12px] font-bold hover:bg-rose-100 transition-colors"
+                  >
+                    Delete
+                  </button>
+               </div>
+             ) : (
+               <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
+                 <button className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500 hover:text-slate-800 transition-colors">My Tasks</button>
+                 <button className="px-3 py-1 bg-[var(--sheet-bg)] dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">All Tasks</button>
+               </div>
+             )}
           </div>
-          <h3 className="text-lg font-medium text-gray-900 dark:text-gray-300 mb-2">
-            {t("No action items found")}
-          </h3>
-          <p className="text-gray-600 dark:text-gray-300">
-            {t("Try adjusting your search or filters.")}
-          </p>
+          
+          <button className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-black hover:opacity-90 shadow-md shadow-[var(--color-primary)]/20 transition-all">
+            <FilterIcon className="h-4 w-4" />
+            ADVANCED FILTER
+          </button>
         </div>
-      )}
+
+        <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          {view === "list" && (
+            <ListView 
+              data={filteredItems} 
+              columns={listColumns} 
+              onRowClick={(it) => navigate(`/actions/${it.id}`)}
+              selectedIds={selectedItemIds}
+              onSelect={handleSelect}
+              onSelectAll={handleSelectAll}
+            />
+          )}
+
+          {view === "kanban" && (
+            <KanbanView 
+              columns={kanbanColumns} 
+              onMove={handleMove}
+              renderCard={(it) => (
+                <div onClick={() => navigate(`/actions/${it.id}`)} className="cursor-pointer">
+                  <div className="flex items-center justify-between mb-2">
+                    <StatusPill label={it.priority} type={it.priority === "critical" ? "danger" : "primary"} />
+                    <button className="text-slate-300 hover:text-slate-500"><Clock className="h-4 w-4" /></button>
+                  </div>
+                  <h4 className="text-[13px] font-bold text-slate-800 dark:text-white leading-snug mb-2 line-clamp-2">{it.description}</h4>
+                  <div className="flex items-center gap-2 text-[10px] text-slate-400 font-bold uppercase tracking-tight">
+                    <Clock className="h-3.5 w-3.5 text-emerald-500" />
+                    <span>Deadline: {it.deadline ? new Date(it.deadline).toLocaleDateString() : "-"}</span>
+                  </div>
+                  <KanbanCardFooter 
+                    userName={it.assignees?.[0]?.name} 
+                    avatarUrl={it.assignees?.[0]?.avatar ? getAvatarUrl(it.assignees[0].avatar) : undefined}
+                  />
+                </div>
+              )}
+            />
+          )}
+
+          {view === "activity" && (
+            <ActivityView 
+              data={filteredItems}
+              getActivities={(it) => [
+                { id: `${it.id}-t`, type: "todo", dueDate: it.deadline || "", status: it.status === "completed" ? "completed" : "planned" }
+              ]}
+              renderTitle={(it) => (
+                <div className="flex items-center gap-3">
+                  <div className={`p-2 rounded-[4px] ${it.status === 'completed' ? 'bg-emerald-50 text-emerald-500' : 'bg-[var(--form-bg)] text-slate-400'}`}>
+                    <CheckCircle2 className="h-4 w-4" />
+                  </div>
+                  <span className="text-[14px] text-slate-800 dark:text-white truncate max-w-[200px]">{it.description}</span>
+                </div>
+              )}
+            />
+          )}
+
+          {view === "calendar" && (
+            <CalendarView 
+              events={calendarEvents} 
+              onEventClick={(e) => navigate(`/actions/${e.id}`)}
+            />
+          )}
+
+          {view === "gantt" && (
+            <GanttView 
+              tasks={filteredActionItems} 
+              onTaskClick={(t) => navigate(`/actions/${t.id}`)}
+            />
+          )}
+
+          {view === "map" && (
+            <MapView 
+              tasks={filteredActionItems} 
+              onTaskClick={(t) => navigate(`/actions/${t.id}`)}
+            />
+          )}
+
+          {view === "pivot" && (
+            <PivotView tasks={filteredActionItems} />
+          )}
+        </div>
+      </div>
     </div>
   );
 };

@@ -1,6 +1,6 @@
-import Select, { MultiValue } from "react-select";
+import Select from "react-select";
 import React from "react";
-import { Lock, ChevronDown } from "lucide-react";
+import { Lock, Info, MapPin, Clock, User as UserIcon, CheckSquare, FileText } from "lucide-react";
 import { User, Group } from "../../types";
 import {
   useForm,
@@ -15,13 +15,20 @@ import { useAuth } from "../../hooks/useAuth";
 import { authFetch } from "../../services/api";
 import { getAvatarUrl } from "../../services/appwrite";
 import useDeptRole from "../../hooks/useDeptRole";
-// n8n suggestions are handled inside ActionItemsPanel
 
 import { z } from "zod";
 import ActionItemsPanel from "./ActionItemsPanel";
 import AgendasPanel from "./AgendasPanel";
 import DocumentsPanel from "./DocumentsPanel";
 import { ActionItemNotificationModal } from "./ActionItemNotificationModal";
+import { FormSheet } from "../Common/FormSheet";
+import {
+  FormGrid,
+  FormField,
+  MinimalInput,
+  MinimalSelect,
+  MinimalTextArea,
+} from "../Common/FormFields";
 export type MeetingFormInput = z.infer<typeof meetingSchema>;
 
 export const MeetingFormBase: React.FC<{
@@ -53,13 +60,10 @@ export const MeetingFormBase: React.FC<{
     getValues,
     formState: { errors },
   } = useForm({
-    // cast resolver to any to avoid react-hook-form generic incompatibility in different modules
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(meetingSchema) as any,
     defaultValues,
   });
 
-  // mergedDefaults is used later when resetting; create a stable merged defaults object
   const mergedDefaults: MeetingFormInput = React.useMemo(() => {
     return {
       title: "",
@@ -76,16 +80,12 @@ export const MeetingFormBase: React.FC<{
     } as MeetingFormInput;
   }, [defaultValues]);
 
-  // Permission setup: super admin or department admin/owner can edit
   const isSuperAdmin = Boolean(
     (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
   );
-  const { getMyRole } = useDeptRole();
+  const { getMyRole, getAdminIds } = useDeptRole();
 
-  // Prefer live watched department over defaults
-  const watchedDepartmentId = (watch as unknown as (n: string) => unknown)(
-    "departmentId"
-  ) as string | undefined;
+  const watchedDepartmentId = watch("departmentId" as any);
   const departmentId =
     watchedDepartmentId ||
     (mergedDefaults && (mergedDefaults.departmentId as string)) ||
@@ -109,13 +109,10 @@ export const MeetingFormBase: React.FC<{
   }, [departmentId, getMyRole]);
 
   const canEdit = isSuperAdmin || deptRole === "admin" || deptRole === "owner";
-
-  // Keep existing names used elsewhere
   const isAdmin = canEdit;
   const isEditor = false;
   const isViewer = !canEdit;
 
-  // Check if current user is the meeting owner (creator)
   const meetingCreatedById =
     (defaultValues as { createdBy?: { id?: string }; createdById?: string })
       ?.createdBy?.id ||
@@ -128,7 +125,7 @@ export const MeetingFormBase: React.FC<{
   const {
     fields: actionItemFields,
     append,
-    remove,
+    remove: removeActionItem,
   } = useFieldArray({ control, name: "actionItems" });
 
   const {
@@ -140,14 +137,11 @@ export const MeetingFormBase: React.FC<{
     name: "agendas",
   });
 
-  const { fields: documentFields, append: appendDocument } = useFieldArray({
+  const { fields: documentFields, append: appendDocument, remove: removeDocument } = useFieldArray({
     control,
     name: "documents",
   });
 
-  // Reset form when the incoming defaultValues (mergedDefaults) change.
-  // This ensures editing an existing meeting populates Date objects correctly
-  // and runs only when mergedDefaults changes, avoiding reset triggers from field-array changes.
   React.useEffect(() => {
     if (defaultValues) {
       reset({
@@ -156,37 +150,23 @@ export const MeetingFormBase: React.FC<{
     }
   }, [mergedDefaults, reset, defaultValues]);
 
-  // (Some panels handle their own local UI options)
-
-  // Auto-sync assignees: when attendees or groups change, remove assigneeIds that are no longer in the allowed attendee set
-  const watchedAttendees = watch("attendees");
-  const watchedAlsoGuests = watch("alsoInAttendance");
-  const watchedGroupIds = watch("groupIds");
-  const { getAdminIds } = useDeptRole();
-
-  // Local groups cache: if parent doesn't provide groups, fetch them once.
   const [localGroups, setLocalGroups] = React.useState<Group[]>([]);
 
   React.useEffect(() => {
     let mounted = true;
-    // if parent provided groups, or we already loaded them, skip
     if ((propGroups && propGroups.length > 0) || localGroups.length > 0) return;
-    // mark as loading (no visible UI change here)
     (async () => {
       try {
         const res = await authFetch(`/api/groups`);
         if (!mounted) return;
         if (!res.ok) {
-          // console.error("Failed to fetch groups:", res.status);
           setLocalGroups([]);
           return;
         }
         const data = await res.json();
         if (Array.isArray(data)) setLocalGroups(data as Group[]);
       } catch {
-        // console.error("Failed to fetch groups", err);
-      } finally {
-        // no-op
+        // ignore
       }
     })();
     return () => {
@@ -194,38 +174,24 @@ export const MeetingFormBase: React.FC<{
     };
   }, [propGroups, localGroups.length]);
 
-  // prefer groups passed by parent; fallback to locally fetched groups
   const groups = propGroups && propGroups.length > 0 ? propGroups : localGroups;
-
-  // only editor users should be selectable as individual attendees
   const editorUsers = users;
 
-  // only include groups that have at least one editor member for attendee selection
-  const groupsWithEditors = groups;
-
-  // derive a normalized Date value for the form's date field (handled in panels when needed)
-
   React.useEffect(() => {
-    // build a set of allowed attendee ids from selected individual attendees + users in selected groups
-    const attendeeSet = new Set<string>((watchedAttendees || []) as string[]);
-    // Include guests with full parity
-    (watchedAlsoGuests || []).forEach((uid: string) => attendeeSet.add(uid));
+    const attendeeSet = new Set<string>((watch("attendees") || []) as string[]);
+    (watch("alsoInAttendance") || []).forEach((uid: string) => attendeeSet.add(uid));
 
-    (watchedGroupIds || []).forEach((gid) => {
+    (watch("groupIds" as any) || []).forEach((gid: string) => {
       const g = groups.find((gr) => gr.id === gid);
       if (!g || !g.users) return;
 
-      const deptId =
-        (getValues("departmentId") as string) ||
-        (mergedDefaults && (mergedDefaults.departmentId as string));
+      const deptId = (getValues("departmentId" as any) as string) || (mergedDefaults && (mergedDefaults.departmentId as string));
 
       if (!deptId) {
-        // If no department context, fall back to including all users
         g.users?.forEach((u) => attendeeSet.add(u.id));
         return;
       }
 
-      // Use centralized hook to get admin ids and exclude them
       (async () => {
         try {
           const adminIds = await getAdminIds(deptId);
@@ -237,28 +203,22 @@ export const MeetingFormBase: React.FC<{
             });
           }
         } catch {
-          // on error, include all users
           g.users?.forEach((u) => attendeeSet.add(u.id));
         }
       })();
     });
 
     actionItemFields.forEach((_, idx) => {
-      const currentAssignees = (watch(`actionItems.${idx}.assigneeIds`) ||
-        []) as string[];
+      const currentAssignees = (watch(`actionItems.${idx}.assigneeIds`) || []) as string[];
       const filtered = currentAssignees.filter((id) => attendeeSet.has(id));
-      // only update if different
-      if (
-        filtered.length !== currentAssignees.length ||
-        filtered.some((v, i) => v !== currentAssignees[i])
-      ) {
+      if (filtered.length !== currentAssignees.length || filtered.some((v, i) => v !== currentAssignees[i])) {
         setValue(`actionItems.${idx}.assigneeIds`, filtered);
       }
     });
   }, [
-    watchedAttendees,
-    watchedAlsoGuests,
-    watchedGroupIds,
+    watch("attendees"),
+    watch("alsoInAttendance"),
+    watch("groupIds" as any),
     actionItemFields.length,
     actionItemFields,
     groups,
@@ -268,13 +228,10 @@ export const MeetingFormBase: React.FC<{
     mergedDefaults,
     getAdminIds,
   ]);
-  // helper flags
+
   const makeReadOnly = () => {
-    // viewer => all readonly
     if (isViewer) return true;
-    // editor => top-level fields readonly
     if (isEditor) return true;
-    // admin => editable
     return false;
   };
 
@@ -290,12 +247,9 @@ export const MeetingFormBase: React.FC<{
       </span>
     ) : null;
 
-  // Collapsible panels state
-  const [agendasExpanded, setAgendasExpanded] = React.useState(false);
-  const [documentsExpanded, setDocumentsExpanded] = React.useState(false);
-  const [actionItemsExpanded, setActionItemsExpanded] = React.useState(false);
+  const [agendasExpanded, setAgendasExpanded] = React.useState(true);
+  const [actionItemsExpanded, setActionItemsExpanded] = React.useState(true);
 
-  // Attendance preload state keyed by userId
   const [attendanceByUser, setAttendanceByUser] = React.useState<
     Record<
       string,
@@ -307,36 +261,18 @@ export const MeetingFormBase: React.FC<{
     >
   >({});
 
-  // Preload attendance when meeting is in-progress or completed and we have an id
   React.useEffect(() => {
     const meetingId = (getValues("id") as string) || "";
     const meetingStatus = getValues("status") as string | undefined;
     let cancelled = false;
-    if (
-      !meetingId ||
-      (meetingStatus !== "in-progress" && meetingStatus !== "completed")
-    )
-      return;
+    if (!meetingId || (meetingStatus !== "in-progress" && meetingStatus !== "completed")) return;
     (async () => {
       try {
-        const res = await (
-          await import("../../services/api")
-        ).getAttendance(meetingId);
+        const res = await (await import("../../services/api")).getAttendance(meetingId);
         if (cancelled) return;
         if (Array.isArray(res)) {
-          type AttendanceDTO = {
-            userId: string;
-            status?: "present" | "absent" | "late" | "excused";
-            checkedInAt?: string | null;
-            checkedOutAt?: string | null;
-          };
-          type AttendanceUI = {
-            status?: "present" | "absent" | "late" | "excused";
-            checkedInAt?: string | null;
-            checkedOutAt?: string | null;
-          };
-          const map: Record<string, AttendanceUI> = {};
-          (res as AttendanceDTO[]).forEach((r) => {
+          const map: Record<string, any> = {};
+          res.forEach((r) => {
             if (r && r.userId) {
               map[r.userId] = {
                 status: r.status,
@@ -351,34 +287,21 @@ export const MeetingFormBase: React.FC<{
         // ignore
       }
     })();
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => { cancelled = true; };
   }, [watch("status"), getValues]);
 
-  const [showActionItemNotificationModal, setShowActionItemNotificationModal] =
-    React.useState(false);
-  const [pendingFormData, setPendingFormData] =
-    React.useState<MeetingFormInput | null>(null);
+  const [showActionItemNotificationModal, setShowActionItemNotificationModal] = React.useState(false);
+  const [pendingFormData, setPendingFormData] = React.useState<MeetingFormInput | null>(null);
 
   const wrappedSubmit = (data: unknown) => {
     const formData = data as MeetingFormInput;
-
-    // Check if there are new action items (items without IDs)
     const actionItems = formData.actionItems || [];
-    const newActionItems = actionItems.filter(
-      (item) => !item.id && item.assigneeIds && item.assigneeIds.length > 0
-    );
-
-    // If there are new action items with assignees, show notification modal
+    const newActionItems = actionItems.filter((item) => !item.id && item.assigneeIds && item.assigneeIds.length > 0);
     if (newActionItems.length > 0) {
       setPendingFormData(formData);
       setShowActionItemNotificationModal(true);
       return;
     }
-
-    // Otherwise, proceed with normal submission
     return onSave(formData);
   };
 
@@ -387,14 +310,11 @@ export const MeetingFormBase: React.FC<{
     notifyAssignees?: string[];
   }) => {
     if (!pendingFormData) return;
-
-    // Merge notification data with form data
     const finalData: MeetingFormInput = {
       ...pendingFormData,
-      notifyActionItemsOption: notificationData.notifyOption,
+      notifyActionItemsOption: notificationData.notifyOption as any,
       notifyActionItemAssignees: notificationData.notifyAssignees,
     };
-
     setShowActionItemNotificationModal(false);
     setPendingFormData(null);
     onSave(finalData);
@@ -405,545 +325,378 @@ export const MeetingFormBase: React.FC<{
     setPendingFormData(null);
   };
 
-  // Purge staged document uploads (those attached to documents without ids)
   const purgeStagedDocumentUploads = async () => {
     try {
-      const docs =
-        (getValues("documents") as Array<{
-          id?: string;
-          attachments?: string[];
-        }>) || [];
+      const docs = (getValues("documents") as any[]) || [];
       const stagedIds = new Set<string>();
       for (const d of docs) {
-        if (!d || d.id) continue; // only documents not yet saved
-        const att: string[] = Array.isArray(d?.attachments)
-          ? d.attachments || []
-          : [];
+        if (!d || d.id) continue;
+        const att: string[] = Array.isArray(d?.attachments) ? d.attachments : [];
         for (const fid of att) stagedIds.add(fid);
       }
       if (stagedIds.size === 0) return;
-      await Promise.allSettled(
-        Array.from(stagedIds).map((fid) => deleteDocumentFile(fid))
-      );
-    } catch {
-      // best-effort
-    }
+      await Promise.allSettled(Array.from(stagedIds).map((fid) => deleteDocumentFile(fid)));
+    } catch { /* best-effort */ }
   };
 
-  // Best-effort purge on page unload (only affects staged files that never got saved)
   React.useEffect(() => {
-    const onBeforeUnload = () => {
-      void purgeStagedDocumentUploads();
-    };
+    const onBeforeUnload = () => { void purgeStagedDocumentUploads(); };
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  return (
-    <form onSubmit={handleSubmit(wrappedSubmit)} className="space-y-4">
-      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-        <div>
-          <label className="block text-sm text-black dark:text-gray-300 font-medium mb-1">
-            Title
-            <ReadOnlyIcon show={makeReadOnly()} />
-          </label>
-          <input
-            type="text"
+  const pipeline = [
+    {
+      id: "scheduled",
+      label: "Scheduled",
+      isActive: watch("status") === "scheduled" || !watch("status"),
+      isCompleted: ["in-progress", "completed"].includes(watch("status") || ""),
+    },
+    {
+      id: "in-progress",
+      label: "In Progress",
+      isActive: watch("status") === "in-progress",
+      isCompleted: watch("status") === "completed",
+    },
+    {
+      id: "completed",
+      label: "Completed",
+      isActive: watch("status") === "completed",
+      isCompleted: false,
+    },
+  ];
+
+  const BasicInformationSection = (
+    <div className="mb-12">
+      <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6 border-b border-[var(--border-input)] pb-2">
+        Basic Information
+      </h3>
+      <FormGrid>
+        <FormField label="Meeting Title" error={errors.title?.message}>
+          <MinimalInput
             {...zRegister("title")}
             readOnly={makeReadOnly()}
-            className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white  rounded-lg px-3 py-2"
+            placeholder="e.g. Quarterly Strategic Review"
           />
-          {errors.title && (
-            <p className="text-red-500 text-sm mt-1">{errors.title.message}</p>
-          )}
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
-            Reference
-            <ReadOnlyIcon show={makeReadOnly()} />
-          </label>
-          <input
-            type="text"
+        </FormField>
+        <FormField label="Reference Number" error={errors.reference?.message}>
+          <MinimalInput
             {...zRegister("reference")}
             readOnly={makeReadOnly()}
-            className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2"
+            placeholder="REF-2024-001"
           />
-          {errors.reference && (
-            <p className="text-red-500 text-sm mt-1">
-              {errors.reference.message}
-            </p>
-          )}
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
-            Venue
-            <ReadOnlyIcon show={makeReadOnly()} />
-          </label>
-          <input
-            type="text"
+        </FormField>
+        <FormField label="Venue / Location" error={errors.venue?.message}>
+          <MinimalInput
             {...zRegister("venue")}
             readOnly={makeReadOnly()}
-            className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2"
-            placeholder="Meeting location or venue"
+            placeholder="Boardroom A / Zoom"
           />
-          {errors.venue && (
-            <p className="text-red-500 text-sm mt-1">{errors.venue.message}</p>
-          )}
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
-            Start Time
-          </label>
+        </FormField>
+        <FormField label="Start Date & Time">
           <Controller
             control={control}
             name="startTime"
             render={({ field }) => (
-              <input
+              <MinimalInput
                 type="datetime-local"
                 {...field}
                 value={
                   field.value instanceof Date
-                    ? new Date(field.value.getTime() - field.value.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
-                    : typeof field.value === "string" && field.value
-                    ? (() => { const d = new Date(field.value); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); })()
+                    ? new Date(
+                        field.value.getTime() -
+                          field.value.getTimezoneOffset() * 60000
+                      )
+                        .toISOString()
+                        .slice(0, 16)
                     : ""
                 }
                 onChange={(e) => {
-                  const newDate = e.target.value ? new Date(e.target.value) : null;
+                  const newDate = e.target.value
+                    ? new Date(e.target.value)
+                    : null;
                   field.onChange(newDate);
                   if (newDate) {
-                    const currentEndTime = getValues("endTime");
-                    const end = currentEndTime ? new Date(currentEndTime) : new Date(newDate);
-                    if (!currentEndTime) end.setHours(end.getHours() + 1);
-                    end.setFullYear(newDate.getFullYear(), newDate.getMonth(), newDate.getDate());
-                    setValue("endTime", end, { shouldValidate: true, shouldDirty: true });
+                    const currentEnd = getValues("endTime");
+                    const end = currentEnd
+                      ? new Date(currentEnd)
+                      : new Date(newDate);
+                    if (!currentEnd) end.setHours(end.getHours() + 1);
+                    end.setFullYear(
+                      newDate.getFullYear(),
+                      newDate.getMonth(),
+                      newDate.getDate()
+                    );
+                    setValue("endTime", end, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    });
                   }
                 }}
                 disabled={!isAdmin}
-                className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2"
               />
             )}
           />
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
-            End Time
-          </label>
+        </FormField>
+        <FormField label="End Time">
           <Controller
             control={control}
             name="endTime"
-            render={({ field }) => {
-              const timeString = field.value instanceof Date
-                ? field.value.toTimeString().slice(0, 5)
-                : typeof field.value === "string" && field.value
-                ? new Date(field.value).toTimeString().slice(0, 5)
-                : "";
-              return (
-                <input
-                  type="time"
-                  value={timeString}
-                  onChange={(e) => {
-                    const timeVal = e.target.value;
-                    if (!timeVal) {
-                      field.onChange(null);
-                      return;
-                    }
-                    const [hrs, mins] = timeVal.split(':');
-                    const baseDateVal = getValues("startTime");
-                    const baseDate = baseDateVal ? new Date(baseDateVal) : new Date();
-                    baseDate.setHours(parseInt(hrs, 10), parseInt(mins, 10), 0, 0);
-                    field.onChange(baseDate);
-                  }}
-                  disabled={!isAdmin}
-                  className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2"
-                />
-              );
-            }}
+            render={({ field }) => (
+              <MinimalInput
+                type="time"
+                value={
+                  field.value instanceof Date
+                    ? field.value.toTimeString().slice(0, 5)
+                    : ""
+                }
+                onChange={(e) => {
+                  const [h, m] = e.target.value.split(":");
+                  const base = getValues("startTime")
+                    ? new Date(getValues("startTime")!)
+                    : new Date();
+                  base.setHours(parseInt(h, 10), parseInt(m, 10), 0, 0);
+                  field.onChange(base);
+                }}
+                disabled={!isAdmin}
+              />
+            )}
           />
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
-            Status
-            <ReadOnlyIcon show={makeReadOnly()} />
-          </label>
-          {/* Removed select dropdown and added a status badge */}
-          <div
-            className={`inline-block px-3 py-1 rounded-full font-semibold text-xs capitalize
-              ${(() => {
-                const status = watch("status") || mergedDefaults.status;
-                if (status === "completed")
-                  return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200";
-                if (status === "cancelled")
-                  return "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200";
-                if (status === "in-progress")
-                  return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200";
-                return "bg-gray-200 text-gray-800 dark:bg-gray-800 dark:text-gray-300";
-              })()}
-            `}
-            title={watch("status") || mergedDefaults.status}
+        </FormField>
+        <FormField label="Status">
+          <MinimalSelect
+            {...zRegister("status")}
+            disabled={!isAdmin}
+            value={watch("status") || "scheduled"}
           >
-            {watch("status") || mergedDefaults.status || "-"}
-          </div>
+            <option value="scheduled">Scheduled</option>
+            <option value="in-progress">In Progress</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </MinimalSelect>
+        </FormField>
+      </FormGrid>
+
+      <div className="mt-8">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-md font-bold text-gray-700 dark:text-gray-300">
+            Documents
+          </h3>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => appendDocument({ title: "", description: "" })}
+              className="text-xs font-bold text-[var(--color-primary)] hover:underline uppercase tracking-widest"
+            >
+              + Add Document
+            </button>
+          )}
         </div>
+        <DocumentsPanel
+          fields={documentFields}
+          watch={watch}
+          setValue={setValue}
+          isAdmin={isAdmin}
+          remove={removeDocument}
+        />
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
-            Summary
-            <ReadOnlyIcon show={makeReadOnly()} />
-          </label>
-          <textarea
+    </div>
+  );
+
+  const ParticipantsSummarySection = (
+    <div className="mb-12">
+      <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6 border-b border-[var(--border-input)] pb-2">
+        Participants & Executive Summary
+      </h3>
+      <div className="space-y-8">
+        <FormField label="Executive Summary">
+          <MinimalTextArea
             {...zRegister("summary")}
             readOnly={makeReadOnly()}
-            className="w-full border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-black dark:text-white rounded-lg px-3 py-2 h-40"
+            placeholder="Provide a high-level summary..."
+            rows={5}
           />
-          {errors.summary && (
-            <p className="text-red-500 text-sm mt-1">
-              {errors.summary.message}
-            </p>
-          )}
-        </div>
-        <div>
-          <label className="block text-sm font-medium mb-1 text-black dark:text-gray-300">
-            Attendees (Users)
-            <ReadOnlyIcon show={makeReadOnly()} />
-          </label>
-          <Select
-            isMulti
-            options={editorUsers.map((u) => ({
-              value: u.id,
-              label: `${u.name} (${u.email})`,
-            }))}
-            value={editorUsers
-              .filter((u) => (watch("attendees") || []).includes(u.id))
-              .map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }))}
-            onChange={(
-              selected: MultiValue<{ value: string; label: string }>
-            ) => {
-              if (makeReadOnly()) return;
-              setValue(
-                "attendees",
-                selected.map((s) => s.value)
-              );
-            }}
-            isDisabled={makeReadOnly()}
-            classNamePrefix="react-select"
-            placeholder="Select individual attendees (optional)"
-            // className="bg-white dark:bg-gray-800 text-black dark:text-white"
-          />
-          {errors.attendees && (
-            <p className="text-red-500 text-sm mt-1">
-              {errors.attendees.message}
-            </p>
-          )}
-          <label className="block text-sm font-medium mb-1 mt-4 text-black dark:text-gray-300">
-            Guest Attendees (All Users)
-            <ReadOnlyIcon show={makeReadOnly()} />
-          </label>
-          <Select
-            isMulti
-            options={users.map((u) => ({
-              value: u.id,
-              label: `${u.name} (${u.email})`,
-            }))}
-            value={users
-              .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
-              .map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }))}
-            onChange={(
-              selected: MultiValue<{ value: string; label: string }>
-            ) => {
-              if (makeReadOnly()) return;
-              setValue(
-                "alsoInAttendance",
-                selected.map((s) => s.value)
-              );
-            }}
-            isDisabled={makeReadOnly()}
-            classNamePrefix="react-select"
-            placeholder="Select guest attendees from all users (optional)"
-            // className="bg-white dark:bg-gray-800 text-black dark:text-white"
-          />
-          <label className="block text-sm font-medium mb-1 mt-4 text-black dark:text-gray-300">
-            Attendees (Groups)
-            <ReadOnlyIcon show={makeReadOnly()} />
-          </label>
-          <Select
-            isMulti
-            options={groupsWithEditors.map((g) => ({
-              value: g.id,
-              label: g.name,
-            }))}
-            value={groupsWithEditors
-              .filter((g) => (watch("groupIds") || []).includes(g.id))
-              .map((g) => ({ value: g.id, label: g.name }))}
-            onChange={(
-              selected: MultiValue<{ value: string; label: string }>
-            ) => {
-              if (makeReadOnly()) return;
-              setValue(
-                "groupIds",
-                selected.map((s) => s.value)
-              );
-            }}
-            isDisabled={makeReadOnly()}
-            classNamePrefix="react-select"
-            placeholder="Select groups (optional)"
-            // className="bg-white dark:bg-gray-800 text-black dark:text-white"
-          />
-        </div>
-      </div>
-
-      {/* Attendance panel: visible when status is in-progress or completed */}
-      {(watch("status") === "in-progress" ||
-        watch("status") === "completed") && (
-        <div className="mt-2 border border-gray-200 dark:border-gray-700 rounded-lg">
-          <div className="flex items-center justify-between px-3 py-2 bg-gray-50 dark:bg-gray-800 text-black dark:text-gray-50 rounded-t-lg">
-            <div className="text-sm font-medium">Attendance</div>
-            {/* <button
-              type="button"
-              className="text-xs px-2 py-1 rounded bg-blue-600 text-white"
-              onClick={async () => {
-                const meetingId = (getValues("id") as string) || "";
-                if (!meetingId) return;
-                try {
-                  await (
-                    await import("../../services/api")
-                  ).initAttendance(meetingId);
-                } catch (e) {
-                  // swallow
-                  console.log("Error ", e);
-                }
+        </FormField>
+        <FormGrid>
+          <FormField label="Individual Attendees">
+            <Select
+              isMulti
+              options={editorUsers.map((u) => ({ value: u.id, label: u.name }))}
+              value={editorUsers
+                .filter((u) => (watch("attendees") || []).includes(u.id))
+                .map((u) => ({ value: u.id, label: u.name }))}
+              onChange={(s) =>
+                !makeReadOnly() &&
+                setValue("attendees", s ? s.map((x) => x.value) : [])
+              }
+              isDisabled={makeReadOnly()}
+              styles={{
+                control: (base) => ({
+                  ...base,
+                  border: "none",
+                  borderBottom: "1px solid var(--border-input)",
+                  borderRadius: 0,
+                  boxShadow: "none",
+                  backgroundColor: "transparent",
+                  "&:hover": {
+                    borderBottom: "1px solid var(--color-primary)",
+                  },
+                }),
               }}
-            >
-              Initialize
-            </button> */}
-          </div>
-          <div className="divide-y">
-            {(() => {
-              // Build unique eligible attendees from selected users and selected groups' editor users
-              const selectedUserIds = new Set<string>(
-                (watch("attendees") || []) as string[]
-              );
-              // include guests
-              (watch("alsoInAttendance") || []).forEach((uid: string) =>
-                selectedUserIds.add(uid)
-              );
-              const selectedGroupIds = (watch("groupIds") || []) as string[];
-              const groupUserIds = new Set<string>();
-              selectedGroupIds.forEach((gid) => {
-                const g = groupsWithEditors.find((gr) => gr.id === gid);
-                if (g && Array.isArray(g.users)) {
-                  g.users.forEach((u) => groupUserIds.add(u.id));
-                }
-              });
-              const combinedIds = new Set<string>([
-                ...Array.from(selectedUserIds),
-                ...Array.from(groupUserIds),
-              ]);
-              const combinedUsers = editorUsers.filter((u) =>
-                combinedIds.has(u.id)
-              );
-              const meetingIdForToggle =
-                ((watch as unknown as (n: string) => unknown)("id") as
-                  | string
-                  | undefined) ||
-                (getValues("id") as string) ||
-                "";
-              const statusForToggle =
-                ((watch as unknown as (n: string) => unknown)("status") as
-                  | string
-                  | undefined) ||
-                (getValues("status") as string) ||
-                "";
-              return combinedUsers.map((u) => (
-                <AttendanceToggleRow
-                  key={u.id}
-                  user={u}
-                  initialStatus={attendanceByUser[u.id]?.status}
-                  meetingId={meetingIdForToggle}
-                  canToggle={statusForToggle === "in-progress"}
-                  onStatusChange={(newStatus) => {
-                    setAttendanceByUser((prev) => ({
-                      ...prev,
-                      [u.id]: { ...prev[u.id], status: newStatus },
-                    }));
-                  }}
-                />
-              ));
-            })()}
+            />
+          </FormField>
+          <FormField label="Guest Attendees">
+            <Select
+              isMulti
+              options={users.map((u) => ({ value: u.id, label: u.name }))}
+              value={users
+                .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
+                .map((u) => ({ value: u.id, label: u.name }))}
+              onChange={(s) =>
+                !makeReadOnly() &&
+                setValue("alsoInAttendance", s ? s.map((x) => x.value) : [])
+              }
+              isDisabled={makeReadOnly()}
+              styles={{
+                control: (base) => ({
+                  ...base,
+                  border: "none",
+                  borderBottom: "1px solid var(--border-input)",
+                  borderRadius: 0,
+                  boxShadow: "none",
+                  backgroundColor: "transparent",
+                  "&:hover": {
+                    borderBottom: "1px solid var(--color-primary)",
+                  },
+                }),
+              }}
+            />
+          </FormField>
+        </FormGrid>
+      </div>
+    </div>
+  );
+
+  const AgendasSection = (
+    <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 shadow-sm">
+      <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-50 dark:border-gray-700/50">
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={() => setAgendasExpanded(s=>!s)} className={`p-2 rounded-xl transition-all ${agendasExpanded ? 'bg-teal-50 dark:bg-teal-900/30 text-teal-600' : 'bg-gray-50 text-gray-400'}`}>
+            <CheckSquare className="w-5 h-5" />
+          </button>
+          <div>
+            <h3 className="text-lg font-black text-gray-900 dark:text-white flex items-center gap-2">Meeting Agendas <ReadOnlyIcon show={makeReadOnly()} /></h3>
+            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-0.5">Discussion points and resolutions</p>
           </div>
         </div>
-      )}
-
-      <div>
-        <div className="flex items-center justify-between">
-          <label className=" text-sm font-medium mb-1 flex items-center text-black dark:text-gray-300">
-            <button
-              type="button"
-              onClick={() => setAgendasExpanded((s) => !s)}
-              aria-expanded={agendasExpanded}
-              className="flex items-center gap-2 text-left p-0 mr-2"
-            >
-              <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${
-                  agendasExpanded ? "rotate-0" : "-rotate-90"
-                } text-gray-600 dark:text-gray-300`}
-              />
-            </button>
-            Agendas
-            <ReadOnlyIcon show={makeReadOnly()} />
-          </label>
-
-          {isAdmin && (
-            <div>
-              <button
-                type="button"
-                onClick={() =>
-                  appendAgenda({
-                    title: "",
-                    comments: "",
-                    discussion: "",
-                    responses: "",
-                    resolution: "",
-                  })
-                }
-                className="mt-0 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded px-3 py-1 text-sm"
-              >
-                + Add Agenda
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div
-          className={`overflow-hidden transition-all duration-300 ${
-            agendasExpanded ? "max-h-[1000000px] mt-2" : "max-h-0"
-          }`}
-        >
-          <AgendasPanel
-            fields={agendaFields}
-            control={control}
-            watch={watch}
-            setValue={setValue}
-            isAdmin={isAdmin}
-            remove={removeAgenda}
-            isOwner={isOwner}
-          />
-        </div>
-      </div>
-
-      <div>
-        <div className="flex items-center justify-between">
-          <label className=" text-sm font-medium mb-1 flex items-center text-black dark:text-gray-300">
-            <button
-              type="button"
-              onClick={() => setDocumentsExpanded((s) => !s)}
-              aria-expanded={documentsExpanded}
-              className="flex items-center gap-2 text-left p-0 mr-2"
-            >
-              <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${
-                  documentsExpanded ? "rotate-0" : "-rotate-90"
-                } text-gray-600 dark:text-gray-300`}
-              />
-            </button>
-            Documents
-          </label>
-
-          {isAdmin && (
-            <div>
-              <button
-                type="button"
-                onClick={() => appendDocument({ title: "", description: "" })}
-                className="mt-0 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded px-3 py-1 text-sm"
-              >
-                + Add Document
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div
-          className={`overflow-hidden transition-all duration-300 ${
-            documentsExpanded ? "max-h-[1000000px] mt-2" : "max-h-0"
-          }`}
-        >
-          <DocumentsPanel
-            fields={documentFields}
-            watch={watch}
-            setValue={setValue}
-            isAdmin={isAdmin}
-            remove={remove}
-          />
-        </div>
-      </div>
-      <div>
-        <div className="flex items-center justify-between">
-          <label className=" text-sm font-medium mb-1 flex items-center text-black dark:text-gray-300">
-            <button
-              type="button"
-              onClick={() => setActionItemsExpanded((s) => !s)}
-              aria-expanded={actionItemsExpanded}
-              className="flex items-center gap-2 text-left p-0 mr-2"
-            >
-              <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${
-                  actionItemsExpanded ? "rotate-0" : "-rotate-90"
-                } text-gray-600 dark:text-gray-300`}
-              />
-            </button>
-            Action Items (Optional)
-            <ReadOnlyIcon show={makeReadOnly()} />
-          </label>
-
-          <div />
-        </div>
-
-        <div
-          className={`overflow-hidden transition-all duration-300 ${
-            actionItemsExpanded ? "mt-2" : "max-h-0"
-          }`}
-        >
-          <ActionItemsPanel
-            fields={actionItemFields}
-            watch={watch}
-            control={control}
-            setValue={setValue}
-            getValues={getValues}
-            append={append}
-            remove={remove}
-            users={users}
-            groups={groups}
-            isAdmin={isAdmin}
-            isEditor={isEditor}
-            user={user}
-            mergedDefaults={mergedDefaults}
-            zRegister={zRegister}
-          />
-        </div>
-      </div>
-      {isAdmin && (
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={async () => {
-              await purgeStagedDocumentUploads();
-              onCancel();
-            }}
-            className="bg-gray-200 text-gray-700 dark:text-gray-300 rounded px-4 py-2"
-          >
-            Cancel
+        {isAdmin && (
+          <button type="button" onClick={() => appendAgenda({ title: "", comments: "", discussion: "", responses: "", resolution: "" })} className="px-4 py-2 bg-teal-600 text-white rounded-xl text-xs font-black uppercase tracking-widest">
+            + Add Agenda
           </button>
-          <button
-            type="submit"
-            className="bg-teal-600 text-white rounded px-4 py-2"
-            disabled={loading}
-          >
-            {submitButtonText}
+        )}
+      </div>
+      <div className={`overflow-hidden transition-all duration-500 ${agendasExpanded ? "max-h-[100000px] opacity-100" : "max-h-0 opacity-0"}`}>
+        <AgendasPanel fields={agendaFields} control={control} watch={watch} setValue={setValue} isAdmin={isAdmin} remove={removeAgenda} isOwner={isOwner} />
+      </div>
+    </div>
+  );
+
+  const ActionItemsSection = (
+    <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 shadow-sm">
+      <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-50 dark:border-gray-700/50">
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={() => setActionItemsExpanded(s=>!s)} className={`p-2 rounded-xl transition-all ${actionItemsExpanded ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-600' : 'bg-gray-50 text-gray-400'}`}>
+            <CheckSquare className="w-5 h-5" />
           </button>
+          <div>
+            <h3 className="text-lg font-black text-gray-900 dark:text-white flex items-center gap-2">Action Items <ReadOnlyIcon show={makeReadOnly()} /></h3>
+            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-0.5">Operational tasks and assignments</p>
+          </div>
         </div>
-      )}
+      </div>
+      <div className={`overflow-hidden transition-all duration-500 ${actionItemsExpanded ? "max-h-[100000px] opacity-100" : "max-h-0 opacity-0"}`}>
+        <ActionItemsPanel fields={actionItemFields} watch={watch} control={control} setValue={setValue} getValues={getValues} append={append} remove={removeActionItem} users={users} groups={groups} isAdmin={isAdmin} isEditor={isEditor} user={user} mergedDefaults={mergedDefaults} zRegister={zRegister} />
+      </div>
+    </div>
+  );
+
+  const AttendanceSection = (
+    (watch("status") === "in-progress" || watch("status") === "completed") ? (
+      <div className="bg-white dark:bg-gray-800 rounded-3xl p-8 border border-gray-100 dark:border-gray-700 shadow-sm">
+        <div className="flex items-center justify-between mb-8 pb-4 border-b border-gray-50 dark:border-gray-700/50">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-green-50 dark:bg-green-900/30 rounded-xl text-green-600 dark:text-green-400">
+              <CheckSquare className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-lg font-black text-gray-900 dark:text-white tracking-tight">Real-time Attendance</h3>
+              <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-0.5">Live participation tracking</p>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
+          {(() => {
+            const selectedUserIds = new Set<string>((watch("attendees") || []) as string[]);
+            (watch("alsoInAttendance") || []).forEach((uid: string) => selectedUserIds.add(uid));
+            const combinedIds = new Set<string>([...Array.from(selectedUserIds)]);
+            const combinedUsers = users.filter((u) => combinedIds.has(u.id));
+            const meetingIdForToggle = (watch("id" as any) as string) || (getValues("id" as any) as string) || "";
+            const statusForToggle = (watch("status") as string) || (getValues("status") as string) || "";
+            
+            return combinedUsers.map((u) => (
+              <AttendanceToggleRow
+                key={u.id}
+                user={u}
+                initialStatus={attendanceByUser[u.id]?.status}
+                meetingId={meetingIdForToggle}
+                canToggle={statusForToggle === "in-progress"}
+                onStatusChange={(newStatus) => {
+                  setAttendanceByUser((prev) => ({
+                    ...prev,
+                    [u.id]: { ...prev[u.id], status: newStatus },
+                  }));
+                }}
+              />
+            ));
+          })()}
+        </div>
+      </div>
+    ) : null
+  );
+
+  const actions = isAdmin ? (
+    <div className="flex gap-2">
+      <button
+        type="submit"
+        disabled={loading}
+        className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded font-medium hover:opacity-90 disabled:opacity-50 text-sm"
+      >
+        {submitButtonText}
+      </button>
+      <button
+        type="button"
+        onClick={async () => {
+          await purgeStagedDocumentUploads();
+          onCancel();
+        }}
+        className="px-4 py-1.5 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded font-medium hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors text-sm"
+      >
+        Discard
+      </button>
+    </div>
+  ) : null;
+
+  return (
+    <form onSubmit={handleSubmit(wrappedSubmit)}>
+      <FormSheet title="Meeting Details" actions={actions} pipeline={pipeline}>
+        <div className="space-y-12">
+          {BasicInformationSection}
+          {ParticipantsSummarySection}
+          {AgendasSection}
+          {ActionItemsSection}
+          {AttendanceSection}
+        </div>
+      </FormSheet>
 
       <ActionItemNotificationModal
         isOpen={showActionItemNotificationModal}
@@ -951,8 +704,7 @@ export const MeetingFormBase: React.FC<{
         onConfirm={handleActionItemNotificationConfirm}
         newActionItems={
           pendingFormData?.actionItems?.filter(
-            (item) =>
-              !item.id && item.assigneeIds && item.assigneeIds.length > 0
+            (item) => !item.id && item.assigneeIds && item.assigneeIds.length > 0
           ) || []
         }
         allUsers={users}
@@ -968,81 +720,67 @@ const AttendanceToggleRow: React.FC<{
   canToggle: boolean;
   onStatusChange?: (status: "present" | "absent" | "late" | "excused") => void;
 }> = ({ user, initialStatus, meetingId, canToggle, onStatusChange }) => {
-  const [status, setStatus] = React.useState<
-    "present" | "absent" | "late" | "excused" | undefined
-  >(initialStatus);
+  const [status, setStatus] = React.useState<"present" | "absent" | "late" | "excused" | undefined>(initialStatus);
   const [busy, setBusy] = React.useState(false);
-  // React to any change from parent-provided initial status
 
-  React.useEffect(() => {
-    setStatus(initialStatus);
-  }, [initialStatus]);
+  React.useEffect(() => { setStatus(initialStatus); }, [initialStatus]);
 
-  const toggle = async () => {
-    if (!meetingId || busy || !canToggle) return;
-    setBusy(true);
-    try {
-      const next: "present" | "absent" =
-        status === "present" ? "absent" : "present";
-      const response = await (
-        await import("../../services/api")
-      ).markAttendance(meetingId, user.id, {
-        status: next,
-        checkIn: next === "present",
-        checkOut: next !== "present",
-        source: "manual",
-      });
-      const savedStatus = (response?.status as typeof next) || next;
-      setStatus(savedStatus);
-      if (onStatusChange) onStatusChange(savedStatus);
-    } finally {
-      setBusy(false);
-    }
-  };
+  const initials = user.name ? user.name.split(" ").map((n) => n[0]).join("").substring(0, 2).toUpperCase() : "?";
 
   return (
-    <div className="flex items-center justify-between px-3 py-2">
-      <div className="flex items-center gap-3 min-w-0">
-        {user.avatar ? (
-          <img
-            src={getAvatarUrl(user.avatar) || user.avatar}
-            alt={user.name}
-            className="h-8 w-8 rounded-full object-cover flex-shrink-0"
-          />
-        ) : (
-          <div className="h-8 w-8 rounded-full bg-gray-300 dark:bg-gray-700 flex items-center justify-center text-xs text-gray-700 dark:text-gray-300 flex-shrink-0">
-            {user.name?.slice(0, 1).toUpperCase() || "?"}
-          </div>
-        )}
+    <div className="flex items-center justify-between p-4 bg-gray-50/50 dark:bg-gray-900/30 rounded-2xl border border-gray-100 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-gray-800 shadow-sm">
+      <div className="flex items-center gap-4 min-w-0">
+        <div className="relative">
+          {user.avatar ? (
+            <img src={getAvatarUrl(user.avatar) || user.avatar} alt={user.name} className="h-10 w-10 rounded-full object-cover border-2 border-white dark:border-gray-600 shadow-sm" />
+          ) : (
+            <div className="h-10 w-10 rounded-full bg-teal-100 text-teal-700 dark:bg-teal-900 dark:text-teal-200 border-2 border-white dark:border-gray-600 flex items-center justify-center text-xs font-black shadow-sm">{initials}</div>
+          )}
+          <div className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-gray-800 ${status === "present" ? "bg-green-500" : status === "late" ? "bg-yellow-500" : status === "excused" ? "bg-blue-500" : "bg-gray-400"}`} />
+        </div>
         <div className="min-w-0">
-          <div className="text-sm font-medium truncate dark:text-gray-300">
-            {user.name}
-          </div>
-          <div className="text-xs text-gray-500 truncate dark:text-gray-300">
-            {user.email}
-          </div>
+          <div className="text-sm font-black truncate text-gray-900 dark:text-white capitalize">{user.name}</div>
+          <div className="text-[10px] font-bold text-gray-400 truncate uppercase tracking-widest mt-0.5">{status || "Absent"}</div>
         </div>
       </div>
-      <button
-        type="button"
-        onClick={toggle}
-        disabled={!meetingId || busy || !canToggle}
-        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-200 ${
-          status === "present" ? "bg-green-500" : "bg-gray-300 dark:bg-gray-700"
-        }`}
-        aria-pressed={status === "present"}
-        title={
-          canToggle
-            ? "Toggle attendance"
-            : "Attendance can only be modified while meeting is in-progress"
-        }
-      >
-        <span
-          className={`inline-block h-5 w-5 transform rounded-full bg-white dark:bg-gray-700 transition-transform duration-200 ${
-            status === "present" ? "translate-x-5" : "translate-x-1"
-          }`}
-        />
-      </button>
+      
+      {canToggle && (
+        <div className="flex bg-gray-100 dark:bg-gray-700 p-1 rounded-xl gap-1 ml-4">
+          {[
+            { id: 'present', label: 'P', color: 'text-green-600 dark:text-green-400 bg-white dark:bg-gray-800 shadow-sm' },
+            { id: 'absent', label: 'A', color: 'text-gray-500 dark:text-gray-400 hover:bg-white/50 dark:hover:bg-gray-800/50' },
+            { id: 'late', label: 'L', color: 'text-yellow-600 dark:text-yellow-400 hover:bg-white/50 dark:hover:bg-gray-800/50' },
+            { id: 'excused', label: 'E', color: 'text-blue-600 dark:text-blue-400 hover:bg-white/50 dark:hover:bg-gray-800/50' }
+          ].map((opt) => {
+            const isActive = status === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={async () => {
+                  if (!meetingId || busy) return;
+                  const next = opt.id as any;
+                  setStatus(next);
+                  if (onStatusChange) onStatusChange(next);
+                  setBusy(true);
+                  try {
+                    await (await import("../../services/api")).markAttendance(meetingId, user.id, {
+                      status: next,
+                      checkIn: next === "present",
+                      checkOut: next !== "present",
+                      source: "manual",
+                    });
+                  } finally { setBusy(false); }
+                }}
+                className={`w-8 h-8 flex items-center justify-center rounded-lg text-[10px] font-black transition-all ${isActive ? opt.color : 'text-gray-400 dark:text-gray-500 hover:bg-white/30 dark:hover:bg-gray-800/30'}`}
+                title={opt.id.charAt(0).toUpperCase() + opt.id.slice(1)}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
-import { Bot, ChevronDown } from "lucide-react";
+import { Bot, ChevronDown, Trash2, AlertCircle, Clock, ArrowUpRight } from "lucide-react";
 import {
   FieldArrayWithId,
   UseFormSetValue,
@@ -170,7 +170,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                 )
               : entries;
 
-          return visibleEntries.map(({ ai, idx }, vIdx) => {
+          return visibleEntries.map(({ ai, idx }) => {
             // typed watches via helper to avoid RHF overload type issues
             const deadlineRaw = watchField(`actionItems.${idx}.deadline`);
             const progressValue =
@@ -242,490 +242,291 @@ const ActionItemsPanel: React.FC<Props> = ({
             return (
               <div
                 key={cardKey}
-                className="bg-white border border-teal-300 rounded-lg p-4 shadow-sm dark:bg-gray-800 dark:text-gray-300"
+                className="bg-gray-50/50 dark:bg-gray-900/30 rounded-3xl border border-gray-100 dark:border-gray-700 overflow-hidden transition-all hover:shadow-md"
               >
-                {!expanded && (
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <h4 className="font-bold text-base">
-                        {vIdx + 1}
-                        {". "}
-                        {watch(`actionItems.${idx}.description`) || "Untitled"}
-                      </h4>
-                      <div className="text-sm text-gray-600 mt-1 dark:text-gray-300">
-                        {(assigneeIds.length &&
-                          users
-                            .filter((u) => assigneeIds.includes(u.id))
-                            .map((u) => u.name)
-                            .join(", ")) ||
-                          "Unassigned"}
-                      </div>
+                <div className="flex items-center justify-between p-5 bg-white dark:bg-gray-800 border-b border-gray-50 dark:border-gray-700/50">
+                  <div className="flex items-center gap-4 flex-1 min-w-0">
+                    <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xs font-black shadow-sm ring-1 ring-orange-100 dark:ring-orange-800/30">
+                      {idx + 1}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      {expanded ? (
+                        <input
+                          type="text"
+                          {...zRegister(`actionItems.${idx}.description` as any)}
+                          placeholder="What needs to be done?"
+                          className="w-full bg-transparent border-none focus:ring-0 text-base font-black text-gray-900 dark:text-white placeholder-gray-400 p-0"
+                          readOnly={!canEditItem}
+                        />
+                      ) : (
+                        <div>
+                          <h4 className="text-base font-black text-gray-900 dark:text-white truncate">
+                            {watch(`actionItems.${idx}.description`) || "Untitled Action Item"}
+                          </h4>
+                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate mt-0.5">
+                            {(assigneeIds.length &&
+                              users
+                                .filter((u) => assigneeIds.includes(u.id))
+                                .map((u) => u.name)
+                                .join(", ")) || "Unassigned"}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="hidden sm:flex items-center gap-2 mr-2">
+                      <Chip color={priorityColors[priorityValue]}>
+                        <span className="flex items-center gap-1">
+                          <AlertCircle size={10} />
+                          {priorityValue}
+                        </span>
+                      </Chip>
+                      <Chip color={statusColors[statusValue]}>
+                        {statusValue}
+                      </Chip>
                     </div>
                     <button
                       type="button"
-                      onClick={() =>
-                        setExpandedMap((s) => ({ ...s, [cardKey]: !expanded }))
-                      }
-                      className="p-2 hover:bg-teal-400 bg-teal-200 rounded-full dark:bg-teal-900 dark:text-white"
-                      aria-expanded={expanded}
+                      onClick={() => setExpandedMap((s) => ({ ...s, [cardKey]: !expanded }))}
+                      className="p-2.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all shadow-sm border border-gray-50 dark:border-gray-700"
                     >
                       <ChevronDown
-                        size={18}
-                        className={`transition-transform ${
-                          expanded ? "rotate-180" : ""
-                        }`}
+                        size={20}
+                        className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
                       />
                     </button>
                   </div>
-                )}
+                </div>
 
-                {expanded && (
-                  <div className=" space-y-2 py-2">
-                    <div className=" space-y-2 p-2 bg-teal-50 dark:bg-gray-800 rounded-lg">
+                <div className={`transition-all duration-300 ${expanded ? "p-8 space-y-8" : "h-0 invisible overflow-hidden"}`}>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div className="space-y-6">
                       <div>
-                        <label className="text-xs text-gray-600 dark:text-gray-300 block">
-                          Description
+                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3 px-1">
+                          Primary Assignees
                         </label>
-                        <div className="flex items-center gap-2 ">
-                          {
-                            <span className=" text-gray-900 dark:text-gray-300">
-                              #{vIdx + 1}
-                            </span>
-                          }
-                          <input
-                            type="text"
-                            {...zRegister(
-                              `actionItems.${idx}.description` as any
-                            )}
-                            placeholder="Description"
-                            className="border dark:bg-gray-800 dark:text-gray-50 border-gray-300 dark:border-gray-600 rounded px-2 py-1 w-full"
-                            readOnly={!canEditItem}
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setExpandedMap((s) => ({
-                                ...s,
-                                [cardKey]: !expanded,
-                              }))
-                            }
-                            className="p-2 hover:bg-teal-400 bg-teal-200 dark:bg-teal-600 rounded-full"
-                            aria-expanded={expanded}
-                          >
-                            <ChevronDown
-                              size={18}
-                              className={`transition-transform ${
-                                expanded ? "rotate-180" : ""
-                              }`}
-                            />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="text-xs text-gray-600 dark:text-gray-300 block">
-                          Assignees
-                        </label>
-                        <Select
-                          isMulti
-                          options={attendeeOptions}
-                          value={value}
-                          onChange={(selected) => {
-                            if (!isAdmin) return;
-                            const casted = selected as unknown as Array<{
-                              value: string;
-                            }>;
-                            (
-                              setValue as unknown as (
-                                p: string,
-                                v: string[]
-                              ) => void
-                            )(
-                              `actionItems.${idx}.assigneeIds`,
-                              casted.map((s) => s.value)
-                            );
-                          }}
-                          classNamePrefix="react-select"
-                          isDisabled={!isAdmin}
-                        />
-                      </div>
-
-                      <div className="flex gap-2">
-                        <div className="flex-1">
-                          <label className="text-xs text-gray-600 dark:text-gray-300 block">
-                            Deadline
-                          </label>
-                          <input
-                            type="date"
-                            value={
-                              deadlineRaw instanceof Date
-                                ? (deadlineRaw as Date)
-                                    .toISOString()
-                                    .slice(0, 10)
-                                : typeof deadlineRaw === "string"
-                                ? (deadlineRaw as string)
-                                : ""
-                            }
-                            onChange={(e) => {
+                        <div className="bg-white dark:bg-gray-800 rounded-2xl ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm">
+                          <Select
+                            isMulti
+                            options={attendeeOptions}
+                            value={value}
+                            onChange={(selected) => {
                               if (!isAdmin) return;
-                              (
-                                setValue as unknown as (
-                                  p: string,
-                                  v: unknown
-                                ) => void
-                              )(
-                                `actionItems.${idx}.deadline`,
-                                e.target.value ? new Date(e.target.value) : null
-                              );
+                              const casted = selected as unknown as Array<{ value: string }>;
+                              (setValue as any)(`actionItems.${idx}.assigneeIds`, casted.map((s) => s.value));
                             }}
-                            disabled={!isAdmin}
-                            className="border border-gray-300 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-50  rounded px-2 py-1 w-full"
+                            classNamePrefix="mt-select"
+                            isDisabled={!isAdmin}
+                            placeholder="Add people..."
+                            styles={{
+                              control: (base) => ({
+                                ...base,
+                                borderRadius: '1rem',
+                                padding: '4px',
+                                border: 'none',
+                                boxShadow: 'none',
+                                backgroundColor: 'transparent'
+                              })
+                            }}
                           />
                         </div>
-                        <div className="flex-1 flex items-center justify-between">
-                          <div>
-                            <label className="text-xs text-gray-600 dark:text-gray-300 block">
-                              Priority
-                            </label>
-                            <select
-                              {...(zRegister as unknown as any)(
-                                `actionItems.${idx}.priority`
-                              )}
-                              className="border border-gray-300 bg-gray-50 dark:bg-gray-800 rounded px-2 py-1 w-fit"
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-1">
+                            Deadline Date
+                          </label>
+                          <div className="relative">
+                            <Clock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                            <input
+                              type="date"
+                              value={
+                                deadlineRaw instanceof Date
+                                  ? (deadlineRaw as Date).toISOString().slice(0, 10)
+                                  : typeof deadlineRaw === "string" ? (deadlineRaw as string) : ""
+                              }
+                              onChange={(e) => {
+                                if (!isAdmin) return;
+                                (setValue as any)(`actionItems.${idx}.deadline`, e.target.value ? new Date(e.target.value) : null);
+                              }}
                               disabled={!isAdmin}
-                            >
-                              <option value="low">Low</option>
-                              <option value="medium">Medium</option>
-                              <option value="high">High</option>
-                              <option value="critical">Critical</option>
-                            </select>
+                              className="w-full bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-2xl pl-11 pr-4 py-3 text-sm font-bold ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm border-none focus:ring-2 focus:ring-teal-500/20 [color-scheme:light] dark:[color-scheme:dark]"
+                            />
                           </div>
-                          <div className="mt-1">
-                            <Chip color={priorityColors[priorityValue]}>
-                              {priorityValue}
-                            </Chip>
-                          </div>
+                        </div>
+                        <div>
+                          <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-1">
+                            Task Priority
+                          </label>
+                          <select
+                            {...(zRegister as any)(`actionItems.${idx}.priority`)}
+                            className="w-full bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-2xl px-4 py-3 text-sm font-bold ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm border-none focus:ring-2 focus:ring-teal-500/20"
+                            disabled={!isAdmin}
+                          >
+                            <option value="low">Low Priority</option>
+                            <option value="medium">Medium Priority</option>
+                            <option value="high">High Priority</option>
+                            <option value="critical">Critical Path</option>
+                          </select>
                         </div>
                       </div>
                     </div>
-                    <div className="mt-2 ">
-                      <label className=" text-gray-600 dark:text-gray-300 block">
-                        Action Taken
+
+                    <div className="flex flex-col">
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3 px-1">
+                        Execution Progress & Completion Status
+                      </label>
+                      <div className="flex-1 bg-white dark:bg-gray-800 rounded-3xl p-6 ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm space-y-6">
+                        <Slider
+                          min={0} max={1} step={0.01}
+                          value={progressValue}
+                          showPercent
+                          statusValue={statusValue}
+                          color={statusValue === "completed" ? "green" : statusValue === "overdue" ? "red" : statusValue === "in-progress" ? "blue" : "gray"}
+                          onChange={(v) => {
+                            if (!canEditOwn) return;
+                            (setValue as any)(`actionItems.${idx}.progress`, v);
+                          }}
+                          disabled={!canEditOwn}
+                          className="h-10"
+                        />
+                        <div className="flex items-center justify-between pt-2 border-t border-gray-50 dark:border-gray-700/50">
+                          <div className="flex items-center gap-2">
+                             <div className={`w-2 h-2 rounded-full ${
+                               statusValue === 'completed' ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : 
+                               statusValue === 'overdue' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' : 
+                               statusValue === 'in-progress' ? 'bg-blue-500 animate-pulse' : 'bg-gray-400'
+                             }`} />
+                             <span className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-gray-400">{statusValue}</span>
+                          </div>
+                          <span className="text-xl font-black text-gray-900 dark:text-white tabular-nums">
+                            {Math.round(progressValue * 100)}%
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4 border-t border-gray-50 dark:border-gray-700/50">
+                    <div>
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3 px-1">
+                        Actions Taken
                       </label>
                       <Controller
                         control={control}
                         name={`actionItems.${idx}.actionTaken` as any}
                         defaultValue={""}
-                        render={({ field }) =>
-                          canEditOwn ? (
+                        render={({ field }) => (
+                          <div className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
                             <ReactQuill
                               value={field.value || ""}
-                              onChange={(v: string) =>
-                                canEditOwn && field.onChange(v)
-                              }
-                              modules={{ toolbar: quillToolbar }}
+                              onChange={(v: string) => canEditOwn && field.onChange(v)}
+                              modules={{ toolbar: canEditOwn ? quillToolbar : false }}
                               formats={quillFormats}
-                              readOnly={false}
-                              className="dark:text-gray-50 pb-2 max-h-[50vh] overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
+                              readOnly={!canEditOwn}
+                              placeholder="Describe what has been accomplished..."
+                              className="text-gray-900 dark:text-gray-100 min-h-[150px] [&_.ql-toolbar]:border-none [&_.ql-container]:border-none [&_.ql-editor]:min-h-[150px]"
                             />
-                          ) : (
-                            <div
-                              className="prose max-w-none text-sm text-gray-800  dark:text-gray-50 mt-1"
-                              dangerouslySetInnerHTML={{
-                                __html:
-                                  field.value ||
-                                  "<div class='text-gray-400'>No action taken</div>",
-                              }}
-                            />
-                          )
-                        }
+                          </div>
+                        )}
                       />
                     </div>
                     <div>
-                      <label className=" text-gray-600 dark:text-gray-300 block">
-                        Remarks
+                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3 px-1">
+                        Stakeholder Remarks
                       </label>
                       <Controller
                         control={control}
                         name={`actionItems.${idx}.remarks` as any}
                         defaultValue={""}
-                        render={({ field }) =>
-                          canEditOwn ? (
+                        render={({ field }) => (
+                          <div className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
                             <ReactQuill
                               value={field.value || ""}
-                              onChange={(v: string) =>
-                                canEditOwn && field.onChange(v)
-                              }
-                              modules={{ toolbar: quillToolbar }}
+                              onChange={(v: string) => canEditOwn && field.onChange(v)}
+                              modules={{ toolbar: canEditOwn ? quillToolbar : false }}
                               formats={quillFormats}
-                              readOnly={false}
-                              className="dark:text-gray-50 pb-2 max-h-[50vh] overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
+                              readOnly={!canEditOwn}
+                              placeholder="Any additional feedback or dependencies..."
+                              className="text-gray-900 dark:text-gray-100 min-h-[150px] [&_.ql-toolbar]:border-none [&_.ql-container]:border-none [&_.ql-editor]:min-h-[150px]"
                             />
-                          ) : (
-                            <div
-                              className="prose max-w-none text-sm text-gray-800 dark:text-gray-50 mt-1"
-                              // remarks stored as HTML by ReactQuill – render safely
-                              dangerouslySetInnerHTML={{
-                                __html:
-                                  field.value ||
-                                  "<div class='text-gray-400'>No remarks</div>",
-                              }}
-                            />
-                          )
-                        }
-                      />
-                    </div>
-
-                    {/* File Attachments Section */}
-                    <div>
-                      <label className="text-gray-600 dark:text-gray-300 block mb-2">
-                        Attachments
-                      </label>
-                      <Controller
-                        control={control}
-                        name={`actionItems.${idx}.attachments` as any}
-                        render={({ field }) => (
-                          <>
-                            <div className="mt-2">
-                              <FileUpload
-                                files={field.value || []}
-                                onFilesChange={(fileIds) => {
-                                  if (canEditOwn) {
-                                    field.onChange(fileIds);
-                                  }
-                                }}
-                                disabled={!canEditOwn}
-                                maxFiles={5}
-                                maxSizeInMB={10}
-                                acceptedTypes={[
-                                  "image/*",
-                                  "application/pdf",
-                                  "application/msword",
-                                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                                  "application/vnd.ms-excel",
-                                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                                  "text/plain",
-                                  "text/csv",
-                                ]}
-                              />
-                            </div>
-                          </>
+                          </div>
                         )}
                       />
                     </div>
-
-                    <div className="flex space-x-2">
-                      <label className=" text-gray-600 dark:text-gray-300 block">
-                        Progress
-                      </label>
-                      <Slider
-                        min={0}
-                        max={1}
-                        step={0.01}
-                        value={progressValue}
-                        showPercent
-                        statusValue={statusValue}
-                        color={
-                          statusValue === "completed"
-                            ? "green"
-                            : statusValue === "overdue"
-                            ? "red"
-                            : statusValue === "in-progress"
-                            ? "blue"
-                            : "gray"
-                        }
-                        onChange={(v) => {
-                          if (!canEditOwn) return;
-                          (
-                            setValue as unknown as (
-                              p: string,
-                              v: number
-                            ) => void
-                          )(`actionItems.${idx}.progress`, v);
-                        }}
-                        disabled={!canEditOwn}
-                        className="px-4 h-6 flex-1"
-                      />
-                      <div className="flex flex-row space-x-2 items-center">
-                        <div>
-                          <label className=" text-gray-600 dark:text-gray-300">
-                            Status
-                          </label>
-                        </div>
-                        <div>
-                          <Chip color={statusColors[statusValue]}>
-                            {statusValue}
-                          </Chip>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex justify-between items-center">
-                      {canEditOwn && (
-                        <div className="flex items-center">
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              const id =
-                                (watchField(`actionItems.${idx}.id`) as
-                                  | string
-                                  | undefined) || undefined;
-                              if (!id) {
-                                toast.error("Cannot save unsaved action item");
-                                return;
-                              }
-                              const payload: Record<string, unknown> = {};
-                              const rawProgress = watchField(
-                                `actionItems.${idx}.progress`
-                              ) as number | undefined;
-                              if (rawProgress !== undefined)
-                                payload.progress = Number(rawProgress);
-                              const rawActionTaken = watchField(
-                                `actionItems.${idx}.actionTaken`
-                              ) as string | undefined;
-                              if (rawActionTaken !== undefined)
-                                payload.actionTaken = rawActionTaken;
-                              const rawRemarks = watchField(
-                                `actionItems.${idx}.remarks`
-                              ) as string | undefined;
-                              if (rawRemarks !== undefined)
-                                payload.remarks = rawRemarks;
-                              const rawAttachments = watchField(
-                                `actionItems.${idx}.attachments`
-                              ) as string[] | undefined;
-                              if (rawAttachments !== undefined)
-                                payload.attachments = rawAttachments;
-                              // status is computed from progress/deadline; include computed status in payload
-                              const rawStatus = statusValue as
-                                | string
-                                | undefined;
-                              if (Object.keys(payload).length === 0) {
-                                toast.error("No changes to save");
-                                return;
-                              }
-                              if (rawStatus !== undefined)
-                                payload.status = rawStatus;
-                              const res = await authFetch(
-                                `/api/action-items/${id}`,
-                                {
-                                  method: "PUT",
-                                  headers: {
-                                    "Content-Type": "application/json",
-                                  },
-                                  body: JSON.stringify(payload),
-                                }
-                              );
-                              if (res.status === 401) {
-                                localStorage.removeItem("token");
-                                toast.error(
-                                  "Session expired or unauthorized. Please log in."
-                                );
-                                return;
-                              }
-                              const text = await res.text();
-                              let body: unknown = null;
-                              try {
-                                body = text ? JSON.parse(text) : null;
-                              } catch {
-                                body = text;
-                              }
-                              if (!res.ok) {
-                                let msg =
-                                  text || res.statusText || "Save failed";
-                                if (body && typeof body === "object") {
-                                  const b = body as Record<string, unknown>;
-                                  if (typeof b.message === "string")
-                                    msg = b.message;
-                                }
-                                if (
-                                  res.status === 404 ||
-                                  /not found/i.test(String(msg))
-                                ) {
-                                  toast.error(
-                                    "Action item not found on server. It may not be persisted yet (save the meeting first) or it was deleted. Please refresh the meeting or recreate the item before saving."
-                                  );
-                                } else {
-                                  toast.error(
-                                    `Failed to save action item: ${msg}`
-                                  );
-                                }
-                                return;
-                              }
-                              if (body && typeof body === "object") {
-                                const updated = body as Record<string, unknown>;
-                                if (typeof updated.progress === "number")
-                                  (
-                                    setValue as unknown as (
-                                      p: string,
-                                      v: unknown
-                                    ) => void
-                                  )(
-                                    `actionItems.${idx}.progress`,
-                                    updated.progress
-                                  );
-                                if (typeof updated.actionTaken === "string")
-                                  (
-                                    setValue as unknown as (
-                                      p: string,
-                                      v: unknown
-                                    ) => void
-                                  )(
-                                    `actionItems.${idx}.actionTaken`,
-                                    updated.actionTaken
-                                  );
-                                if (typeof updated.remarks === "string")
-                                  (
-                                    setValue as unknown as (
-                                      p: string,
-                                      v: unknown
-                                    ) => void
-                                  )(
-                                    `actionItems.${idx}.remarks`,
-                                    updated.remarks
-                                  );
-                                if (Array.isArray(updated.attachments))
-                                  (
-                                    setValue as unknown as (
-                                      p: string,
-                                      v: unknown
-                                    ) => void
-                                  )(
-                                    `actionItems.${idx}.attachments`,
-                                    updated.attachments
-                                  );
-                                if (typeof updated.status === "string")
-                                  (
-                                    setValue as unknown as (
-                                      p: string,
-                                      v: unknown
-                                    ) => void
-                                  )(
-                                    `actionItems.${idx}.status`,
-                                    updated.status as any
-                                  );
-                              }
-                              toast.success("Action item saved");
-                            }}
-                            className="ml-4 px-3 py-1 bg-green-700 text-white rounded text-sm"
-                          >
-                            Update Action Item
-                          </button>
-                        </div>
-                      )}
-                      {isAdmin && (
-                        <button
-                          type="button"
-                          onClick={() => remove(idx)}
-                          className="text-red-500 hover:underline"
-                        >
-                          Remove
-                        </button>
-                      )}
-                    </div>
                   </div>
-                )}
+
+                  <div className="pt-6 border-t border-gray-50 dark:border-gray-700/50">
+                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-4 px-1">
+                      Evidence & Attachments
+                    </label>
+                    <Controller
+                      control={control}
+                      name={`actionItems.${idx}.attachments` as any}
+                      render={({ field }) => (
+                        <FileUpload
+                          files={field.value || []}
+                          onFilesChange={(fileIds) => canEditOwn && field.onChange(fileIds)}
+                          disabled={!canEditOwn}
+                          maxFiles={5}
+                          maxSizeInMB={10}
+                          acceptedTypes={["image/*", "application/pdf", "application/msword", "text/plain", "text/csv"]}
+                        />
+                      )}
+                    />
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-6 mt-4 border-t border-gray-50 dark:border-gray-700/50">
+                    {canEditOwn && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const id = (watchField(`actionItems.${idx}.id`) as string) || undefined;
+                          if (!id) { toast.error("Please save the meeting first to persist this item"); return; }
+                          const payload: any = {
+                            progress: Number(watchField(`actionItems.${idx}.progress`)),
+                            actionTaken: watchField(`actionItems.${idx}.actionTaken`),
+                            remarks: watchField(`actionItems.${idx}.remarks`),
+                            attachments: watchField(`actionItems.${idx}.attachments`),
+                            status: statusValue
+                          };
+                          const res = await authFetch(`/api/action-items/${id}`, {
+                            method: "PUT",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify(payload),
+                          });
+                          if (res.ok) {
+                            const updated = await res.json();
+                            (setValue as any)(`actionItems.${idx}.progress`, updated.progress);
+                            (setValue as any)(`actionItems.${idx}.status`, updated.status);
+                            toast.success("Task updated successfully");
+                          } else {
+                            toast.error("Failed to sync task changes");
+                          }
+                        }}
+                        className="w-full sm:w-auto px-8 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
+                      >
+                        <ArrowUpRight className="w-4 h-4" />
+                        Save Task Progress
+                      </button>
+                    )}
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => remove(idx)}
+                        className="text-[10px] font-black text-red-500 uppercase tracking-widest hover:text-red-600 transition-colors py-2 px-4 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/10 flex items-center gap-2"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        Delete Task
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
             );
+
           });
         })()}
       </div>

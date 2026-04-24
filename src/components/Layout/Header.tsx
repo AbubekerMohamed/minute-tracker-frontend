@@ -35,8 +35,8 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 h-16 flex items-center shrink-0">
-      <div className="flex items-center justify-between px-4 sm:px-6 w-full">
+    <header className="bg-[var(--sheet-bg)] dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 flex items-center shrink-0">
+      <div className="flex items-center justify-between px-1 w-full">
         <div className="flex items-center space-x-3">
           {onToggleSidebar && (
             <button
@@ -45,9 +45,8 @@ export const Header: React.FC<HeaderProps> = ({
               title={sidebarOpen ? t("Close Sidebar") : t("Open Sidebar")}
             >
               <div
-                className={`transition-all duration-300 transform ${
-                  sidebarOpen ? "rotate-0" : "rotate-180"
-                }`}
+                className={`transition-all duration-300 transform ${sidebarOpen ? "rotate-0" : "rotate-180"
+                  }`}
               >
                 {sidebarOpen ? (
                   <PanelLeftClose className="h-5 w-5" />
@@ -57,7 +56,7 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             </button>
           )}
-          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">
+          <h1 className="text-[14px] font-bold text-slate-800 dark:text-slate-100 uppercase tracking-tight">
             {title}
           </h1>
         </div>

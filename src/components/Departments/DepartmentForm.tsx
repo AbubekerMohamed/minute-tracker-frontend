@@ -1,6 +1,12 @@
 import React from "react";
 import Select, { MultiValue } from "react-select";
 import { useForm } from "react-hook-form";
+import {
+  FormGrid,
+  FormField,
+  MinimalInput,
+  MinimalSelect,
+} from "../Common/FormFields";
 
 type DepartmentMemberRole = "owner" | "admin" | "editor" | "viewer";
 
@@ -46,30 +52,38 @@ export const DepartmentForm: React.FC<{
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="bg-white dark:bg-gray-800 p-4 rounded shadow max-w-xl w-full"
+      className="bg-[var(--sheet-bg)] p-8 rounded-lg shadow-[var(--sheet-shadow)] border border-[var(--border-input)] max-w-2xl w-full"
     >
-      <h3 className="text-lg font-semibold mb-3">{title}</h3>
-      <div className="space-y-3">
-        <div>
-          <label className="block text-sm font-medium mb-1 dark:text-gray-300">
-            Department Name
-          </label>
-          <input
-            type="text"
-            className="w-full border rounded px-3 py-2 dark:bg-gray-700 dark:text-gray-300"
-            placeholder="Enter department name"
-            {...register("name", { required: true })}
-          />
-        </div>
+      <h3 className="text-xl font-bold mb-8 text-gray-900 dark:text-white border-b border-[var(--border-input)] pb-2">
+        {title}
+      </h3>
+      <div className="space-y-8">
+        <FormGrid>
+          <FormField label="Department Name">
+            <MinimalInput
+              placeholder="e.g. Finance"
+              {...register("name", { required: true })}
+            />
+          </FormField>
+          <FormField label="Members Role">
+            <MinimalSelect
+              value={role}
+              onChange={(e) =>
+                setValue("role", e.target.value as DepartmentMemberRole)
+              }
+            >
+              <option value="admin">Admin</option>
+              <option value="editor">Editor</option>
+              <option value="viewer">Viewer</option>
+            </MinimalSelect>
+          </FormField>
+        </FormGrid>
 
-        <div>
-          <label className="block text-sm font-medium mb-1 dark:text-gray-300">
-            Members
-          </label>
+        <FormField label="Select Members">
           <Select
             isMulti
             classNamePrefix="react-select"
-            placeholder="Select members to add"
+            placeholder="Search users..."
             options={users.map((u) => ({
               value: u.id,
               label: u.email ? `${u.name} (${u.email})` : u.name,
@@ -88,38 +102,34 @@ export const DepartmentForm: React.FC<{
                 selected.map((s) => s.value)
               );
             }}
+            styles={{
+              control: (base) => ({
+                ...base,
+                border: "none",
+                borderBottom: "1px solid var(--border-input)",
+                borderRadius: 0,
+                boxShadow: "none",
+                backgroundColor: "transparent",
+                "&:hover": {
+                  borderBottom: "1px solid var(--color-primary)",
+                },
+              }),
+            }}
           />
-        </div>
+        </FormField>
 
-        <div>
-          <label className="block text-sm font-medium mb-1 dark:text-gray-300">
-            Default Role for Selected Members
-          </label>
-          <select
-            className="border rounded px-2 py-2 dark:bg-gray-700 dark:text-gray-300"
-            value={role}
-            onChange={(e) =>
-              setValue("role", e.target.value as DepartmentMemberRole)
-            }
-          >
-            <option value="admin">admin</option>
-            <option value="editor">editor</option>
-            <option value="viewer">viewer</option>
-          </select>
-        </div>
-
-        <div className="flex items-center gap-2 pt-2">
+        <div className="flex items-center gap-2 pt-6 border-t border-[var(--border-input)]">
           <button
             type="submit"
             disabled={!!loading}
-            className="px-4 py-2 rounded bg-teal-600 text-white disabled:opacity-50 dark:bg-teal-600 dark:text-white"
+            className="px-6 py-1.5 rounded bg-[var(--color-primary)] text-white font-medium hover:opacity-90 disabled:opacity-50 text-sm"
           >
             {submitButtonText}
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded border dark:bg-gray-700 dark:text-gray-300"
+            className="px-6 py-1.5 rounded border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-medium hover:bg-gray-50 dark:hover:bg-gray-700 text-sm"
           >
             Cancel
           </button>

@@ -77,7 +77,7 @@ const AppContent: React.FC = () => {
     if (p.startsWith("/meetings")) return t("Meetings");
 
     if (p.startsWith("/actions") || p.startsWith("/action"))
-      return t("Action Items");
+      return t("Tasks");
     if (p.startsWith("/reports")) return t("Reports");
     if (p.startsWith("/users")) return t("Users");
     if (p.startsWith("/notifications")) return t("Notifications");
@@ -90,7 +90,7 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="h-screen flex bg-gray-50 dark:bg-gray-800">
+    <div className="h-screen flex bg-[var(--form-bg)] dark:bg-gray-800">
       <div
         className={`flex-shrink-0 transition-all duration-300 ease-in-out ${
           sidebarOpen ? "md:w-52" : "md:w-16"
@@ -107,7 +107,7 @@ const AppContent: React.FC = () => {
           sidebarOpen={sidebarOpen}
           onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
         />
-        <main className="flex-1 overflow-y-auto px-6 py-2 max-w-7xl">
+        <main className="flex-1 overflow-y-auto w-full">
           <Routes>
             <Route path="/meetings/:id" element={<MeetingDetailsPage />} />
             <Route path="/meetings/:id/edit" element={<MeetingEditPage />} />

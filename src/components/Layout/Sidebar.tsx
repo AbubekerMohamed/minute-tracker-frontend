@@ -22,6 +22,8 @@ import zamzamIcon from "../../assets/images/zamzam_icon_transparent.png";
 import { useTranslation } from "react-i18next";
 import { authFetch } from "../../services/api";
 import { useTheme } from "../../hooks/useTheme";
+import { UserAvatar } from "../Common/UserAvatar";
+import { getAvatarUrl } from "../../services/appwrite";
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -65,7 +67,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
   const navigation: NavItem[] = [
     { id: "/dashboard", name: t("Dashboard"), icon: LayoutDashboard },
     { id: "/meetings", name: t("Meetings"), icon: Calendar },
-    { id: "/actions", name: t("Action Items"), icon: CheckSquare },
+    { id: "/actions", name: t("Tasks"), icon: CheckSquare },
     { id: "/reports", name: t("Reports"), icon: FileText },
     ...(isSuperAdmin || hasDeptMembership
       ? [{ id: "/departments", name: t("Departments"), icon: Building2 }]
@@ -77,8 +79,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
 
   // Sidebar content as a component for reuse
   const SidebarContent = (
-    <div className="bg-white dark:bg-gray-800 shadow-lg h-screen overflow-hidden flex flex-col w-full">
-      <div className="p-2 border-b border-gray-200 dark:border-gray-700 flex flex-col items-center shrink-0">
+    <div className="bg-[var(--sheet-bg)] dark:bg-gray-800 shadow-lg h-screen overflow-hidden flex flex-col w-full">
+      <div className="p-1 border-b border-gray-200 dark:border-gray-700 flex flex-col items-center shrink-0">
         <img
           src={isOpen ? (isDark ? zamzamFullWhite : zamzamFull) : zamzamIcon}
           alt="Zamzam Logo"
@@ -94,7 +96,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
         </div>
       </div>
 
-      <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-4 px-2 sm:px-4 space-y-2 custom-scrollbar">
+      <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden py-4 space-y-2 custom-scrollbar">
         {navigation.map((item) => {
           const Icon = item.icon;
           const isActiveResult: boolean = isActive(location.pathname, item.id);
@@ -105,14 +107,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
               onClick={() => {
                 if (window.innerWidth < 768 && onClose) onClose();
               }}
-              className={`w-full flex items-center px-3 sm:px-4 py-3 text-left transition-colors ${isOpen ? "rounded-lg" : "justify-center"} ${
-                isActiveResult
-                  ? "bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 border-r-2 border-teal-700 dark:border-teal-500"
-                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
-              }`}
+              className={`w-full flex items-center px-3 py-2 text-left transition-all duration-200 ${isOpen ? "rounded-[4px]" : "justify-center"} ${isActiveResult
+                ? "bg-slate-100 dark:bg-slate-700/50 text-[var(--color-primary)] font-bold shadow-sm"
+                : "text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-200"
+                }`}
             >
-              <Icon className="h-5 w-5 shrink-0" />
-              <span className={`font-medium whitespace-nowrap overflow-hidden transition-all duration-300 ${isOpen ? "ml-3 max-w-[200px] opacity-100" : "max-w-0 opacity-0 ml-0"}`}>
+              <Icon className={`h-[18px] w-[18px] shrink-0 ${isActiveResult ? "text-[var(--color-primary)]" : "text-slate-400 dark:text-slate-500"}`} />
+              <span className={`text-[12px] font-semibold whitespace-nowrap overflow-hidden transition-all duration-300 ${isOpen ? "ml-3 max-w-[200px] opacity-100" : "max-w-0 opacity-0 ml-0"}`}>
                 {item.name}
               </span>
             </Link>
@@ -121,25 +122,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
         })}
       </nav>
       {/* User dropdown using reactjs-popup */}
-      <div className={`relative py-2 ${isOpen ? "px-4" : "px-2"} border-t border-gray-200 dark:border-gray-700 shrink-0 bg-white dark:bg-gray-800 flex justify-center`}>
+      <div className="shrink-0 border-t border-gray-200 dark:border-gray-700">
         <Popup
           trigger={
-            <div className={`flex items-center ${isOpen ? "space-x-3" : "justify-center"} cursor-pointer`}>
-              <img
-                className="h-10 w-10 rounded-full object-contain shrink-0"
-                src={user?.avatar || zamzamIcon}
-                alt={user?.name}
+            <div className={`flex items-center ${isOpen ? "space-x-3" : "justify-center"} cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 p-1 rounded transition-colors`}>
+              <UserAvatar 
+                name={user?.name} 
+                avatar={user?.avatar ? getAvatarUrl(user.avatar) : undefined} 
+                size={isOpen ? "md" : "sm"} 
               />
               <div className={`flex-1 min-w-0 transition-all duration-300 overflow-hidden ${isOpen ? "max-w-[200px] opacity-100" : "max-w-0 opacity-0 m-0"}`}>
-                <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                <p className="text-[13px] font-bold text-slate-900 dark:text-white truncate leading-tight">
                   {user?.name}
                 </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 capitalize"></p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 capitalize">
+                  {isSuperAdmin ? "Admin" : "User"}
+                </p>
               </div>
             </div>
-
           }
-          position="top right"
+          position="right bottom"
           on="click"
           closeOnDocumentClick
           arrow={false}
@@ -147,24 +149,26 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
             padding: 0,
             borderRadius: 8,
             minWidth: 192,
-            backgroundColor: "var(--popup-bg, #ffffff)",
+            backgroundColor: "var(--popup-bg, #fcfcfcff)",
             border: "1px solid var(--popup-border, #e5e7eb)",
           }}
         >
-          <div className="w-52 bg-white dark:bg-gray-800 rounded-lg shadow-lg py-2 z-10 border border-gray-200 dark:border-gray-700">
+          <div className="w-52 bg-[var(--sheet-bg)] dark:bg-gray-800 rounded-lg shadow-lg py-2 z-10 border border-gray-200 dark:border-gray-700">
             <div className="flex items-center px-4 py-2">
               <div className="mr-3">
-                <img
-                  className="h-8 w-8 rounded-full"
-                  src={user.avatar || zamzamIcon}
-                  alt={user?.name}
+                <UserAvatar 
+                  name={user?.name} 
+                  avatar={user?.avatar ? getAvatarUrl(user.avatar) : undefined} 
+                  size="sm" 
                 />
               </div>
               <div>
-                <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
+                <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
                   {user?.name}
                 </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 capitalize"></p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                  {user?.email}
+                </p>
               </div>
             </div>
             <div className="border-t border-gray-200 dark:border-gray-700 my-1"></div>
@@ -194,14 +198,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
 
       {/* Mobile sidebar drawer */}
       <div
-        className={`fixed inset-0 z-50 flex transition-opacity duration-300 md:hidden ${
-          isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
+        className={`fixed inset-0 z-50 flex transition-opacity duration-300 md:hidden ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
       >
         <div
-          className={`w-64 h-screen bg-white dark:bg-gray-800 shadow-lg relative transform transition-transform duration-300 ease-in-out ${
-            isOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
+          className={`w-64 h-screen bg-white dark:bg-gray-800 shadow-lg relative transform transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full"
+            }`}
         >
           <button
             className="absolute top-4 right-4 z-50 bg-gray-100 dark:bg-gray-700 rounded-full p-1 hover:bg-gray-200"

@@ -71,13 +71,20 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
           </div>
         </div>
         <div className="flex flex-col items-end space-y-2 ml-4">
-          <span
-            className={`px-3 py-1 rounded-full text-xs font-medium capitalize text-gray-700  ${getPriorityColor(
-              actionItem.priority
-            )}`}
-          >
-            {actionItem.priority}
-          </span>
+          <div className="flex items-center gap-0.5">
+            {["low", "medium", "high", "critical"].map((p, i) => (
+              <span
+                key={p}
+                className={`text-sm ${
+                  i <= ["low", "medium", "high", "critical"].indexOf(actionItem.priority)
+                    ? "text-yellow-400"
+                    : "text-gray-200 dark:text-gray-700"
+                }`}
+              >
+                ★
+              </span>
+            ))}
+          </div>
           <span
             className={`px-3 py-1 rounded-full text-xs font-medium capitalize text-gray-700  ${getStatusColor(
               actionItem.status
@@ -87,6 +94,20 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
           </span>
         </div>
       </div>
+
+      {actionItem.tags && actionItem.tags.length > 0 && (
+        <div className="flex flex-wrap gap-1 mb-4">
+          {actionItem.tags.map(tag => (
+            <span 
+              key={tag.id}
+              className="px-2 py-0.5 rounded text-[10px] font-bold text-white uppercase tracking-tight"
+              style={{ backgroundColor: tag.color }}
+            >
+              {tag.name}
+            </span>
+          ))}
+        </div>
+      )}
 
       {(isOverdue || isDueSoon) && (
         <div

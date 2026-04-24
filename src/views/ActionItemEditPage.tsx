@@ -8,6 +8,7 @@ import { authFetch } from "../services/api";
 import AppLoader from "../components/Common/Loader";
 import { ActionItem, Group, User } from "../types";
 import { filterAssignableUsers } from "../utils/userFilter";
+import { ControlPanel } from "../components/Common/ControlPanel";
 
 type FormShape = {
   actionItems: Array<{
@@ -110,39 +111,53 @@ const ActionItemEditPage: React.FC = () => {
   if (!item) return <div className="p-6">Not found</div>;
 
   return (
-    <div className="max-w-3xl mx-auto p-4 bg-white dark:bg-gray-800">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-300">
-          Edit Action Item
-        </h2>
-        <button
-          type="button"
-          onClick={() => navigate(`/actions/${item.id}`)}
-          className="px-3 py-1 rounded-lg border border-teal-300 text-teal-700 hover:bg-teal-50"
-        >
-          Back
-        </button>
-      </div>
-
-      <ActionItemsPanel
-        fields={fields}
-        watch={watch}
-        control={control}
-        setValue={setValue}
-        getValues={getValues}
-        append={append}
-        remove={remove}
-        users={users}
-        groups={groups}
-        isAdmin={!!isAdmin}
-        isEditor={!!isEditor}
-        user={user || null}
-        mergedDefaults={mergedDefaults as unknown as MeetingFormInput}
-        zRegister={
-          zRegister as unknown as import("react-hook-form").UseFormRegister<FormShape>
-        }
-        isEditMode={true}
+    <div className="flex flex-col min-h-screen bg-[var(--form-bg)]">
+      <ControlPanel 
+        title={item.description}
+        breadcrumbs={[
+          { label: "Tasks", href: "/actions" },
+          { label: "Edit Task" }
+        ]}
       />
+
+      <div className="flex-1 overflow-y-auto p-4 sm:p-8">
+        <div className="max-w-4xl mx-auto bg-[var(--sheet-bg)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm">
+          <div className="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/50">
+            <h2 className="text-[14px] font-black text-slate-400 uppercase tracking-widest">
+              Modify Task Properties
+            </h2>
+            <button
+              type="button"
+              onClick={() => navigate(`/actions/${item.id}`)}
+              className="px-3 py-1 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-[4px] text-[12px] font-bold text-slate-500 hover:bg-slate-50 transition-colors"
+            >
+              Back to Details
+            </button>
+          </div>
+          <div className="p-8">
+
+          <ActionItemsPanel
+            fields={fields}
+            watch={watch}
+            control={control}
+            setValue={setValue}
+            getValues={getValues}
+            append={append}
+            remove={remove}
+            users={users}
+            groups={groups}
+            isAdmin={!!isAdmin}
+            isEditor={!!isEditor}
+            user={user || null}
+            mergedDefaults={mergedDefaults as unknown as MeetingFormInput}
+            zRegister={
+              zRegister as unknown as import("react-hook-form").UseFormRegister<FormShape>
+            }
+            isEditMode={true}
+          />
+        </div>
+      </div>
+    </div>
     </div>
   );
 };

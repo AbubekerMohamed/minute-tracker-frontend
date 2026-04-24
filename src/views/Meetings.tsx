@@ -1,271 +1,260 @@
-import { useState, useEffect } from "react";
-import { Plus, Search, Filter, ChevronRight } from "lucide-react";
-import { MeetingCard } from "../components/Meetings/MeetingCard";
+import { useState, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-hot-toast";
+import { useTranslation } from "react-i18next";
+import { 
+  Plus, 
+  MoreVertical, 
+  Calendar as CalendarIcon, 
+  Users, 
+  MessageSquare 
+} from "lucide-react";
+
+import { ControlPanel, ViewMode } from "../components/Common/ControlPanel";
+import { ListView, StatusPill, Column } from "../components/Common/ListView";
+import { KanbanView, KanbanCardFooter } from "../components/Common/KanbanView";
+import { ActivityView, Activity } from "../components/Common/ActivityView";
+import { CalendarView, CalendarEvent } from "../components/Common/CalendarView";
+
 import { Meeting, ActionItem, Group } from "../types";
 import { useAuth } from "../hooks/useAuth";
-import { toast } from "react-hot-toast";
-import {
-  AdminMeetingForm,
-  AdminMeetingFormInput,
-} from "../components/Meetings/AdminMeetingForm";
-import AppLoader from "../components/Common/Loader";
-import { useNavigate } from "react-router-dom";
 import { authFetch } from "../services/api";
-import { useTranslation } from "react-i18next";
-import { ViewToggle } from "../components/Common/ViewToggle";
+import AppLoader from "../components/Common/Loader";
+import { AdminMeetingForm, AdminMeetingFormInput } from "../components/Meetings/AdminMeetingForm";
 import { getMeetingStatusColor } from "../utils/extensionFuns";
+import { UserAvatar } from "../components/Common/UserAvatar";
+import { getAvatarUrl } from "../services/appwrite";
 
 type DepartmentLite = { id: string; name: string };
-
 const ALL_DEPTS = "__ALL__";
 
 export const Meetings: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const isSuperAdmin = Boolean(
-    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
-  );
-  const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [view, setView] = useState<"grid" | "list">("grid");
+  const navigate = useNavigate();
+
+  const [view, setView] = useState<ViewMode>("kanban");
   const [meetings, setMeetings] = useState<Meeting[]>([]);
-  // users state removed — AdminMeetingForm loads department users itself
   const [groups, setGroups] = useState<Group[]>([]);
-  const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [departments, setDepartments] = useState<DepartmentLite[]>([]);
-  const [selectedDepartmentId, setSelectedDepartmentId] = useState<
-    string | null
-  >(null);
-  const [myRole, setMyRole] = useState<
-    "owner" | "admin" | "editor" | "viewer" | "none"
-  >("none");
-  const [hasOwnerRoleAnywhere, setHasOwnerRoleAnywhere] = useState(false);
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [creating, setCreating] = useState(false);
-  const navigate = useNavigate();
-  // backendBaseUrl not required when using authFetch
+  const [searchChips, setSearchChips] = useState<string[]>([]);
 
-  // Load departments first
+  const isSuperAdmin = Boolean((user as any)?.isSuperAdmin);
+
+  // Initial data load
   useEffect(() => {
-    // console.log("Fetching accessible departments...");
-    authFetch("/api/departments/accessible")
-      .then(async (res) => {
-        if (!res.ok) {
-          // console.error(
-          //   "Failed to fetch accessible departments:",
-          //   res.status,
-          //   errorText
-          // );
-          return [];
-        }
-        return res.json();
-      })
-      .then((data: DepartmentLite[]) => {
-        const items = Array.isArray(data) ? data : [];
+    const fetchBaseData = async () => {
+      try {
+        const [deptRes, groupsRes] = await Promise.all([
+          authFetch("/api/departments/accessible"),
+          authFetch("/api/groups")
+        ]);
+        
+        const deptsData = deptRes.ok ? await deptRes.json() : [];
+        const groupsData = groupsRes.ok ? await groupsRes.json() : [];
+        
         const withAll = [
           { id: ALL_DEPTS, name: t("All") as string },
-          ...items.map((d) => ({ id: d.id, name: d.name })),
+          ...deptsData.map((d: any) => ({ id: d.id, name: d.name }))
         ];
         setDepartments(withAll);
-        // Default select first department if available
         if (withAll.length > 0) setSelectedDepartmentId(withAll[0].id);
-      })
-      .catch(() => {
-        // console.error("Error fetching accessible departments:", error);
-        setDepartments([]);
-      });
+        setGroups(Array.isArray(groupsData) ? groupsData : []);
+      } catch (err) {
+        toast.error("Failed to load initial data");
+      }
+    };
+    fetchBaseData();
   }, [t]);
 
-  // Persisted view preference
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("mt_view_meetings");
-      if (saved === "grid" || saved === "list") {
-        setView(saved);
-      } else {
-        setView("grid");
-      }
-    } catch {
-      // ignore read errors
-    }
-  }, []);
-
-  const handleChangeView = (next: "grid" | "list") => {
-    setView(next);
-    try {
-      localStorage.setItem("mt_view_meetings", next);
-    } catch {
-      // ignore write errors
-    }
-  };
-
-  // Check if user has owner role in any department
-  useEffect(() => {
-    if (isSuperAdmin) {
-      setHasOwnerRoleAnywhere(true);
-      return;
-    }
-
-    authFetch("/api/departments/me/memberships")
-      .then(async (res) => (res.ok ? res.json() : []))
-      .then((data: unknown) => {
-        const hasRole =
-          Array.isArray(data) &&
-          data.some(
-            (m: unknown) =>
-              typeof m === "object" &&
-              m !== null &&
-              "role" in m &&
-              m.role === "owner"
-          );
-        setHasOwnerRoleAnywhere(hasRole);
-      })
-      .catch(() => setHasOwnerRoleAnywhere(false));
-  }, [isSuperAdmin]);
-
-  // Fetch my effective role for selected department (skip when All)
-  useEffect(() => {
-    if (!selectedDepartmentId || selectedDepartmentId === ALL_DEPTS) {
-      setMyRole("none");
-      return;
-    }
-    authFetch(`/api/departments/${selectedDepartmentId}/my-role`)
-      .then(async (res) => (res.ok ? res.json() : { role: "none" }))
-      .then(
-        (data: { role?: "owner" | "admin" | "editor" | "viewer" | "none" }) =>
-          setMyRole(data.role || "none")
-      )
-      .catch(() => setMyRole("none"));
-  }, [selectedDepartmentId]);
-
-  // Fetch meetings for selected department (or all)
+  // Fetch meetings based on department
   useEffect(() => {
     if (!selectedDepartmentId) return;
     setLoading(true);
-    const url =
-      selectedDepartmentId === ALL_DEPTS
-        ? "/api/meetings"
-        : `/api/meetings?departmentId=${encodeURIComponent(
-            selectedDepartmentId
-          )}`;
+    const url = selectedDepartmentId === ALL_DEPTS 
+      ? "/api/meetings" 
+      : `/api/meetings?departmentId=${encodeURIComponent(selectedDepartmentId)}`;
+    
     authFetch(url)
-      .then(async (res) => {
-        if (!res.ok) {
-          // console.error("Failed to fetch meetings:", res.status, text);
-          toast.error("Failed to load meetings");
-          return [] as Meeting[];
-        }
-        const data = await res.json();
-        return Array.isArray(data) ? data : [];
-      })
-      .then((data: Meeting[]) => {
-        setMeetings(data);
-      })
+      .then(async (res) => (res.ok ? await res.json() : []))
+      .then((data) => setMeetings(Array.isArray(data) ? data : []))
       .finally(() => setLoading(false));
   }, [selectedDepartmentId]);
 
-  // Fetch users, groups, action items
-  useEffect(() => {
-    // users list not required here
+  // Filter meetings based on search chips
+  const filteredMeetings = useMemo(() => {
+    return meetings.filter(m => {
+      if (searchChips.length === 0) return true;
+      return searchChips.every(chip => 
+        m.title?.toLowerCase().includes(chip.toLowerCase()) ||
+        m.reference?.toLowerCase().includes(chip.toLowerCase()) ||
+        m.status?.toLowerCase().includes(chip.toLowerCase())
+      );
+    });
+  }, [meetings, searchChips]);
 
-    // Fetch groups for admin meeting creation
-    authFetch("/api/groups")
-      .then(async (res) => {
-        if (!res.ok) return [] as Group[];
-        const data = await res.json();
-        return Array.isArray(data) ? data : [];
-      })
-      .then((data: Group[]) => setGroups(data));
+  const handleMove = async (itemId: string, fromCol: string, toCol: string) => {
+    try {
+      const res = await authFetch(`/api/meetings/${itemId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: toCol })
+      });
+      if (res.ok) {
+        const updated = await res.json();
+        setMeetings(prev => prev.map(m => m.id === itemId ? updated : m));
+        toast.success(`Meeting moved to ${toCol}`);
+      }
+    } catch {
+      toast.error("Failed to move meeting");
+    }
+  };
 
-    // Fetch action items to align stats with ActionItems page
-    authFetch("/api/action-items")
-      .then(async (res) => (res.ok ? res.json() : []))
-      .then((data: ActionItem[]) =>
-        setActionItems(Array.isArray(data) ? data : [])
+  // --- View Mappings ---
+
+  // 1. List View Columns
+  const listColumns: Column<Meeting>[] = [
+    { header: "Reference", key: "reference", className: "font-bold text-[var(--color-primary)]" },
+    { header: "Meeting Title", key: "title" },
+    { 
+      header: "Start Time", 
+      key: "startTime", 
+      render: (m) => m.startTime ? new Date(m.startTime).toLocaleString() : "-" 
+    },
+    { 
+      header: "Department", 
+      key: "department", 
+      render: (m) => m.department?.name || "-" 
+    },
+    { 
+      header: "Attendees", 
+      key: "attendees", 
+      render: (m) => (
+        <div className="flex items-center gap-1">
+          {m.attendees?.map((a, i) => (
+            <UserAvatar 
+              key={i} 
+              name={a.name} 
+              avatar={a.avatar ? getAvatarUrl(a.avatar) : undefined} 
+              size="xs" 
+              className="-ml-2 first:ml-0 ring-2 ring-white dark:ring-slate-800"
+            />
+          ))}
+        </div>
       )
-      .catch(() => setActionItems([]));
-  }, []);
+    },
+    { 
+      header: "Status", 
+      key: "status", 
+      render: (m) => {
+        const typeMap: Record<string, any> = {
+          scheduled: "primary",
+          completed: "success",
+          cancelled: "danger"
+        };
+        return <StatusPill label={m.status || "draft"} type={typeMap[m.status || ""] || "neutral"} />;
+      }
+    }
+  ];
+
+  // 2. Kanban Board Columns
+  const kanbanColumns = useMemo(() => {
+    const stages = ["scheduled", "in-progress", "completed", "cancelled"];
+    return stages.map(s => ({
+      id: s,
+      title: s.charAt(0).toUpperCase() + s.slice(1).replace("-", " "),
+      items: filteredMeetings.filter(m => m.status === s)
+    }));
+  }, [filteredMeetings]);
+
+  // Multi-selection state for list view
+  const [selectedMeetingIds, setSelectedMeetingIds] = useState<string[]>([]);
+  
+  const handleSelect = (id: string) => {
+    setSelectedMeetingIds(prev => 
+      prev.includes(id) ? prev.filter(mid => mid !== id) : [...prev, id]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedMeetingIds.length === filteredMeetings.length) {
+      setSelectedMeetingIds([]);
+    } else {
+      setSelectedMeetingIds(filteredMeetings.map(m => m.id));
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (!window.confirm(`Are you sure you want to delete ${selectedMeetingIds.length} meetings?`)) return;
+    setLoading(true);
+    try {
+      await Promise.all(selectedMeetingIds.map(id => authFetch(`/api/meetings/${id}`, { method: "DELETE" })));
+      setMeetings(prev => prev.filter(m => !selectedMeetingIds.includes(m.id)));
+      setSelectedMeetingIds([]);
+      toast.success("Meetings deleted successfully");
+    } catch {
+      toast.error("Failed to delete some meetings");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleBulkExport = () => {
+    const selected = filteredMeetings.filter(m => selectedMeetingIds.includes(m.id));
+    const csv = [
+      ["Reference", "Title", "Date", "Status"],
+      ...selected.map(m => [m.reference, m.title, m.startTime, m.status])
+    ].map(row => row.join(",")).join("\n");
+    
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `meetings_export_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+    toast.success("Export generated");
+  };
+
+  // 3. Activity Matrix
+  const getActivityData = (m: Meeting): Activity[] => {
+    // Mocking activities for demonstration based on meeting properties
+    return [
+      { id: `${m.id}-e`, type: "email", dueDate: "2024-05-01", status: m.status === "completed" ? "completed" : "planned" },
+      { id: `${m.id}-m`, type: "meeting", dueDate: m.startTime || "", status: "today" }
+    ];
+  };
+
+  // 4. Calendar Events
+  const calendarEvents: CalendarEvent[] = filteredMeetings.map(m => ({
+    id: m.id,
+    title: m.title || "Untitled",
+    start: m.startTime ? new Date(m.startTime) : new Date(),
+    color: m.status === "completed" ? "#10b981" : "var(--color-primary)"
+  }));
 
   const handleSaveMeeting = async (data: AdminMeetingFormInput) => {
     setCreating(true);
     try {
-      // Prefer the department chosen inside the admin form. If absent, fall back to the page-level
-      // selectedDepartmentId only when it's a real department (not the ALL sentinel).
-      const formDept = (data.departmentId as string | undefined) ?? undefined;
-      const effectiveDept = formDept
-        ? formDept
-        : selectedDepartmentId && selectedDepartmentId !== ALL_DEPTS
-        ? selectedDepartmentId
-        : undefined;
-
-      // console.log("[handleSaveMeeting] Form data:", data);
-      // console.log("[handleSaveMeeting] Form department:", formDept);
-      // console.log(
-      //   "[handleSaveMeeting] Selected department:",
-      //   selectedDepartmentId
-      // );
-      // console.log("[handleSaveMeeting] Effective department:", effectiveDept);
-
-      if (!effectiveDept) {
-        throw new Error("Please select a valid department for the meeting");
-      }
-
-      const payload = { ...data, departmentId: effectiveDept };
-      // console.log("[handleSaveMeeting] Sending payload:", payload);
-
       const res = await authFetch("/api/meetings/admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(data),
       });
-      if (!res.ok) {
-        const errorData = await res.json();
-        // console.error("[handleSaveMeeting] Error response:", errorData);
-        throw new Error(errorData.message || "Failed to create meeting");
-      }
+      if (!res.ok) throw new Error("Failed to create meeting");
       const newMeeting = await res.json();
-      setMeetings((prev) => [newMeeting, ...prev]);
+      setMeetings([newMeeting, ...meetings]);
       setShowAddForm(false);
-      toast.success("Meeting created successfully!");
+      toast.success("Meeting created!");
     } catch {
-      // console.error("Error creating meeting", error);
       toast.error("Error creating meeting");
     } finally {
       setCreating(false);
     }
   };
-
-  // Apply visibility: non-super-admin users only see meetings where they're an attendee OR creator OR department admin
-  const visibleMeetings = isSuperAdmin
-    ? meetings
-    : meetings.filter(
-        (m) =>
-          (m.attendees || []).some((a) => a.id === user?.id) ||
-          (m.alsoInAttendance || []).some((a) => a.id === user?.id) ||
-          m.createdBy?.id === user?.id ||
-          // Add department admin check if needed
-          false // This would need additional logic to check department roles
-      );
-
-  // Get current user's assigned action items
-  const currentUserActionItems = user
-    ? actionItems.filter(
-        (item) =>
-          Array.isArray(item.assignees) &&
-          item.assignees.some((a) => a.id === user.id)
-      )
-    : [];
-
-  const filteredMeetings = visibleMeetings.filter((meeting) => {
-    const q = searchTerm.toLowerCase();
-    const matchesSearch =
-      (meeting.title || "").toLowerCase().includes(q) ||
-      (meeting.reference || "").toLowerCase().includes(q);
-    const matchesStatus =
-      statusFilter === "all" || meeting.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
 
   if (loading) return <AppLoader />;
 
@@ -282,192 +271,126 @@ export const Meetings: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6 bg-white dark:bg-gray-800">
-      {/* Header Actions */}
-      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-4 w-full xl:w-auto">
-          <div className="relative flex-grow sm:flex-grow-0 min-w-[200px]">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 dark:text-gray-300 text-gray-400 h-4 w-4" />
-            <input
-              type="text"
-              placeholder={t("Search meetings...")}
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
-            />
-          </div>
-          <div className="relative flex-grow sm:flex-grow-0 min-w-[150px]">
-            <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 dark:text-gray-300 text-gray-400 h-4 w-4" />
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full pl-10 pr-8 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-transparent appearance-none bg-white dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300"
-            >
-              <option value="all">{t("All Status")}</option>
-              <option value="scheduled">{t("Scheduled")}</option>
-              <option value="completed">{t("Completed")}</option>
-              <option value="cancelled">{t("Cancelled")}</option>
-            </select>
-          </div>
-          {/* Departments List + View toggle */}
-          <div className="flex items-center gap-3 flex-wrap flex-grow sm:flex-grow-0">
-            <div className="flex items-center gap-2 flex-grow sm:flex-grow-0">
-              <p className="text-sm text-gray-600 dark:text-gray-300 font-medium shrink-0">
-                {t("Departments")}
-              </p>
-              <select
-                value={selectedDepartmentId || ""}
-                onChange={(e) => setSelectedDepartmentId(e.target.value)}
-                className="block w-full sm:w-auto px-4 py-2 border border-gray-300 rounded-lg shadow-sm bg-white focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-300 min-w-[150px]"
-              >
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <ViewToggle
-              value={view}
-              onChange={handleChangeView}
-              gridLabel={t("Grid") as string}
-              listLabel={t("List") as string}
-            />
-          </div>
-        </div>
-        {(isSuperAdmin ||
-          myRole === "owner" ||
-          (selectedDepartmentId === ALL_DEPTS && hasOwnerRoleAnywhere)) && (
-          <button
-            className="flex items-center space-x-2 bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors dark:bg-teal-900 dark:text-white"
-            onClick={() => setShowAddForm(true)}
-          >
-            <Plus className="h-4 w-4" />
-            <span>{t("New Meeting")}</span>
-          </button>
-        )}
-      </div>
+    <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">
+      <ControlPanel 
+        title="Meetings"
+        breadcrumbs={[{ label: "Operations" }, { label: "Meetings" }]}
+        activeView={view}
+        onViewChange={setView}
+        onSearch={setSearchChips}
+        placeholder="Search meetings..."
+      />
 
-      {/* Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">
-            {t("Meetings")}
-          </p>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-300">
-            {filteredMeetings.length}
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">
-            {t("Scheduled")}
-          </p>
-          <p className="text-2xl font-bold text-blue-600">
-            {filteredMeetings.filter((m) => m.status === "scheduled").length}
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">
-            {t("Completed")}
-          </p>
-          <p className="text-2xl font-bold text-green-600">
-            {filteredMeetings.filter((m) => m.status === "completed").length}
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">
-            {t("Cancelled")}
-          </p>
-          <p className="text-2xl font-bold text-red-600">
-            {filteredMeetings.filter((m) => m.status === "cancelled").length}
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 p-4">
-          <p className="text-sm text-gray-600 dark:text-gray-300">
-            {t("Action Items")}
-          </p>
-          <p className="text-2xl font-bold text-teal-600">
-            {isSuperAdmin
-              ? filteredMeetings.reduce(
-                  (acc, meeting) =>
-                    acc +
-                    ((meeting.actionItems && meeting.actionItems.length) || 0),
-                  0
-                )
-              : currentUserActionItems.length}
-          </p>
-        </div>
-      </div>
-
-      {/* Meetings: Grid or List */}
-      {view === "grid" ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-          {filteredMeetings.map((meeting) => (
-            <MeetingCard
-              key={meeting.id}
-              meeting={meeting}
-              onClick={() => navigate(`/meetings/${meeting.id}`)}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {filteredMeetings.map((meeting) => {
-            const attendeeCount =
-              (meeting.attendees?.length || 0) +
-              (meeting.alsoInAttendance?.length || 0);
-            const dateText = meeting.startTime
-              ? new Date(meeting.startTime).toLocaleDateString()
-              : "";
-            const metaText = [meeting.reference, dateText]
-              .filter(Boolean)
-              .join(" • ");
-            return (
-              <div
-                key={meeting.id}
-                className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 p-3 hover:bg-gray-50 dark:hover:bg-gray-900 cursor-pointer flex items-center justify-between"
-                onClick={() => navigate(`/meetings/${meeting.id}`)}
-              >
-                <div className="min-w-0 pr-3">
-                  <p className="truncate font-medium text-gray-900 dark:text-gray-200">
-                    {meeting.title || t("Untitled")}
-                  </p>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
-                    {metaText}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0 text-sm text-gray-600 dark:text-gray-300">
-                  <span
-                    className={`px-2 py-0.5 rounded-full border border-gray-300 dark:border-gray-600 ${getMeetingStatusColor(
-                      meeting.status
-                    )}`}
+      <div className="p-6 overflow-hidden flex-1 flex flex-col">
+        {/* Secondary Actions Row */}
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-3">
+             <select
+               value={selectedDepartmentId || ""}
+               onChange={(e) => setSelectedDepartmentId(e.target.value)}
+               className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold text-slate-700 dark:text-slate-300 outline-none focus:border-[var(--color-primary)] transition-all shadow-sm"
+             >
+               {departments.map((d) => (
+                 <option key={d.id} value={d.id}>{d.name}</option>
+               ))}
+             </select>
+             
+             {selectedMeetingIds.length > 0 && view === "list" ? (
+               <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-200">
+                  <span className="text-[12px] font-bold text-slate-500 mr-2">{selectedMeetingIds.length} selected</span>
+                  <button 
+                    onClick={handleBulkExport}
+                    className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-bold hover:bg-slate-200 transition-colors"
                   >
-                    {t(meeting.status || "status")}
-                  </span>
-                  <span className="text-sm text-gray-500 dark:text-gray-400">
-                    {attendeeCount} {t("attendees")}
-                  </span>
-                  <ChevronRight className="h-4 w-4 text-gray-400" />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {filteredMeetings.length === 0 && (
-        <div className="text-center py-12">
-          <div className="text-gray-400 mb-4 dark:text-gray-300">
-            <Search className="h-16 w-16 mx-auto" />
+                    Export
+                  </button>
+                  <button 
+                    onClick={handleBulkDelete}
+                    className="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-[4px] text-[12px] font-bold hover:bg-rose-100 transition-colors"
+                  >
+                    Delete
+                  </button>
+               </div>
+             ) : (
+               <button className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-colors shadow-sm">
+                  <Users className="h-4 w-4" />
+                  Attendees
+               </button>
+             )}
           </div>
-          <h3 className="text-lg font-medium text-gray-900 mb-2">
-            {t("No meetings found")}
-          </h3>
-          <p className="text-gray-600 dark:text-gray-300">
-            {t("Try adjusting your search or filters.")}
-          </p>
+          
+          <button 
+            onClick={() => setShowAddForm(true)}
+            className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-black hover:opacity-90 shadow-md shadow-[var(--color-primary)]/20 transition-all active:scale-95"
+          >
+            <Plus className="h-4 w-4 stroke-[3px]" />
+            NEW MEETING
+          </button>
         </div>
-      )}
+
+        {/* Dynamic View Content */}
+        <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
+          {view === "list" && (
+            <ListView 
+              data={filteredMeetings} 
+              columns={listColumns} 
+              onRowClick={(m) => navigate(`/meetings/${m.id}`)}
+              selectedIds={selectedMeetingIds}
+              onSelect={handleSelect}
+              onSelectAll={handleSelectAll}
+            />
+          )}
+
+          {view === "kanban" && (
+            <KanbanView 
+              columns={kanbanColumns} 
+              onMove={handleMove}
+              renderCard={(m) => (
+                <div onClick={() => navigate(`/meetings/${m.id}`)} className="cursor-pointer">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[10px] font-black text-[var(--color-primary)] uppercase tracking-tighter">{m.reference}</span>
+                    <button className="text-slate-300 hover:text-slate-500"><MoreVertical className="h-4 w-4" /></button>
+                  </div>
+                  <h4 className="text-[13px] font-bold text-slate-800 dark:text-white leading-tight mb-1">{m.title}</h4>
+                  <p className="text-[11px] text-slate-400 font-bold uppercase tracking-tight mb-2">{m.startTime ? new Date(m.startTime).toLocaleDateString() : "-"}</p>
+                  <KanbanCardFooter 
+                    userName={m.createdBy?.name} 
+                    avatarUrl={m.createdBy?.avatar ? getAvatarUrl(m.createdBy.avatar) : undefined}
+                  />
+                </div>
+              )}
+            />
+          )}
+
+          {view === "activity" && (
+            <ActivityView 
+              data={filteredMeetings}
+              getActivities={getActivityData}
+              renderTitle={(m) => (
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-[4px] bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700">
+                    <CalendarIcon className="h-4 w-4 text-[var(--color-primary)]" />
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[14px] text-slate-900 dark:text-white leading-none mb-1">{m.title}</span>
+                    <span className="text-[11px] text-slate-400 font-bold uppercase tracking-tight">{m.reference}</span>
+                  </div>
+                </div>
+              )}
+            />
+          )}
+
+          {view === "calendar" && (
+            <CalendarView 
+              events={calendarEvents} 
+              onEventClick={(e) => navigate(`/meetings/${e.id}`)}
+              onSlotClick={(date) => {
+                toast.success(`Quick create for ${date.toDateString()}`);
+              }}
+            />
+          )}
+        </div>
+      </div>
     </div>
   );
 };

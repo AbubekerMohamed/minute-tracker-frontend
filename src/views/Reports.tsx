@@ -1,6 +1,19 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
-import { Download } from "lucide-react";
+import { 
+  Download, 
+  TrendingUp, 
+  Users as UsersIcon, 
+  Calendar as CalendarIcon, 
+  CheckCircle2, 
+  Clock, 
+  AlertCircle,
+  ChevronDown,
+  Filter,
+  BarChart3,
+  FileText,
+  Search
+} from "lucide-react";
 import { format } from "date-fns";
 import { User, ActionItem, Meeting } from "../types";
 import AppLoader from "../components/Common/Loader";
@@ -9,6 +22,9 @@ import { useAuth } from "../hooks/useAuth";
 import { useTranslation } from "react-i18next";
 import { getAvatarUrl } from "../services/appwrite";
 import { filterAssignableUsers } from "../utils/userFilter";
+import { ControlPanel } from "../components/Common/ControlPanel";
+import { StatusPill } from "../components/Common/ListView";
+import { UserAvatar } from "../components/Common/UserAvatar";
 
 export const Reports: React.FC = () => {
   const { t } = useTranslation();
@@ -17,7 +33,6 @@ export const Reports: React.FC = () => {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
-  const backendBaseUrl = "";
   const [query, setQuery] = useState("");
   const [ownedDepartmentIds, setOwnedDepartmentIds] = useState<string[]>([]);
   const [ownedDepartments, setOwnedDepartments] = useState<
@@ -37,9 +52,8 @@ export const Reports: React.FC = () => {
       setUsers(filterAssignableUsers(Array.isArray(us) ? us : []));
       setLoading(false);
     });
-  }, [backendBaseUrl]);
+  }, []);
 
-  // Determine which departments the current user owns
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -48,27 +62,13 @@ export const Reports: React.FC = () => {
         const accessibleRes = await authFetch("/api/departments/accessible");
         const accessible = accessibleRes.ok ? await accessibleRes.json() : [];
         const ids: string[] = Array.isArray(accessible)
-          ? (accessible
-              .map((d: unknown) =>
-                d &&
-                typeof d === "object" &&
-                (d as { id?: unknown }).id &&
-                typeof (d as { id?: unknown }).id === "string"
-                  ? ((d as { id: string }).id as string)
-                  : null
-              )
-              .filter(Boolean) as string[])
+          ? accessible.map((d: any) => d.id).filter(Boolean)
           : [];
-        // Build quick map for id -> name from accessible response
+        
         const idToName = new Map<string, string | undefined>();
         if (Array.isArray(accessible)) {
           for (const d of accessible) {
-            if (d && typeof d === "object") {
-              const id = (d as { id?: unknown }).id;
-              const name = (d as { name?: unknown }).name;
-              if (typeof id === "string")
-                idToName.set(id, typeof name === "string" ? name : undefined);
-            }
+            if (d?.id) idToName.set(d.id, d.name);
           }
         }
 
@@ -76,11 +76,7 @@ export const Reports: React.FC = () => {
           ids.map(async (id) => {
             const r = await authFetch(`/api/departments/${id}/my-role`);
             const body = r.ok ? await r.json().catch(() => null) : null;
-            const role =
-              body && typeof body === "object"
-                ? (body as { role?: string }).role
-                : undefined;
-            return { id, role } as { id: string; role?: string };
+            return { id, role: body?.role } as { id: string; role?: string };
           })
         );
         const owned = roles.filter((x) => x.role === "owner");
@@ -99,687 +95,286 @@ export const Reports: React.FC = () => {
         if (!cancelled) setDeptLoading(false);
       }
     })();
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, []);
 
-  // Render loader within JSX to avoid conditional hook ordering warnings
+  const isSuperAdmin = Boolean((user as any)?.isSuperAdmin);
 
-  // Get current user's assigned tasks
-  const currentUserTasks = user
-    ? actionItems.filter(
-        (item: ActionItem) =>
-          Array.isArray(item.assignees) &&
-          item.assignees.some((assignee) => assignee.id === user.id)
-      )
-    : [];
+  const currentUserTasks = useMemo(() => user
+    ? actionItems.filter(item => item.assignees?.some(a => a.id === user.id))
+    : [], [actionItems, user]);
 
-  // Calculate stats based on user privilege
-  const isSuperAdmin = Boolean(
-    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
-  );
+  const stats = useMemo(() => {
+    const source = isSuperAdmin ? actionItems : currentUserTasks;
+    const total = source.length;
+    const completed = source.filter(i => i.status === "completed").length;
+    const overdue = source.filter(i => {
+      const isOverdueByStatus = i.status === "overdue";
+      const isOverdueByDeadline = new Date(i.deadline) < new Date() && i.status !== "completed";
+      return isOverdueByStatus || isOverdueByDeadline;
+    }).length;
+    return { total, completed, overdue, completionRate: total > 0 ? Math.round((completed / total) * 100) : 0 };
+  }, [isSuperAdmin, actionItems, currentUserTasks]);
 
-  const totalTasks = isSuperAdmin
-    ? actionItems.length
-    : currentUserTasks.length;
-  const completedTasks = isSuperAdmin
-    ? actionItems.filter((item: ActionItem) => item.status === "completed")
-        .length
-    : currentUserTasks.filter((item: ActionItem) => item.status === "completed")
-        .length;
-  const overdueTasks = isSuperAdmin
-    ? actionItems.filter((item: ActionItem) => {
-        const isOverdueByStatus = item.status === "overdue";
-        const isOverdueByDeadline =
-          new Date(item.deadline) < new Date() && item.status !== "completed";
-        return isOverdueByStatus || isOverdueByDeadline;
-      }).length
-    : currentUserTasks.filter((item: ActionItem) => {
-        const isOverdueByStatus = item.status === "overdue";
-        const isOverdueByDeadline =
-          new Date(item.deadline) < new Date() && item.status !== "completed";
-        return isOverdueByStatus || isOverdueByDeadline;
-      }).length;
-  const completionRate =
-    totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
-
-  // Get meetings for current user (if not super admin, only meetings they attended)
-  const userMeetings = isSuperAdmin
-    ? meetings
-    : meetings.filter((meeting) =>
-        meeting.attendees.some((attendee) => attendee.id === user?.id)
-      );
-
-  // Map meetingId -> departmentId for quick lookups
   const meetingIdToDepartmentId = useMemo(() => {
     const map = new Map<string, string | undefined>();
-    for (const m of meetings) {
-      map.set(m.id, m.departmentId || m.department?.id);
-    }
+    for (const m of meetings) map.set(m.id, m.departmentId || m.department?.id);
     return map;
   }, [meetings]);
 
-  // Action items belonging to owned departments (for owners' team performance)
-  const ownedDeptActionItems = useMemo(() => {
-    if (!ownedDepartmentIds.length) return [] as ActionItem[];
-    const ownedSet = new Set(ownedDepartmentIds);
-    return actionItems.filter((ai) => {
-      const deptId = meetingIdToDepartmentId.get(ai.meetingId);
-      return deptId ? ownedSet.has(deptId) : false;
-    });
-  }, [actionItems, meetingIdToDepartmentId, ownedDepartmentIds]);
-
-  // Optionally filter by selected department
   const filteredOwnedDeptActionItems = useMemo(() => {
-    if (!selectedOwnedDeptId) return ownedDeptActionItems;
-    return ownedDeptActionItems.filter((ai) => {
-      const deptId = meetingIdToDepartmentId.get(ai.meetingId);
-      return deptId === selectedOwnedDeptId;
-    });
-  }, [ownedDeptActionItems, meetingIdToDepartmentId, selectedOwnedDeptId]);
-
-  // Meetings belonging to owned departments (for owners' downloadable reports)
-  const ownedDeptMeetings = useMemo(() => {
-    if (!ownedDepartmentIds.length) return [] as Meeting[];
+    if (!ownedDepartmentIds.length) return [];
     const ownedSet = new Set(ownedDepartmentIds);
-    return meetings.filter((m) => {
-      const deptId = m.departmentId || m.department?.id;
-      return deptId ? ownedSet.has(deptId) : false;
+    return actionItems.filter(ai => {
+      const deptId = meetingIdToDepartmentId.get(ai.meetingId);
+      const matchesDept = selectedOwnedDeptId ? deptId === selectedOwnedDeptId : (deptId ? ownedSet.has(deptId) : false);
+      return matchesDept;
     });
-  }, [meetings, ownedDepartmentIds]);
+  }, [actionItems, meetingIdToDepartmentId, ownedDepartmentIds, selectedOwnedDeptId]);
 
   const filteredOwnedDeptMeetings = useMemo(() => {
-    if (!selectedOwnedDeptId) return ownedDeptMeetings;
-    return ownedDeptMeetings.filter((m) => {
+    if (!ownedDepartmentIds.length) return [];
+    const ownedSet = new Set(ownedDepartmentIds);
+    return meetings.filter(m => {
       const deptId = m.departmentId || m.department?.id;
-      return deptId === selectedOwnedDeptId;
+      const matchesDept = selectedOwnedDeptId ? deptId === selectedOwnedDeptId : (deptId ? ownedSet.has(deptId) : false);
+      const matchesQuery = !query || (m.title?.toLowerCase().includes(query.toLowerCase()) || m.reference?.toLowerCase().includes(query.toLowerCase()));
+      return matchesDept && matchesQuery;
     });
-  }, [ownedDeptMeetings, selectedOwnedDeptId]);
+  }, [meetings, ownedDepartmentIds, selectedOwnedDeptId, query]);
 
-  // User workload analysis - show all users for super admin, otherwise only current user
-  const userWorkload = isSuperAdmin
-    ? users
-        .map((u) => {
-          const assignedTasks = actionItems.filter(
-            (item: ActionItem) =>
-              Array.isArray(item.assignees) &&
-              item.assignees.some((assignee) => assignee.id === u.id)
-          );
-          const completedByUser = assignedTasks.filter(
-            (item: ActionItem) => item.status === "completed"
-          ).length;
-          return {
-            user: u,
-            assigned: assignedTasks.length,
-            completed: completedByUser,
-            completionRate:
-              assignedTasks.length > 0
-                ? Math.round((completedByUser / assignedTasks.length) * 100)
-                : 0,
-          };
-        })
-        .filter((item) => item.assigned > 0)
-    : user
-    ? [
-        {
-          user,
-          assigned: currentUserTasks.length,
-          completed: currentUserTasks.filter(
-            (item: ActionItem) => item.status === "completed"
-          ).length,
-          completionRate:
-            currentUserTasks.length > 0
-              ? Math.round(
-                  (currentUserTasks.filter(
-                    (item: ActionItem) => item.status === "completed"
-                  ).length /
-                    currentUserTasks.length) *
-                    100
-                )
-              : 0,
-        },
-      ].filter((item) => item.assigned > 0)
-    : [];
-
-  // Owner-scoped team performance (aggregated by assignee within owned departments)
   const ownerTeamPerformance = useMemo(() => {
-    const source = filteredOwnedDeptActionItems;
-    if (!source.length)
-      return [] as {
-        user: User;
-        assigned: number;
-        completed: number;
-        completionRate: number;
-      }[];
-    const perUser: Map<
-      string,
-      { user: User; assigned: number; completed: number }
-    > = new Map();
-    for (const item of source) {
+    if (!filteredOwnedDeptActionItems.length) return [];
+    const perUser = new Map<string, { user: User; assigned: number; completed: number }>();
+    for (const item of filteredOwnedDeptActionItems) {
       const isCompleted = item.status === "completed";
       for (const a of item.assignees || []) {
-        const entry = perUser.get(a.id) || {
-          user: a,
-          assigned: 0,
-          completed: 0,
-        };
+        const entry = perUser.get(a.id) || { user: a, assigned: 0, completed: 0 };
         entry.assigned += 1;
         if (isCompleted) entry.completed += 1;
         perUser.set(a.id, entry);
       }
     }
-    const rows = Array.from(perUser.values()).map((entry) => ({
-      user: entry.user,
-      assigned: entry.assigned,
-      completed: entry.completed,
-      completionRate:
-        entry.assigned > 0
-          ? Math.round((entry.completed / entry.assigned) * 100)
-          : 0,
-    }));
-    return rows.sort((a, b) => b.assigned - a.assigned);
+    return Array.from(perUser.values()).map(e => ({
+      ...e,
+      completionRate: e.assigned > 0 ? Math.round((e.completed / e.assigned) * 100) : 0
+    })).sort((a, b) => b.assigned - a.assigned);
   }, [filteredOwnedDeptActionItems]);
 
+  const userWorkload = useMemo(() => {
+    const sourceUsers = isSuperAdmin ? users : (user ? [user] : []);
+    return sourceUsers.map(u => {
+      const assignedTasks = actionItems.filter(item => item.assignees?.some(a => a.id === u.id));
+      const completed = assignedTasks.filter(item => item.status === "completed").length;
+      return {
+        user: u,
+        assigned: assignedTasks.length,
+        completed,
+        completionRate: assignedTasks.length > 0 ? Math.round((completed / assignedTasks.length) * 100) : 0
+      };
+    }).filter(i => i.assigned > 0);
+  }, [isSuperAdmin, users, user, actionItems]);
+
+  if (loading) return <AppLoader />;
+
   return (
-    <div className="space-y-6">
-      {loading && <AppLoader />}
-      {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
-            {isSuperAdmin ? "Total Meetings" : "My Meetings"}
-          </h3>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-300 mt-2">
-            {userMeetings.length}
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
-            {isSuperAdmin ? "Total Action Items" : "My Action Items"}
-          </h3>
-          <p className="text-2xl font-bold text-gray-900 dark:text-gray-300 mt-2">
-            {totalTasks}
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
-            {isSuperAdmin ? "Completion Rate" : "My Completion Rate"}
-          </h3>
-          <p className="text-2xl font-bold text-green-600 dark:text-green-300 mt-2">
-            {completionRate}%
-          </p>
-        </div>
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">
-            {isSuperAdmin ? t("Overdue Tasks") : t("My Overdue Tasks")}
-          </h3>
-          <p className="text-2xl font-bold text-red-600 dark:text-red-300 mt-2">
-            {overdueTasks}
-          </p>
-        </div>
-      </div>
+    <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">
+      <ControlPanel 
+        title="Performance Reports"
+        breadcrumbs={[{ label: "Analysis" }, { label: "Reports" }]}
+        onSearch={(chips) => setQuery(chips.join(" "))}
+        placeholder="Search reports..."
+      />
 
-      {/* If the user owns departments, show team performance for those departments */}
-      {!isSuperAdmin && !deptLoading && ownedDepartmentIds.length > 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-300 mb-4">
-            {t("My Departments Team Performance")}
-          </h3>
-          {ownedDepartments.length > 1 && (
-            <div className="mb-4 flex items-center gap-3">
-              <label className="text-sm text-gray-700 dark:text-gray-300">
-                {t("Department")}
-              </label>
-              <select
-                value={selectedOwnedDeptId}
-                onChange={(e) => setSelectedOwnedDeptId(e.target.value)}
-                className="border rounded px-2 py-1 text-sm dark:bg-gray-700 dark:text-gray-300"
-              >
-                <option value="">{t("All")}</option>
-                {ownedDepartments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name || d.id}
-                  </option>
-                ))}
-              </select>
+      <div className="p-6 overflow-auto flex-1 space-y-6">
+        {/* KPI Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {[
+            { label: "Total Meetings", value: meetings.length, icon: CalendarIcon, color: "blue" },
+            { label: "Action Items", value: stats.total, icon: CheckCircle2, color: "teal" },
+            { label: "Completion Rate", value: `${stats.completionRate}%`, icon: TrendingUp, color: "emerald" },
+            { label: "Overdue Tasks", value: stats.overdue, icon: AlertCircle, color: "rose" },
+          ].map((stat, i) => (
+            <div key={i} className="bg-white dark:bg-slate-800 p-5 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm">
+               <div className="flex items-center justify-between mb-3">
+                  <div className={`p-2 rounded-[4px] bg-${stat.color}-50 dark:bg-${stat.color}-900/30`}>
+                    <stat.icon className={`h-4 w-4 text-${stat.color}-600`} />
+                  </div>
+                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{stat.label}</span>
+               </div>
+               <div className="text-2xl font-black text-slate-900 dark:text-white">{stat.value}</div>
             </div>
-          )}
-          {ownerTeamPerformance.length === 0 ? (
-            <div className="text-sm text-gray-600 dark:text-gray-300">
-              {t("No action items found for your departments yet.")}
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200">
-                <thead className="bg-gray-50 dark:bg-gray-800">
-                  <tr>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      {t("Team Member")}
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      {t("Assigned Tasks")}
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      {t("Completed")}
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      {t("Completion Rate")}
-                    </th>
-                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                      {t("Performance")}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
-                  {ownerTeamPerformance.map((item) => (
-                    <tr key={item.user.id}>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          {item.user.avatar ? (
-                            <img
-                              src={getAvatarUrl(item.user.avatar)}
-                              alt={item.user.name}
-                              className="h-8 w-8 rounded-full"
-                            />
-                          ) : (
-                            <img
-                              className="h-8 w-8 rounded-full"
-                              src={
-                                "https://ui-avatars.com/api/?name=" +
-                                item.user.name
-                              }
-                              alt={item.user.name}
-                            />
-                          )}
-                          <div className="ml-4">
-                            <div className="text-sm font-medium text-gray-900 dark:text-gray-300">
-                              {item.user.name}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-300">
-                        {item.assigned}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-300">
-                        {item.completed}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <div className="flex items-center">
-                          <div className="w-16 bg-gray-200 dark:bg-gray-800 rounded-full h-2 mr-2">
-                            <div
-                              className="bg-green-600 h-2 rounded-full"
-                              style={{ width: `${item.completionRate}%` }}
-                            ></div>
-                          </div>
-                          <span className="text-sm text-gray-900 dark:text-gray-300">
-                            {item.completionRate}%
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span
-                          className={`px-2 py-1 text-xs font-medium rounded-full ${
-                            item.completionRate >= 80
-                              ? "bg-green-100 text-green-800"
-                              : item.completionRate >= 60
-                              ? "bg-yellow-100 text-yellow-800"
-                              : "bg-red-100 text-red-800"
-                          }`}
-                        >
-                          {item.completionRate >= 80
-                            ? "Excellent"
-                            : item.completionRate >= 60
-                            ? "Good"
-                            : "Needs Improvement"}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          ))}
         </div>
-      )}
-      {/* Department Reports - visible for owners, scoped to their departments */}
-      {!isSuperAdmin && !deptLoading && ownedDepartmentIds.length > 0 && (
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-50 mb-4">
-            {t("Department Reports")}
-          </h3>
-          <div className="space-y-4">
-            {ownedDepartments.length > 1 && (
-              <div className="flex items-center gap-3">
-                <label className="text-sm text-gray-700 dark:text-gray-300">
-                  {t("Department")}
-                </label>
-                <select
-                  value={selectedOwnedDeptId}
-                  onChange={(e) => setSelectedOwnedDeptId(e.target.value)}
-                  className="border rounded px-2 py-1 text-sm dark:bg-gray-700 dark:text-gray-300"
-                >
-                  <option value="">{t("All")}</option>
-                  {ownedDepartments.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name || d.id}
-                    </option>
-                  ))}
-                </select>
+
+        <div className="grid grid-cols-12 gap-6">
+          {/* Main Performance Column */}
+          <div className="col-span-12 lg:col-span-8 space-y-6">
+            <div className="bg-white dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+              <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                   <BarChart3 className="h-5 w-5 text-[var(--color-primary)]" />
+                   <h3 className="text-[14px] font-bold text-slate-800 dark:text-white uppercase tracking-tight">Team Workload Analysis</h3>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-tighter">{userWorkload.length} ANALYSED</span>
+                </div>
               </div>
-            )}
-            <div className="mb-3">
-              <input
-                placeholder={
-                  t("Search meetings by title or reference...") as string
-                }
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="border border-teal-600 focus:border-teal-900 dark:border-teal-300 dark:focus:border-teal-300 dark:bg-gray-800 dark:text-gray-300 rounded px-2 py-1 w-full"
-              />
-            </div>
-            {filteredOwnedDeptMeetings
-              .filter(
-                (m) =>
-                  (m.title || "").toLowerCase().includes(query.toLowerCase()) ||
-                  (m.reference || "")
-                    .toLowerCase()
-                    .includes(query.toLowerCase())
-              )
-              .map((meeting) => {
-                const completedActions = meeting.actionItems.filter(
-                  (item) => item.status === "completed"
-                ).length;
-                const totalActions = meeting.actionItems.length;
-                const completionRate =
-                  totalActions > 0
-                    ? Math.round((completedActions / totalActions) * 100)
-                    : 0;
-                return (
-                  <div
-                    key={meeting.id}
-                    className="border border-gray-200 rounded-lg p-4"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="">
-                        <h4 className="font-medium text-gray-900 dark:text-gray-300">
-                          {meeting.title}
-                        </h4>
-                        <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
-                          {meeting.startTime
-                            ? format(new Date(meeting.startTime), "MMM d, yyyy")
-                            : "TBD"}{" "}
-                          • {meeting.reference}
-                          {meeting.venue && ` • ${meeting.venue}`}
-                        </p>
-                        <p className="text-sm text-gray-700 dark:text-gray-300  mt-2 max-w-md line-clamp-2">
-                          {meeting.summary}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-sm text-gray-600 dark:text-gray-300">
-                          {completedActions}/{totalActions} actions completed
-                        </div>
-                        <div className="flex items-center mt-1">
-                          <div className="w-16 bg-gray-200 dark:bg-gray-800 rounded-full h-2 mr-2">
-                            <div
-                              className="bg-green-600 h-2 rounded-full"
-                              style={{ width: `${completionRate}%` }}
-                            ></div>
+              
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead className="bg-slate-50/50 dark:bg-slate-900/50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    <tr>
+                      <th className="px-5 py-3 border-b border-slate-100 dark:border-slate-700">Member</th>
+                      <th className="px-5 py-3 border-b border-slate-100 dark:border-slate-700">Assigned</th>
+                      <th className="px-5 py-3 border-b border-slate-100 dark:border-slate-700">Completed</th>
+                      <th className="px-5 py-3 border-b border-slate-100 dark:border-slate-700">Performance</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-[13px]">
+                    {userWorkload.map((item, i) => (
+                      <tr key={i} className="group hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
+                        <td className="px-5 py-3 border-b border-slate-100 dark:border-slate-700">
+                          <div className="flex items-center gap-3">
+                            <UserAvatar 
+                              name={item.user.name} 
+                              avatar={item.user.avatar ? getAvatarUrl(item.user.avatar) : undefined} 
+                              size="xs" 
+                            />
+                            <span className="font-bold text-slate-700 dark:text-slate-300">{item.user.name}</span>
                           </div>
-                          <span className="text-sm font-medium dark:text-gray-300">
-                            {completionRate}%
-                          </span>
-                        </div>
-                        <div className="mt-3">
-                          <button
-                            onClick={async () => {
-                              try {
-                                const res = await authFetch(
-                                  `/api/meetings-reports/${meeting.id}/download`
-                                );
-                                if (!res.ok) throw new Error("Download failed");
-                                const blob = await res.blob();
-                                const url = window.URL.createObjectURL(blob);
-                                const a = document.createElement("a");
-                                a.href = url;
-                                a.download = `meeting-${
-                                  meeting.reference || meeting.id
-                                }.docx`;
-                                document.body.appendChild(a);
-                                a.click();
-                                a.remove();
-                                window.URL.revokeObjectURL(url);
-                              } catch {
-                                // console.error("Error downloading report:", err);
-                                toast.error("Failed to download report");
-                              }
-                            }}
-                            className="flex items-center space-x-1 bg-green-600 text-white dark:text-gray-300 px-3 py-2 rounded-lg text-sm hover:bg-green-700 transition-colors"
-                          >
-                            <Download className="h-4 w-4" />
-                            <span>{t("Download Report")}</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
+                        </td>
+                        <td className="px-5 py-3 border-b border-slate-100 dark:border-slate-700 font-medium">{item.assigned}</td>
+                        <td className="px-5 py-3 border-b border-slate-100 dark:border-slate-700 font-medium text-emerald-600">{item.completed}</td>
+                        <td className="px-5 py-3 border-b border-slate-100 dark:border-slate-700">
+                           <div className="flex items-center gap-3">
+                             <div className="flex-1 h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                               <div className="h-full bg-[var(--color-primary)] transition-all" style={{ width: `${item.completionRate}%` }}></div>
+                             </div>
+                             <span className="text-[11px] font-black w-8">{item.completionRate}%</span>
+                           </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Recent Meeting Reports */}
+            <div className="bg-white dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+               <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <FileText className="h-5 w-5 text-[var(--color-primary)]" />
+                    <h3 className="text-[14px] font-bold text-slate-800 dark:text-white uppercase tracking-tight">Recent Meeting Summaries</h3>
                   </div>
-                );
-              })}
-          </div>
-        </div>
-      )}
-
-      {/* Team Performance Table */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-300 mb-4">
-          {isSuperAdmin
-            ? t("Team Performance Overview")
-            : t("My Performance Overview")}
-        </h3>
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-gray-200">
-            <thead className="bg-gray-50 dark:bg-gray-800">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  {isSuperAdmin ? t("Team Member") : t("Name")}
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  {isSuperAdmin ? t("Assigned Tasks") : t("My Tasks")}
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  {t("Completed")}
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  {t("Completion Rate")}
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">
-                  {t("Performance")}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200">
-              {userWorkload.map((item) => (
-                <tr key={item.user.id}>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      {item.user.avatar ? (
-                        <img
-                          className="h-8 w-8 rounded-full"
-                          src={getAvatarUrl(item.user.avatar)}
-                          alt={item.user.name}
-                        />
-                      ) : (
-                        <img
-                          className="h-8 w-8 rounded-full"
-                          src={
-                            "https://ui-avatars.com/api/?name=" + item.user.name
-                          }
-                          alt={item.user.name}
-                        />
-                      )}
-
-                      <div className="ml-4">
-                        <div className="text-sm font-medium text-gray-900 dark:text-gray-300">
-                          {item.user.name}
+                  <div className="relative">
+                    <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-400" />
+                    <input 
+                      value={query} 
+                      onChange={e => setQuery(e.target.value)}
+                      placeholder="Quick find..." 
+                      className="pl-7 pr-3 py-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[11px] w-48 outline-none focus:border-[var(--color-primary)]"
+                    />
+                  </div>
+               </div>
+               <div className="divide-y divide-slate-100 dark:divide-slate-700/50">
+                  {filteredOwnedDeptMeetings.slice(0, 10).map((meeting, i) => {
+                    const completed = meeting.actionItems?.filter(ai => ai.status === 'completed').length || 0;
+                    const total = meeting.actionItems?.length || 0;
+                    const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
+                    return (
+                      <div key={i} className="px-5 py-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
+                        <div className="flex-1 min-w-0 mr-4">
+                           <div className="flex items-center gap-2 mb-1">
+                              <span className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">{meeting.reference}</span>
+                              <div className="w-1 h-1 rounded-full bg-slate-300" />
+                              <span className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">{format(new Date(meeting.startTime), "MMM d, yyyy")}</span>
+                           </div>
+                           <h4 className="text-[14px] font-bold text-slate-800 dark:text-white truncate">{meeting.title}</h4>
+                           <p className="text-[12px] text-slate-400 line-clamp-1">{meeting.summary || "No summary provided for this meeting."}</p>
                         </div>
-                        <div className="text-sm text-gray-500 capitalize dark:text-gray-300"></div>
+                        <div className="flex items-center gap-6">
+                           <div className="hidden md:flex flex-col items-end">
+                              <span className="text-[11px] font-black text-slate-500 uppercase">{completed}/{total} COMPLETED</span>
+                              <div className="w-24 h-1 bg-slate-100 dark:bg-slate-700 rounded-full mt-1 overflow-hidden">
+                                <div className="h-full bg-emerald-500" style={{ width: `${rate}%` }}></div>
+                              </div>
+                           </div>
+                           <button 
+                             onClick={async () => {
+                               try {
+                                 toast.loading(t("Preparing report..."), { id: "dl" });
+                                 const res = await authFetch(`/api/meetings-reports/${meeting.id}/download`);
+                                 if (!res.ok) throw new Error();
+                                 const blob = await res.blob();
+                                 const url = window.URL.createObjectURL(blob);
+                                 const a = document.createElement("a");
+                                 a.href = url;
+                                 a.download = `meeting-${meeting.reference}.docx`;
+                                 a.click();
+                                 toast.success(t("Report downloaded"), { id: "dl" });
+                               } catch {
+                                 toast.error(t("Download failed"), { id: "dl" });
+                               }
+                             }}
+                             className="p-2 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 text-emerald-600 rounded-[4px] transition-colors border border-emerald-100 dark:border-emerald-800"
+                           >
+                             <Download className="h-4 w-4" />
+                           </button>
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-300">
-                    {item.assigned}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-gray-300">
-                    {item.completed}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center">
-                      <div className="w-16 bg-gray-200 dark:bg-gray-800 rounded-full h-2 mr-2">
-                        <div
-                          className="bg-green-600 h-2 rounded-full"
-                          style={{ width: `${item.completionRate}%` }}
-                        ></div>
+                    );
+                  })}
+               </div>
+            </div>
+          </div>
+
+          {/* Sidebar / Filters */}
+          <div className="col-span-12 lg:col-span-4 space-y-6">
+             <div className="bg-white dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm p-5">
+                <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                  <Filter className="h-3.5 w-3.5" />
+                  Filter Analytics
+                </h3>
+                <div className="space-y-4">
+                   <div className="space-y-1.5">
+                      <label className="text-[11px] font-bold text-slate-500 uppercase tracking-tight">Scope Department</label>
+                      <select 
+                        value={selectedOwnedDeptId}
+                        onChange={e => setSelectedOwnedDeptId(e.target.value)}
+                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2 rounded-[4px] text-[13px] outline-none focus:border-[var(--color-primary)]"
+                      >
+                         <option value="">All Accessible</option>
+                         {ownedDepartments.map(d => (
+                           <option key={d.id} value={d.id}>{d.name || "Unnamed Dept"}</option>
+                         ))}
+                      </select>
+                   </div>
+                   <div className="pt-2 border-t border-slate-100 dark:border-slate-700/50">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[11px] font-bold text-slate-500 uppercase">Analysis Period</span>
+                        <span className="text-[11px] font-black text-[var(--color-primary)]">LAST 30 DAYS</span>
                       </div>
-                      <span className="text-sm text-gray-900 dark:text-gray-300">
-                        {item.completionRate}%
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span
-                      className={`px-2 py-1 text-xs font-medium rounded-full ${
-                        item.completionRate >= 80
-                          ? "bg-green-100 text-green-800"
-                          : item.completionRate >= 60
-                          ? "bg-yellow-100 text-yellow-800"
-                          : "bg-red-100 text-red-800"
-                      }`}
-                    >
-                      {item.completionRate >= 80
-                        ? "Excellent"
-                        : item.completionRate >= 60
-                        ? "Good"
-                        : "Needs Improvement"}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 rounded-[4px] text-[11px] font-bold text-slate-600 hover:bg-slate-200 transition-colors">YTD</button>
+                        <button className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 rounded-[4px] text-[11px] font-bold text-slate-600 hover:bg-slate-200 transition-colors">Q1 2026</button>
+                      </div>
+                   </div>
+                </div>
+             </div>
+
+             <div className="bg-[var(--color-primary)] rounded-[6px] p-5 text-white shadow-lg shadow-[var(--color-primary)]/20 relative overflow-hidden group">
+                <BarChart3 className="absolute -right-4 -bottom-4 h-24 w-24 text-white/10 group-hover:scale-110 transition-transform" />
+                <h3 className="text-[16px] font-black mb-1 relative z-10">Export Executive Digest</h3>
+                <p className="text-[12px] text-white/80 mb-4 relative z-10 leading-relaxed">Generate a comprehensive performance overview of all departments in PDF format.</p>
+                <button className="w-full bg-white text-[var(--color-primary)] py-2 rounded-[4px] text-[13px] font-black shadow-xl hover:translate-y-[-1px] active:translate-y-0 transition-all relative z-10">
+                  GENERATE PDF
+                </button>
+             </div>
+          </div>
         </div>
       </div>
-
-      {/* Recent Meetings Summary - Admin Only */}
-      {isSuperAdmin && (
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 p-6">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-50 mb-4">
-            Recent Meetings Summary
-          </h3>
-          <div className="space-y-4">
-            <div className="mb-3">
-              <input
-                placeholder="Search meetings by title or reference..."
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                className="border border-teal-600 focus:border-teal-900 dark:border-teal-300 dark:focus:border-teal-300 dark:bg-gray-800 dark:text-gray-300 rounded px-2 py-1 w-full"
-              />
-            </div>
-            {meetings
-              .filter(
-                (m) =>
-                  (m.title || "").toLowerCase().includes(query.toLowerCase()) ||
-                  (m.reference || "")
-                    .toLowerCase()
-                    .includes(query.toLowerCase())
-              )
-              .map((meeting) => {
-                const completedActions = meeting.actionItems.filter(
-                  (item) => item.status === "completed"
-                ).length;
-                const totalActions = meeting.actionItems.length;
-                const completionRate =
-                  totalActions > 0
-                    ? Math.round((completedActions / totalActions) * 100)
-                    : 0;
-
-                return (
-                  <div
-                    key={meeting.id}
-                    className="border border-gray-200 rounded-lg p-4"
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="">
-                        <h4 className="font-medium text-gray-900 dark:text-gray-300">
-                          {meeting.title}
-                        </h4>
-                        <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
-                          {meeting.startTime
-                            ? format(new Date(meeting.startTime), "MMM d, yyyy")
-                            : "TBD"}{" "}
-                          • {meeting.reference}
-                          {meeting.venue && ` • ${meeting.venue}`}
-                        </p>
-                        <p className="text-sm text-gray-700 dark:text-gray-300  mt-2 max-w-md line-clamp-2">
-                          {meeting.summary}
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-sm text-gray-600 dark:text-gray-300">
-                          {completedActions}/{totalActions} actions completed
-                        </div>
-                        <div className="flex items-center mt-1">
-                          <div className="w-16 bg-gray-200 dark:bg-gray-800 rounded-full h-2 mr-2">
-                            <div
-                              className="bg-green-600 h-2 rounded-full"
-                              style={{ width: `${completionRate}%` }}
-                            ></div>
-                          </div>
-                          <span className="text-sm font-medium dark:text-gray-300">
-                            {completionRate}%
-                          </span>
-                        </div>
-                        <div className="mt-3">
-                          <button
-                            onClick={async () => {
-                              try {
-                                // console.log("Downloading report...");
-                                toast.success("Downloading report...");
-                                const res = await authFetch(
-                                  `/api/meetings-reports/${meeting.id}/download`
-                                );
-                                if (!res.ok) throw new Error("Download failed");
-                                const blob = await res.blob();
-                                const url = window.URL.createObjectURL(blob);
-                                const a = document.createElement("a");
-                                a.href = url;
-                                a.download = `meeting-${
-                                  meeting.reference || meeting.id
-                                }.docx`;
-                                document.body.appendChild(a);
-                                a.click();
-                                a.remove();
-                                window.URL.revokeObjectURL(url);
-                              } catch {
-                                // console.error("Error downloading report:", err);
-                                toast.error("Failed to download report");
-                              }
-                            }}
-                            className="flex items-center space-x-1 bg-green-600 text-white dark:text-gray-300 px-3 py-2 rounded-lg text-sm hover:bg-green-700 transition-colors"
-                          >
-                            <Download className="h-4 w-4" />
-                            <span>Download Report</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-          </div>
-        </div>
-      )}
     </div>
   );
 };

@@ -10,13 +10,18 @@ import {
   User as UserIcon,
   FileText,
   CheckSquare,
-  PenTool,
   Download,
   Edit,
   Building2,
+  Play,
+  CheckCircle,
+  XCircle,
+  ArrowLeft,
+  MapPin,
+  MoreVertical,
+  Clock,
 } from "lucide-react";
 import ReactQuill from "react-quill";
-import { Chip } from "../components/Common/Chip";
 import { User, Meeting } from "../types";
 
 import { useAuth } from "../hooks/useAuth";
@@ -24,9 +29,13 @@ import { authFetch } from "../services/api";
 import {
   getDocumentFileDownloadUrl,
   getDocumentFilesMetadata,
-  getDocumentFileViewUrl,
 } from "../services/appwrite";
+import { getAvatarUrl } from "../services/appwrite";
 import { filterAssignableUsers } from "../utils/userFilter";
+import { ConfirmModal } from "../components/Common/ConfirmModal";
+import { ControlPanel } from "../components/Common/ControlPanel";
+import { UserAvatar } from "../components/Common/UserAvatar";
+import { StatusPill } from "../components/Common/ListView";
 
 export const MeetingDetailsPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -40,14 +49,16 @@ export const MeetingDetailsPage: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
   const [downloading, setDownloading] = useState(false);
   const [fileNameById, setFileNameById] = useState<Record<string, string>>({});
-  // which agendas are expanded in the details view
-  const [expandedAgendaIds, setExpandedAgendaIds] = useState<
-    Record<string, boolean>
-  >({});
-  // per-agenda per-section expanded state (comments/discussion/responses/resolution)
-  const [expandedSections, setExpandedSections] = useState<
-    Record<string, Record<string, boolean>>
-  >({});
+  const [expandedAgendaIds, setExpandedAgendaIds] = useState<Record<string, boolean>>({});
+  const [expandedSections, setExpandedSections] = useState<Record<string, Record<string, boolean>>>({});
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  // Staging state for attendance modal
+  const [attendancePendingUpdates, setAttendancePendingUpdates] = useState<Record<string, string>>({});
+  const [isAttendanceSaving, setIsAttendanceSaving] = useState(false);
 
   const toggleAgenda = (id: string) =>
     setExpandedAgendaIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -64,20 +75,6 @@ export const MeetingDetailsPage: React.FC = () => {
   const isSectionExpanded = (agendaId: string, section: string) =>
     !!expandedSections[agendaId]?.[section];
 
-  // generic expanded panel state for documents/action-items
-  const [expandedPanels, setExpandedPanels] = useState<Record<string, boolean>>(
-    {}
-  );
-  const togglePanel = (key: string) =>
-    setExpandedPanels((prev) => ({ ...prev, [key]: !prev[key] }));
-  // single expand/collapse for the documents section in the details view
-  const [documentsExpanded, setDocumentsExpanded] = useState(false);
-  const toggleDocuments = () => setDocumentsExpanded((p) => !p);
-
-  const [updatingStatus, setUpdatingStatus] = useState(false);
-  const [editingStatus, setEditingStatus] = useState(false);
-  const [localStatus, setLocalStatus] = useState(meeting?.status);
-
   useEffect(() => {
     if (!id) return;
     authFetch(`/api/meetings/${id}`)
@@ -90,17 +87,13 @@ export const MeetingDetailsPage: React.FC = () => {
       })
       .then((data) => setMeeting(data))
       .finally(() => setLoading(false));
+    
     authFetch(`/api/users`)
       .then(async (res) => (res.ok ? res.json() : []))
       .then((data) => setUsers(filterAssignableUsers(data as User[])))
       .catch(() => {});
   }, [id]);
 
-  useEffect(() => {
-    setLocalStatus(meeting?.status);
-  }, [meeting?.status]);
-
-  // Prefetch filenames for document attachments to display original names
   useEffect(() => {
     (async () => {
       try {
@@ -120,16 +113,13 @@ export const MeetingDetailsPage: React.FC = () => {
     })();
   }, [meeting, fileNameById]);
 
-  // fetch current user's effective role for meeting's department
   useEffect(() => {
     let ignore = false;
     (async () => {
       try {
         if (!meeting || !meeting.department || !meeting.department.id) return;
         const res = await authFetch(
-          `/api/departments/${encodeURIComponent(
-            meeting.department.id
-          )}/my-role`
+          `/api/departments/${encodeURIComponent(meeting.department.id)}/my-role`
         );
         if (ignore) return;
         if (!res.ok) {
@@ -149,36 +139,28 @@ export const MeetingDetailsPage: React.FC = () => {
 
   const handleDelete = async () => {
     if (!id) return;
-    if (!window.confirm("Are you sure you want to delete this meeting?"))
-      return;
-    setLoading(true);
+    setDeleting(true);
     try {
       const res = await authFetch(`/api/meetings/${id}`, {
         method: "DELETE",
       });
-      if (!res.ok) {
-        throw new Error("Delete failed");
-      }
+      if (!res.ok) throw new Error("Delete failed");
       toast.success("Meeting deleted");
       navigate(-1);
     } catch {
       toast.error("Failed to delete meeting");
     } finally {
-      setLoading(false);
+      setDeleting(false);
+      setIsDeleteModalOpen(false);
     }
   };
 
-  // Preview and download meeting as DOCX (admins only)
   const handlePreviewDownloadDocx = async () => {
     if (!meeting?.id) return;
     setDownloading(true);
     try {
-      const res = await authFetch(
-        `/api/meetings-reports/${meeting.id}/download`
-      );
-      if (!res.ok) {
-        throw new Error("Download failed");
-      }
+      const res = await authFetch(`/api/meetings-reports/${meeting.id}/download`);
+      if (!res.ok) throw new Error("Download failed");
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -196,1110 +178,585 @@ export const MeetingDetailsPage: React.FC = () => {
     }
   };
 
-  const isSuperAdmin = Boolean(
-    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
-  );
+  const handleDownloadAttachment = async (fid: string, fidx: number) => {
+    try {
+      const url = await getDocumentFileDownloadUrl(fid);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileNameById[fid] || `attachment-${fidx + 1}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch {
+      toast.error("Failed to download attachment");
+    }
+  };
+
+  const handleUpdateStatus = async (nextStatus: string) => {
+    if (!meeting) return;
+    setUpdatingStatus(true);
+    try {
+      const res = await authFetch(`/api/meetings/${meeting.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      if (!res.ok) throw new Error("Failed to update status");
+      toast.success(`Meeting ${nextStatus.replace("-", " ")}`);
+      setMeeting({
+        ...meeting,
+        status: nextStatus as any,
+      });
+    } catch {
+      toast.error("Failed to update status");
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
+  const handleAttendanceBulkSave = async () => {
+    if (!meeting) return;
+    if (Object.keys(attendancePendingUpdates).length === 0) {
+      setIsAttendanceModalOpen(false);
+      return;
+    }
+    setIsAttendanceSaving(true);
+    try {
+      const updates = Object.entries(attendancePendingUpdates).map(([userId, status]) => ({
+        userId,
+        status,
+        checkIn: status === "present",
+        checkOut: status === "absent",
+        source: "manual",
+      }));
+
+      const res = await authFetch(`/api/meetings/${meeting.id}/attendance`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ updates }),
+      });
+
+      if (!res.ok) throw new Error("Bulk update failed");
+      toast.success("Attendance updated");
+      setAttendancePendingUpdates({});
+      setIsAttendanceModalOpen(false);
+    } catch {
+      toast.error("Failed to save changes");
+    } finally {
+      setIsAttendanceSaving(false);
+    }
+  };
+
+  const isSuperAdmin = Boolean((user as any)?.isSuperAdmin);
   const groupUsers: User[] = React.useMemo(() => {
     const collected: User[] = [];
     for (const g of meeting?.groups || []) {
-      const obj = g as unknown as { [key: string]: unknown };
-      const usersUnknown = obj["users"];
-      if (Array.isArray(usersUnknown)) {
-        collected.push(...(usersUnknown as User[]));
+      const obj = g as any;
+      if (Array.isArray(obj.users)) {
+        collected.push(...obj.users);
       }
     }
     return collected;
   }, [meeting]);
+
+  const restrictActionItemsToAssigned = !isSuperAdmin && myRole === "editor";
+  const visibleActionItems = React.useMemo(() => {
+    return (meeting?.actionItems || []).filter((ai) => {
+      if (!restrictActionItemsToAssigned) return true;
+      return Array.isArray(ai.assignees) && ai.assignees.some((a: any) => a.id === user?.id);
+    });
+  }, [meeting, restrictActionItemsToAssigned, user?.id]);
+
   if (loading) return <AppLoader />;
   if (!meeting) return <div className="p-8">Not found</div>;
-  // If current user is an editor for the meeting's department, only show their assigned action items
-  const restrictActionItemsToAssigned = !isSuperAdmin && myRole === "editor";
-  const visibleActionItems = (meeting.actionItems || []).filter((ai) => {
-    if (!restrictActionItemsToAssigned) return true;
-    // ai.assignees is expected to be array of { id }
-    return (
-      Array.isArray(ai.assignees) && ai.assignees.some((a) => a.id === user?.id)
-    );
-  });
+
+  const breadcrumbs = [
+    { label: "Operations" },
+    { label: "Meetings", href: "/meetings" },
+    { label: meeting.reference || "Meeting Details" }
+  ];
+
+  const leftActions = (
+    <div className="flex items-center gap-2">
+      {(isSuperAdmin || myRole === "owner" || myRole === "admin") && (
+        <div className="flex items-center gap-2">
+          {meeting.status === "scheduled" && (
+            <button
+              onClick={() => handleUpdateStatus("in-progress")}
+              disabled={updatingStatus}
+              className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-[4px] text-[13px] font-bold shadow-sm transition-all disabled:opacity-50"
+            >
+              Start Meeting
+            </button>
+          )}
+          {meeting.status === "in-progress" && (
+            <button
+              onClick={() => handleUpdateStatus("completed")}
+              disabled={updatingStatus}
+              className="px-4 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-[4px] text-[13px] font-bold shadow-sm transition-all disabled:opacity-50"
+            >
+              Complete
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
+  const rightActions = (
+    <div className="flex items-center gap-2">
+      <button
+        onClick={handlePreviewDownloadDocx}
+        disabled={downloading}
+        className="p-2 text-slate-600 hover:text-[var(--color-primary)] dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] transition-all disabled:opacity-50"
+        title="Download Report"
+      >
+        <Download className="w-4 h-4" />
+      </button>
+      
+      {(isSuperAdmin || myRole === "owner" || (myRole === "editor" && (meeting.attendees || []).some(a => a.id === user?.id))) && (
+        <button
+          onClick={() => navigate(`/meetings/${id}/edit`)}
+          className="p-2 text-slate-600 hover:text-blue-600 dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] transition-all"
+          title="Edit Details"
+        >
+          <Edit className="w-4 h-4" />
+        </button>
+      )}
+
+      {(isSuperAdmin || myRole === "owner") && (
+        <button
+          onClick={() => setIsDeleteModalOpen(true)}
+          className="p-2 text-slate-600 hover:text-red-600 dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] transition-all"
+          title="Delete Meeting"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      )}
+    </div>
+  );
 
   return (
-    <div className="px-8 mx-auto max-w-7xl w-full">
-      <button
-        onClick={() => navigate(-1)}
-        className="text-gray-500 hover:text-gray-700 dark:text-gray-300 dark:hover:text-gray-300"
-      >
-        &larr; Back
-      </button>
-      {/* --- Insert status editing UI ABOVE the main meeting card --- */}
-      {/* Show only if user can edit */}
-      <div className="max-w-7xl mx-auto px-8 pt-5">
-        {(isSuperAdmin || myRole === "owner" || myRole === "admin") && (
-          <div className="mb-4 flex items-center gap-3">
-            <div className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Meeting Status:
+    <div className="flex flex-col min-h-screen bg-[var(--form-bg)]">
+      <ControlPanel 
+        title="Meetings"
+        breadcrumbs={breadcrumbs}
+        showViewToggle={false}
+        leftActions={leftActions}
+        rightActions={rightActions}
+      />
+
+      <div className="flex-1 p-6 overflow-y-auto">
+        <div className="max-w-6xl mx-auto bg-[var(--sheet-bg)] border border-slate-200 dark:border-slate-700 rounded-[6px] shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+          <div className="p-8 sm:p-12">
+            <div className="flex justify-between items-start mb-10">
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-[11px] font-black text-[var(--color-primary)] uppercase tracking-tighter">
+                    {meeting.reference}
+                  </span>
+                  <StatusPill label={meeting.status} type={meeting.status === 'completed' ? 'success' : meeting.status === 'in-progress' ? 'primary' : 'neutral'} />
+                </div>
+                <h2 className="text-3xl font-extrabold text-slate-800 dark:text-white leading-tight">
+                  {meeting.title}
+                </h2>
+                <div className="flex items-center gap-2 text-[12px] font-bold text-slate-400 uppercase tracking-widest mt-2">
+                  <Building2 className="w-3.5 h-3.5" />
+                  <span>{meeting.department?.name}</span>
+                </div>
+              </div>
             </div>
-            {!editingStatus ? (
-              <button
-                type="button"
-                className={`inline-block px-3 py-1 rounded-full font-semibold text-xs capitalize focus:outline-none
-              ${
-                localStatus === "completed"
-                  ? "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-                  : localStatus === "cancelled"
-                  ? "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-                  : localStatus === "in-progress"
-                  ? "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-                  : "bg-gray-200 text-gray-800 dark:bg-gray-800 dark:text-gray-300"
-              }
-            `}
-                onClick={() => setEditingStatus(true)}
-                title="Click to change status"
-              >
-                {localStatus || "-"}
-              </button>
-            ) : (
-              <>
-                <select
-                  value={localStatus}
-                  onChange={(e) =>
-                    setLocalStatus(
-                      e.target.value as
-                        | "scheduled"
-                        | "in-progress"
-                        | "completed"
-                        | "cancelled"
-                    )
-                  }
-                  className="px-2 py-1 border rounded mr-2"
-                  disabled={updatingStatus}
-                >
-                  <option value="scheduled">Scheduled</option>
-                  <option value="in-progress">In Progress</option>
-                  <option value="completed">Completed</option>
-                  <option value="cancelled">Cancelled</option>
-                </select>
-                <button
-                  onClick={async () => {
-                    setUpdatingStatus(true);
-                    try {
-                      const res = await authFetch(
-                        `/api/meetings/${meeting.id}`,
-                        {
-                          method: "PUT",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ status: localStatus }),
-                        }
-                      );
-                      if (!res.ok) throw new Error("Failed to update status");
-                      toast.success("Status updated");
-                      setEditingStatus(false);
-                      // Re-fetch meeting info (reuse effect or forcibly update)
-                      setMeeting({
-                        ...meeting,
-                        status: localStatus as
-                          | "scheduled"
-                          | "in-progress"
-                          | "completed"
-                          | "cancelled",
-                      });
-                    } catch {
-                      toast.error("Failed to update status");
-                    } finally {
-                      setUpdatingStatus(false);
-                      window.location.reload();
-                    }
-                  }}
-                  className="px-3 py-1 bg-teal-600 text-white rounded mr-2 disabled:bg-gray-300"
-                  disabled={updatingStatus}
-                >
-                  Save
-                </button>
-                <button
-                  onClick={() => {
-                    setEditingStatus(false);
-                    setLocalStatus(meeting?.status);
-                  }}
-                  className="px-3 py-1 bg-gray-200 text-gray-800 rounded disabled:bg-gray-100"
-                  disabled={updatingStatus}
-                >
-                  Cancel
-                </button>
-              </>
-            )}
           </div>
-        )}
-      </div>
-      <>
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6 overflow-hidden">
-          <div className="flex items-center gap-4 p-2 mb-2 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-sm">
-            <div className="flex items-center gap-3 flex-1">
-              <div className="flex items-center justify-center w-10 h-10 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                <Building2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+
+
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div className="p-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 p-6 bg-gray-50 dark:bg-gray-900/50 rounded-2xl mb-8">
+            <div className="flex items-center gap-4">
+              <div className="p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                <Clock className="w-5 h-5 text-blue-500" />
               </div>
               <div>
-                <div className="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
-                  Meeting from Department
+                <div className="text-[10px] uppercase tracking-widest text-gray-400 font-extrabold mb-0.5">Start Time</div>
+                <div className="text-sm font-bold text-gray-800 dark:text-gray-200">
+                  {meeting.startTime ? new Date(meeting.startTime).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'N/A'}
                 </div>
-                <h3 className="text-xl font-bold text-gray-600 dark:text-gray-400">
-                  {meeting.department?.name}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <div className="p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                <CheckSquare className="w-5 h-5 text-green-500" />
+              </div>
+              <div>
+                <div className="text-[10px] uppercase tracking-widest text-gray-400 font-extrabold mb-0.5">Status</div>
+                <div className="flex items-center gap-2">
+                  <div className={`w-2.5 h-2.5 rounded-full ${
+                    meeting.status === 'completed' ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : 
+                    meeting.status === 'in-progress' ? 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.4)]' :
+                    meeting.status === 'cancelled' ? 'bg-red-500' : 'bg-gray-400'
+                  }`} />
+                  <span className="text-sm font-bold text-gray-800 dark:text-gray-200 capitalize tracking-tight">{meeting.status}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <div className="p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                <MapPin className="w-5 h-5 text-orange-500" />
+              </div>
+              <div>
+                <div className="text-[10px] uppercase tracking-widest text-gray-400 font-extrabold mb-0.5">Venue</div>
+                <div className="text-sm font-bold text-gray-800 dark:text-gray-200 truncate max-w-[140px]" title={meeting.venue || 'TBD'}>
+                  {meeting.venue || 'TBD'}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <div className="p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+                <Info className="w-5 h-5 text-purple-500" />
+              </div>
+              <div>
+                <div className="text-[10px] uppercase tracking-widest text-gray-400 font-extrabold mb-0.5">Reference</div>
+                <div className="text-sm font-bold text-gray-800 dark:text-gray-200 tracking-tight">{meeting.reference}</div>
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-10">
+            <section>
+              <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
+                <span className="w-6 h-[2px] bg-teal-500 rounded-full"></span>
+                Meeting Summary
+              </h3>
+              <div className="bg-gray-50/50 dark:bg-gray-900/20 rounded-2xl p-6 border border-gray-100 dark:border-gray-800">
+                <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-base font-medium">
+                  {meeting.summary || "No summary provided."}
+                </p>
+              </div>
+            </section>
+
+            <section>
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
+                  <span className="w-6 h-[2px] bg-blue-500 rounded-full"></span>
+                  Meeting Agendas ({meeting.agendas?.length || 0})
                 </h3>
               </div>
-            </div>
-          </div>
-          <div className="flex flex-col justify-between items-start">
-            <div></div>
-            <div className=" font-semibold text-gray-500 dark:text-gray-300">
-              Title
-            </div>
-            <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-50">
-              {meeting.title}
-            </h3>
-
-            <div className="flex items-center gap-6 mt-1 flex-wrap">
-              <div className="mt-2">
-                <div className="text-sm font-medium text-gray-500 dark:text-gray-300">
-                  Reference
-                </div>
-                <Chip color="gray">{meeting.reference}</Chip>
-              </div>
-              <div className="mt-2">
-                <div className="text-sm font-medium text-gray-500 dark:text-gray-300">
-                  Status
-                </div>
-                <Chip
-                  color={
-                    meeting.status === "completed"
-                      ? "green"
-                      : meeting.status === "cancelled"
-                      ? "red"
-                      : "blue"
-                  }
-                >
-                  {meeting.status}
-                </Chip>
-              </div>
-              {meeting.venue && (
-                <div className="mt-2">
-                  <div className="text-sm font-medium text-gray-500 dark:text-gray-300">
-                    Venue
-                  </div>
-                  <div className="text-gray-500 mt-1 dark:text-gray-300">
-                    {meeting.venue}
-                  </div>
-                </div>
-              )}
-              <div>
-                <div className="text-sm font-medium text-gray-500 dark:text-gray-300">
-                  Start
-                </div>
-                <div className="text-gray-500 mt-1 dark:text-gray-300">
-                  {meeting.startTime
-                    ? new Date(meeting.startTime).toLocaleString()
-                    : "-"}
-                </div>
-              </div>
-              <div>
-                <div className="text-sm font-medium text-gray-500 dark:text-gray-300">
-                  End
-                </div>
-                <div className="text-gray-500 mt-1 dark:text-gray-300">
-                  {meeting.endTime
-                    ? new Date(meeting.endTime).toLocaleString()
-                    : "-"}
-                </div>
-              </div>
-            </div>
-            <div className="mt-4 text-wrap line-clamp-5 text-ellipsis overflow-hidden">
-              <div className=" font-semibold text-gray-500">Summary</div>
-              <p className="text-gray-700 text-wrap mt-1 dark:text-gray-300 line-clamp-5 text-ellipsis overflow-hidden break-words">
-                {meeting.summary}
-              </p>
-            </div>
-
-            {/* Attendees */}
-            {
-              <div className="mt-6">
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-5 shadow-md border border-gray-200">
-                  <div className="flex items-center mb-3 justify-between">
-                    <div className="flex items-center">
-                      <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 rounded-lg flex items-center justify-center mr-3">
-                        <UserIcon className="w-4 h-4 text-white" />
-                      </div>
-                      <div className="font-semibold text-gray-800 dark:text-gray-300">
-                        Attendees
-                      </div>
-                      <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200 text-xs font-medium rounded-full">
-                        {(() => {
-                          const groupUserIds = new Set<string>(
-                            groupUsers.map((u) => u.id)
-                          );
-                          const selectedIds = new Set<string>([
-                            ...((meeting.attendees || []).map((u) => u.id) ||
-                              []),
-                            ...((meeting.alsoInAttendance || []).map(
-                              (u) => u.id
-                            ) || []),
-                            ...Array.from(groupUserIds),
-                          ]);
-                          return selectedIds.size;
-                        })()}
-                      </span>
-                    </div>
-                  </div>
-                  {/* Groups Section */}
-                  <div className="bg-white dark:bg-gray-800 rounded-xl p-2 shadow-md border border-gray-200 mb-2">
-                    <div className="flex items-center mb-2">
-                      <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 rounded-lg flex items-center justify-center mr-3">
-                        <UserIcon className="w-4 h-4 text-white" />
-                      </div>
-                      <h3 className=" font-semibold text-gray-800 dark:text-gray-300">
-                        Groups
-                      </h3>
-                      <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200 text-xs font-medium rounded-full">
-                        {meeting.groups?.length || 0}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      {meeting.groups && meeting.groups.length ? (
-                        meeting.groups.map((g) => (
-                          <div
-                            key={g.id}
-                            className="flex items-center px-3 py-2 bg-gradient-to-r from-teal-50 to-teal-100 border border-teal-200 dark:bg-gray-700 dark:from-teal-900 dark:to-teal-900 dark:border-teal-200 rounded-full shadow-sm hover:shadow-md transition-shadow duration-200"
-                          >
-                            <div className="w-2 h-2 bg-teal-500 rounded-full mr-2"></div>
-                            <span className="text-sm font-medium text-teal-800 dark:text-teal-200">
-                              {g.name}
-                            </span>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="flex items-center justify-center py-3">
-                          <div className="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center mr-2">
-                            <Info className="w-3 h-3 text-gray-500" />
-                          </div>
-                          <span className="text-gray-500 text-sm dark:text-gray-300">
-                            No groups assigned
+              <div className="space-y-4">
+                {meeting.agendas?.map((ag, aIdx) => {
+                  const aid = ag.id || String(aIdx);
+                  const expanded = !!expandedAgendaIds[aid];
+                  return (
+                    <div key={aid} className="group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl overflow-hidden transition-all hover:border-gray-300 dark:hover:border-gray-600 shadow-sm">
+                      <button
+                        onClick={() => toggleAgenda(aid)}
+                        className="w-full flex items-center justify-between p-5 text-left transition-colors hover:bg-gray-50/50 dark:hover:bg-gray-900/30"
+                      >
+                        <div className="flex items-center gap-4">
+                          <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-100 dark:bg-gray-700 text-sm font-black text-gray-500 dark:text-gray-400">
+                            {aIdx + 1}
                           </span>
+                          <span className="text-lg font-extrabold text-gray-800 dark:text-gray-200 tracking-tight">
+                            {ag.title || "Untitled Agenda Item"}
+                          </span>
+                        </div>
+                        <div className="p-2 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-400 transition-transform group-hover:scale-110">
+                          {expanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                        </div>
+                      </button>
+                      
+                      {expanded && (
+                        <div className="p-6 pt-0 border-t border-gray-50 dark:border-gray-750">
+                          <div className="space-y-6 pt-6">
+                            {[
+                              { label: "Comments", value: ag.comments, id: "comments" },
+                              { label: "Discussion", value: ag.discussion, id: "discussion" },
+                              { label: "Responses", value: ag.responses, id: "responses" },
+                              { label: "Resolution", value: ag.resolution, id: "resolution" }
+                            ].map((section) => section.value && (
+                              <div key={section.id} className="space-y-3">
+                                <button
+                                  onClick={() => toggleSection(aid, section.id)}
+                                  className="flex items-center gap-2 text-xs font-black text-gray-400 uppercase tracking-widest hover:text-teal-500 transition-colors"
+                                >
+                                  <div className={`w-1.5 h-1.5 rounded-full ${isSectionExpanded(aid, section.id) ? 'bg-teal-500' : 'bg-gray-300'}`} />
+                                  {section.label}
+                                </button>
+                                {isSectionExpanded(aid, section.id) && (
+                                  <div className="prose prose-sm dark:prose-invert max-w-none bg-gray-50 dark:bg-gray-900/50 rounded-xl p-4 border border-gray-100 dark:border-gray-800">
+                                    <ReactQuill
+                                      value={section.value}
+                                      readOnly={true}
+                                      theme="bubble"
+                                      className="details-quill"
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       )}
                     </div>
-                  </div>
+                  );
+                })}
+              </div>
+            </section>
 
-                  {/* Attendees Section (includes attendees, alsoInAttendance, and group users) */}
-                  <div className="bg-white dark:bg-gray-800 rounded-xl p-2 shadow-md border border-gray-200">
-                    <div className="flex items-center mb-4">
-                      <div className="w-8 h-8 bg-gradient-to-r from-indigo-400 to-indigo-600 rounded-lg flex items-center justify-center mr-3">
-                        <UserIcon className="w-4 h-4 text-white" />
-                      </div>
-                      <h3 className=" font-semibold text-gray-800 dark:text-gray-300">
-                        Attendees
-                      </h3>
-                      <span className="ml-2 px-2 py-1 bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200 text-xs font-medium rounded-full">
-                        {(() => {
-                          const groupUserIds = new Set<string>(
-                            groupUsers.map((u) => u.id)
-                          );
-                          const selectedIds = new Set<string>([
-                            ...((meeting.attendees || []).map((u) => u.id) ||
-                              []),
-                            ...((meeting.alsoInAttendance || []).map(
-                              (u) => u.id
-                            ) || []),
-                            ...Array.from(groupUserIds),
-                          ]);
-                          return selectedIds.size;
-                        })()}
+            <section>
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
+                  <span className="w-6 h-[2px] bg-red-500 rounded-full"></span>
+                  Action Items ({visibleActionItems.length})
+                </h3>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {visibleActionItems.map((ai, idx) => (
+                  <div key={ai.id || idx} className="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all border-l-4 border-l-teal-500">
+                    <div className="flex justify-between items-start mb-3">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/30 px-2 py-1 rounded">
+                        Priority: {ai.priority}
+                      </span>
+                      <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded ${
+                        ai.status === 'completed' ? 'bg-green-100 text-green-700' : 
+                        ai.status === 'in-progress' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                      }`}>
+                        {ai.status}
                       </span>
                     </div>
+                    <p className="text-gray-800 dark:text-gray-200 font-bold mb-4 leading-snug">
+                      {ai.description}
+                    </p>
+                    <div className="flex items-center justify-between pt-4 border-t border-gray-50 dark:border-gray-750">
+                      <div className="flex -space-x-2">
+                        {(ai.assignees || []).map((a: any, i: number) => (
+                          <UserAvatar 
+                            key={i} 
+                            name={a.name} 
+                            avatar={a.avatar ? getAvatarUrl(a.avatar) : undefined} 
+                            size="xs" 
+                            className="ring-2 ring-white dark:ring-slate-800"
+                          />
+                        ))}
+                      </div>
+                      <div className="text-[11px] font-bold text-gray-400">
+                        Due: {ai.deadline ? new Date(ai.deadline).toLocaleDateString() : 'No date'}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
 
+            <section>
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
+                  <span className="w-6 h-[2px] bg-amber-500 rounded-full"></span>
+                  Required Documents ({meeting.documents?.length || 0})
+                </h3>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {meeting.documents?.map((doc, idx) => (
+                  <div key={doc.id || idx} className="bg-amber-50/50 dark:bg-gray-900/30 border border-amber-100 dark:border-amber-900/30 rounded-2xl p-5 group transition-all hover:bg-amber-50 dark:hover:bg-gray-900/50">
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="p-2 bg-white dark:bg-gray-800 rounded-lg text-amber-500 shadow-sm group-hover:scale-110 transition-transform">
+                        <FileText className="w-5 h-5" />
+                      </div>
+                      <span className="font-extrabold text-gray-800 dark:text-gray-200 tracking-tight">{doc.title}</span>
+                    </div>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-4 line-clamp-2">
+                      {doc.description || "No description provided."}
+                    </p>
+                    {doc.attachments && doc.attachments.length > 0 && (
+                      <div className="space-y-2">
+                        {doc.attachments.map((fid, fidx) => (
+                          <button
+                            key={fid}
+                            onClick={() => handleDownloadAttachment(fid, fidx)}
+                            className="w-full flex items-center justify-between p-2 bg-white dark:bg-gray-800 rounded-xl text-[11px] font-bold text-gray-600 dark:text-gray-300 border border-amber-100/50 hover:border-amber-300 transition-colors shadow-sm"
+                          >
+                            <span className="pr-4 truncate">{fileNameById[fid] || `Attachment ${fidx + 1}`}</span>
+                            <Download className="w-3.5 h-3.5 flex-shrink-0" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Attendance Sections moved to the bottom */}
+            <section className="pt-6 border-t border-gray-100 dark:border-gray-700">
+              <div className="flex items-center justify-between bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm">
+                <div className="flex items-center gap-6">
+                  <div className="flex -space-x-3">
                     {(() => {
                       const userMap = new Map<string, User>();
-                      (meeting.attendees || []).forEach((u) =>
-                        userMap.set(u.id, u)
-                      );
-                      (meeting.alsoInAttendance || []).forEach((u) =>
-                        userMap.set(u.id, u)
-                      );
+                      (meeting.attendees || []).forEach((u) => userMap.set(u.id, u));
+                      (meeting.alsoInAttendance || []).forEach((u) => userMap.set(u.id, u));
                       groupUsers.forEach((u) => userMap.set(u.id, u));
-                      const combinedIds = Array.from(userMap.keys());
-
-                      if (combinedIds.length === 0) {
-                        return (
-                          <div className="flex items-center justify-center py-3">
-                            <div className="w-6 h-6 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center mr-2">
-                              <Info className="w-3 h-3 text-gray-500" />
-                            </div>
-                            <span className="text-gray-500 text-sm dark:text-gray-300">
-                              No attendees yet
-                            </span>
-                          </div>
-                        );
-                      }
-
+                      const combined = Array.from(userMap.values());
+                      
                       return (
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                          {combinedIds.map((uid) => {
-                            const u = userMap.get(uid);
-                            return (
-                              <div
-                                key={uid}
-                                className={`flex items-center justify-between border bg-gray-50 border-gray-200 dark:bg-gray-800 rounded-lg px-3 py-2`}
-                              >
-                                <div className="flex items-center gap-3 min-w-0">
-                                  <img
-                                    key={u?.id}
-                                    className="h-8 w-8 rounded-full border-2 bg-gray-50 dark:bg-gray-800 border-white dark:border-gray-600"
-                                    src={
-                                      "https://ui-avatars.com/api/?name=" +
-                                      u?.name
-                                    }
-                                    alt={u?.name}
-                                    title={u?.name}
-                                  />
-                                  <div className="min-w-0">
-                                    <div className="text-sm font-medium truncate text-black dark:text-gray-50">
-                                      {u?.name || uid}
-                                    </div>
-                                    {u?.email && (
-                                      <div className="text-xs text-gray-500 truncate dark:text-gray-300">
-                                        {u.email}
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
+                        <>
+                          {combined.slice(0, 8).map((u, i) => (
+                            <UserAvatar 
+                              key={u.id}
+                              name={u.name}
+                              avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined}
+                              size="md"
+                              className="-ml-3 first:ml-0 ring-4 ring-white dark:ring-slate-800 shadow-sm"
+                            />
+                          ))}
+                          {combined.length > 8 && (
+                            <div className="h-10 w-10 rounded-full bg-slate-100 dark:bg-slate-700 border-4 border-white dark:border-slate-800 flex items-center justify-center text-[10px] font-black text-slate-500 z-0 shadow-sm -ml-3">
+                              +{combined.length - 8}
+                            </div>
+                          )}
+                        </>
                       );
                     })()}
                   </div>
-                </div>
-              </div>
-            }
-
-            {/* Attendance (in-progress/completed) */}
-            {(meeting.status === "in-progress" ||
-              meeting.status === "completed") && (
-              <div className="mt-6">
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-5 shadow-md border border-gray-200">
-                  <div className="flex items-center mb-3 justify-between">
-                    <div className="flex items-center">
-                      <div className="w-8 h-8 bg-gradient-to-r from-green-400 to-emerald-600 rounded-lg flex items-center justify-center mr-3">
-                        <UserIcon className="w-4 h-4 text-white" />
-                      </div>
-                      <div className="font-semibold text-gray-800 dark:text-gray-300">
-                        Attendance
-                      </div>
-                      <span className="ml-2 px-2 py-1 bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-200 text-xs font-medium rounded-full">
-                        {(() => {
-                          const groupUserIds = new Set<string>(
-                            groupUsers.map((u) => u.id)
-                          );
-                          const selectedIds = new Set<string>([
-                            ...((meeting.attendees || []).map((u) => u.id) ||
-                              []),
-                            ...((meeting.alsoInAttendance || []).map(
-                              (u) => u.id
-                            ) || []),
-                            ...Array.from(groupUserIds),
-                          ]);
-                          return selectedIds.size;
-                        })()}
-                      </span>
+                  <div>
+                    <div className="text-base font-extrabold text-gray-900 dark:text-white leading-tight">
+                      {(() => {
+                        const ids = new Set([
+                          ...(meeting.attendees?.map(u => u.id) || []),
+                          ...(meeting.alsoInAttendance?.map(u => u.id) || []),
+                          ...groupUsers.map(u => u.id)
+                        ]);
+                        return ids.size;
+                      })()} Participants
+                    </div>
+                    <div className="text-xs text-gray-500 font-bold uppercase tracking-wide mt-0.5">
+                      Assigned to {meeting.groups?.length || 0} Groups
                     </div>
                   </div>
+                </div>
+
+                {(isSuperAdmin || myRole === "owner" || myRole === "admin" || myRole === "editor") && (
+                  <button
+                    onClick={() => setIsAttendanceModalOpen(true)}
+                    className="flex items-center gap-2 px-5 py-2.5 bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:hover:bg-teal-900/40 text-teal-700 dark:text-teal-400 rounded-xl transition-all text-sm font-black shadow-none hover:shadow-sm ring-1 ring-teal-200/50 dark:ring-teal-800/50"
+                  >
+                    <UserIcon className="w-4 h-4" />
+                    Manage Attendance
+                  </button>
+                )}
+              </div>
+            </section>
+
+            {(meeting.status === "in-progress" || meeting.status === "completed") && (
+              <section className="pt-4 pb-8">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
+                    <span className="w-6 h-[2px] bg-green-500 rounded-full"></span>
+                    Attendance Overview
+                  </h3>
+                </div>
+                <div className="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-6 shadow-sm">
                   <AttendanceList meetingId={meeting.id} meeting={meeting} />
                 </div>
-              </div>
+              </section>
             )}
           </div>
         </div>
+      </div>
 
-        {/* Agendas */}
-        <div className="mt-6 border p-2 border-gray-200">
-          <div className="flex items-center mb-4">
-            <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 dark:bg-gray-700 dark:from-teal-900 dark:to-teal-900 rounded-lg flex items-center justify-center mr-3">
-              <PenTool className="w-4 h-4 text-white" />
-            </div>
-            <h3 className=" font-semibold text-gray-800 dark:text-gray-300">
-              Agendas
-            </h3>
-            <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-800 dark:bg-teal-900 dark:text-teal-200 text-xs font-medium rounded-full">
-              {meeting.agendas?.length || 0}
-            </span>
-          </div>
-          <div className="space-y-3 mt-2">
-            {meeting.agendas && meeting.agendas.length ? (
-              meeting.agendas.map((ag, aIdx) => {
-                const aid = ag.id || String(aIdx);
-                const expanded = !!expandedAgendaIds[aid];
-                return (
-                  <div
-                    key={aid}
-                    className="bg-white dark:bg-gray-800 p-3 border rounded-lg"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="font-medium dark:text-gray-300">
-                        {aIdx + 1}. {ag.title || "Untitled"}
-                      </div>
-                      <button
-                        type="button"
-                        aria-expanded={expanded}
-                        onClick={() => toggleAgenda(aid)}
-                        className="p-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 rounded"
-                      >
-                        {expanded ? (
-                          <ChevronUp className="h-4 w-4" />
-                        ) : (
-                          <ChevronDown className="h-4 w-4" />
-                        )}
-                      </button>
-                    </div>
-
-                    <div
-                      className={`mt-2 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
-                      style={{ maxHeight: expanded ? 2000 : 0 }}
-                    >
-                      <div className="space-y-2 mt-1">
-                        {ag.comments && (
-                          <div>
-                            <div className="flex items-center justify-between">
-                              <div className="text-sm font-semibold dark:text-gray-300">
-                                Comments
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => toggleSection(aid, "comments")}
-                                className="p-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 rounded"
-                                aria-expanded={isSectionExpanded(
-                                  aid,
-                                  "comments"
-                                )}
-                              >
-                                {isSectionExpanded(aid, "comments") ? (
-                                  <ChevronUp className="h-4 w-4" />
-                                ) : (
-                                  <ChevronDown className="h-4 w-4" />
-                                )}
-                              </button>
-                            </div>
-
-                            <div
-                              className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
-                              style={{
-                                maxHeight: isSectionExpanded(aid, "comments")
-                                  ? 1000000
-                                  : 0,
-                              }}
-                            >
-                              <div className="text-gray-600 dark:text-gray-300">
-                                <ReactQuill
-                                  value={ag.comments || ""}
-                                  readOnly={true}
-                                  theme="snow"
-                                  modules={{ toolbar: false }}
-                                  className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        {ag.discussion && (
-                          <div>
-                            <div className="flex items-center justify-between">
-                              <div className="text-sm font-semibold dark:text-gray-300">
-                                Discussion
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => toggleSection(aid, "discussion")}
-                                className="p-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 rounded"
-                                aria-expanded={isSectionExpanded(
-                                  aid,
-                                  "discussion"
-                                )}
-                              >
-                                {isSectionExpanded(aid, "discussion") ? (
-                                  <ChevronUp className="h-4 w-4" />
-                                ) : (
-                                  <ChevronDown className="h-4 w-4" />
-                                )}
-                              </button>
-                            </div>
-                            <div
-                              className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
-                              style={{
-                                maxHeight: isSectionExpanded(aid, "discussion")
-                                  ? 1000000
-                                  : 0,
-                              }}
-                            >
-                              <div className="text-gray-600 dark:text-gray-300">
-                                <ReactQuill
-                                  value={ag.discussion || ""}
-                                  readOnly={true}
-                                  theme="snow"
-                                  modules={{ toolbar: false }}
-                                  className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        {ag.responses && (
-                          <div>
-                            <div className="flex items-center justify-between">
-                              <div className="text-sm font-semibold dark:text-gray-300">
-                                Responses
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => toggleSection(aid, "responses")}
-                                className="p-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 rounded"
-                                aria-expanded={isSectionExpanded(
-                                  aid,
-                                  "responses"
-                                )}
-                              >
-                                {isSectionExpanded(aid, "responses") ? (
-                                  <ChevronUp className="h-4 w-4" />
-                                ) : (
-                                  <ChevronDown className="h-4 w-4" />
-                                )}
-                              </button>
-                            </div>
-                            <div
-                              className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
-                              style={{
-                                maxHeight: isSectionExpanded(aid, "responses")
-                                  ? 1000000
-                                  : 0,
-                              }}
-                            >
-                              <div className="text-gray-600 dark:text-gray-300">
-                                <ReactQuill
-                                  value={ag.responses || ""}
-                                  readOnly={true}
-                                  theme="snow"
-                                  modules={{ toolbar: false }}
-                                  className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        )}
-
-                        {ag.resolution && (
-                          <div>
-                            <div className="flex items-center justify-between">
-                              <div className="text-sm font-semibold dark:text-gray-300">
-                                Resolution
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => toggleSection(aid, "resolution")}
-                                className="p-1 text-gray-600 dark:text-gray-300 hover:bg-gray-100 rounded"
-                                aria-expanded={isSectionExpanded(
-                                  aid,
-                                  "resolution"
-                                )}
-                              >
-                                {isSectionExpanded(aid, "resolution") ? (
-                                  <ChevronUp className="h-4 w-4" />
-                                ) : (
-                                  <ChevronDown className="h-4 w-4" />
-                                )}
-                              </button>
-                            </div>
-                            <div
-                              className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
-                              style={{
-                                maxHeight: isSectionExpanded(aid, "resolution")
-                                  ? 1000000
-                                  : 0,
-                              }}
-                            >
-                              <div className="text-gray-600 dark:text-gray-300">
-                                <ReactQuill
-                                  value={ag.resolution || ""}
-                                  readOnly={true}
-                                  theme="snow"
-                                  modules={{ toolbar: false }}
-                                  className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="text-gray-400">No agendas</div>
-            )}
-          </div>
-        </div>
-
-        {/* Documents */}
-        <div className="mt-6">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-5 shadow-md border border-gray-200">
-            <div className="space-y-3">
-              <div className="flex items-center mb-2 justify-between">
-                <div className="flex items-center">
-                  <div className="w-8 h-8 bg-gradient-to-r from-amber-400 to-amber-600 rounded-lg flex items-center justify-center mr-3">
-                    <FileText className="w-4 h-4 text-white" />
-                  </div>
-                  <div className="font-semibold text-gray-800 dark:text-gray-300">
-                    Required Documents
-                  </div>
-                  <span className="ml-2 px-2 py-1 bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200 text-xs font-medium rounded-full">
-                    {meeting.documents?.length || 0}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={toggleDocuments}
-                  aria-expanded={documentsExpanded}
-                  className="p-1 text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700 rounded"
-                >
-                  {documentsExpanded ? (
-                    <ChevronUp className="h-4 w-4" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4" />
-                  )}
-                </button>
+      {isAttendanceModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col border border-gray-200 dark:border-gray-800 animate-in zoom-in-95 duration-200">
+            <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-black text-gray-900 dark:text-white tracking-tight">Manage Attendance</h2>
+                <p className="text-xs font-bold text-gray-500 uppercase tracking-widest mt-1">Status Tracking for Participants</p>
               </div>
-
-              {meeting.documents && meeting.documents.length ? (
-                <div
-                  className={`mt-1 overflow-hidden transition-[max-height] duration-200 ease-in-out`}
-                  style={{ maxHeight: documentsExpanded ? 1000 : 0 }}
-                >
-                  <div className="space-y-2">
-                    {meeting.documents.map((d, idx) => (
-                      <div
-                        key={d.id || idx}
-                        className="bg-amber-50 border border-amber-100 dark:bg-gray-700 dark:border-amber-900 rounded-lg p-3"
-                      >
-                        <div className="flex items-start justify-between">
-                          <div>
-                            <div className="font-medium text-amber-800 dark:text-amber-200">
-                              {d.title}
-                            </div>
-                            {d.description && (
-                              <div className="text-sm text-amber-700 mt-1 dark:text-amber-300">
-                                {d.description}
-                              </div>
-                            )}
-                            {/* Attachments list (download-only) */}
-                            {Array.isArray(d.attachments) &&
-                              d.attachments.length > 0 && (
-                                <div className="mt-2 space-y-1">
-                                  {d.attachments.map((fid, fidx) => (
-                                    <div
-                                      key={fid}
-                                      className="flex items-center justify-between bg-white/60 dark:bg-gray-800/60 rounded px-2 py-1"
-                                    >
-                                      <div className="text-xs text-gray-700 dark:text-gray-200 truncate">
-                                        {fileNameById[fid] ||
-                                          `Attachment ${fidx + 1}`}
-                                      </div>
-                                      <div className="flex items-center gap-2">
-                                        <button
-                                          type="button"
-                                          onClick={async () => {
-                                            try {
-                                              // Prefer correct documents bucket endpoint and preserve original filename
-                                              const downloadUrl =
-                                                getDocumentFileDownloadUrl(fid);
-                                              let resp = await authFetch(
-                                                downloadUrl
-                                              );
-                                              if (!resp.ok) {
-                                                // Fallback to view endpoint (some storage setups only allow view)
-                                                const viewUrl =
-                                                  getDocumentFileViewUrl(fid);
-                                                resp = await authFetch(viewUrl);
-                                              }
-                                              if (!resp.ok)
-                                                throw new Error(
-                                                  "Download failed"
-                                                );
-                                              const blob = await resp.blob();
-                                              const url =
-                                                window.URL.createObjectURL(
-                                                  blob
-                                                );
-                                              const a =
-                                                document.createElement("a");
-                                              a.href = url;
-                                              try {
-                                                const metas =
-                                                  await getDocumentFilesMetadata(
-                                                    [fid]
-                                                  );
-                                                const fname =
-                                                  metas && metas[0]?.name;
-                                                a.download =
-                                                  fname ||
-                                                  `attachment-${fidx + 1}`;
-                                              } catch {
-                                                a.download = `attachment-${
-                                                  fidx + 1
-                                                }`;
-                                              }
-                                              document.body.appendChild(a);
-                                              a.click();
-                                              a.remove();
-                                              window.URL.revokeObjectURL(url);
-                                            } catch (err) {
-                                              console.log(
-                                                "Failed to download file",
-                                                err
-                                              );
-
-                                              toast.error(
-                                                "Failed to download file"
-                                              );
-                                            }
-                                          }}
-                                          className="p-1 text-gray-600 hover:text-teal-700 dark:text-gray-300 dark:hover:text-teal-300"
-                                          title="Download"
-                                        >
-                                          <Download className="h-4 w-4" />
-                                        </button>
-                                        {/* No delete in details page */}
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                          </div>
-                          {d.url && (
-                            <a
-                              href={d.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-amber-600 underline text-sm ml-4 dark:text-amber-400"
-                            >
-                              Open
-                            </a>
-                          )}
-                        </div>
-                        {/* Upload moved to edit form Documents panel */}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                documentsExpanded && (
-                  <div className="flex items-center justify-center py-4 text-gray-500 dark:text-gray-300">
-                    <Info className="w-4 h-4 mr-2" /> No documents
-                  </div>
-                )
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-6">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-5 shadow-md border border-gray-200">
-            <div className="flex items-center mb-4">
-              <div className="w-8 h-8 bg-gradient-to-r from-teal-400 to-teal-600 dark:bg-gray-700 dark:from-teal-900 dark:to-teal-900 rounded-lg flex items-center justify-center mr-3">
-                <CheckSquare className="w-4 h-4 text-white" />
-              </div>
-              <h3 className=" font-semibold text-gray-800 dark:text-gray-300">
-                Action Items
-              </h3>
-              <span className="ml-2 px-2 py-1 bg-teal-100 text-teal-600 text-xs font-medium rounded-full">
-                {visibleActionItems.length || 0}
-              </span>
-            </div>
-
-            <div className="space-y-3">
-              {visibleActionItems && visibleActionItems.length ? (
-                visibleActionItems.map((ai, idx) => {
-                  const key = ai.id || `ai-${idx}`;
-                  const expanded = !!expandedPanels[`ai-${key}`];
-                  return (
-                    <div
-                      key={key}
-                      className="bg-teal-50 border border-teal-100 dark:bg-gray-700 dark:border-teal-900 rounded-lg overflow-hidden"
-                    >
-                      <div className="flex items-center justify-between p-3">
-                        <div className="flex items-center gap-3">
-                          <div className="w-2 h-2 bg-teal-600 rounded-full" />
-                          <div>
-                            <div className="font-medium text-teal-800 dark:text-teal-200">
-                              {idx + 1}. {ai.description}
-                            </div>
-                            <div className="text-xs text-gray-600 flex items-center gap-2">
-                              <div>
-                                Progress: {(ai.progress * 100).toFixed(0)}%
-                              </div>
-                              <div className="w-24 h-2 bg-gray-200 dark:bg-gray-700 rounded overflow-hidden">
-                                <div
-                                  className={`h-full ${
-                                    ai.status === "completed"
-                                      ? "bg-green-500"
-                                      : ai.status === "not-started"
-                                      ? "bg-gray-500"
-                                      : ai.status === "overdue"
-                                      ? "bg-red-500"
-                                      : "bg-teal-500"
-                                  }`}
-                                  style={{
-                                    width: `${Math.round(
-                                      (ai.progress || 0) * 100
-                                    )}%`,
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-3">
-                          <Chip
-                            color={
-                              ai.status === "completed"
-                                ? "bg-green-500 dark:bg-green-900"
-                                : ai.status === "not-started"
-                                ? "bg-gray-500"
-                                : ai.status === "in-progress"
-                                ? "bg-blue-500 dark:bg-blue-900"
-                                : ai.status === "overdue"
-                                ? "bg-red-500"
-                                : "bg-teal-500 dark:bg-teal-900"
-                            }
-                          >
-                            {ai.status}
-                          </Chip>
-                          <button
-                            type="button"
-                            onClick={() => togglePanel(`ai-${key}`)}
-                            aria-expanded={expanded}
-                            className="p-2 text-teal-800 bg-teal-200 hover:bg-teal-300 dark:text-teal-200 dark:bg-teal-900 dark:hover:bg-teal-800 rounded-full"
-                          >
-                            {expanded ? (
-                              <ChevronUp className="h-4 w-4" />
-                            ) : (
-                              <ChevronDown className="h-4 w-4" />
-                            )}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div
-                        className={`transition-[max-height] duration-200 ease-in-out overflow-hidden`}
-                        style={{ maxHeight: expanded ? 800 : 0 }}
-                      >
-                        <div className="p-3 border-t bg-white text-sm text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                          <div className="flex flex-wrap gap-4 text-sm text-gray-600 mb-2">
-                            <div>
-                              <span className="text-gray-500 dark:text-gray-300">
-                                Priority:{" "}
-                              </span>
-                              <span className="font-medium">{ai.priority}</span>
-                            </div>
-
-                            <div>
-                              <span className="text-gray-500 dark:text-gray-300">
-                                Created:{" "}
-                              </span>
-                              <span className="font-medium">
-                                {ai.createdAt
-                                  ? new Date(ai.createdAt).toLocaleString()
-                                  : "—"}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="text-gray-500 dark:text-gray-300">
-                                Updated:{" "}
-                              </span>
-                              <span className="font-medium">
-                                {ai.updatedAt
-                                  ? new Date(ai.updatedAt).toLocaleString()
-                                  : "—"}
-                              </span>
-                            </div>
-                            {ai.suggested && (
-                              <div className="px-2 py-0.5 bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 rounded text-xs">
-                                Suggested
-                              </div>
-                            )}
-                            {ai.isRolledOver && (
-                              <div className="px-2 py-0.5 bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200 rounded text-xs">
-                                Rolled over
-                              </div>
-                            )}
-                          </div>
-
-                          {Array.isArray(ai.assignees) &&
-                            ai.assignees.length > 0 && (
-                              <div className="mb-2">
-                                <span className="text-gray-500 dark:text-gray-300">
-                                  Assigned to:{" "}
-                                </span>
-                                <span className="font-medium">
-                                  {ai.assignees
-                                    .map(
-                                      (a) =>
-                                        users.find((u) => u.id === a.id)
-                                          ?.name || "Unassigned"
-                                    )
-                                    .join(", ")}
-                                </span>
-                              </div>
-                            )}
-
-                          <div className="mb-2">
-                            <span className="text-gray-500 dark:text-gray-300">
-                              Deadline:{" "}
-                            </span>
-                            <span className="font-medium">
-                              {ai.deadline
-                                ? new Date(ai.deadline).toLocaleDateString()
-                                : "—"}
-                            </span>
-                          </div>
-
-                          {ai.remarks && (
-                            <div className="mb-2">
-                              <div className="text-gray-500 dark:text-gray-300">
-                                Remarks
-                              </div>
-                              <div className="font-medium mt-1 text-gray-700">
-                                <ReactQuill
-                                  value={ai.remarks || ""}
-                                  readOnly={true}
-                                  theme="snow"
-                                  modules={{ toolbar: false }}
-                                  className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
-                                />
-                              </div>
-                            </div>
-                          )}
-                          {ai.actionTaken && (
-                            <div className="mb-2">
-                              <div className="text-gray-500 dark:text-gray-300">
-                                Action Taken
-                              </div>
-                              <div className="font-medium mt-1 text-gray-700">
-                                <ReactQuill
-                                  value={ai.actionTaken || ""}
-                                  readOnly={true}
-                                  theme="snow"
-                                  modules={{ toolbar: false }}
-                                  className="max-h-[50vh] pb-2 overflow-hidden [&_.ql-container]:h-[50vh] [&_.ql-editor]:h-full [&_.ql-editor]:overflow-y-scroll [&_.ql-editor]:pb-6 [&_.ql-editor]:pr-2"
-                                />
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <div className="flex items-center justify-center py-4 text-gray-500 dark:text-gray-300">
-                  <Info className="w-4 h-4 mr-2" /> No action items
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-2 mt-4">
-          {/* Only admins can delete. Editors can edit if they're listed as attendee. Viewers see no edit/delete. */}
-          {(isSuperAdmin || myRole === "owner") && (
-            <button
-              onClick={() => navigate(`/meetings/${id}/edit`)}
-              className="mt-4 px-4 py-2 bg-teal-600 text-white dark:bg-teal-900 dark:text-white rounded-lg"
-            >
-              Edit
-            </button>
-          )}
-          {!isSuperAdmin &&
-            myRole === "editor" &&
-            user?.id &&
-            (meeting.attendees || []).some((a) => a.id === user.id) && (
-              <button
-                onClick={() => navigate(`/meetings/${id}/edit`)}
-                className="mt-4 px-4 flex items-center py-2 bg-gradient-to-r from-teal-400 to-teal-600 dark:from-teal-900 dark:to-teal-900 rounded-lg text-white"
+              <button 
+                onClick={() => setIsAttendanceModalOpen(false)}
+                className="p-2 text-gray-500 bg-gray-100 rounded-full hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 transition-colors"
               >
-                <Edit className="h-4 w-4 mr-2" /> Edit
+                <XCircle className="w-6 h-6" />
               </button>
-            )}
-
-          {(isSuperAdmin || myRole === "owner") && (
-            <button
-              onClick={handleDelete}
-              className="mt-4 ml-2 px-4 py-2 bg-red-600 text-white dark:bg-red-900 dark:text-white rounded-lg flex items-center"
-            >
-              <Trash2 className="h-4 w-4 mr-2" />
-              Delete
-            </button>
-          )}
-          {(isSuperAdmin || myRole === "owner") && (
-            <button
-              onClick={handlePreviewDownloadDocx}
-              className="mt-4 ml-2 px-4 py-2 bg-gradient-to-r from-teal-400 to-teal-600 text-white dark:from-teal-900 dark:to-teal-900 dark:text-white rounded-lg flex items-center"
-              disabled={downloading}
-            >
-              <Download className="h-4 w-4 mr-2" />
-              {downloading ? "Preparing..." : "Download as Document"}
-            </button>
-          )}
+            </div>
+            <div className="flex-1 overflow-y-auto bg-gray-50/50 dark:bg-gray-900/50">
+              <AttendanceList 
+                meetingId={meeting.id} 
+                meeting={meeting} 
+                forModal={true} 
+                pendingUpdates={attendancePendingUpdates}
+                onUpdate={setAttendancePendingUpdates}
+              />
+            </div>
+            <div className="p-6 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 flex justify-end">
+              <button
+                onClick={handleAttendanceBulkSave}
+                disabled={isAttendanceSaving}
+                className="px-12 py-3 text-sm font-black text-white uppercase transition-all shadow-lg bg-gray-900 rounded-2xl tracking-widest dark:bg-teal-600 hover:bg-gray-800 dark:hover:bg-teal-500 hover:shadow-xl active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+              >
+                {isAttendanceSaving ? "Saving Changes..." : "Done"}
+              </button>
+            </div>
+          </div>
         </div>
-      </>
+      )}
+
+      <ConfirmModal
+        isOpen={isDeleteModalOpen}
+        onClose={() => setIsDeleteModalOpen(false)}
+        onConfirm={handleDelete}
+        isLoading={deleting}
+        title="Delete Meeting"
+        message={`Are you sure you want to delete "${meeting.title}"? This action is permanent and cannot be undone.`}
+        confirmText="Confirm Delete"
+      />
+    </div>
+    </div>
     </div>
   );
 };
 
-const AttendanceList: React.FC<{ meetingId: string; meeting: Meeting }> = ({
+interface AttendanceListProps {
+  meetingId: string;
+  meeting: Meeting;
+  forModal?: boolean;
+  onClose?: () => void;
+  pendingUpdates?: Record<string, string>;
+  onUpdate?: (updates: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>)) => void;
+}
+
+const AttendanceList: React.FC<AttendanceListProps> = ({
   meetingId,
   meeting,
+  forModal = false,
+  pendingUpdates = {},
+  onUpdate,
 }) => {
-  const [records, setRecords] = React.useState<
-    Array<{
-      userId: string;
-      status?: "present" | "absent" | "late" | "excused";
-      checkedInAt?: string | null;
-      checkedOutAt?: string | null;
-    }>
-  >([]);
+  const [records, setRecords] = useState<any[]>([]);
 
-  React.useEffect(() => {
-    let cancel = false;
-    (async () => {
-      try {
-        const res = await authFetch(`/api/meetings/${meetingId}/attendance`);
-        if (!res.ok) return;
+  const fetchRecords = React.useCallback(async () => {
+    try {
+      const res = await authFetch(`/api/meetings/${meetingId}/attendance`);
+      if (res.ok) {
         const data = await res.json();
-        if (!cancel && Array.isArray(data)) setRecords(data as typeof records);
-      } catch {
-        // ignore
+        setRecords(data);
       }
-    })();
-    return () => {
-      cancel = true;
-    };
+    } catch (err) {
+      // silent fail
+    }
   }, [meetingId]);
+
+  useEffect(() => {
+    fetchRecords();
+  }, [fetchRecords]);
 
   const groupUsersLocal: User[] = React.useMemo(() => {
     const collected: User[] = [];
     for (const g of meeting?.groups || []) {
-      const obj = g as unknown as { [key: string]: unknown };
-      const usersUnknown = obj["users"];
-      if (Array.isArray(usersUnknown)) {
-        collected.push(...(usersUnknown as User[]));
-      }
+      const obj = g as any;
+      if (Array.isArray(obj.users)) collected.push(...obj.users);
     }
     return collected;
   }, [meeting]);
@@ -1312,73 +769,85 @@ const AttendanceList: React.FC<{ meetingId: string; meeting: Meeting }> = ({
     return map;
   }, [meeting, groupUsersLocal]);
 
-  const combinedIds = React.useMemo(() => {
-    const set = new Set<string>();
-    (meeting.attendees || []).forEach((u) => set.add(u.id));
-    (meeting.alsoInAttendance || []).forEach((u) => set.add(u.id));
-    (groupUsersLocal || []).forEach((u) => set.add(u.id));
-    return Array.from(set);
-  }, [meeting, groupUsersLocal]);
+  const combinedIds = Array.from(userMap.keys());
+  const statusByUser: Record<string, string> = {};
+  records.forEach(r => { if (r.userId) statusByUser[r.userId] = r.status; });
 
-  const statusByUser: Record<string, string | undefined> = React.useMemo(() => {
-    const map: Record<string, string | undefined> = {};
-    (records || []).forEach((r) => {
-      if (r && r.userId) map[r.userId] = r.status;
-    });
-    return map;
-  }, [records]);
+  const handleStageUpdate = (userId: string, status: string) => {
+    if (onUpdate) {
+      onUpdate(prev => ({ ...prev, [userId]: status }));
+    }
+  };
 
   if (combinedIds.length === 0)
-    return (
-      <div className="flex items-center justify-center py-4 text-gray-500 dark:text-gray-300">
-        <Info className="w-4 h-4 mr-2" /> No attendees to display
-      </div>
-    );
+    return <div className="text-center py-4 text-gray-500 font-bold">No participants found</div>;
+
+  const canEdit = meeting.status === "in-progress";
+  const isScheduled = meeting.status === "scheduled";
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-      {combinedIds.map((uid) => {
-        const u = userMap.get(uid);
-        const status = statusByUser[uid] || "absent";
-        const color =
-          status === "present"
-            ? "bg-green-50 border-green-200 dark:bg-green-900 dark:border-green-700"
-            : status === "late"
-            ? "bg-yellow-50 border-yellow-200 dark:bg-yellow-900 dark:border-yellow-700"
-            : status === "excused"
-            ? "bg-blue-50 border-blue-200 dark:bg-blue-900 dark:border-blue-700"
-            : "bg-gray-50 border-gray-200 dark:bg-gray-800 dark:border-gray-700";
+    <div className="flex flex-col h-full">
+      <div className={`grid grid-cols-1 p-6 ${forModal ? 'gap-4' : 'md:grid-cols-2 lg:grid-cols-3 gap-3'}`}>
+        {combinedIds.map((uid) => {
+          const u = userMap.get(uid);
+          const currentStatus = statusByUser[uid] || "absent";
+          const status = pendingUpdates[uid] || currentStatus;
+          const color =
+            status === "present" ? "bg-green-500" :
+            status === "late" ? "bg-yellow-500" :
+            status === "excused" ? "bg-blue-500" : "bg-gray-400";
 
-        return (
-          <div
-            key={uid}
-            className={`flex items-center justify-between border ${color} rounded-lg px-3 py-2`}
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <img
-                key={u?.id}
-                className="h-8 w-8 rounded-full border-2 bg-gray-50 dark:bg-gray-800 border-white dark:border-gray-600"
-                src={"https://ui-avatars.com/api/?name=" + u?.name}
-                alt={u?.name}
-                title={u?.name}
-              />
-              <div className="min-w-0">
-                <div className="text-sm font-medium truncate text-black dark:text-gray-50">
-                  {u?.name || uid}
+          return (
+            <div key={uid} className={`flex items-center justify-between p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm transition-all ${forModal ? 'hover:shadow-md' : ''}`}>
+              <div className="flex items-center gap-4 min-w-0">
+                <div className="relative">
+                  <UserAvatar 
+                    name={u?.name} 
+                    avatar={u?.avatar ? getAvatarUrl(u.avatar) : undefined} 
+                    size="md" 
+                  />
+                  {! (forModal && isScheduled) && (
+                    <div className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full border-2 border-white dark:border-gray-800 shadow-sm ${color}`} />
+                  )}
                 </div>
-                {u?.email && (
-                  <div className="text-xs text-gray-500 truncate  dark:text-gray-300">
-                    {u.email}
+                <div className="min-w-0">
+                  <div className="text-[13px] font-bold truncate text-slate-800 dark:text-white leading-tight">
+                    {u?.name || "Unknown"}
                   </div>
-                )}
+                  <div className="text-[10px] font-black text-slate-400 truncate uppercase tracking-widest mt-0.5">
+                    {forModal && isScheduled ? "Meeting Not Started" : status}
+                  </div>
+                </div>
               </div>
+              
+              {forModal && canEdit && (
+                <div className="flex bg-gray-100 dark:bg-gray-700 p-1 rounded-xl gap-1">
+                  {[
+                    { id: 'present', label: 'P', color: 'text-green-600 dark:text-green-400 bg-white dark:bg-gray-800 shadow-sm' },
+                    { id: 'absent', label: 'A', color: 'text-gray-500 dark:text-gray-400 hover:bg-white/50 dark:hover:bg-gray-800/50' },
+                    { id: 'late', label: 'L', color: 'text-yellow-600 dark:text-yellow-400 hover:bg-white/50 dark:hover:bg-gray-800/50' },
+                    { id: 'excused', label: 'E', color: 'text-blue-600 dark:text-blue-400 hover:bg-white/50 dark:hover:bg-gray-800/50' }
+                  ].map((opt) => {
+                    const isActive = status === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        onClick={() => handleStageUpdate(uid, opt.id)}
+                        className={`w-8 h-8 flex items-center justify-center rounded-lg text-[10px] font-black transition-all ${
+                          isActive ? opt.color : 'text-gray-400 dark:text-gray-500 hover:bg-white/30 dark:hover:bg-gray-800/30'
+                        }`}
+                        title={opt.id.charAt(0).toUpperCase() + opt.id.slice(1)}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-            <div className="text-xs font-medium text-gray-600 dark:text-gray-300 capitalize">
-              {status}
-            </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 };

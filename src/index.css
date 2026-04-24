@@ -2,6 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --color-primary: #0d9488; /* teal-600 */
+  --color-secondary: #94a3b8; /* slate-400 */
+  --form-bg: #f1f5f9; /* slate-100 - more greyish for eye comfort */
+  --sheet-bg: #f8fafc; /* slate-50 - subtle grey instead of pure white */
+  --text-label: #64748b; /* slate-500 */
+  --border-input: #cbd5e1; /* slate-300 - more defined */
+  --sheet-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  
+  /* Theme Aliases for existing components */
+  --theme-primary: var(--color-primary);
+  --theme-background: var(--form-bg);
+  --theme-surface: var(--sheet-bg);
+}
+
+.dark {
+  --color-primary: #14b8a6; /* teal-500 */
+  --color-secondary: #475569; /* slate-600 */
+  --form-bg: #0f172a; /* slate-950 */
+  --sheet-bg: #1e293b; /* slate-800 */
+  --text-label: #94a3b8; /* slate-400 */
+  --border-input: #334155; /* slate-700 */
+  --sheet-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+
+  /* Theme Aliases for existing components */
+  --theme-primary: var(--color-primary);
+  --theme-background: var(--form-bg);
+  --theme-surface: var(--sheet-bg);
+}
+
 @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -128,10 +158,34 @@ body {
 }
 
 /* Firefox */
-.custom-scrollbar {
+.custom-scrollbar,
+html,
+body {
   scrollbar-width: thin;
   scrollbar-color: #f3f4f6 transparent;
 }
-.dark .custom-scrollbar {
+.dark .custom-scrollbar,
+.dark html,
+.dark body {
   scrollbar-color: #374151 transparent;
+}
+
+/* Global Webkit Scrollbar */
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+html::-webkit-scrollbar-track,
+body::-webkit-scrollbar-track {
+  background: transparent;
+}
+html::-webkit-scrollbar-thumb,
+body::-webkit-scrollbar-thumb {
+  background: #f3f4f6;
+  border-radius: 10px;
+}
+.dark html::-webkit-scrollbar-thumb,
+.dark body::-webkit-scrollbar-thumb {
+  background: #374151;
 }
