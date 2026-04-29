@@ -327,14 +327,14 @@ export const AdminMeetingForm: React.FC<{
         type="submit"
         form="admin-meeting-form"
         disabled={loading}
-        className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-bold hover:opacity-90 shadow-sm transition-all disabled:opacity-50"
+        className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-medium hover:opacity-90 shadow-sm transition-all disabled:opacity-50"
       >
         {submitButtonText}
       </button>
       <button
         type="button"
         onClick={onCancel}
-        className="px-4 py-1.5 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-[4px] text-[13px] font-bold hover:bg-slate-50 transition-colors"
+        className="px-4 py-1.5 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-[4px] text-[13px] font-medium hover:bg-slate-50 transition-colors"
       >
         Discard
       </button>
@@ -342,48 +342,58 @@ export const AdminMeetingForm: React.FC<{
   );
 
   const reactSelectStyles = {
-    control: (base: any) => ({
+    control: (base: any, state: any) => ({
       ...base,
       border: "none",
-      borderBottom: "1px solid var(--border-input)",
+      borderBottom: state.isFocused ? "1px solid var(--color-primary)" : "1px solid transparent",
       borderRadius: 0,
       boxShadow: "none",
       backgroundColor: "transparent",
+      minHeight: "32px",
       "&:hover": {
-        borderBottom: "1px solid var(--color-primary)",
+        borderBottom: state.isFocused ? "1px solid var(--color-primary)" : "1px solid var(--border-input)",
       },
+    }),
+    valueContainer: (base: any) => ({
+      ...base,
+      padding: "0 0",
+    }),
+    input: (base: any) => ({
+      ...base,
+      margin: 0,
+      padding: 0,
     }),
   };
 
   return (
     <form id="admin-meeting-form" onSubmit={handleSubmit(wrappedSubmit)}>
       <FormSheet title="New Meeting Appointment" actions={actions}>
-        <div className="space-y-12 p-8 sm:p-12">
+        <div className="space-y-6 p-4 sm:p-6">
           <section>
-            <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
+            <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
               Basic Information
             </h3>
             <FormGrid>
-              <FormField label="Meeting Title" error={errors.title?.message} labelClassName="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">
+              <FormField label="Meeting Title" error={errors.title?.message}>
                 <MinimalInput
                   {...zRegister("title")}
                   placeholder="e.g. Weekly Strategy Sync"
-                  className="text-lg font-bold"
+                  className="text-lg font-medium"
                 />
               </FormField>
-              <FormField label="Reference" error={errors.reference?.message} labelClassName="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">
+              <FormField label="Reference" error={errors.reference?.message}>
                 <MinimalInput
                   {...zRegister("reference")}
                   placeholder="e.g. MTG-2024-001"
                 />
               </FormField>
-              <FormField label="Venue" error={errors.venue?.message} labelClassName="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">
+              <FormField label="Venue" error={errors.venue?.message}>
                 <MinimalInput
                   {...zRegister("venue")}
                   placeholder="e.g. Conference Room A"
                 />
               </FormField>
-              <FormField label="Department" error={errors.departmentId?.message} labelClassName="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">
+              <FormField label="Department" error={errors.departmentId?.message}>
                 <MinimalSelect {...zRegister("departmentId")}>
                   <option value="">Select department</option>
                   {adminDepartments.map((d) => (
@@ -393,7 +403,7 @@ export const AdminMeetingForm: React.FC<{
                   ))}
                 </MinimalSelect>
               </FormField>
-              <FormField label="Start Date & Time" error={readErrorMessage(errors.startTime)} labelClassName="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">
+              <FormField label="Start Date & Time" error={readErrorMessage(errors.startTime)}>
                 <Controller
                   control={control}
                   name="startTime"
@@ -422,6 +432,38 @@ export const AdminMeetingForm: React.FC<{
                     />
                   )}
                 />
+              </FormField>
+              <FormField label="Duration">
+                <MinimalSelect
+                  value={(() => {
+                    const s = watch("startTime");
+                    const e = watch("endTime");
+                    if (!s || !e) return "";
+                    const diff = Math.round((new Date(e).getTime() - new Date(s).getTime()) / 60000);
+                    const predefined = [15, 30, 45, 60, 90, 120, 180, 240, 300, 480];
+                    return predefined.includes(diff) ? diff.toString() : "custom";
+                  })()}
+                  onChange={(e) => {
+                    const mins = parseInt(e.target.value, 10);
+                    if (isNaN(mins)) return;
+                    const startVal = getValues("startTime");
+                    if (!startVal) return;
+                    const end = new Date(new Date(startVal).getTime() + mins * 60000);
+                    setValue("endTime", end, { shouldValidate: true, shouldDirty: true });
+                  }}
+                >
+                  <option value="custom" disabled hidden>Custom</option>
+                  <option value="15">15 minutes</option>
+                  <option value="30">30 minutes</option>
+                  <option value="45">45 minutes</option>
+                  <option value="60">1 hour</option>
+                  <option value="90">1.5 hours</option>
+                  <option value="120">2 hours</option>
+                  <option value="180">3 hours</option>
+                  <option value="240">4 hours</option>
+                  <option value="300">5 hours</option>
+                  <option value="480">8 hours</option>
+                </MinimalSelect>
               </FormField>
               <FormField label="End Time" error={readErrorMessage(errors.endTime)}>
                 <Controller
@@ -466,11 +508,11 @@ export const AdminMeetingForm: React.FC<{
           </section>
 
           <section>
-            <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
+            <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
               Participants & Guests
             </h3>
             <FormGrid>
-              <FormField label="Internal Attendees" labelClassName="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">
+              <FormField label="Internal Attendees" labelClassName="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2">
                 <Select
                   isMulti
                   options={allUsers.map((u) => ({
@@ -523,11 +565,11 @@ export const AdminMeetingForm: React.FC<{
 
           <section>
             <div className="flex items-center justify-between mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
-              <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Agendas</h3>
+              <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">Agendas</h3>
               <button
                 type="button"
                 onClick={() => appendAgenda({ title: "" })}
-                className="text-xs font-bold text-[var(--color-primary)] hover:underline uppercase tracking-widest"
+                className="text-xs font-semibold text-[var(--color-primary)] hover:underline uppercase tracking-widest"
               >
                 + Add Agenda
               </button>
@@ -555,11 +597,11 @@ export const AdminMeetingForm: React.FC<{
 
           <section>
             <div className="flex items-center justify-between mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
-              <h3 className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Documents</h3>
+              <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">Documents</h3>
               <button
                 type="button"
                 onClick={() => appendDocument({ title: "", description: "" })}
-                className="text-xs font-bold text-[var(--color-primary)] hover:underline uppercase tracking-widest"
+                className="text-xs font-semibold text-[var(--color-primary)] hover:underline uppercase tracking-widest"
               >
                 + Add Document
               </button>

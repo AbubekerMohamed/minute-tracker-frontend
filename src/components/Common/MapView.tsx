@@ -76,7 +76,7 @@ export const MapView: React.FC<MapViewProps> = ({ tasks, onTaskClick }) => {
     : [9.03, 38.74]; // Default to Addis Ababa or somewhere central
 
   return (
-    <div className="h-[600px] w-full rounded-lg overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm">
+    <div className="h-[600px] w-full rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative">
       {loading && (
         <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-white/50 dark:bg-black/50 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-2">
@@ -101,11 +101,11 @@ export const MapView: React.FC<MapViewProps> = ({ tasks, onTaskClick }) => {
           <Marker key={loc.id} position={[loc.lat, loc.lng]}>
             <Popup>
               <div className="p-1">
-                <h4 className="font-bold text-sm mb-1">{loc.description}</h4>
+                <h4 className="font-semibold text-sm mb-1">{loc.description}</h4>
                 <p className="text-[10px] text-gray-500 mb-2">{loc.location}</p>
                 <button 
                   onClick={() => onTaskClick?.(loc)}
-                  className="text-[10px] text-[var(--color-primary)] font-bold hover:underline"
+                  className="text-[10px] text-[var(--color-primary)] font-semibold hover:underline"
                 >
                   View Details
                 </button>
@@ -118,7 +118,7 @@ export const MapView: React.FC<MapViewProps> = ({ tasks, onTaskClick }) => {
       </MapContainer>
 
       {locations.length === 0 && !loading && (
-        <div className="absolute bottom-4 left-4 right-4 z-[1000] bg-white dark:bg-gray-800 p-3 rounded shadow-lg text-center text-xs text-gray-500 border border-yellow-200">
+        <div className="absolute bottom-4 left-4 right-4 z-[1000] bg-slate-50 dark:bg-gray-800 p-3 rounded shadow-lg text-center text-xs text-slate-500 border border-yellow-200">
           No valid locations found to display on map. Ensure tasks have recognizable address names.
         </div>
       )}

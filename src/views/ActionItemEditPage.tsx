@@ -115,26 +115,26 @@ const ActionItemEditPage: React.FC = () => {
       <ControlPanel 
         title={item.description}
         breadcrumbs={[
-          { label: "Tasks", href: "/actions" },
+          { label: "Tasks", href: "/tasks" },
           { label: "Edit Task" }
         ]}
       />
 
-      <div className="flex-1 overflow-y-auto p-4 sm:p-8">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6">
         <div className="max-w-4xl mx-auto bg-[var(--sheet-bg)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm">
-          <div className="p-6 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/50">
-            <h2 className="text-[14px] font-black text-slate-400 uppercase tracking-widest">
+          <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex justify-between items-center bg-slate-50/50 dark:bg-slate-900/50">
+            <h2 className="text-[13px] font-semibold text-slate-400 uppercase tracking-wider">
               Modify Task Properties
             </h2>
             <button
               type="button"
-              onClick={() => navigate(`/actions/${item.id}`)}
-              className="px-3 py-1 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-[4px] text-[12px] font-bold text-slate-500 hover:bg-slate-50 transition-colors"
+              onClick={() => navigate(`/tasks/${item.id}`)}
+              className="px-3 py-1 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-[4px] text-[12px] font-medium text-slate-500 hover:bg-slate-50 transition-colors"
             >
               Back to Details
             </button>
           </div>
-          <div className="p-8">
+          <div className="p-4 sm:p-6">
 
           <ActionItemsPanel
             fields={fields}

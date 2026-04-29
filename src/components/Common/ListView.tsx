@@ -34,7 +34,7 @@ export const ListView = <T extends { id: string }>({
       <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-180px)] custom-scrollbar">
         <table className="w-full text-left border-collapse min-w-[800px]">
           <thead className="sticky top-0 z-10 bg-[var(--form-bg)]/90 dark:bg-slate-900/90 backdrop-blur-sm border-b border-slate-200 dark:border-slate-700">
-            <tr className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <tr className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               <th className="px-4 py-2.5 w-10">
                 <Checkbox 
                   checked={allSelected} 
@@ -120,7 +120,7 @@ export const StatusPill: React.FC<{ label: string; type?: "primary" | "success" 
   };
 
   return (
-    <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-tight border ${styles[type]}`}>
+    <span className={`px-2 py-0.5 rounded-[4px] text-[11px] font-medium uppercase tracking-tight border ${styles[type]}`}>
       {label}
     </span>
   );

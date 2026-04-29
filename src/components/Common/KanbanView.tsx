@@ -46,7 +46,7 @@ export const KanbanView = <T extends { id: string }>({
   return (
     <div className="flex gap-4 p-4 overflow-x-auto min-h-[calc(100vh-180px)] bg-[var(--form-bg)] custom-scrollbar pb-8">
       {columns.map((col) => {
-        const isFolded = foldedCols[col.id];
+        const isFolded = foldedCols[col.id] !== undefined ? foldedCols[col.id] : col.items.length === 0;
         return (
           <div 
             key={col.id} 
@@ -55,14 +55,21 @@ export const KanbanView = <T extends { id: string }>({
             className={`flex-shrink-0 transition-all duration-300 ease-in-out flex flex-col gap-3 group ${isFolded ? "w-12" : "w-80"}`}
           >
             {/* Column Header */}
-            <div className={`flex items-center justify-between px-2 py-1 ${isFolded ? "flex-col gap-8" : ""}`}>
-              <div className={`flex items-center gap-2 ${isFolded ? "flex-col [writing-mode:vertical-lr] rotate-180" : ""}`}>
-                <h3 className={`text-[13px] font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wide whitespace-nowrap`}>
+            <div className={`flex items-center justify-between px-2 py-1 ${isFolded ? "flex-col gap-4 py-4" : ""}`}>
+              <div className={`flex items-center gap-2 ${isFolded ? "flex-col" : ""}`}>
+                {isFolded && (
+                  <span className="text-[11px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-[4px]">
+                    {col.items.length}
+                  </span>
+                )}
+                <h3 className={`text-[12px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap ${isFolded ? "[writing-mode:vertical-lr] rotate-180" : ""}`}>
                   {col.title}
                 </h3>
-                <span className="text-[11px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded-full">
-                  {col.items.length}
-                </span>
+                {!isFolded && (
+                  <span className="text-[11px] font-bold text-slate-400 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded-full">
+                    {col.items.length}
+                  </span>
+                )}
               </div>
               <div className={`flex items-center transition-opacity ${isFolded ? "flex-col" : "opacity-0 group-hover:opacity-100"}`}>
                 <button 

@@ -76,7 +76,7 @@ const AppContent: React.FC = () => {
       return t("Edit Meeting");
     if (p.startsWith("/meetings")) return t("Meetings");
 
-    if (p.startsWith("/actions") || p.startsWith("/action"))
+    if (p.startsWith("/tasks"))
       return t("Tasks");
     if (p.startsWith("/reports")) return t("Reports");
     if (p.startsWith("/users")) return t("Users");
@@ -111,8 +111,8 @@ const AppContent: React.FC = () => {
           <Routes>
             <Route path="/meetings/:id" element={<MeetingDetailsPage />} />
             <Route path="/meetings/:id/edit" element={<MeetingEditPage />} />
-            <Route path="/actions/:id" element={<ActionItemDetails />} />
-            <Route path="/actions/:id/edit" element={<ActionItemEditPage />} />
+            <Route path="/tasks/:id" element={<ActionItemDetails />} />
+            <Route path="/tasks/:id/edit" element={<ActionItemEditPage />} />
             <Route
               path="/"
               element={
@@ -125,7 +125,7 @@ const AppContent: React.FC = () => {
             />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/meetings" element={<Meetings />} />
-            <Route path="/actions" element={<ActionItems />} />
+            <Route path="/tasks" element={<ActionItems />} />
             <Route path="/reports" element={<Reports />} />
             <Route
               path="/users"

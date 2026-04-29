@@ -41,7 +41,7 @@ export const NotificationList = ({ userId }: NotificationListProps) => {
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  navigate(`/actions/${notification.actionItemId}`);
+                  navigate(`/tasks/${notification.actionItemId}`);
                 }}
                 className="mt-2 text-xs text-teal-600 underline hover:text-teal-800"
               >

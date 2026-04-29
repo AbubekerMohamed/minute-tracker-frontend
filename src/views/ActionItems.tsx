@@ -23,6 +23,8 @@ import { ActivityView, Activity } from "../components/Common/ActivityView";
 import { CalendarEvent } from "../components/Common/CalendarView";
 import { UserAvatar } from "../components/Common/UserAvatar";
 import { getAvatarUrl } from "../services/appwrite";
+import { AddTaskModal } from "../components/ActionItems/AddTaskModal";
+import { Meeting } from "../types";
 
 import { ActionItem } from "../types";
 import { useAuth } from "../hooks/useAuth";
@@ -44,19 +46,23 @@ export const ActionItems: React.FC = () => {
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchChips, setSearchChips] = useState<string[]>([]);
+  const [userMeetings, setUserMeetings] = useState<Meeting[]>([]);
+  const [isAddTaskModalOpen, setIsAddTaskModalOpen] = useState(false);
 
   const isSuperAdmin = Boolean((user as any)?.isSuperAdmin);
 
   useEffect(() => {
     const fetchBase = async () => {
       try {
-        const [deptRes, aiRes] = await Promise.all([
+        const [deptRes, aiRes, meetingsRes] = await Promise.all([
           authFetch("/api/departments/accessible"),
-          authFetch("/api/action-items")
+          authFetch("/api/action-items"),
+          authFetch("/api/meetings")
         ]);
         
         const deptsData = deptRes.ok ? await deptRes.json() : [];
         const aiData = aiRes.ok ? await aiRes.json() : [];
+        const meetingsData = meetingsRes.ok ? await meetingsRes.json() : [];
         
         const withAll = [
           { id: ALL_DEPTS, name: t("All") as string },
@@ -65,6 +71,15 @@ export const ActionItems: React.FC = () => {
         setDepartments(withAll);
         if (withAll.length > 0) setSelectedDepartmentId(withAll[0].id);
         setActionItems(Array.isArray(aiData) ? aiData : []);
+
+        // Filter meetings: created by user AND (in-progress or completed)
+        if (Array.isArray(meetingsData)) {
+          const eligibleMeetings = meetingsData.filter((m: Meeting) => 
+            m.createdBy?.id === user?.id && 
+            (m.status === "in-progress" || m.status === "completed")
+          );
+          setUserMeetings(eligibleMeetings);
+        }
       } catch {
         setActionItems([]);
       } finally {
@@ -72,7 +87,7 @@ export const ActionItems: React.FC = () => {
       }
     };
     fetchBase();
-  }, [t]);
+  }, [t, user?.id]);
 
   const filteredItems = useMemo(() => {
     let items = isSuperAdmin 
@@ -270,49 +285,50 @@ export const ActionItems: React.FC = () => {
         onViewChange={setView}
         onSearch={setSearchChips}
         placeholder="Search tasks..."
+        rightActions={
+          userMeetings.length > 0 && (
+            <button 
+              onClick={() => setIsAddTaskModalOpen(true)}
+              className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-medium hover:opacity-90 shadow-sm transition-all"
+            >
+              <Plus className="h-4 w-4" />
+              Add Task
+            </button>
+          )
+        }
       />
 
-      <div className="p-6 overflow-hidden flex-1 flex flex-col">
-        <div className="flex items-center justify-between mb-4">
+      <div className="p-4 overflow-hidden flex-1 flex flex-col">
+        <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-3">
              <select
                value={selectedDepartmentId || ""}
                onChange={(e) => setSelectedDepartmentId(e.target.value)}
-               className="px-3 py-1.5 bg-[var(--sheet-bg)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold text-slate-700 dark:text-slate-300 outline-none focus:border-[var(--color-primary)] transition-all shadow-sm"
+               className="px-3 py-1.5 bg-[var(--sheet-bg)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-medium text-slate-700 dark:text-slate-300 outline-none focus:border-[var(--color-primary)] transition-all"
              >
                {departments.map((d) => (
                  <option key={d.id} value={d.id}>{d.name}</option>
                ))}
              </select>
              
-             {selectedItemIds.length > 0 && view === "list" ? (
+             {selectedItemIds.length > 0 && view === "list" && (
                <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-200">
-                  <span className="text-[12px] font-bold text-slate-500 mr-2">{selectedItemIds.length} selected</span>
+                  <span className="text-[12px] font-medium text-slate-500 mr-2">{selectedItemIds.length} selected</span>
                   <button 
                     onClick={handleBulkExport}
-                    className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-bold hover:bg-slate-200 transition-colors"
+                    className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-medium hover:bg-slate-200 transition-colors"
                   >
                     Export
                   </button>
                   <button 
                     onClick={handleBulkDelete}
-                    className="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-[4px] text-[12px] font-bold hover:bg-rose-100 transition-colors"
+                    className="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-[4px] text-[12px] font-medium hover:bg-rose-100 transition-colors"
                   >
                     Delete
                   </button>
                </div>
-             ) : (
-               <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
-                 <button className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500 hover:text-slate-800 transition-colors">My Tasks</button>
-                 <button className="px-3 py-1 bg-[var(--sheet-bg)] dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">All Tasks</button>
-               </div>
              )}
           </div>
-          
-          <button className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-black hover:opacity-90 shadow-md shadow-[var(--color-primary)]/20 transition-all">
-            <FilterIcon className="h-4 w-4" />
-            ADVANCED FILTER
-          </button>
         </div>
 
         <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -320,7 +336,7 @@ export const ActionItems: React.FC = () => {
             <ListView 
               data={filteredItems} 
               columns={listColumns} 
-              onRowClick={(it) => navigate(`/actions/${it.id}`)}
+              onRowClick={(it) => navigate(`/tasks/${it.id}`)}
               selectedIds={selectedItemIds}
               onSelect={handleSelect}
               onSelectAll={handleSelectAll}
@@ -332,13 +348,13 @@ export const ActionItems: React.FC = () => {
               columns={kanbanColumns} 
               onMove={handleMove}
               renderCard={(it) => (
-                <div onClick={() => navigate(`/actions/${it.id}`)} className="cursor-pointer">
+                <div onClick={() => navigate(`/tasks/${it.id}`)} className="cursor-pointer">
                   <div className="flex items-center justify-between mb-2">
                     <StatusPill label={it.priority} type={it.priority === "critical" ? "danger" : "primary"} />
                     <button className="text-slate-300 hover:text-slate-500"><Clock className="h-4 w-4" /></button>
                   </div>
-                  <h4 className="text-[13px] font-bold text-slate-800 dark:text-white leading-snug mb-2 line-clamp-2">{it.description}</h4>
-                  <div className="flex items-center gap-2 text-[10px] text-slate-400 font-bold uppercase tracking-tight">
+                  <h4 className="text-[13px] text-slate-800 dark:text-white leading-snug mb-2 line-clamp-2">{it.description}</h4>
+                  <div className="flex items-center gap-2 text-[10px] text-slate-400 font-medium uppercase tracking-tight">
                     <Clock className="h-3.5 w-3.5 text-emerald-500" />
                     <span>Deadline: {it.deadline ? new Date(it.deadline).toLocaleDateString() : "-"}</span>
                   </div>
@@ -371,29 +387,35 @@ export const ActionItems: React.FC = () => {
           {view === "calendar" && (
             <CalendarView 
               events={calendarEvents} 
-              onEventClick={(e) => navigate(`/actions/${e.id}`)}
+              onEventClick={(e) => navigate(`/tasks/${e.id}`)}
             />
           )}
 
           {view === "gantt" && (
             <GanttView 
-              tasks={filteredActionItems} 
-              onTaskClick={(t) => navigate(`/actions/${t.id}`)}
+              tasks={filteredItems} 
+              onTaskClick={(t) => navigate(`/tasks/${t.id}`)}
             />
           )}
 
           {view === "map" && (
             <MapView 
-              tasks={filteredActionItems} 
-              onTaskClick={(t) => navigate(`/actions/${t.id}`)}
+              tasks={filteredItems} 
+              onTaskClick={(t) => navigate(`/tasks/${t.id}`)}
             />
           )}
 
           {view === "pivot" && (
-            <PivotView tasks={filteredActionItems} />
+            <PivotView tasks={filteredItems} />
           )}
         </div>
       </div>
+      <AddTaskModal
+        isOpen={isAddTaskModalOpen}
+        onClose={() => setIsAddTaskModalOpen(false)}
+        userMeetings={userMeetings}
+        onSuccess={(newItem) => setActionItems(prev => [newItem, ...prev])}
+      />
     </div>
   );
 };

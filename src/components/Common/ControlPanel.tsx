@@ -1,14 +1,14 @@
 import React, { useState, KeyboardEvent } from "react";
-import { 
-  Search, 
-  X, 
-  ChevronDown, 
-  Filter, 
-  Users, 
-  Star, 
-  List as ListIcon, 
-  LayoutGrid, 
-  Calendar as CalendarIcon, 
+import {
+  Search,
+  X,
+  ChevronDown,
+  Filter,
+  Users,
+  Star,
+  List as ListIcon,
+  LayoutGrid,
+  Calendar as CalendarIcon,
   Activity as ActivityIcon,
   BarChart3,
   Map as MapIcon,
@@ -64,12 +64,12 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   };
 
   return (
-    <div className="sticky top-0 z-30 bg-[var(--sheet-bg)]/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 px-4 py-2 flex items-center justify-between gap-4 shadow-sm min-h-[52px]">
-      
+    <div className="sticky top-0 z-30 bg-slate-100/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 px-2 py-1 flex items-center justify-between gap-4 shadow-sm min-h-[52px]">
+
       {/* Left: Breadcrumbs & Left Actions */}
       <div className="flex-1 flex items-center gap-3 justify-start min-w-0">
         {breadcrumbs.length > 0 && (
-          <div className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest truncate">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest truncate">
             {breadcrumbs.map((bc, i) => (
               <React.Fragment key={i}>
                 <span className={`transition-colors truncate ${i === breadcrumbs.length - 1 ? "text-slate-800 dark:text-white" : "text-slate-400 hover:text-[var(--color-primary)] cursor-pointer"}`}>{bc.label}</span>
@@ -91,21 +91,21 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           <div className="relative w-full group">
             <div className="flex flex-wrap items-center gap-1.5 p-1.5 pl-9 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-[4px] focus-within:border-[var(--color-primary)] focus-within:ring-1 focus-within:ring-[var(--color-primary)]/20 transition-all min-h-[36px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[var(--color-primary)]" />
-              
+
               {chips.map((chip, i) => (
-                <span 
-                  key={i} 
-                  className="flex items-center gap-1 px-2 py-0.5 bg-[var(--color-primary)]/10 text-[var(--color-primary)] text-[11px] font-bold rounded-[3px] border border-[var(--color-primary)]/20 animate-in fade-in zoom-in duration-200"
+                <span
+                  key={i}
+                  className="flex items-center gap-1 px-2 py-0.5 bg-[var(--color-primary)]/10 text-[var(--color-primary)] text-[11px] font-medium rounded-[3px] border border-[var(--color-primary)]/20 animate-in fade-in zoom-in duration-200"
                 >
                   {chip}
-                  <X 
-                    className="h-3 w-3 cursor-pointer hover:text-red-500 transition-colors" 
+                  <X
+                    className="h-3 w-3 cursor-pointer hover:text-red-500 transition-colors"
                     onClick={() => removeChip(i)}
                   />
                 </span>
               ))}
-              
-              <input 
+
+              <input
                 type="text"
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
@@ -116,67 +116,67 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 className="flex-1 bg-transparent outline-none text-[13px] text-slate-700 dark:text-slate-200 placeholder:text-slate-400 min-w-[120px]"
               />
             </div>
-            
+
             {/* Odoo Style Search Dropdown */}
             {isSearchFocused && (
-               <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl rounded-[4px] p-3 flex justify-between z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-                 <div className="flex-1 px-2 border-r border-slate-100 dark:border-slate-700">
-                   <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1"><Filter className="h-3.5 w-3.5" /> Filters</h3>
-                   <div className="space-y-1">
-                     {["My Tasks", "Overdue", "High Priority", "Completed"].map(f => (
-                       <div 
-                         key={f}
-                         className="text-[13px] text-slate-600 dark:text-slate-400 py-1 px-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 rounded transition-colors"
-                         onClick={() => {
-                           if (!chips.includes(f)) {
-                             const newChips = [...chips, f];
-                             setChips(newChips);
-                             onSearch?.(newChips);
-                           }
-                         }}
-                       >
-                         {f}
-                       </div>
-                     ))}
-                   </div>
-                 </div>
-                 <div className="flex-1 px-2 border-r border-slate-100 dark:border-slate-700">
-                   <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Group By</h3>
-                   <div className="space-y-1">
-                     {["Assignee", "Status", "Priority", "Deadline"].map(g => (
-                       <div 
-                         key={g}
-                         className="text-[13px] text-slate-600 dark:text-slate-400 py-1 px-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 rounded transition-colors"
-                         onClick={() => {
-                           const chip = `Group by: ${g}`;
-                           if (!chips.includes(chip)) {
-                             const newChips = [...chips, chip];
-                             setChips(newChips);
-                             onSearch?.(newChips);
-                           }
-                         }}
-                       >
-                         {g}
-                       </div>
-                     ))}
-                   </div>
-                 </div>
-                 <div className="flex-1 px-2">
-                   <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1"><Star className="h-3.5 w-3.5" /> Favorites</h3>
-                   <div className="space-y-1">
-                     <div 
-                        className="text-[13px] text-slate-600 dark:text-slate-400 py-1 px-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 rounded transition-colors font-bold text-[var(--color-primary)]"
+              <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl rounded-[4px] p-3 flex justify-between z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="flex-1 px-2 border-r border-slate-100 dark:border-slate-700">
+                  <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1"><Filter className="h-3.5 w-3.5" /> Filters</h3>
+                  <div className="space-y-1">
+                    {["My Tasks", "Overdue", "High Priority", "Completed"].map(f => (
+                      <div
+                        key={f}
+                        className="text-[13px] text-slate-600 dark:text-slate-400 py-1 px-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 rounded transition-colors"
                         onClick={() => {
-                          if (chips.length > 0) {
-                            alert(`Search saved: ${chips.join(", ")}`);
+                          if (!chips.includes(f)) {
+                            const newChips = [...chips, f];
+                            setChips(newChips);
+                            onSearch?.(newChips);
                           }
                         }}
-                     >
-                       Save current search
-                     </div>
-                   </div>
-                 </div>
-               </div>
+                      >
+                        {f}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex-1 px-2 border-r border-slate-100 dark:border-slate-700">
+                  <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Group By</h3>
+                  <div className="space-y-1">
+                    {["Assignee", "Status", "Priority", "Deadline"].map(g => (
+                      <div
+                        key={g}
+                        className="text-[13px] text-slate-600 dark:text-slate-400 py-1 px-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 rounded transition-colors"
+                        onClick={() => {
+                          const chip = `Group by: ${g}`;
+                          if (!chips.includes(chip)) {
+                            const newChips = [...chips, chip];
+                            setChips(newChips);
+                            onSearch?.(newChips);
+                          }
+                        }}
+                      >
+                        {g}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex-1 px-2">
+                  <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1"><Star className="h-3.5 w-3.5" /> Favorites</h3>
+                  <div className="space-y-1">
+                    <div
+                      className="text-[13px] text-slate-600 dark:text-slate-400 py-1 px-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 rounded transition-colors font-bold text-[var(--color-primary)]"
+                      onClick={() => {
+                        if (chips.length > 0) {
+                          alert(`Search saved: ${chips.join(", ")}`);
+                        }
+                      }}
+                    >
+                      Save current search
+                    </div>
+                  </div>
+                </div>
+              </div>
             )}
           </div>
         )}
@@ -192,47 +192,47 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
 
         {showViewToggle && activeView && onViewChange && (
           <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[6px] shadow-inner ml-1">
-            <ViewButton 
-              active={activeView === "list"} 
-              onClick={() => onViewChange("list")} 
-              icon={ListIcon} 
-              title="List View" 
+            <ViewButton
+              active={activeView === "list"}
+              onClick={() => onViewChange("list")}
+              icon={ListIcon}
+              title="List View"
             />
-            <ViewButton 
-              active={activeView === "kanban"} 
-              onClick={() => onViewChange("kanban")} 
-              icon={LayoutGrid} 
-              title="Kanban View" 
+            <ViewButton
+              active={activeView === "kanban"}
+              onClick={() => onViewChange("kanban")}
+              icon={LayoutGrid}
+              title="Kanban View"
             />
-            <ViewButton 
-              active={activeView === "calendar"} 
-              onClick={() => onViewChange("calendar")} 
-              icon={CalendarIcon} 
-              title="Calendar View" 
+            <ViewButton
+              active={activeView === "calendar"}
+              onClick={() => onViewChange("calendar")}
+              icon={CalendarIcon}
+              title="Calendar View"
             />
-            <ViewButton 
-              active={activeView === "activity"} 
-              onClick={() => onViewChange("activity")} 
-              icon={ActivityIcon} 
-              title="Activity View" 
+            <ViewButton
+              active={activeView === "activity"}
+              onClick={() => onViewChange("activity")}
+              icon={ActivityIcon}
+              title="Activity View"
             />
-            <ViewButton 
-              active={activeView === "gantt"} 
-              onClick={() => onViewChange("gantt")} 
-              icon={Trello} 
-              title="Gantt View" 
+            <ViewButton
+              active={activeView === "gantt"}
+              onClick={() => onViewChange("gantt")}
+              icon={Trello}
+              title="Gantt View"
             />
-            <ViewButton 
-              active={activeView === "pivot"} 
-              onClick={() => onViewChange("pivot")} 
-              icon={BarChart3} 
-              title="Pivot View" 
+            <ViewButton
+              active={activeView === "pivot"}
+              onClick={() => onViewChange("pivot")}
+              icon={BarChart3}
+              title="Pivot View"
             />
-            <ViewButton 
-              active={activeView === "map"} 
-              onClick={() => onViewChange("map")} 
-              icon={MapIcon} 
-              title="Map View" 
+            <ViewButton
+              active={activeView === "map"}
+              onClick={() => onViewChange("map")}
+              icon={MapIcon}
+              title="Map View"
             />
           </div>
         )}
@@ -249,20 +249,19 @@ const Dropdown: React.FC<{ label: string; icon: any }> = ({ label, icon: Icon })
   </button>
 );
 
-const ViewButton: React.FC<{ active: boolean; onClick: () => void; icon: any; title: string }> = ({ 
-  active, 
-  onClick, 
+const ViewButton: React.FC<{ active: boolean; onClick: () => void; icon: any; title: string }> = ({
+  active,
+  onClick,
   icon: Icon,
-  title 
+  title
 }) => (
-  <button 
+  <button
     onClick={onClick}
     title={title}
-    className={`p-1.5 rounded-[4px] transition-all duration-200 ${
-      active 
-        ? "bg-white dark:bg-slate-600 text-[var(--color-primary)] shadow-sm" 
-        : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-    }`}
+    className={`p-1.5 rounded-[4px] transition-all duration-200 ${active
+      ? "bg-gray-200 dark:bg-slate-600 text-[var(--color-primary)] shadow-sm"
+      : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+      }`}
   >
     <Icon className="h-4 w-4" />
   </button>

@@ -44,7 +44,7 @@ export const ActivityView = <T extends { id: string }>({
       <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-180px)] custom-scrollbar">
         <table className="w-full text-left border-collapse">
           <thead className="sticky top-0 z-10 bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-sm border-b border-slate-200 dark:border-slate-700">
-            <tr className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+            <tr className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
               <th className="px-6 py-3 w-1/3">Record</th>
               {activityTypes.map((at) => (
                 <th key={at.type} className="px-4 py-3 text-center">
@@ -61,7 +61,7 @@ export const ActivityView = <T extends { id: string }>({
               const activities = getActivities(item);
               return (
                 <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
-                  <td className="px-6 py-4 font-bold text-slate-800 dark:text-slate-200">
+                  <td className="px-6 py-4 font-medium text-slate-800 dark:text-slate-200">
                     {renderTitle(item)}
                   </td>
                   {activityTypes.map((at) => {

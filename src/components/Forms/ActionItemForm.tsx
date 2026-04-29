@@ -150,14 +150,14 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
     <div className="flex items-center gap-2">
       <button
         onClick={handleSubmit(onSubmit)}
-        className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-bold hover:opacity-90 shadow-sm transition-all"
+        className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-medium hover:opacity-90 shadow-sm transition-all"
         disabled={isViewer}
       >
         {actionItem ? "Save" : "Create"}
       </button>
       <button
         onClick={onCancel}
-        className="px-4 py-1.5 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-[4px] text-[13px] font-bold hover:bg-slate-50 transition-colors"
+        className="px-4 py-1.5 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-[4px] text-[13px] font-medium hover:bg-slate-50 transition-colors"
       >
         Discard
       </button>
@@ -170,21 +170,21 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
       actions={actions}
       pipeline={pipeline}
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 p-8 sm:p-12">
-        <div className="mb-10">
-           <FormField label="Task Description" error={errors.description?.message} labelClassName="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 p-4 sm:p-6">
+        <div className="mb-4">
+           <FormField label="Task Description" error={errors.description?.message}>
              <MinimalInput
                {...register("description")}
                placeholder="e.g. Update documentation"
                readOnly={!isAdmin}
-               className="text-xl font-bold"
+               className="text-lg"
              />
            </FormField>
         </div>
 
-        <FormGrid className="gap-x-12 gap-y-8">
-          <div className="space-y-8">
-            <FormField label="Assignees" error={errors.assigneeIds?.message} labelClassName="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">
+        <FormGrid className="gap-x-8 gap-y-4">
+          <div className="space-y-4">
+            <FormField label="Assignees" error={errors.assigneeIds?.message}>
               <MinimalSelect
                 multiple
                 {...register("assigneeIds")}
@@ -200,7 +200,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
             </FormField>
 
             <div className="grid grid-cols-2 gap-6">
-              <FormField label="Start Date" labelClassName="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">
+              <FormField label="Start Date">
                 <MinimalInput
                   type="datetime-local"
                   {...register("startDate")}
@@ -208,7 +208,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
                 />
               </FormField>
 
-              <FormField label="Deadline" error={errors.deadline?.message} labelClassName="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">
+              <FormField label="Deadline" error={errors.deadline?.message}>
                 <MinimalInput
                   type="datetime-local"
                   {...register("deadline")}
@@ -218,8 +218,8 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
             </div>
           </div>
 
-          <div className="space-y-8">
-            <FormField label="Priority & Tags" labelClassName="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">
+          <div className="space-y-4">
+            <FormField label="Priority & Tags">
               <div className="space-y-4">
                 <Controller
                   name="priority"
@@ -240,7 +240,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
                           ★
                         </button>
                       ))}
-                      <span className="ml-2 text-[11px] font-black text-slate-500 uppercase tracking-tight">{field.value}</span>
+                      <span className="ml-2 text-[11px] font-semibold text-slate-500 uppercase tracking-tight">{field.value}</span>
                     </div>
                   )}
                 />
@@ -265,7 +265,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
                               field.onChange([...current, t.id]);
                             }
                           }}
-                          className={`px-2 py-0.5 rounded-[3px] text-[9px] font-black uppercase transition-all ${
+                          className={`px-2 py-0.5 rounded-[3px] text-[9px] font-semibold uppercase transition-all ${
                             (field.value || []).includes(t.id)
                               ? "ring-2 ring-offset-1 ring-slate-400 scale-105"
                               : "opacity-40"
@@ -281,7 +281,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
               </div>
             </FormField>
 
-            <FormField label={`Progress (${progress}%)`} labelClassName="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-2">
+            <FormField label={`Progress (${progress}%)`}>
               <div className="space-y-3">
                 <input
                   type="range"

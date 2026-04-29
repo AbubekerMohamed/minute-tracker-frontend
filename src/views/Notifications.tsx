@@ -162,7 +162,7 @@ export const Notifications = () => {
               columns={listColumns} 
               onRowClick={(n) => {
                 if (!n.read) markNotificationAsRead(n.id);
-                if (n.actionItemId) navigate(`/actions/${n.actionItemId}`);
+                if (n.actionItemId) navigate(`/tasks/${n.actionItemId}`);
               }} 
             />
           )}

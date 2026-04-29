@@ -39,7 +39,7 @@ export const GanttView: React.FC<GanttViewProps> = ({
       custom_popup_html: (t: any) => {
         return `
           <div class="p-2 min-w-[200px]">
-            <h5 class="font-bold text-sm mb-1">${t.name}</h5>
+            <h5 class="font-semibold text-sm mb-1">${t.name}</h5>
             <p class="text-[10px] text-gray-500">Progress: ${t.progress}%</p>
             <p class="text-[10px] text-gray-500">End: ${new Date(t.end).toLocaleDateString()}</p>
           </div>
@@ -61,7 +61,7 @@ export const GanttView: React.FC<GanttViewProps> = ({
   }
 
   return (
-    <div className="gantt-container overflow-x-auto bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-gray-100 dark:border-gray-800">
+    <div className="gantt-container overflow-x-auto bg-slate-50 dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800">
       <svg ref={ganttRef} />
       
       <style dangerouslySetInnerHTML={{ __html: `

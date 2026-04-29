@@ -45,14 +45,14 @@ export const ActionItemDetails: React.FC = () => {
 
   const breadcrumbs = [
     { label: "Operations" },
-    { label: "Tasks", href: "/actions" },
+    { label: "Tasks", href: "/tasks" },
     { label: actionItem.reference || "Task Details" }
   ];
 
   const leftActions = (
     <button
       onClick={() => setEditing(true)}
-      className="px-4 py-1 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-bold hover:opacity-90 shadow-sm transition-all"
+      className="px-4 py-1 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-medium hover:opacity-90 shadow-sm transition-all"
     >
       Edit
     </button>
@@ -67,10 +67,10 @@ export const ActionItemDetails: React.FC = () => {
         leftActions={leftActions}
       />
 
-      <div className="flex-1 p-6 overflow-y-auto">
+      <div className="flex-1 p-4 overflow-y-auto">
         <div className="max-w-5xl mx-auto bg-[var(--sheet-bg)] border border-slate-200 dark:border-slate-700 rounded-[6px] shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
           {editing ? (
-            <div className="p-8 sm:p-12">
+            <div className="p-4 sm:p-6">
               <ActionItemForm
                 actionItem={actionItem}
                 onSave={async (payload) => {
@@ -94,104 +94,105 @@ export const ActionItemDetails: React.FC = () => {
                     toast.error("Failed to update task");
                   } finally {
                     setEditing(false);
-                    navigate(`/actions/${actionItem.id}`);
+                    navigate(`/tasks/${actionItem.id}`);
                   }
                 }}
                 onCancel={() => {
                   setEditing(false);
-                  navigate(`/actions/${actionItem.id}`);
+                  navigate(`/tasks/${actionItem.id}`);
                 }}
               />
             </div>
           ) : (
-            <div className="p-8 sm:p-12">
-              <div className="flex justify-between items-start mb-8">
+            <div className="p-4 sm:p-6">
+              {/* Title row */}
+              <div className="flex justify-between items-start mb-4">
                 <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-[11px] font-black text-[var(--color-primary)] uppercase tracking-tighter">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-[11px] font-semibold text-[var(--color-primary)] uppercase tracking-tight">
                       {actionItem.reference || "Task"}
                     </span>
                     <StatusPill label={actionItem.status} type={actionItem.status === "completed" ? "success" : actionItem.status === "overdue" ? "danger" : "primary"} />
                   </div>
-                  <h2 className="text-2xl font-bold text-slate-800 dark:text-white leading-tight">
+                  <h2 className="text-lg text-slate-800 dark:text-white leading-tight">
                     {actionItem.description}
                   </h2>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-12 mb-12">
-                <div className="space-y-6">
-                  <div>
-                    <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3">Assignees</h4>
-                    <div className="flex flex-wrap gap-3">
+              {/* Odoo-style table rows for details */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-0 mb-6">
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <div className="flex items-center py-2 min-h-[36px]">
+                    <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Assignees</span>
+                    <div className="flex flex-wrap gap-1.5 flex-1">
                       {actionItem.assignees.map((a, i) => (
-                        <div key={i} className="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 p-1.5 pr-3 rounded-full border border-slate-100 dark:border-slate-700">
+                        <div key={i} className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 px-2 py-0.5 rounded-full border border-slate-100 dark:border-slate-700">
                           <UserAvatar name={a.name} avatar={a.avatar ? getAvatarUrl(a.avatar) : undefined} size="sm" />
-                          <span className="text-[13px] font-bold text-slate-700 dark:text-slate-300">{a.name}</span>
+                          <span className="text-[12px] text-slate-700 dark:text-slate-300">{a.name}</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div>
-                    <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3">Priority & Tags</h4>
-                    <div className="flex flex-wrap gap-2">
-                      <span className="px-3 py-1 rounded-[4px] text-[11px] font-black bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 uppercase tracking-wider">
-                        {actionItem.priority}
-                      </span>
+                  <div className="flex items-center py-2 min-h-[36px]">
+                    <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Priority</span>
+                    <span className="px-2 py-0.5 rounded-[3px] text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 uppercase">
+                      {actionItem.priority}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center py-2 min-h-[36px]">
+                    <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Tags</span>
+                    <div className="flex flex-wrap gap-1.5">
                       {actionItem.tags?.map(t => (
-                        <span key={t.id} className="px-3 py-1 rounded-[4px] text-[11px] font-black text-white uppercase tracking-wider" style={{backgroundColor: t.color}}>
+                        <span key={t.id} className="px-2 py-0.5 rounded-[3px] text-[10px] font-semibold text-white uppercase" style={{backgroundColor: t.color}}>
                           {t.name}
                         </span>
                       ))}
+                      {(!actionItem.tags || actionItem.tags.length === 0) && <span className="text-[13px] text-slate-400">—</span>}
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-6">
-                  <div>
-                    <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3">Timing</h4>
-                    <div className="flex items-center gap-4 bg-slate-50 dark:bg-slate-800 p-4 rounded-[6px] border border-slate-100 dark:border-slate-700">
-                      <div className="flex-1">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Deadline</p>
-                        <p className="text-[14px] font-bold text-slate-800 dark:text-white">
-                          {format(new Date(actionItem.deadline), "PPP")}
-                        </p>
-                      </div>
-                      <div className="w-px h-8 bg-slate-200 dark:bg-slate-700" />
-                      <div className="flex-1 pl-4 text-right">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase mb-1">Status</p>
-                        <p className={`text-[14px] font-bold ${actionItem.status === 'overdue' ? 'text-red-500' : 'text-[var(--color-primary)]'} capitalize`}>
-                          {actionItem.status.replace('-', ' ')}
-                        </p>
-                      </div>
-                    </div>
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <div className="flex items-center py-2 min-h-[36px]">
+                    <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Deadline</span>
+                    <span className="text-[13px] text-slate-800 dark:text-white">
+                      {format(new Date(actionItem.deadline), "PPP")}
+                    </span>
                   </div>
 
-                  <div>
-                    <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-3">Progress</h4>
-                    <div className="space-y-2">
-                       <div className="flex justify-between items-end">
-                         <span className="text-[12px] font-bold text-slate-500">{progressPercent}% Completed</span>
-                       </div>
-                       <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden border border-slate-200 dark:border-slate-700">
-                         <div
-                           className={`h-full transition-all duration-1000 ease-out ${
-                             actionItem.status === "completed" ? "bg-emerald-500" : "bg-[var(--color-primary)]"
-                           }`}
-                           style={{ width: `${progressPercent}%` }}
-                         ></div>
-                       </div>
+                  <div className="flex items-center py-2 min-h-[36px]">
+                    <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Status</span>
+                    <span className={`text-[13px] font-medium ${actionItem.status === 'overdue' ? 'text-red-500' : 'text-[var(--color-primary)]'} capitalize`}>
+                      {actionItem.status.replace('-', ' ')}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center py-2 min-h-[36px]">
+                    <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Progress</span>
+                    <div className="flex items-center gap-2 flex-1">
+                      <div className="flex-1 bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                        <div
+                          className={`h-full transition-all duration-1000 ease-out ${
+                            actionItem.status === "completed" ? "bg-emerald-500" : "bg-[var(--color-primary)]"
+                          }`}
+                          style={{ width: `${progressPercent}%` }}
+                        ></div>
+                      </div>
+                      <span className="text-[12px] text-slate-500 tabular-nums">{progressPercent}%</span>
                     </div>
                   </div>
                 </div>
               </div>
 
+              {/* Rich text sections */}
               {(actionItem.remarks || actionItem.actionTaken) && (
-                <div className="space-y-8 pt-10 border-t border-slate-50 dark:border-slate-800">
+                <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
                   {actionItem.remarks && (
                     <div>
-                      <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-4">Description / Remarks</h4>
+                      <h4 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2">Description / Remarks</h4>
                       <div
                         className="prose prose-sm dark:prose-invert max-w-none text-slate-700 dark:text-slate-300"
                         dangerouslySetInnerHTML={{ __html: actionItem.remarks }}
@@ -201,7 +202,7 @@ export const ActionItemDetails: React.FC = () => {
 
                   {actionItem.actionTaken && (
                     <div>
-                      <h4 className="text-[11px] font-black text-slate-400 uppercase tracking-widest mb-4">Action Taken</h4>
+                      <h4 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2">Action Taken</h4>
                       <div
                         className="prose prose-sm dark:prose-invert max-w-none text-slate-700 dark:text-slate-300"
                         dangerouslySetInnerHTML={{ __html: actionItem.actionTaken }}
@@ -211,7 +212,8 @@ export const ActionItemDetails: React.FC = () => {
                 </div>
               )}
               
-              <div className="mt-12 pt-8 border-t border-slate-50 dark:border-slate-800 flex flex-wrap gap-8 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+              {/* Footer metadata */}
+              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-6 text-[11px] text-slate-400">
                  <div>Created by: <span className="text-slate-600 dark:text-slate-300">{actionItem.createdBy?.name}</span></div>
                  <div>Created: <span className="text-slate-600 dark:text-slate-300">{format(new Date(actionItem.createdAt), "PPP")}</span></div>
                  <div>Updated: <span className="text-slate-600 dark:text-slate-300">{format(new Date(actionItem.updatedAt), "PPP")}</span></div>

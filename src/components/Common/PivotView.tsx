@@ -35,9 +35,9 @@ export const PivotView: React.FC<PivotViewProps> = ({ tasks }) => {
   const grandTotal = colTotals.reduce((sum, t) => sum + t, 0);
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-lg shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden">
+    <div className="bg-slate-50 dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
       <div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
-        <h3 className="text-sm font-bold text-gray-700 dark:text-gray-200 uppercase tracking-wider">Task Pivot Analysis</h3>
+        <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200 uppercase tracking-wider">Task Pivot Analysis</h3>
       </div>
       
       <div className="overflow-x-auto">

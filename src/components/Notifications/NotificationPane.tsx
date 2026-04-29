@@ -86,7 +86,7 @@ export const NotificationPane: React.FC<Props> = ({
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        navigate(`/actions/${n.actionItemId}`);
+                        navigate(`/tasks/${n.actionItemId}`);
                       }}
                       className="mt-2 text-xs text-teal-600 underline hover:text-teal-800"
                     >

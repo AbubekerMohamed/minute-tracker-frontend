@@ -30,7 +30,7 @@ export const FormSheet: React.FC<FormSheetProps> = ({
         <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-t-[6px] px-6 py-3 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20 shadow-sm shadow-slate-200/50 dark:shadow-none">
           <div className="flex items-center gap-4">
             {title && (
-              <h1 className="text-[18px] font-bold text-slate-900 dark:text-white tracking-tight">
+              <h1 className="text-[18px] text-slate-900 dark:text-white tracking-tight">
                 {title}
               </h1>
             )}
@@ -45,13 +45,12 @@ export const FormSheet: React.FC<FormSheetProps> = ({
               {pipeline.map((step, idx) => (
                 <React.Fragment key={step.id}>
                   <div
-                    className={`flex items-center gap-1.5 px-3 py-1 rounded-[3px] text-[11px] font-black uppercase tracking-wider transition-all duration-300 ${
-                      step.isActive
-                        ? "bg-[var(--theme-primary)] text-white shadow-sm"
-                        : step.isCompleted
+                    className={`flex items-center gap-1.5 px-3 py-1 rounded-[3px] text-[11px] font-black uppercase tracking-wider transition-all duration-300 ${step.isActive
+                      ? "bg-[var(--theme-primary)] text-white shadow-sm"
+                      : step.isCompleted
                         ? "text-[var(--theme-primary)] hover:bg-[var(--theme-primary)]/5"
                         : "text-slate-400 opacity-60"
-                    }`}
+                      }`}
                   >
                     {step.isCompleted && <Check className="w-3 h-3 stroke-[3]" />}
                     {step.label}
@@ -68,7 +67,7 @@ export const FormSheet: React.FC<FormSheetProps> = ({
         </div>
 
         {/* The "Sheet" */}
-        <div className="bg-[var(--theme-surface)] border border-t-0 border-slate-200 dark:border-slate-700 rounded-b-[6px] p-8 sm:p-12 shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none">
+        <div className="bg-[var(--theme-surface)] border border-t-0 border-slate-200 dark:border-slate-700 rounded-b-[6px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none">
           {children}
         </div>
       </div>

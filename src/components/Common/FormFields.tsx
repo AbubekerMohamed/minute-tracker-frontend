@@ -1,7 +1,7 @@
 import React from "react";
 
 export const FormGrid: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = "" }) => (
-  <div className={`grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6 ${className}`}>
+  <div className={`grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-2 ${className}`}>
     {children}
   </div>
 );
@@ -13,39 +13,42 @@ export const FormField: React.FC<{
   className?: string;
   labelClassName?: string;
 }> = ({ label, children, error, className = "", labelClassName = "" }) => (
-  <div className={`flex flex-col mb-4 ${className}`}>
-    <div className="flex flex-col md:flex-row md:items-baseline">
-      <label className={`text-[12px] font-bold text-slate-500 dark:text-slate-400 md:w-1/3 shrink-0 mb-1 md:mb-0 ${labelClassName}`}>
+  <div className={`flex flex-col mb-1 ${className}`}>
+    <div className="flex flex-col md:flex-row md:items-center min-h-[32px]">
+      <label className={`text-[13px] font-medium text-slate-700 dark:text-slate-300 md:w-1/3 shrink-0 mb-1 md:mb-0 ${labelClassName}`}>
         {label}
       </label>
-      <div className="flex-1 w-full">
+      <div className="flex-1 w-full relative flex items-center">
         {children}
-        {error && (
-          <p className="text-red-500 text-[10px] font-bold mt-1 uppercase tracking-tight">{error}</p>
-        )}
       </div>
     </div>
+    {error && (
+      <div className="flex">
+        <div className="md:w-1/3 hidden md:block" />
+        <p className="text-red-500 text-[11px] mt-0.5 flex-1">{error}</p>
+      </div>
+    )}
   </div>
 );
 
 const inputClasses = `
-  w-full bg-transparent border-0 border-b border-slate-200 dark:border-slate-700 py-1 
-  focus:outline-none focus:ring-0 focus:border-[var(--color-primary)] 
-  transition-all duration-200 text-slate-800 dark:text-slate-200 text-[13px] font-medium
-  placeholder:text-slate-300 dark:placeholder:text-slate-600
-  rounded-none shadow-none appearance-none
+  w-full bg-transparent border-0 border-b border-transparent hover:border-slate-300 dark:hover:border-slate-600
+  focus:outline-none focus:ring-0 focus:border-[var(--color-primary)] dark:focus:border-[var(--color-primary)]
+  transition-colors duration-200 text-slate-800 dark:text-slate-100 text-[13px] py-1 px-0
+  placeholder:text-slate-400 dark:placeholder:text-slate-500
+  rounded-none shadow-none appearance-none leading-normal
 `;
 
 export const MinimalInput = React.forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement>
->((props, ref) => <input ref={ref} className={inputClasses} {...props} />);
+>(({ className = "", ...props }, ref) => <input ref={ref} className={`${inputClasses} ${className}`} {...props} />);
 
 export const MinimalSelect = React.forwardRef<
   HTMLSelectElement,
   React.SelectHTMLAttributes<HTMLSelectElement>
->(({ children, ...props }, ref) => (
-  <select ref={ref} className={inputClasses} {...props}>
+>(({ children, className = "", ...props }, ref) => (
+  <select ref={ref} className={`${inputClasses} ${className}`} {...props}>
     {children}
   </select>
 ));
@@ -53,8 +56,8 @@ export const MinimalSelect = React.forwardRef<
 export const MinimalTextArea = React.forwardRef<
   HTMLTextAreaElement,
   React.TextareaHTMLAttributes<HTMLTextAreaElement>
->((props, ref) => (
-  <textarea ref={ref} className={`${inputClasses} min-h-[80px] resize-none`} {...props} />
+>(({ className = "", ...props }, ref) => (
+  <textarea ref={ref} className={`${inputClasses} min-h-[80px] resize-none ${className}`} {...props} />
 ));
 
 export const MinimalToggle: React.FC<{

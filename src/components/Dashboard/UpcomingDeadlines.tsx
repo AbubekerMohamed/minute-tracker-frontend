@@ -70,7 +70,7 @@ export const UpcomingDeadlines: React.FC<UpcomingDeadlinesProps> = ({
             <div
               key={task.id}
               onClick={() => {
-                navigate(`/actions/${task.id}`);
+                navigate(`/tasks/${task.id}`);
               }}
               className="border-l-4 cursor-pointer hover:bg-teal-100 border-teal-500 pl-4 py-2"
             >
