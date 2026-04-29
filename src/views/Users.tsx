@@ -3,14 +3,14 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
-import { 
-  UserPlus, 
-  Shield, 
-  Mail, 
-  X, 
-  Key, 
-  Edit, 
-  Trash2, 
+import {
+  UserPlus,
+  Shield,
+  Mail,
+  X,
+  Key,
+  Edit,
+  Trash2,
   Users as UsersIcon,
   CheckCircle2,
   Clock
@@ -40,7 +40,7 @@ export const Users: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [searchChips, setSearchChips] = useState<string[]>([]);
-  
+
   const isSuperAdmin = Boolean((currentUser as any)?.isSuperAdmin);
 
   const fetchData = async () => {
@@ -65,9 +65,9 @@ export const Users: React.FC = () => {
 
   const filteredUsers = useMemo(() => {
     if (searchChips.length === 0) return users;
-    return users.filter(u => 
-      searchChips.every(chip => 
-        u.name?.toLowerCase().includes(chip.toLowerCase()) || 
+    return users.filter(u =>
+      searchChips.every(chip =>
+        u.name?.toLowerCase().includes(chip.toLowerCase()) ||
         u.email?.toLowerCase().includes(chip.toLowerCase())
       )
     );
@@ -76,15 +76,15 @@ export const Users: React.FC = () => {
   // --- View Mappings ---
 
   const listColumns: Column<User>[] = [
-    { 
-      header: "User", 
+    {
+      header: "User",
       key: "name",
       render: (u) => (
         <div className="flex items-center gap-3">
-          <UserAvatar 
-            name={u.name} 
-            avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined} 
-            size="sm" 
+          <UserAvatar
+            name={u.name}
+            avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined}
+            size="sm"
           />
           <div className="flex flex-col">
             <span className="font-bold text-slate-800 dark:text-white">{u.name}</span>
@@ -93,13 +93,13 @@ export const Users: React.FC = () => {
         </div>
       )
     },
-    { 
-      header: "Status", 
+    {
+      header: "Status",
       key: "verified",
       render: (u) => <StatusPill label={u.verified ? "Verified" : "Unverified"} type={u.verified ? "success" : "neutral"} />
     },
-    { 
-      header: "Groups", 
+    {
+      header: "Groups",
       key: "groups",
       render: (u) => (
         <div className="flex flex-wrap gap-1">
@@ -139,9 +139,9 @@ export const Users: React.FC = () => {
 
   // Multi-selection state for list view
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
-  
+
   const handleSelect = (id: string) => {
-    setSelectedUserIds(prev => 
+    setSelectedUserIds(prev =>
       prev.includes(id) ? prev.filter(mid => mid !== id) : [...prev, id]
     );
   };
@@ -175,12 +175,12 @@ export const Users: React.FC = () => {
       ["Name", "Email", "Status"],
       ...selected.map(u => [u.name, u.email, u.verified ? "Verified" : "Unverified"])
     ].map(row => row.join(",")).join("\n");
-    
+
     const blob = new Blob([csv], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `users_export_${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = `users_export_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     toast.success("Export generated");
   };
@@ -189,7 +189,7 @@ export const Users: React.FC = () => {
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">
-      <ControlPanel 
+      <ControlPanel
         title="Team Management"
         breadcrumbs={[{ label: "Organization" }, { label: "Users" }]}
         activeView={view}
@@ -198,42 +198,42 @@ export const Users: React.FC = () => {
         placeholder="Search users..."
       />
 
-      <div className="p-6 overflow-hidden flex-1 flex flex-col">
+      <div className="p-2 overflow-hidden flex-1 flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-             <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
-               <button className="px-3 py-1 bg-white dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">Users</button>
-               <button 
-                 onClick={() => navigate("/groups")}
-                 className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500 hover:text-slate-800 transition-colors"
+            <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
+              <button className="px-3 py-1 bg-white dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">Users</button>
+              <button
+                onClick={() => navigate("/groups")}
+                className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500 hover:text-slate-800 transition-colors"
+              >
+                Groups
+              </button>
+            </div>
+            <div className="h-4 w-[1px] bg-slate-300 dark:bg-slate-600 mx-1" />
+
+            {selectedUserIds.length > 0 && view === "list" ? (
+              <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-200">
+                <span className="text-[12px] font-bold text-slate-500 mr-2">{selectedUserIds.length} selected</span>
+                <button
+                  onClick={handleBulkExport}
+                  className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-bold hover:bg-slate-200 transition-colors"
                 >
-                  Groups
+                  Export
                 </button>
-             </div>
-             <div className="h-4 w-[1px] bg-slate-300 dark:bg-slate-600 mx-1" />
-             
-             {selectedUserIds.length > 0 && view === "list" ? (
-               <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-200">
-                  <span className="text-[12px] font-bold text-slate-500 mr-2">{selectedUserIds.length} selected</span>
-                  <button 
-                    onClick={handleBulkExport}
-                    className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-bold hover:bg-slate-200 transition-colors"
-                  >
-                    Export
-                  </button>
-                  <button 
-                    onClick={handleBulkDelete}
-                    className="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-[4px] text-[12px] font-bold hover:bg-rose-100 transition-colors"
-                  >
-                    Delete
-                  </button>
-               </div>
-             ) : (
-               <span className="text-[12px] font-bold text-slate-400">{filteredUsers.length} Users active</span>
-             )}
+                <button
+                  onClick={handleBulkDelete}
+                  className="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-[4px] text-[12px] font-bold hover:bg-rose-100 transition-colors"
+                >
+                  Delete
+                </button>
+              </div>
+            ) : (
+              <span className="text-[12px] font-bold text-slate-400">{filteredUsers.length} Users active</span>
+            )}
           </div>
-          
-          <button 
+
+          <button
             onClick={() => setShowModal(true)}
             className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-black hover:opacity-90 shadow-md shadow-[var(--color-primary)]/20 transition-all"
           >
@@ -244,9 +244,9 @@ export const Users: React.FC = () => {
 
         <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
           {view === "list" && (
-            <ListView 
-              data={filteredUsers} 
-              columns={listColumns} 
+            <ListView
+              data={filteredUsers}
+              columns={listColumns}
               onRowClick={(u) => navigate(`/users/${u.id}`)}
               selectedIds={selectedUserIds}
               onSelect={handleSelect}
@@ -255,15 +255,15 @@ export const Users: React.FC = () => {
           )}
 
           {view === "kanban" && (
-            <KanbanView 
-              columns={kanbanColumns} 
+            <KanbanView
+              columns={kanbanColumns}
               renderCard={(u) => (
                 <div onClick={() => navigate(`/users/${u.id}`)} className="cursor-pointer">
                   <div className="flex items-start gap-3 mb-3">
-                    <UserAvatar 
-                      name={u.name} 
-                      avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined} 
-                      size="md" 
+                    <UserAvatar
+                      name={u.name}
+                      avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined}
+                      size="md"
                     />
                     <div className="flex flex-col flex-1 min-w-0">
                       <h4 className="text-[14px] font-bold text-slate-800 dark:text-white truncate">{u.name}</h4>
@@ -271,14 +271,14 @@ export const Users: React.FC = () => {
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
-                     <StatusPill label={u.verified ? "Verified" : "Pending"} type={u.verified ? "success" : "neutral"} />
-                     <div className="flex -space-x-2">
-                        {groups.filter(g => g.users?.some(gu => (gu as any).id === u.id)).slice(0, 3).map(g => (
-                          <div key={g.id} className="w-5 h-5 rounded-full bg-blue-100 border border-white flex items-center justify-center text-[8px] font-bold text-blue-600" title={g.name}>
-                            {g.name.charAt(0)}
-                          </div>
-                        ))}
-                     </div>
+                    <StatusPill label={u.verified ? "Verified" : "Pending"} type={u.verified ? "success" : "neutral"} />
+                    <div className="flex -space-x-2">
+                      {groups.filter(g => g.users?.some(gu => (gu as any).id === u.id)).slice(0, 3).map(g => (
+                        <div key={g.id} className="w-5 h-5 rounded-full bg-blue-100 border border-white flex items-center justify-center text-[8px] font-bold text-blue-600" title={g.name}>
+                          {g.name.charAt(0)}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                   <KanbanCardFooter />
                 </div>
@@ -287,7 +287,7 @@ export const Users: React.FC = () => {
           )}
 
           {view === "activity" && (
-            <ActivityView 
+            <ActivityView
               data={filteredUsers}
               getActivities={(u) => [
                 { id: `${u.id}-l`, type: "todo", dueDate: "Today", status: u.verified ? "completed" : "planned" }
@@ -307,12 +307,12 @@ export const Users: React.FC = () => {
           )}
 
           {view === "calendar" && (
-            <CalendarView 
+            <CalendarView
               events={filteredUsers.map(u => ({
                 id: u.id,
                 title: u.name,
                 start: new Date() // Use joined date if available
-              }))} 
+              }))}
             />
           )}
         </div>
@@ -327,23 +327,23 @@ export const Users: React.FC = () => {
                 <X className="h-5 w-5 text-slate-400" />
               </button>
             </div>
-            
+
             <form className="space-y-5">
               <div className="space-y-1">
                 <label className="text-[12px] font-bold text-slate-400 uppercase tracking-widest">Full Name</label>
-                <input 
-                  type="text" 
+                <input
+                  type="text"
                   className="w-full bg-slate-50 dark:bg-slate-900 border-b-2 border-slate-200 dark:border-slate-700 p-2 focus:border-[var(--color-primary)] outline-none transition-all text-slate-900 dark:text-white"
                 />
               </div>
               <div className="space-y-1">
                 <label className="text-[12px] font-bold text-slate-400 uppercase tracking-widest">Email Address</label>
-                <input 
-                  type="email" 
+                <input
+                  type="email"
                   className="w-full bg-slate-50 dark:bg-slate-900 border-b-2 border-slate-200 dark:border-slate-700 p-2 focus:border-[var(--color-primary)] outline-none transition-all text-slate-900 dark:text-white"
                 />
               </div>
-              
+
               <div className="pt-4">
                 <button className="w-full bg-[var(--color-primary)] text-white py-3 rounded-[4px] font-black text-[14px] shadow-lg shadow-[var(--color-primary)]/20 active:scale-95 transition-all">
                   SEND INVITATION

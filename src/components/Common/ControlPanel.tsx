@@ -1,4 +1,5 @@
 import React, { useState, KeyboardEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Search,
   X,
@@ -27,6 +28,8 @@ interface ControlPanelProps {
   leftActions?: React.ReactNode;
   rightActions?: React.ReactNode;
   showViewToggle?: boolean;
+  availableFilters?: string[];
+  availableGroupBy?: string[];
 }
 
 export const ControlPanel: React.FC<ControlPanelProps> = ({
@@ -39,7 +42,10 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   leftActions,
   rightActions,
   showViewToggle = true,
+  availableFilters = ["My Records", "Favorites"],
+  availableGroupBy = ["Status", "Created At"],
 }) => {
+  const navigate = useNavigate();
   const [inputValue, setInputValue] = useState("");
   const [chips, setChips] = useState<string[]>([]);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -65,14 +71,18 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
 
   return (
     <div className="sticky top-0 z-30 bg-slate-100/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 px-2 py-1 flex items-center justify-between gap-4 shadow-sm min-h-[52px]">
-
       {/* Left: Breadcrumbs & Left Actions */}
-      <div className="flex-1 flex items-center gap-3 justify-start min-w-0">
+      <div className="flex-1 basis-0 flex items-center gap-3 justify-start min-w-0">
         {breadcrumbs.length > 0 && (
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest truncate">
+          <div className="flex items-center gap-1.5 text-[10px] font-medium truncate">
             {breadcrumbs.map((bc, i) => (
               <React.Fragment key={i}>
-                <span className={`transition-colors truncate ${i === breadcrumbs.length - 1 ? "text-slate-800 dark:text-white" : "text-slate-400 hover:text-[var(--color-primary)] cursor-pointer"}`}>{bc.label}</span>
+                <span 
+                  onClick={() => bc.href && navigate(bc.href)}
+                  className={`transition-colors truncate ${i === breadcrumbs.length - 1 ? "text-slate-800 dark:text-white" : "text-slate-400 hover:text-[var(--color-primary)] cursor-pointer"}`}
+                >
+                  {bc.label}
+                </span>
                 {i < breadcrumbs.length - 1 && <span className="text-slate-300 dark:text-slate-700 flex-shrink-0">/</span>}
               </React.Fragment>
             ))}
@@ -123,7 +133,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 <div className="flex-1 px-2 border-r border-slate-100 dark:border-slate-700">
                   <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1"><Filter className="h-3.5 w-3.5" /> Filters</h3>
                   <div className="space-y-1">
-                    {["My Tasks", "Overdue", "High Priority", "Completed"].map(f => (
+                    {availableFilters.map(f => (
                       <div
                         key={f}
                         className="text-[13px] text-slate-600 dark:text-slate-400 py-1 px-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 rounded transition-colors"
@@ -143,7 +153,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 <div className="flex-1 px-2 border-r border-slate-100 dark:border-slate-700">
                   <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Group By</h3>
                   <div className="space-y-1">
-                    {["Assignee", "Status", "Priority", "Deadline"].map(g => (
+                    {availableGroupBy.map(g => (
                       <div
                         key={g}
                         className="text-[13px] text-slate-600 dark:text-slate-400 py-1 px-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 rounded transition-colors"
@@ -183,7 +193,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
       </div>
 
       {/* Right Section: View Toggles & Right Actions */}
-      <div className="flex-1 flex items-center justify-end gap-3 min-w-0">
+      <div className="flex-1 basis-0 flex items-center justify-end gap-3 min-w-0">
         {rightActions && (
           <div className="flex items-center gap-2">
             {rightActions}

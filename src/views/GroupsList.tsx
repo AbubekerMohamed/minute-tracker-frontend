@@ -2,11 +2,11 @@ import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { 
-  Users, 
-  UserPlus, 
-  Shield, 
-  Settings, 
+import {
+  Users,
+  UserPlus,
+  Shield,
+  Settings,
   ChevronRight,
   Plus,
   ArrowRight
@@ -51,9 +51,9 @@ export default function GroupsList() {
 
   const filteredGroups = useMemo(() => {
     if (searchChips.length === 0) return groups;
-    return groups.filter(g => 
-      searchChips.every(chip => 
-        g.name.toLowerCase().includes(chip.toLowerCase()) || 
+    return groups.filter(g =>
+      searchChips.every(chip =>
+        g.name.toLowerCase().includes(chip.toLowerCase()) ||
         (g.description || "").toLowerCase().includes(chip.toLowerCase())
       )
     );
@@ -62,8 +62,8 @@ export default function GroupsList() {
   // --- View Mappings ---
 
   const listColumns: Column<Group>[] = [
-    { 
-      header: "Group Name", 
+    {
+      header: "Group Name",
       key: "name",
       render: (g) => (
         <div className="flex items-center gap-3">
@@ -77,23 +77,23 @@ export default function GroupsList() {
         </div>
       )
     },
-    { 
-      header: "Type", 
+    {
+      header: "Type",
       key: "type",
       render: (g) => <StatusPill label={g.type || "General"} type={g.type === "admin" ? "warning" : "neutral"} />
     },
-    { 
-      header: "Members", 
+    {
+      header: "Members",
       key: "members",
       render: (g) => (
         <div className="flex items-center gap-2">
           <div className="flex -space-x-1.5">
             {g.users?.slice(0, 4).map((u: User) => (
-              <UserAvatar 
-                key={u.id} 
-                name={u.name} 
-                avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined} 
-                size="xs" 
+              <UserAvatar
+                key={u.id}
+                name={u.name}
+                avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined}
+                size="xs"
                 className="ring-2 ring-white dark:ring-slate-800"
               />
             ))}
@@ -129,7 +129,7 @@ export default function GroupsList() {
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">
-      <ControlPanel 
+      <ControlPanel
         title="Access Groups"
         breadcrumbs={[{ label: "Organization" }, { label: "Groups" }]}
         activeView={view}
@@ -138,23 +138,23 @@ export default function GroupsList() {
         placeholder="Search groups..."
       />
 
-      <div className="p-6 overflow-hidden flex-1 flex flex-col">
+      <div className="p-2 overflow-hidden flex-1 flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-             <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
-               <button 
-                 onClick={() => navigate("/users")}
-                 className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500 hover:text-slate-800 transition-colors"
-               >
-                 Users
-                </button>
-               <button className="px-3 py-1 bg-white dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">Groups</button>
-             </div>
-             <div className="h-4 w-[1px] bg-slate-300 dark:bg-slate-600 mx-1" />
-             <span className="text-[12px] font-bold text-slate-400 uppercase tracking-tighter">{filteredGroups.length} GROUPS FOUND</span>
+            <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
+              <button
+                onClick={() => navigate("/users")}
+                className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500 hover:text-slate-800 transition-colors"
+              >
+                Users
+              </button>
+              <button className="px-3 py-1 bg-white dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">Groups</button>
+            </div>
+            <div className="h-4 w-[1px] bg-slate-300 dark:bg-slate-600 mx-1" />
+            <span className="text-[12px] font-bold text-slate-400 uppercase tracking-tighter">{filteredGroups.length} GROUPS FOUND</span>
           </div>
-          
-          <button 
+
+          <button
             onClick={() => navigate("/groups/create")}
             className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-black hover:opacity-90 shadow-md shadow-[var(--color-primary)]/20 transition-all active:scale-95"
           >
@@ -165,16 +165,16 @@ export default function GroupsList() {
 
         <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
           {view === "list" && (
-            <ListView 
-              data={filteredGroups} 
-              columns={listColumns} 
-              onRowClick={(g) => navigate(`/groups/${g.id}/edit`)} 
+            <ListView
+              data={filteredGroups}
+              columns={listColumns}
+              onRowClick={(g) => navigate(`/groups/${g.id}/edit`)}
             />
           )}
 
           {view === "kanban" && (
-            <KanbanView 
-              columns={kanbanColumns} 
+            <KanbanView
+              columns={kanbanColumns}
               renderCard={(g) => (
                 <div onClick={() => navigate(`/groups/${g.id}/edit`)} className="cursor-pointer">
                   <div className="flex items-start justify-between mb-3">
@@ -187,15 +187,15 @@ export default function GroupsList() {
                   </div>
                   <h4 className="text-[15px] font-bold text-slate-800 dark:text-white leading-tight mb-1">{g.name}</h4>
                   <p className="text-[12px] text-slate-400 font-medium line-clamp-2 mb-4 h-8">{g.description || "No description provided."}</p>
-                  
+
                   <div className="flex items-center justify-between pt-3 border-t border-slate-50 dark:border-slate-700/50">
                     <div className="flex -space-x-1.5">
                       {g.users?.slice(0, 3).map((u: User) => (
-                        <UserAvatar 
-                          key={u.id} 
-                          name={u.name} 
-                          avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined} 
-                          size="xs" 
+                        <UserAvatar
+                          key={u.id}
+                          name={u.name}
+                          avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined}
+                          size="xs"
                           className="ring-2 ring-white dark:ring-slate-800"
                         />
                       ))}
@@ -212,14 +212,14 @@ export default function GroupsList() {
           )}
 
           {view === "activity" && (
-            <ActivityView 
+            <ActivityView
               data={filteredGroups}
               getActivities={(g) => [
                 { id: `${g.id}-a`, type: "call", dueDate: "Tomorrow", status: "planned" }
               ]}
               renderTitle={(g) => (
                 <div className="flex items-center gap-3">
-                   <div className="h-8 w-8 rounded-full bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
+                  <div className="h-8 w-8 rounded-full bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
                     <Shield className="h-4 w-4 text-blue-500" />
                   </div>
                   <span className="text-[14px] text-slate-800 dark:text-white font-medium">{g.name}</span>
@@ -229,12 +229,12 @@ export default function GroupsList() {
           )}
 
           {view === "calendar" && (
-            <CalendarView 
+            <CalendarView
               events={filteredGroups.map(g => ({
                 id: g.id,
                 title: g.name,
                 start: new Date()
-              }))} 
+              }))}
               onEventClick={(e) => navigate(`/groups/${e.id}/edit`)}
             />
           )}

@@ -12,6 +12,7 @@ interface FormSheetProps {
   children: React.ReactNode;
   actions: React.ReactNode;
   secondaryActions?: React.ReactNode;
+  smartButtons?: React.ReactNode;
   pipeline?: StatusStep[];
   title?: string;
 }
@@ -20,14 +21,15 @@ export const FormSheet: React.FC<FormSheetProps> = ({
   children,
   actions,
   secondaryActions,
+  smartButtons,
   pipeline,
   title,
 }) => {
   return (
-    <div className="min-h-full bg-[var(--theme-background)] py-8 px-4 sm:px-6 lg:px-8 font-sans text-[14px]">
+    <div className="min-h-full bg-[var(--theme-background)]  font-sans text-[14px]">
       <div className="max-w-5xl mx-auto w-full">
         {/* Control Panel / Statusbar */}
-        <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-t-[6px] px-6 py-3 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20 shadow-sm shadow-slate-200/50 dark:shadow-none">
+        <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-t-[6px] px-2 py-1 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20 shadow-sm shadow-slate-200/50 dark:shadow-none relative">
           <div className="flex items-center gap-4">
             {title && (
               <h1 className="text-[18px] text-slate-900 dark:text-white tracking-tight">
@@ -39,6 +41,13 @@ export const FormSheet: React.FC<FormSheetProps> = ({
               {secondaryActions}
             </div>
           </div>
+
+          {/* Centered Smart Buttons */}
+          {smartButtons && (
+            <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-1">
+              {smartButtons}
+            </div>
+          )}
 
           {pipeline && pipeline.length > 0 && (
             <div className="flex items-center bg-slate-50 dark:bg-slate-900/50 p-0.5 rounded-[4px] border border-slate-100 dark:border-slate-800">

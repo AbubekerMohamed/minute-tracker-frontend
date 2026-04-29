@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { 
-  Plus, 
-  Folder, 
-  Users, 
-  ChevronLeft, 
+import {
+  Plus,
+  Folder,
+  Users,
+  ChevronLeft,
   Building2,
   Clock
 } from "lucide-react";
@@ -22,10 +22,10 @@ import { authFetch } from "../services/api";
 import AppLoader from "../components/Common/Loader";
 import { DepartmentForm, DepartmentFormInput } from "../components/Departments/DepartmentForm";
 
-type Department = { 
-  id: string; 
-  name: string; 
-  parentId?: string; 
+type Department = {
+  id: string;
+  name: string;
+  parentId?: string;
   parentName?: string;
   _count?: { members: number; children: number };
   createdAt?: string;
@@ -49,13 +49,13 @@ export default function Departments() {
   const fetchDepartments = async () => {
     setLoading(true);
     try {
-      const url = currentId 
-        ? `/api/departments/${currentId}/children` 
+      const url = currentId
+        ? `/api/departments/${currentId}/children`
         : `/api/departments/accessible`;
-      
+
       const res = await authFetch(url);
       const data = res.ok ? await res.json() : [];
-      
+
       // Enhance data with counts if needed (mocked here or fetched per item)
       setDepartments(Array.isArray(data) ? data : []);
 
@@ -79,7 +79,7 @@ export default function Departments() {
 
   const filteredDepts = useMemo(() => {
     if (searchChips.length === 0) return departments;
-    return departments.filter(d => 
+    return departments.filter(d =>
       searchChips.every(chip => d.name.toLowerCase().includes(chip.toLowerCase()))
     );
   }, [departments, searchChips]);
@@ -87,9 +87,9 @@ export default function Departments() {
   // --- View Mappings ---
 
   const listColumns: Column<Department>[] = [
-    { 
-      header: "Name", 
-      key: "name", 
+    {
+      header: "Name",
+      key: "name",
       render: (d) => (
         <div className="flex items-center gap-3">
           <Folder className="h-4 w-4 text-teal-500" />
@@ -97,14 +97,14 @@ export default function Departments() {
         </div>
       )
     },
-    { 
-      header: "Parent", 
-      key: "parentName", 
-      render: (d) => d.parentName || <span className="text-slate-300 italic">Top-level</span> 
+    {
+      header: "Parent",
+      key: "parentName",
+      render: (d) => d.parentName || <span className="text-slate-300 italic">Top-level</span>
     },
-    { 
-      header: "Members", 
-      key: "memberCount", 
+    {
+      header: "Members",
+      key: "memberCount",
       render: (d) => (
         <div className="flex items-center gap-1.5 text-slate-500">
           <Users className="h-3.5 w-3.5" />
@@ -112,9 +112,9 @@ export default function Departments() {
         </div>
       )
     },
-    { 
-      header: "Sub-Depts", 
-      key: "childCount", 
+    {
+      header: "Sub-Depts",
+      key: "childCount",
       render: (d) => (
         <div className="flex items-center gap-1.5 text-slate-500">
           <Building2 className="h-3.5 w-3.5" />
@@ -134,7 +134,7 @@ export default function Departments() {
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">
-      <ControlPanel 
+      <ControlPanel
         title={currentDeptName || "Departments"}
         breadcrumbs={currentId ? [{ label: "Departments", href: "#" }, { label: currentDeptName || "" }] : [{ label: "Organization" }, { label: "Departments" }]}
         activeView={view}
@@ -143,11 +143,11 @@ export default function Departments() {
         placeholder="Search departments..."
       />
 
-      <div className="p-6 overflow-hidden flex-1 flex flex-col">
+      <div className="p-2 overflow-hidden flex-1 flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             {currentId && (
-              <button 
+              <button
                 onClick={() => setCurrentId(null)}
                 className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 shadow-sm"
               >
@@ -156,12 +156,12 @@ export default function Departments() {
               </button>
             )}
             <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
-               <button className="px-3 py-1 bg-white dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">Hierarchical</button>
-               <button className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500">Flat List</button>
-             </div>
+              <button className="px-3 py-1 bg-white dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">Hierarchical</button>
+              <button className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500">Flat List</button>
+            </div>
           </div>
-          
-          <button 
+
+          <button
             onClick={() => setShowForm(true)}
             className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-black hover:opacity-90 shadow-md shadow-[var(--color-primary)]/20 transition-all active:scale-95"
           >
@@ -172,16 +172,16 @@ export default function Departments() {
 
         <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
           {view === "list" && (
-            <ListView 
-              data={filteredDepts} 
-              columns={listColumns} 
-              onRowClick={(d) => setCurrentId(d.id)} 
+            <ListView
+              data={filteredDepts}
+              columns={listColumns}
+              onRowClick={(d) => setCurrentId(d.id)}
             />
           )}
 
           {view === "kanban" && (
-            <KanbanView 
-              columns={kanbanColumns} 
+            <KanbanView
+              columns={kanbanColumns}
               renderCard={(d) => (
                 <div onClick={() => setCurrentId(d.id)} className="cursor-pointer">
                   <div className="flex items-center justify-between mb-3">
@@ -204,7 +204,7 @@ export default function Departments() {
           )}
 
           {view === "activity" && (
-            <ActivityView 
+            <ActivityView
               data={filteredDepts}
               getActivities={(d) => [
                 { id: `${d.id}-c`, type: "todo", dueDate: d.createdAt || "", status: "planned" }
@@ -219,12 +219,12 @@ export default function Departments() {
           )}
 
           {view === "calendar" && (
-            <CalendarView 
+            <CalendarView
               events={filteredDepts.map(d => ({
                 id: d.id,
                 title: d.name,
                 start: d.createdAt ? new Date(d.createdAt) : new Date()
-              }))} 
+              }))}
               onEventClick={(e) => setCurrentId(e.id)}
             />
           )}
@@ -241,17 +241,17 @@ export default function Departments() {
               onCancel={() => setShowForm(false)}
               onSave={async (values: DepartmentFormInput) => {
                 try {
-                  const url = currentId 
-                    ? `/api/departments/${currentId}/children` 
+                  const url = currentId
+                    ? `/api/departments/${currentId}/children`
                     : `/api/departments`;
-                  
+
                   const res = await authFetch(url, {
                     method: "POST",
                     body: JSON.stringify({ name: values.name.trim() }),
                   });
-                  
+
                   if (!res.ok) throw new Error();
-                  
+
                   toast.success("Department created!");
                   fetchDepartments();
                   setShowForm(false);

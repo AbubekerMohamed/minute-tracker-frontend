@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { 
   Plus, 
@@ -37,8 +37,11 @@ const ALL_DEPTS = "__ALL__";
 
 export const ActionItems: React.FC = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const queryParams = new URLSearchParams(location.search);
+  const meetingIdParam = queryParams.get("meetingId");
 
   const [view, setView] = useState<ViewMode>("kanban");
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
@@ -96,6 +99,10 @@ export const ActionItems: React.FC = () => {
 
     if (selectedDepartmentId && selectedDepartmentId !== ALL_DEPTS) {
       items = items.filter(it => (it as any).meeting?.departmentId === selectedDepartmentId);
+    }
+
+    if (meetingIdParam) {
+      items = items.filter(it => (it as any).meetingId === meetingIdParam);
     }
 
     if (searchChips.length > 0) {
@@ -211,13 +218,89 @@ export const ActionItems: React.FC = () => {
   ];
 
   const kanbanColumns = useMemo(() => {
+    const groupByChip = searchChips.find(c => c.toLowerCase().startsWith("group by:"));
+    const groupBy = groupByChip ? groupByChip.split(":")[1].trim().toLowerCase() : "status";
+
+    if (groupBy === "priority") {
+      const priorities = ["low", "medium", "high", "critical"];
+      return priorities.map(p => ({
+        id: p,
+        title: p.charAt(0).toUpperCase() + p.slice(1) + " Priority",
+        items: filteredItems.filter(it => it.priority === p)
+      }));
+    }
+
+    if (groupBy === "meeting") {
+      const meetingsMap: Record<string, { id: string; title: string; items: ActionItem[] }> = {};
+      filteredItems.forEach(it => {
+        const m = (it as any).meeting;
+        const mid = m?.id || "unassociated";
+        const mtitle = m?.title || "No Meeting";
+        if (!meetingsMap[mid]) {
+          meetingsMap[mid] = { id: mid, title: mtitle, items: [] };
+        }
+        meetingsMap[mid].items.push(it);
+      });
+      return Object.values(meetingsMap);
+    }
+
+    if (groupBy === "assignee") {
+      const assigneeMap: Record<string, { id: string; title: string; items: ActionItem[] }> = {};
+      filteredItems.forEach(it => {
+        if (!it.assignees || it.assignees.length === 0) {
+          const id = "unassigned";
+          if (!assigneeMap[id]) assigneeMap[id] = { id, title: "Unassigned", items: [] };
+          assigneeMap[id].items.push(it);
+        } else {
+          it.assignees.forEach(a => {
+            if (!assigneeMap[a.id]) assigneeMap[a.id] = { id: a.id, title: a.name, items: [] };
+            assigneeMap[a.id].items.push(it);
+          });
+        }
+      });
+      return Object.values(assigneeMap);
+    }
+
+    if (groupBy === "deadline") {
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const todayEnd = new Date(now);
+      todayEnd.setHours(23, 59, 59, 999);
+      
+      const nextWeek = new Date(now);
+      nextWeek.setDate(now.getDate() + 7);
+
+      const buckets = [
+        { id: "overdue", title: "Overdue", items: [] as ActionItem[] },
+        { id: "today", title: "Today", items: [] as ActionItem[] },
+        { id: "this-week", title: "Next 7 Days", items: [] as ActionItem[] },
+        { id: "future", title: "Future", items: [] as ActionItem[] },
+        { id: "no-deadline", title: "No Deadline", items: [] as ActionItem[] }
+      ];
+
+      filteredItems.forEach(it => {
+        if (!it.deadline) {
+          buckets[4].items.push(it);
+        } else {
+          const d = new Date(it.deadline);
+          if (d < now) buckets[0].items.push(it);
+          else if (d <= todayEnd) buckets[1].items.push(it);
+          else if (d <= nextWeek) buckets[2].items.push(it);
+          else buckets[3].items.push(it);
+        }
+      });
+
+      return buckets.filter(b => b.items.length > 0);
+    }
+
+    // Default: Group by Status
     const stages = ["not-started", "in-progress", "completed", "overdue"];
     return stages.map(s => ({
       id: s,
       title: s.replace("-", " "),
       items: filteredItems.filter(it => it.status === s)
     }));
-  }, [filteredItems]);
+  }, [filteredItems, searchChips]);
 
   const calendarEvents: CalendarEvent[] = filteredItems.map(it => ({
     id: it.id,
@@ -285,17 +368,8 @@ export const ActionItems: React.FC = () => {
         onViewChange={setView}
         onSearch={setSearchChips}
         placeholder="Search tasks..."
-        rightActions={
-          userMeetings.length > 0 && (
-            <button 
-              onClick={() => setIsAddTaskModalOpen(true)}
-              className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-medium hover:opacity-90 shadow-sm transition-all"
-            >
-              <Plus className="h-4 w-4" />
-              Add Task
-            </button>
-          )
-        }
+        availableFilters={["My Tasks", "Overdue", "High Priority", "Completed"]}
+        availableGroupBy={["Assignee", "Status", "Priority", "Deadline", "Meeting"]}
       />
 
       <div className="p-4 overflow-hidden flex-1 flex flex-col">
@@ -310,6 +384,16 @@ export const ActionItems: React.FC = () => {
                  <option key={d.id} value={d.id}>{d.name}</option>
                ))}
              </select>
+
+             {userMeetings.length > 0 && (
+               <button 
+                 onClick={() => setIsAddTaskModalOpen(true)}
+                 className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[12px] font-semibold hover:opacity-90 shadow-sm transition-all"
+               >
+                 <Plus className="h-4 w-4" />
+                 Add Task
+               </button>
+             )}
              
              {selectedItemIds.length > 0 && view === "list" && (
                <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-200">

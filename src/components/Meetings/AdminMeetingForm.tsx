@@ -17,6 +17,7 @@ import {
   MinimalSelect,
   MinimalTextArea,
 } from "../Common/FormFields";
+import { ControlPanel } from "../Common/ControlPanel";
 
 export type AdminMeetingFormInput = z.infer<typeof adminMeetingSchema>;
 
@@ -27,6 +28,8 @@ export const AdminMeetingForm: React.FC<{
   loading: boolean;
   submitButtonText?: string;
   defaultValues?: Partial<AdminMeetingFormInput>;
+  breadcrumbs?: { label: string; href?: string }[];
+  title?: string;
 }> = ({
   groups: propGroups = [],
   onSave,
@@ -34,6 +37,8 @@ export const AdminMeetingForm: React.FC<{
   loading,
   submitButtonText = "Create Meeting",
   defaultValues,
+  breadcrumbs = [],
+  title = "New Meeting",
 }) => {
   const { user } = useAuth();
   const isSuperAdmin = Boolean(
@@ -321,20 +326,20 @@ export const AdminMeetingForm: React.FC<{
     );
   }
 
-  const actions = (
-    <div className="flex gap-2">
+  const controlPanelActions = (
+    <div className="flex items-center gap-2">
       <button
         type="submit"
         form="admin-meeting-form"
         disabled={loading}
-        className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-medium hover:opacity-90 shadow-sm transition-all disabled:opacity-50"
+        className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-bold hover:opacity-90 shadow-sm transition-all active:scale-95 disabled:opacity-50"
       >
         {submitButtonText}
       </button>
       <button
         type="button"
         onClick={onCancel}
-        className="px-4 py-1.5 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-[4px] text-[13px] font-medium hover:bg-slate-50 transition-colors"
+        className="px-4 py-1.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold hover:bg-slate-50 transition-all active:scale-95 shadow-sm"
       >
         Discard
       </button>
@@ -366,9 +371,17 @@ export const AdminMeetingForm: React.FC<{
   };
 
   return (
-    <form id="admin-meeting-form" onSubmit={handleSubmit(wrappedSubmit)}>
-      <FormSheet title="New Meeting Appointment" actions={actions}>
-        <div className="space-y-6 p-4 sm:p-6">
+    <div className="flex flex-col min-h-screen bg-[var(--form-bg)]">
+      <ControlPanel 
+        title={title}
+        breadcrumbs={breadcrumbs}
+        showViewToggle={false}
+        leftActions={controlPanelActions}
+      />
+
+      <form id="admin-meeting-form" onSubmit={handleSubmit(wrappedSubmit)} className="flex-1 overflow-y-auto p-2 sm:p-4">
+        <FormSheet title={null as any} actions={null as any}>
+          <div className="space-y-6 p-4 sm:p-8">
           <section>
             <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
               Basic Information
@@ -632,18 +645,18 @@ export const AdminMeetingForm: React.FC<{
           </section>
         </div>
       </FormSheet>
-
-      <NotificationModal
-        isOpen={showNotificationModal}
-        onClose={handleNotificationCancel}
-        onConfirm={handleNotificationConfirm}
-        attendees={watch("attendees") || []}
-        guestAttendees={watch("alsoInAttendance") || []}
-        groupIds={watch("groupIds") || []}
-        allUsers={allUsers}
-        allGuestUsers={allSystemUsers}
-        groups={allGroups}
-      />
-    </form>
+        <NotificationModal
+          isOpen={showNotificationModal}
+          onClose={handleNotificationCancel}
+          onConfirm={handleNotificationConfirm}
+          attendees={watch("attendees") || []}
+          guestAttendees={watch("alsoInAttendance") || []}
+          groupIds={watch("groupIds") || []}
+          allUsers={allUsers}
+          allGuestUsers={allSystemUsers}
+          groups={allGroups}
+        />
+      </form>
+    </div>
   );
 };

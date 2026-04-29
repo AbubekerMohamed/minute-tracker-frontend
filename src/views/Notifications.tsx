@@ -1,12 +1,12 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { formatDistanceToNow } from "date-fns";
-import { 
-  Bell, 
-  CheckCheck, 
-  Clock, 
-  AlertCircle, 
-  Calendar as CalendarIcon, 
+import {
+  Bell,
+  CheckCheck,
+  Clock,
+  AlertCircle,
+  Calendar as CalendarIcon,
   ClipboardList,
   Mail,
   MoreVertical
@@ -44,9 +44,9 @@ export const Notifications = () => {
 
   const filteredNotifications = useMemo(() => {
     if (searchChips.length === 0) return allNotifications;
-    return allNotifications.filter(n => 
-      searchChips.every(chip => 
-        n.title.toLowerCase().includes(chip.toLowerCase()) || 
+    return allNotifications.filter(n =>
+      searchChips.every(chip =>
+        n.title.toLowerCase().includes(chip.toLowerCase()) ||
         n.message.toLowerCase().includes(chip.toLowerCase())
       )
     );
@@ -75,8 +75,8 @@ export const Notifications = () => {
   // --- View Mappings ---
 
   const listColumns: Column<Notification>[] = [
-    { 
-      header: "Notification", 
+    {
+      header: "Notification",
       key: "title",
       render: (n) => (
         <div className="flex items-start gap-3">
@@ -90,13 +90,13 @@ export const Notifications = () => {
         </div>
       )
     },
-    { 
-      header: "Type", 
+    {
+      header: "Type",
       key: "type",
       render: (n) => <StatusPill label={n.type.replace("-", " ")} type="neutral" />
     },
-    { 
-      header: "Received", 
+    {
+      header: "Received",
       key: "createdAt",
       render: (n) => (
         <div className="flex items-center gap-1.5 text-slate-400 text-[12px] font-medium">
@@ -123,7 +123,7 @@ export const Notifications = () => {
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">
-      <ControlPanel 
+      <ControlPanel
         title="Notifications"
         breadcrumbs={[{ label: "User" }, { label: "Notifications" }]}
         activeView={view}
@@ -132,20 +132,20 @@ export const Notifications = () => {
         placeholder="Search notifications..."
       />
 
-      <div className="p-6 overflow-hidden flex-1 flex flex-col">
+      <div className="p-2 overflow-hidden flex-1 flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-4">
             <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
-               <button className="px-3 py-1 bg-white dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">All</button>
-               <button className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500">Mentions</button>
-             </div>
-             <div className="text-[12px] font-bold text-slate-400 uppercase tracking-tighter">
-               {unreadNotifications.length} UNREAD
-             </div>
+              <button className="px-3 py-1 bg-white dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">All</button>
+              <button className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500">Mentions</button>
+            </div>
+            <div className="text-[12px] font-bold text-slate-400 uppercase tracking-tighter">
+              {unreadNotifications.length} UNREAD
+            </div>
           </div>
-          
+
           {unreadNotifications.length > 0 && (
-            <button 
+            <button
               onClick={markAll}
               className="flex items-center gap-2 px-4 py-1.5 border border-teal-200 dark:border-teal-800 text-teal-600 dark:text-teal-400 rounded-[4px] text-[12px] font-black hover:bg-teal-50 transition-all"
             >
@@ -157,19 +157,19 @@ export const Notifications = () => {
 
         <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
           {view === "list" && (
-            <ListView 
-              data={filteredNotifications} 
-              columns={listColumns} 
+            <ListView
+              data={filteredNotifications}
+              columns={listColumns}
               onRowClick={(n) => {
                 if (!n.read) markNotificationAsRead(n.id);
                 if (n.actionItemId) navigate(`/tasks/${n.actionItemId}`);
-              }} 
+              }}
             />
           )}
 
           {view === "kanban" && (
-            <KanbanView 
-              columns={kanbanColumns} 
+            <KanbanView
+              columns={kanbanColumns}
               renderCard={(n) => (
                 <div onClick={() => !n.read && markNotificationAsRead(n.id)} className="cursor-pointer">
                   <div className="flex items-start justify-between mb-3">
@@ -180,7 +180,7 @@ export const Notifications = () => {
                   </div>
                   <h4 className={`text-[14px] font-bold leading-tight mb-1 ${!n.read ? 'text-slate-900 dark:text-white' : 'text-slate-500'}`}>{n.title}</h4>
                   <p className="text-[12px] text-slate-400 font-medium line-clamp-3 mb-4">{n.message}</p>
-                  
+
                   <div className="flex items-center justify-between pt-3 border-t border-slate-50 dark:border-slate-700/50">
                     <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
                       <Clock className="h-3 w-3" />
@@ -195,7 +195,7 @@ export const Notifications = () => {
           )}
 
           {view === "activity" && (
-            <ActivityView 
+            <ActivityView
               data={filteredNotifications}
               getActivities={(n) => [
                 { id: n.id, type: "todo", dueDate: n.createdAt, status: n.read ? "completed" : "planned" }
@@ -212,12 +212,12 @@ export const Notifications = () => {
           )}
 
           {view === "calendar" && (
-            <CalendarView 
+            <CalendarView
               events={filteredNotifications.map(n => ({
                 id: n.id,
                 title: n.title,
                 start: new Date(n.createdAt)
-              }))} 
+              }))}
               onEventClick={(e) => {
                 const n = allNotifications.find(nt => nt.id === e.id);
                 if (n && !n.read) markNotificationAsRead(n.id);

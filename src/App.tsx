@@ -35,7 +35,14 @@ const AppContent: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const navigatedToLoginRef = useRef(false);
-  const [sidebarOpen, setSidebarOpen] = React.useState(true);
+  const [sidebarOpen, setSidebarOpen] = React.useState(() => {
+    const saved = localStorage.getItem("sidebar_state");
+    return saved !== null ? JSON.parse(saved) : true;
+  });
+
+  useEffect(() => {
+    localStorage.setItem("sidebar_state", JSON.stringify(sidebarOpen));
+  }, [sidebarOpen]);
 
   useEffect(() => {
     if (loading) return;
@@ -109,7 +116,7 @@ const AppContent: React.FC = () => {
         />
         <main className="flex-1 overflow-y-auto w-full">
           <Routes>
-            <Route path="/meetings/:id" element={<MeetingDetailsPage />} />
+            <Route path="/meetings/:id" element={<MeetingEditPage />} />
             <Route path="/meetings/:id/edit" element={<MeetingEditPage />} />
             <Route path="/tasks/:id" element={<ActionItemDetails />} />
             <Route path="/tasks/:id/edit" element={<ActionItemEditPage />} />

@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { 
-  CheckSquare, 
-  Calendar, 
-  AlertTriangle, 
-  TrendingUp, 
+import {
+  CheckSquare,
+  Calendar,
+  AlertTriangle,
+  TrendingUp,
   RefreshCw,
   Download
 } from "lucide-react";
@@ -79,42 +79,31 @@ export const Dashboard: React.FC = () => {
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--theme-background)] font-sans text-[14px]">
-      <ControlPanel
-        title="Enterprise Dashboard"
-        breadcrumbs={[{ label: "Home" }]}
-        rightActions={
-          <div className="flex items-center gap-2">
-            <button className="p-1.5 text-slate-400 hover:text-[var(--theme-primary)] transition-colors rounded-[4px] hover:bg-slate-100 dark:hover:bg-slate-700">
-              <RefreshCw className="h-4 w-4" />
-            </button>
-          </div>
-        }
-      />
 
       <main className="p-6 space-y-6 max-w-7xl mx-auto w-full">
         {/* KPI Stat Row */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <StatCard 
-            title="Total Actions" 
-            value={stats.total.toString()} 
+          <StatCard
+            title="Total Actions"
+            value={stats.total.toString()}
             icon={CheckSquare}
             trend={{ value: 12, isUp: true }}
           />
-          <StatCard 
-            title="Completed" 
-            value={stats.completed.toString()} 
+          <StatCard
+            title="Completed"
+            value={stats.completed.toString()}
             icon={TrendingUp}
             trend={{ value: 8, isUp: true }}
           />
-          <StatCard 
-            title="Overdue" 
-            value={stats.overdue.toString()} 
+          <StatCard
+            title="Overdue"
+            value={stats.overdue.toString()}
             icon={AlertTriangle}
             trend={{ value: 5, isUp: false }}
           />
-          <StatCard 
-            title="Meetings" 
-            value={stats.meetings.toString()} 
+          <StatCard
+            title="Meetings"
+            value={stats.meetings.toString()}
             icon={Calendar}
             trend={{ value: 2, isUp: true }}
           />
@@ -147,54 +136,54 @@ export const Dashboard: React.FC = () => {
 
             {/* Performance Metrics Table / Grid */}
             <div className="bg-[var(--theme-surface)] rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
-               <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
-                 <h3 className="font-bold text-slate-800 dark:text-white uppercase text-[12px] tracking-widest">Departmental Breakdown</h3>
-                 <button className="text-[11px] font-black text-[var(--theme-primary)] uppercase tracking-wider hover:underline">View All</button>
-               </div>
-               <div className="p-0 overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead className="bg-white dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
-                      <tr>
-                        <th className="px-4 py-3 font-semibold">Department</th>
-                        <th className="px-4 py-3 font-semibold">Open Tasks</th>
-                        <th className="px-4 py-3 font-semibold">Success Rate</th>
-                        <th className="px-4 py-3 font-semibold">Trend</th>
+              <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
+                <h3 className="font-bold text-slate-800 dark:text-white uppercase text-[12px] tracking-widest">Departmental Breakdown</h3>
+                <button className="text-[11px] font-black text-[var(--theme-primary)] uppercase tracking-wider hover:underline">View All</button>
+              </div>
+              <div className="p-0 overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead className="bg-white dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
+                    <tr>
+                      <th className="px-4 py-3 font-semibold">Department</th>
+                      <th className="px-4 py-3 font-semibold">Open Tasks</th>
+                      <th className="px-4 py-3 font-semibold">Success Rate</th>
+                      <th className="px-4 py-3 font-semibold">Trend</th>
+                    </tr>
+                  </thead>
+                  <tbody className="text-[13px] divide-y divide-slate-100 dark:divide-slate-800">
+                    {[
+                      { name: 'Executive Board', tasks: 12, rate: '94%', trend: 'up' },
+                      { name: 'Finance & Accounts', tasks: 8, rate: '88%', trend: 'up' },
+                      { name: 'Human Resources', tasks: 15, rate: '76%', trend: 'down' },
+                      { name: 'Operations', tasks: 24, rate: '82%', trend: 'up' },
+                    ].map((row, i) => (
+                      <tr key={i} className="group hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
+                        <td className="px-4 py-3 font-bold text-slate-700 dark:text-slate-300">{row.name}</td>
+                        <td className="px-4 py-3">{row.tasks}</td>
+                        <td className="px-4 py-3">
+                          <div className="flex items-center gap-3">
+                            <div className="w-24 h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                              <div className="h-full bg-[var(--theme-primary)]" style={{ width: row.rate }}></div>
+                            </div>
+                            <span className="font-bold text-[11px] text-slate-600 dark:text-slate-400">{row.rate}</span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className={row.trend === 'up' ? 'text-emerald-500' : 'text-rose-500'}>
+                            {row.trend === 'up' ? <TrendingUp className="h-4 w-4" /> : <TrendingUp className="h-4 w-4 rotate-180" />}
+                          </span>
+                        </td>
                       </tr>
-                    </thead>
-                    <tbody className="text-[13px] divide-y divide-slate-100 dark:divide-slate-800">
-                      {[
-                        { name: 'Executive Board', tasks: 12, rate: '94%', trend: 'up' },
-                        { name: 'Finance & Accounts', tasks: 8, rate: '88%', trend: 'up' },
-                        { name: 'Human Resources', tasks: 15, rate: '76%', trend: 'down' },
-                        { name: 'Operations', tasks: 24, rate: '82%', trend: 'up' },
-                      ].map((row, i) => (
-                        <tr key={i} className="group hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
-                          <td className="px-4 py-3 font-bold text-slate-700 dark:text-slate-300">{row.name}</td>
-                          <td className="px-4 py-3">{row.tasks}</td>
-                          <td className="px-4 py-3">
-                             <div className="flex items-center gap-3">
-                               <div className="w-24 h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-                                 <div className="h-full bg-[var(--theme-primary)]" style={{ width: row.rate }}></div>
-                               </div>
-                               <span className="font-bold text-[11px] text-slate-600 dark:text-slate-400">{row.rate}</span>
-                             </div>
-                          </td>
-                          <td className="px-4 py-3">
-                            <span className={row.trend === 'up' ? 'text-emerald-500' : 'text-rose-500'}>
-                              {row.trend === 'up' ? <TrendingUp className="h-4 w-4" /> : <TrendingUp className="h-4 w-4 rotate-180" />}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-               </div>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </div>
 
           {/* Activity Feed (4-column) */}
           <div className="col-span-12 lg:col-span-4">
-             <RecentActivity />
+            <RecentActivity />
           </div>
         </div>
       </main>

@@ -2,12 +2,12 @@ import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
-import { 
-  Plus, 
-  MoreVertical, 
-  Calendar as CalendarIcon, 
-  Users, 
-  MessageSquare 
+import {
+  Plus,
+  MoreVertical,
+  Calendar as CalendarIcon,
+  Users,
+  MessageSquare
 } from "lucide-react";
 
 import { ControlPanel, ViewMode } from "../components/Common/ControlPanel";
@@ -53,10 +53,10 @@ export const Meetings: React.FC = () => {
           authFetch("/api/departments/accessible"),
           authFetch("/api/groups")
         ]);
-        
+
         const deptsData = deptRes.ok ? await deptRes.json() : [];
         const groupsData = groupsRes.ok ? await groupsRes.json() : [];
-        
+
         const withAll = [
           { id: ALL_DEPTS, name: t("All") as string },
           ...deptsData.map((d: any) => ({ id: d.id, name: d.name }))
@@ -75,10 +75,10 @@ export const Meetings: React.FC = () => {
   useEffect(() => {
     if (!selectedDepartmentId) return;
     setLoading(true);
-    const url = selectedDepartmentId === ALL_DEPTS 
-      ? "/api/meetings" 
+    const url = selectedDepartmentId === ALL_DEPTS
+      ? "/api/meetings"
       : `/api/meetings?departmentId=${encodeURIComponent(selectedDepartmentId)}`;
-    
+
     authFetch(url)
       .then(async (res) => (res.ok ? await res.json() : []))
       .then((data) => setMeetings(Array.isArray(data) ? data : []))
@@ -89,11 +89,24 @@ export const Meetings: React.FC = () => {
   const filteredMeetings = useMemo(() => {
     return meetings.filter(m => {
       if (searchChips.length === 0) return true;
-      return searchChips.every(chip => 
-        m.title?.toLowerCase().includes(chip.toLowerCase()) ||
-        m.reference?.toLowerCase().includes(chip.toLowerCase()) ||
-        m.status?.toLowerCase().includes(chip.toLowerCase())
-      );
+      return searchChips.every(chip => {
+        const lowerChip = chip.toLowerCase();
+
+        // Predefined Filters
+        if (lowerChip === "my meetings") return m.createdBy?.id === user?.id;
+        if (lowerChip === "scheduled") return m.status === "scheduled";
+        if (lowerChip === "in progress") return m.status === "in-progress";
+        if (lowerChip === "completed") return m.status === "completed";
+
+        // Group By prefix
+        if (lowerChip.startsWith("group by:")) return true;
+
+        return (
+          m.title?.toLowerCase().includes(lowerChip) ||
+          m.reference?.toLowerCase().includes(lowerChip) ||
+          m.status?.toLowerCase().includes(lowerChip)
+        );
+      });
     });
   }, [meetings, searchChips]);
 
@@ -120,36 +133,36 @@ export const Meetings: React.FC = () => {
   const listColumns: Column<Meeting>[] = [
     { header: "Reference", key: "reference", className: "font-bold text-[var(--color-primary)]" },
     { header: "Meeting Title", key: "title" },
-    { 
-      header: "Start Time", 
-      key: "startTime", 
-      render: (m) => m.startTime ? new Date(m.startTime).toLocaleString() : "-" 
+    {
+      header: "Start Time",
+      key: "startTime",
+      render: (m) => m.startTime ? new Date(m.startTime).toLocaleString() : "-"
     },
-    { 
-      header: "Department", 
-      key: "department", 
-      render: (m) => m.department?.name || "-" 
+    {
+      header: "Department",
+      key: "department",
+      render: (m) => m.department?.name || "-"
     },
-    { 
-      header: "Attendees", 
-      key: "attendees", 
+    {
+      header: "Attendees",
+      key: "attendees",
       render: (m) => (
         <div className="flex items-center gap-1">
           {m.attendees?.map((a, i) => (
-            <UserAvatar 
-              key={i} 
-              name={a.name} 
-              avatar={a.avatar ? getAvatarUrl(a.avatar) : undefined} 
-              size="xs" 
+            <UserAvatar
+              key={i}
+              name={a.name}
+              avatar={a.avatar ? getAvatarUrl(a.avatar) : undefined}
+              size="xs"
               className="-ml-2 first:ml-0 ring-2 ring-white dark:ring-slate-800"
             />
           ))}
         </div>
       )
     },
-    { 
-      header: "Status", 
-      key: "status", 
+    {
+      header: "Status",
+      key: "status",
       render: (m) => {
         const typeMap: Record<string, any> = {
           scheduled: "primary",
@@ -163,19 +176,54 @@ export const Meetings: React.FC = () => {
 
   // 2. Kanban Board Columns
   const kanbanColumns = useMemo(() => {
+    const groupByChip = searchChips.find(c => c.toLowerCase().startsWith("group by:"));
+    const groupBy = groupByChip ? groupByChip.split(":")[1].trim().toLowerCase() : "status";
+
+    if (groupBy === "department") {
+      const deptMap: Record<string, { id: string; title: string; items: Meeting[] }> = {};
+      filteredMeetings.forEach(m => {
+        const did = m.department?.id || "no-dept";
+        const dname = m.department?.name || "No Department";
+        if (!deptMap[did]) deptMap[did] = { id: did, title: dname, items: [] };
+        deptMap[did].items.push(m);
+      });
+      return Object.values(deptMap);
+    }
+
+    if (groupBy === "created by") {
+      const creatorMap: Record<string, { id: string; title: string; items: Meeting[] }> = {};
+      filteredMeetings.forEach(m => {
+        const uid = m.createdBy?.id || "unknown";
+        const uname = m.createdBy?.name || "Unknown Creator";
+        if (!creatorMap[uid]) creatorMap[uid] = { id: uid, title: uname, items: [] };
+        creatorMap[uid].items.push(m);
+      });
+      return Object.values(creatorMap);
+    }
+
+    if (groupBy === "venue") {
+      const venueMap: Record<string, { id: string; title: string; items: Meeting[] }> = {};
+      filteredMeetings.forEach(m => {
+        const v = m.venue || "No Venue";
+        if (!venueMap[v]) venueMap[v] = { id: v, title: v, items: [] };
+        venueMap[v].items.push(m);
+      });
+      return Object.values(venueMap);
+    }
+
     const stages = ["scheduled", "in-progress", "completed", "cancelled"];
     return stages.map(s => ({
       id: s,
       title: s.charAt(0).toUpperCase() + s.slice(1).replace("-", " "),
       items: filteredMeetings.filter(m => m.status === s)
     }));
-  }, [filteredMeetings]);
+  }, [filteredMeetings, searchChips]);
 
   // Multi-selection state for list view
   const [selectedMeetingIds, setSelectedMeetingIds] = useState<string[]>([]);
-  
+
   const handleSelect = (id: string) => {
-    setSelectedMeetingIds(prev => 
+    setSelectedMeetingIds(prev =>
       prev.includes(id) ? prev.filter(mid => mid !== id) : [...prev, id]
     );
   };
@@ -209,12 +257,12 @@ export const Meetings: React.FC = () => {
       ["Reference", "Title", "Date", "Status"],
       ...selected.map(m => [m.reference, m.title, m.startTime, m.status])
     ].map(row => row.join(",")).join("\n");
-    
+
     const blob = new Blob([csv], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `meetings_export_${new Date().toISOString().slice(0,10)}.csv`;
+    a.download = `meetings_export_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     toast.success("Export generated");
   };
@@ -261,6 +309,12 @@ export const Meetings: React.FC = () => {
   if (showAddForm) {
     return (
       <AdminMeetingForm
+        title="New Meeting Appointment"
+        breadcrumbs={[
+          { label: "Operations" },
+          { label: "Meetings", href: "/meetings" },
+          { label: "New" }
+        ]}
         groups={groups}
         onSave={handleSaveMeeting}
         onCancel={() => setShowAddForm(false)}
@@ -272,54 +326,51 @@ export const Meetings: React.FC = () => {
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">
-      <ControlPanel 
+      <ControlPanel
         title="Meetings"
         breadcrumbs={[{ label: "Operations" }, { label: "Meetings" }]}
         activeView={view}
         onViewChange={setView}
         onSearch={setSearchChips}
         placeholder="Search meetings..."
+        availableFilters={["My Meetings", "Scheduled", "In Progress", "Completed"]}
+        availableGroupBy={["Status", "Department", "Created By", "Venue"]}
       />
 
-      <div className="p-6 overflow-hidden flex-1 flex flex-col">
+      <div className="p-2 overflow-hidden flex-1 flex flex-col">
         {/* Secondary Actions Row */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-             <select
-               value={selectedDepartmentId || ""}
-               onChange={(e) => setSelectedDepartmentId(e.target.value)}
-               className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold text-slate-700 dark:text-slate-300 outline-none focus:border-[var(--color-primary)] transition-all shadow-sm"
-             >
-               {departments.map((d) => (
-                 <option key={d.id} value={d.id}>{d.name}</option>
-               ))}
-             </select>
-             
-             {selectedMeetingIds.length > 0 && view === "list" ? (
-               <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-200">
-                  <span className="text-[12px] font-bold text-slate-500 mr-2">{selectedMeetingIds.length} selected</span>
-                  <button 
-                    onClick={handleBulkExport}
-                    className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-bold hover:bg-slate-200 transition-colors"
-                  >
-                    Export
-                  </button>
-                  <button 
-                    onClick={handleBulkDelete}
-                    className="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-[4px] text-[12px] font-bold hover:bg-rose-100 transition-colors"
-                  >
-                    Delete
-                  </button>
-               </div>
-             ) : (
-               <button className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 transition-colors shadow-sm">
-                  <Users className="h-4 w-4" />
-                  Attendees
-               </button>
-             )}
+            <select
+              value={selectedDepartmentId || ""}
+              onChange={(e) => setSelectedDepartmentId(e.target.value)}
+              className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold text-slate-700 dark:text-slate-300 outline-none focus:border-[var(--color-primary)] transition-all shadow-sm"
+            >
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>{d.name}</option>
+              ))}
+            </select>
+
+            {selectedMeetingIds.length > 0 && view === "list" && (
+              <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-200">
+                <span className="text-[12px] font-bold text-slate-500 mr-2">{selectedMeetingIds.length} selected</span>
+                <button
+                  onClick={handleBulkExport}
+                  className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-bold hover:bg-slate-200 transition-colors"
+                >
+                  Export
+                </button>
+                <button
+                  onClick={handleBulkDelete}
+                  className="px-3 py-1.5 bg-rose-50 text-rose-600 rounded-[4px] text-[12px] font-bold hover:bg-rose-100 transition-colors"
+                >
+                  Delete
+                </button>
+              </div>
+            )}
           </div>
-          
-          <button 
+
+          <button
             onClick={() => setShowAddForm(true)}
             className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-black hover:opacity-90 shadow-md shadow-[var(--color-primary)]/20 transition-all active:scale-95"
           >
@@ -331,9 +382,9 @@ export const Meetings: React.FC = () => {
         {/* Dynamic View Content */}
         <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
           {view === "list" && (
-            <ListView 
-              data={filteredMeetings} 
-              columns={listColumns} 
+            <ListView
+              data={filteredMeetings}
+              columns={listColumns}
               onRowClick={(m) => navigate(`/meetings/${m.id}`)}
               selectedIds={selectedMeetingIds}
               onSelect={handleSelect}
@@ -342,8 +393,8 @@ export const Meetings: React.FC = () => {
           )}
 
           {view === "kanban" && (
-            <KanbanView 
-              columns={kanbanColumns} 
+            <KanbanView
+              columns={kanbanColumns}
               onMove={handleMove}
               renderCard={(m) => (
                 <div onClick={() => navigate(`/meetings/${m.id}`)} className="cursor-pointer">
@@ -353,8 +404,8 @@ export const Meetings: React.FC = () => {
                   </div>
                   <h4 className="text-[13px] font-bold text-slate-800 dark:text-white leading-tight mb-1">{m.title}</h4>
                   <p className="text-[11px] text-slate-400 font-bold uppercase tracking-tight mb-2">{m.startTime ? new Date(m.startTime).toLocaleDateString() : "-"}</p>
-                  <KanbanCardFooter 
-                    userName={m.createdBy?.name} 
+                  <KanbanCardFooter
+                    userName={m.createdBy?.name}
                     avatarUrl={m.createdBy?.avatar ? getAvatarUrl(m.createdBy.avatar) : undefined}
                   />
                 </div>
@@ -363,7 +414,7 @@ export const Meetings: React.FC = () => {
           )}
 
           {view === "activity" && (
-            <ActivityView 
+            <ActivityView
               data={filteredMeetings}
               getActivities={getActivityData}
               renderTitle={(m) => (
@@ -381,8 +432,8 @@ export const Meetings: React.FC = () => {
           )}
 
           {view === "calendar" && (
-            <CalendarView 
-              events={calendarEvents} 
+            <CalendarView
+              events={calendarEvents}
               onEventClick={(e) => navigate(`/meetings/${e.id}`)}
               onSlotClick={(date) => {
                 toast.success(`Quick create for ${date.toDateString()}`);

@@ -55,6 +55,7 @@ export const MeetingDetailsPage: React.FC = () => {
   const [isAttendanceModalOpen, setIsAttendanceModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [searchChips, setSearchChips] = useState<string[]>([]);
 
   // Staging state for attendance modal
   const [attendancePendingUpdates, setAttendancePendingUpdates] = useState<Record<string, string>>({});
@@ -270,6 +271,15 @@ export const MeetingDetailsPage: React.FC = () => {
   if (loading) return <AppLoader />;
   if (!meeting) return <div className="p-8">Not found</div>;
 
+  const filteredAgendas = (meeting.agendas || []).filter(ag => {
+    if (searchChips.length === 0) return true;
+    return searchChips.every(chip => 
+      ag.title?.toLowerCase().includes(chip.toLowerCase()) ||
+      ag.discussion?.toLowerCase().includes(chip.toLowerCase()) ||
+      ag.resolution?.toLowerCase().includes(chip.toLowerCase())
+    );
+  });
+
   const breadcrumbs = [
     { label: "Operations" },
     { label: "Meetings", href: "/meetings" },
@@ -342,12 +352,83 @@ export const MeetingDetailsPage: React.FC = () => {
         title="Meetings"
         breadcrumbs={breadcrumbs}
         showViewToggle={false}
-        leftActions={leftActions}
-        rightActions={rightActions}
+        onSearch={setSearchChips}
+        placeholder="Search agendas..."
       />
 
-      <div className="flex-1 p-6 overflow-y-auto">
+      <div className="flex-1 p-2 overflow-y-auto">
         <div className="max-w-6xl mx-auto bg-[var(--sheet-bg)] border border-slate-200 dark:border-slate-700 rounded-[6px] shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+          
+          {/* Odoo 18 Statusbar & Actions Row */}
+          <div className="px-4 py-2 bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              {(isSuperAdmin || myRole === "owner" || myRole === "admin") && (
+                <>
+                  {meeting.status === "scheduled" && (
+                    <button
+                      onClick={() => handleUpdateStatus("in-progress")}
+                      disabled={updatingStatus}
+                      className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-[4px] text-[13px] font-bold shadow-sm transition-all disabled:opacity-50"
+                    >
+                      Start Meeting
+                    </button>
+                  )}
+                  {meeting.status === "in-progress" && (
+                    <button
+                      onClick={() => handleUpdateStatus("completed")}
+                      disabled={updatingStatus}
+                      className="px-4 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-[4px] text-[13px] font-bold shadow-sm transition-all disabled:opacity-50"
+                    >
+                      Complete
+                    </button>
+                  )}
+                </>
+              )}
+              
+              <button
+                onClick={handlePreviewDownloadDocx}
+                disabled={downloading}
+                className="flex items-center gap-2 px-3 py-1.5 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-medium hover:bg-slate-50 transition-all disabled:opacity-50"
+              >
+                <Download className="w-4 h-4" />
+                Download Report
+              </button>
+
+              {(isSuperAdmin || myRole === "owner" || (myRole === "editor" && (meeting.attendees || []).some(a => a.id === user?.id))) && (
+                <button
+                  onClick={() => navigate(`/meetings/${id}/edit`)}
+                  className="flex items-center gap-2 px-3 py-1.5 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-medium hover:bg-slate-50 transition-all"
+                >
+                  <Edit className="w-4 h-4" />
+                  Edit
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3">
+              {(isSuperAdmin || myRole === "owner") && (
+                <button
+                  onClick={() => setIsDeleteModalOpen(true)}
+                  className="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded transition-all"
+                  title="Delete Meeting"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              )}
+              <div className="h-4 w-[1px] bg-slate-200 dark:bg-slate-800 mx-1" />
+              <div className="flex items-center">
+                {["scheduled", "in-progress", "completed"].map((s, i) => (
+                  <React.Fragment key={s}>
+                    <span className={`text-[11px] font-bold uppercase tracking-tight px-2 ${meeting.status === s ? "text-[var(--color-primary)]" : "text-slate-300 dark:text-slate-700"}`}>
+                      {s.replace("-", " ")}
+                    </span>
+                    {i < 2 && <div className="w-4 h-[1px] bg-slate-200 dark:bg-slate-800" />}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <div className="p-8 sm:p-12">
             <div className="flex justify-between items-start mb-10">
               <div className="flex-1">
@@ -355,7 +436,6 @@ export const MeetingDetailsPage: React.FC = () => {
                   <span className="text-[11px] font-black text-[var(--color-primary)] uppercase tracking-tighter">
                     {meeting.reference}
                   </span>
-                  <StatusPill label={meeting.status} type={meeting.status === 'completed' ? 'success' : meeting.status === 'in-progress' ? 'primary' : 'neutral'} />
                 </div>
                 <h2 className="text-3xl font-extrabold text-slate-800 dark:text-white leading-tight">
                   {meeting.title}
@@ -441,11 +521,11 @@ export const MeetingDetailsPage: React.FC = () => {
               <div className="flex items-center justify-between mb-6">
                 <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
                   <span className="w-6 h-[2px] bg-blue-500 rounded-full"></span>
-                  Meeting Agendas ({meeting.agendas?.length || 0})
+                  Meeting Agendas ({filteredAgendas.length})
                 </h3>
               </div>
               <div className="space-y-4">
-                {meeting.agendas?.map((ag, aIdx) => {
+                {filteredAgendas.map((ag, aIdx) => {
                   const aid = ag.id || String(aIdx);
                   const expanded = !!expandedAgendaIds[aid];
                   return (

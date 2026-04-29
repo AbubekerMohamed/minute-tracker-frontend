@@ -17,6 +17,12 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({
 }) => {
   return (
     <MeetingFormBase
+      title="Create Meeting"
+      breadcrumbs={[
+        { label: "Operations" },
+        { label: "Meetings", href: "/meetings" },
+        { label: "New" }
+      ]}
       users={users}
       onSave={onSave}
       onCancel={onCancel}

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { User } from "../types";
 import AppLoader from "../components/Common/Loader";
 import { MeetingDetails } from "./MeetingDetails";
@@ -20,20 +20,24 @@ export const MeetingEditPage: React.FC = () => {
       .finally(() => setLoading(false));
   }, [id]);
 
+  const location = useLocation();
+  const isEditing = location.pathname.endsWith("/edit");
+
   if (loading) return <AppLoader />;
 
   return (
-    <div className="p-8 mx-auto bg-white dark:bg-gray-800">
+    <>
       {id ? (
         <MeetingDetails
           meetingId={id}
           users={users}
           onBack={() => navigate(-1)}
+          initialMode={isEditing ? "edit" : "view"}
         />
       ) : (
-        <div>Invalid meeting</div>
+        <div className="p-8">Invalid meeting</div>
       )}
-    </div>
+    </>
   );
 };
 

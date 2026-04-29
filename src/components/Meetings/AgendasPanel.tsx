@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
-import { ChevronDown, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Trash2 } from "lucide-react";
 import {
   Control,
   UseFormWatch,
@@ -31,284 +31,156 @@ const AgendasPanel: React.FC<Props> = ({
   remove,
   isOwner,
 }) => {
-  const [expandedMap, setExpandedMap] = React.useState<Record<string, boolean>>({});
-  const [visibleSections, setVisibleSections] = React.useState<Record<string, Record<string, boolean>>>({});
-
-  const toggleSectionVisibility = (agendaIdx: number, section: string) => {
-    setVisibleSections(prev => ({
-      ...prev,
-      [agendaIdx]: {
-        ...(prev[agendaIdx] || {}),
-        [section]: !prev[agendaIdx]?.[section]
-      }
-    }));
-  };
-
-  const isSectionVisible = (agendaIdx: number, section: string) => {
-    const val = watch(`agendas.${agendaIdx}.${section}` as any);
-    const hasContent = val && val !== "<p><br></p>" && val !== "";
-    return visibleSections[agendaIdx]?.[section] ?? hasContent;
-  };
+  const [expandedIdx, setExpandedIdx] = React.useState<number | null>(null);
 
   const quillModules = {
     toolbar: isAdmin
       ? [
           ["bold", "italic", "underline", "strike"],
-          [{ header: 1 }, { header: 2 }],
-          ["blockquote", "code-block"],
           [{ list: "ordered" }, { list: "bullet" }],
           ["link"],
         ]
       : false,
   };
 
-  const quillFormats = [
-    "header",
-    "bold",
-    "italic",
-    "underline",
-    "strike",
-    "blockquote",
-    "code-block",
-    "list",
-    "bullet",
-    "link",
-  ];
+  const quillFormats = ["bold", "italic", "underline", "strike", "list", "bullet", "link"];
 
   return (
-    <div className="space-y-6">
-      {(fields || []).map((ag, i) => {
-        const key = (ag as any).id || String(i);
-        const isExpanded = expandedMap[key] ?? true;
-        const title = (watch(`agendas.${i}.title`) as string) || "Untitled Agenda Item";
-        
-        const showComments = isSectionVisible(i, 'comments');
-        const showDiscussion = isSectionVisible(i, 'discussion');
-        const showResponses = isSectionVisible(i, 'responses');
-        const isAnyOptionalVisible = showComments || showDiscussion || showResponses;
-
-        return (
-          <div
-            key={key}
-            className="group bg-white dark:bg-gray-900 rounded-[2rem] border border-gray-100 dark:border-gray-800 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-teal-500/5 hover:-translate-y-1"
-          >
-            <div className={`flex items-center justify-between p-6 transition-colors ${isExpanded ? 'bg-gray-50/50 dark:bg-gray-800/40 border-b border-gray-100 dark:border-gray-800' : ''}`}>
-              <div className="flex items-center gap-5 flex-1 min-w-0">
-                <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-teal-500 dark:bg-teal-600 text-white flex items-center justify-center text-lg font-black shadow-lg shadow-teal-500/20">
-                  {i + 1}
-                </div>
-                <div className="flex-1 min-w-0">
-                  {isExpanded ? (
-                    <div className="flex flex-col gap-2">
+    <div className="border border-slate-200 dark:border-slate-700 rounded-[4px] overflow-hidden bg-white dark:bg-slate-900">
+      <table className="w-full text-left border-collapse">
+        <thead>
+          <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <th className="px-4 py-2 w-10"></th>
+            <th className="px-4 py-2">Agenda Item</th>
+            <th className="px-4 py-2 w-20">Actions</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+          {(fields || []).map((ag, i) => {
+            const key = (ag as any).id || String(i);
+            const isExpanded = expandedIdx === i;
+            const title = (watch(`agendas.${i}.title`) as string) || "";
+            
+            return (
+              <React.Fragment key={key}>
+                <tr 
+                  className={`group hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer ${isExpanded ? 'bg-slate-50/80 dark:bg-slate-800/80' : ''}`}
+                  onClick={() => setExpandedIdx(isExpanded ? null : i)}
+                >
+                  <td className="px-4 py-3">
+                    {isExpanded ? <ChevronDown size={14} className="text-slate-400" /> : <ChevronRight size={14} className="text-slate-400" />}
+                  </td>
+                  <td className="px-4 py-3">
+                    {isAdmin ? (
                       <input
                         type="text"
-                        placeholder="Enter agenda title..."
-                        value={title === "Untitled Agenda Item" ? "" : title}
+                        value={title}
+                        onClick={(e) => e.stopPropagation()}
                         onChange={(e) =>
-                          isAdmin &&
-                          setValue(
-                            `agendas.${i}.title` as Path<MeetingFormInput>,
-                            e.target.value
-                          )
+                          setValue(`agendas.${i}.title` as Path<MeetingFormInput>, e.target.value)
                         }
-                        className="w-full bg-transparent border-none focus:ring-0 focus:outline-none focus:border-none outline-none text-xl font-black text-gray-900 dark:text-white placeholder-gray-300 dark:placeholder-gray-600 p-0"
-                        readOnly={!isAdmin}
+                        placeholder="New Agenda Item..."
+                        className="w-full bg-transparent border-none focus:ring-0 text-[13px] font-medium text-slate-700 dark:text-slate-200 p-0"
                       />
-                      <div className="flex items-center gap-3">
-                        {[
-                          { id: 'comments', label: 'Comments', color: 'teal' },
-                          { id: 'discussion', label: 'Discussion', color: 'blue' },
-                          { id: 'responses', label: 'Responses', color: 'amber' }
-                        ].map(section => {
-                          const isVisible = isSectionVisible(i, section.id);
-                          const colorClass = 
-                            section.color === 'teal' ? (isVisible ? 'bg-teal-500 text-white' : 'bg-gray-100 text-gray-400 dark:bg-gray-800 hover:bg-teal-100 dark:hover:bg-teal-900/30 hover:text-teal-600') :
-                            section.color === 'blue' ? (isVisible ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-400 dark:bg-gray-800 hover:bg-blue-100 dark:hover:bg-blue-900/30 hover:text-blue-600') :
-                            (isVisible ? 'bg-amber-500 text-white' : 'bg-gray-100 text-gray-400 dark:bg-gray-800 hover:bg-amber-100 dark:hover:bg-amber-900/30 hover:text-amber-600');
-                          
-                          const dotColor = 
-                            section.color === 'teal' ? (isVisible ? 'bg-white' : 'bg-teal-500') :
-                            section.color === 'blue' ? (isVisible ? 'bg-white' : 'bg-blue-500') :
-                            (isVisible ? 'bg-white' : 'bg-amber-500');
-
-                          return (
-                            <button
-                              key={section.id}
-                              type="button"
-                              onClick={() => toggleSectionVisibility(i, section.id)}
-                              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest transition-all ${colorClass}`}
-                            >
-                              <div className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
-                              {section.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="text-xl font-black text-gray-900 dark:text-white truncate">
-                      {title}
-                    </div>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                {isOwner && remove && (
-                  <button
-                    type="button"
-                    onClick={() => remove(i)}
-                    className="p-3 text-gray-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-2xl transition-all"
-                    title="Remove item"
-                  >
-                    <Trash2 size={20} />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() =>
-                    setExpandedMap((s) => ({ ...s, [key]: !isExpanded }))
-                  }
-                  className={`p-3 rounded-2xl transition-all ${isExpanded ? 'bg-teal-50 dark:bg-teal-900/30 text-teal-600 dark:text-teal-400' : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'}`}
-                  aria-expanded={isExpanded}
-                >
-                  <ChevronDown
-                    size={22}
-                    className={`transition-transform duration-500 cubic-bezier(0.4, 0, 0.2, 1) ${
-                      isExpanded ? "rotate-180" : ""
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
-
-            <div className={`transition-all duration-500 ease-in-out ${isExpanded ? "p-8 opacity-100" : "h-0 opacity-0 invisible overflow-hidden"}`}>
-              <div className={`flex flex-col ${isAnyOptionalVisible ? 'lg:flex-row' : ''} gap-10`}>
-                {isAnyOptionalVisible && (
-                  <div className="flex-1 space-y-8 animate-in fade-in slide-in-from-left-4 duration-500">
-                    {showComments && (
-                      <div className="group/field relative">
-                        <div className="flex items-center gap-2 mb-3">
-                          <div className="w-1 h-4 bg-teal-500 rounded-full"></div>
-                          <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em] block">
-                            Context & Pre-meeting Comments
-                          </label>
-                        </div>
-                        <Controller
-                          control={control}
-                          name={`agendas.${i}.comments` as Path<MeetingFormInput>}
-                          defaultValue={""}
-                          render={({ field }) => (
-                            <div className="rounded-3xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden shadow-sm transition-all focus-within:ring-4 focus-within:ring-teal-500/5 focus-within:border-teal-500/20">
-                              <ReactQuill
-                                value={field.value || ""}
-                                onChange={(v: string) => isAdmin && field.onChange(v)}
-                                modules={quillModules}
-                                formats={quillFormats}
-                                readOnly={!isAdmin}
-                                placeholder="Add initial thoughts..."
-                                className="text-gray-900 dark:text-gray-100 min-h-[140px] [&_.ql-toolbar]:bg-gray-50/50 dark:[&_.ql-toolbar]:bg-gray-800/50 [&_.ql-toolbar]:border-0 [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-gray-50 dark:[&_.ql-toolbar]:border-gray-800 [&_.ql-container]:border-none [&_.ql-editor]:min-h-[140px] [&_.ql-editor]:text-base [&_.ql-editor]:font-medium"
-                              />
-                            </div>
-                          )}
-                        />
-                      </div>
+                    ) : (
+                      <span className="text-[13px] font-medium text-slate-700 dark:text-slate-200">{title || "Untitled Agenda Item"}</span>
                     )}
-
-                    {showDiscussion && (
-                      <div className="group/field relative">
-                        <div className="flex items-center gap-2 mb-3">
-                          <div className="w-1 h-4 bg-blue-500 rounded-full"></div>
-                          <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em] block">
-                            Live Discussion Points
-                          </label>
-                        </div>
-                        <Controller
-                          control={control}
-                          name={`agendas.${i}.discussion` as Path<MeetingFormInput>}
-                          defaultValue={""}
-                          render={({ field }) => (
-                            <div className="rounded-3xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden shadow-sm transition-all focus-within:ring-4 focus-within:ring-blue-500/5 focus-within:border-blue-500/20">
-                              <ReactQuill
-                                value={field.value || ""}
-                                onChange={(v: string) => isAdmin && field.onChange(v)}
-                                modules={quillModules}
-                                formats={quillFormats}
-                                readOnly={!isAdmin}
-                                placeholder="Record key arguments..."
-                                className="text-gray-900 dark:text-gray-100 min-h-[140px] [&_.ql-toolbar]:bg-gray-50/50 dark:[&_.ql-toolbar]:bg-gray-800/50 [&_.ql-toolbar]:border-0 [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-gray-50 dark:[&_.ql-toolbar]:border-gray-800 [&_.ql-container]:border-none [&_.ql-editor]:min-h-[140px] [&_.ql-editor]:text-base [&_.ql-editor]:font-medium"
-                              />
-                            </div>
-                          )}
-                        />
-                      </div>
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    {isOwner && remove && (
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); remove(i); }}
+                        className="p-1.5 text-slate-300 hover:text-red-500 transition-colors"
+                      >
+                        <Trash2 size={14} />
+                      </button>
                     )}
-
-                    {showResponses && (
-                      <div className="group/field relative">
-                        <div className="flex items-center gap-2 mb-3">
-                          <div className="w-1 h-4 bg-amber-500 rounded-full"></div>
-                          <label className="text-[10px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-[0.2em] block">
-                            Stakeholder Feedback
-                          </label>
-                        </div>
-                        <Controller
-                          control={control}
-                          name={`agendas.${i}.responses` as Path<MeetingFormInput>}
-                          defaultValue={""}
-                          render={({ field }) => (
-                            <div className="rounded-3xl border border-gray-100 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden shadow-sm transition-all focus-within:ring-4 focus-within:ring-amber-500/5 focus-within:border-amber-500/20">
-                              <ReactQuill
-                                value={field.value || ""}
-                                onChange={(v: string) => isAdmin && field.onChange(v)}
-                                modules={quillModules}
-                                formats={quillFormats}
-                                readOnly={!isAdmin}
-                                placeholder="Document feedback..."
-                                className="text-gray-900 dark:text-gray-100 min-h-[140px] [&_.ql-toolbar]:bg-gray-50/50 dark:[&_.ql-toolbar]:bg-gray-800/50 [&_.ql-toolbar]:border-0 [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-gray-50 dark:[&_.ql-toolbar]:border-gray-800 [&_.ql-container]:border-none [&_.ql-editor]:min-h-[140px] [&_.ql-editor]:text-base [&_.ql-editor]:font-medium"
-                              />
-                            </div>
-                          )}
-                        />
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <div className={`${isAnyOptionalVisible ? 'flex-[1.8]' : 'w-full'} space-y-8 animate-in fade-in slide-in-from-right-4 duration-500`}>
-                  <div className="group/field relative h-full flex flex-col">
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="w-1 h-4 bg-emerald-500 rounded-full"></div>
-                      <label className="text-[10px] font-black text-emerald-600 dark:text-emerald-400 uppercase tracking-[0.2em] block">
-                        Final Resolution & Agreed Action
-                      </label>
-                    </div>
-                    <Controller
-                      control={control}
-                      name={`agendas.${i}.resolution` as Path<MeetingFormInput>}
-                      defaultValue={""}
-                      render={({ field }) => (
-                        <div className="flex-1 rounded-3xl border-2 border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/10 dark:bg-emerald-900/5 overflow-hidden shadow-sm transition-all focus-within:ring-4 focus-within:ring-emerald-500/10 focus-within:border-emerald-500/30 min-h-[180px]">
-                          <ReactQuill
-                            value={field.value || ""}
-                            onChange={(v: string) => isAdmin && field.onChange(v)}
-                            modules={quillModules}
-                            formats={quillFormats}
-                            readOnly={!isAdmin}
-                            placeholder="State the final decision clearly..."
-                            className="h-full text-gray-900 dark:text-gray-100 [&_.ql-toolbar]:bg-emerald-50/30 dark:[&_.ql-toolbar]:bg-emerald-900/20 [&_.ql-toolbar]:border-0 [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-emerald-100 dark:[&_.ql-toolbar]:border-emerald-900/30 [&_.ql-container]:border-none [&_.ql-editor]:min-h-[180px] [&_.ql-editor]:text-base [&_.ql-editor]:font-bold"
+                  </td>
+                </tr>
+                {isExpanded && (
+                  <tr>
+                    <td colSpan={3} className="px-8 py-6 bg-slate-50/30 dark:bg-slate-900/30">
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div className="space-y-6">
+                          <AgendaField 
+                            label="Context / Comments" 
+                            name={`agendas.${i}.comments`} 
+                            control={control} 
+                            isAdmin={isAdmin} 
+                            modules={quillModules} 
+                            formats={quillFormats} 
+                          />
+                          <AgendaField 
+                            label="Discussion" 
+                            name={`agendas.${i}.discussion`} 
+                            control={control} 
+                            isAdmin={isAdmin} 
+                            modules={quillModules} 
+                            formats={quillFormats} 
                           />
                         </div>
-                      )}
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
-      })}
+                        <div className="space-y-6">
+                          <AgendaField 
+                            label="Stakeholder Responses" 
+                            name={`agendas.${i}.responses`} 
+                            control={control} 
+                            isAdmin={isAdmin} 
+                            modules={quillModules} 
+                            formats={quillFormats} 
+                          />
+                          <AgendaField 
+                            label="Final Resolution" 
+                            name={`agendas.${i}.resolution`} 
+                            control={control} 
+                            isAdmin={isAdmin} 
+                            modules={quillModules} 
+                            formats={quillFormats} 
+                            isResolution
+                          />
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 };
+
+const AgendaField: React.FC<{
+  label: string;
+  name: string;
+  control: any;
+  isAdmin: boolean;
+  modules: any;
+  formats: any;
+  isResolution?: boolean;
+}> = ({ label, name, control, isAdmin, modules, formats, isResolution }) => (
+  <div className="flex flex-col gap-2">
+    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{label}</label>
+    <Controller
+      control={control}
+      name={name as any}
+      defaultValue=""
+      render={({ field }) => (
+        <div className={`rounded-[4px] border ${isResolution ? 'border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/10' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'} overflow-hidden shadow-sm`}>
+          <ReactQuill
+            value={field.value || ""}
+            onChange={(v: string) => isAdmin && field.onChange(v)}
+            modules={modules}
+            formats={formats}
+            readOnly={!isAdmin}
+            className={`text-[13px] ${isResolution ? 'font-bold text-slate-800 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300'} min-h-[100px] [&_.ql-toolbar]:bg-slate-50/50 dark:[&_.ql-toolbar]:bg-slate-800/50 [&_.ql-toolbar]:border-0 [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-slate-100 dark:[&_.ql-toolbar]:border-slate-800 [&_.ql-container]:border-none [&_.ql-editor]:min-h-[100px]`}
+          />
+        </div>
+      )}
+    />
+  </div>
+);
 
 export default AgendasPanel;
