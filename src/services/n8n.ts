@@ -41,10 +41,14 @@ export async function suggestActionItemsForMeeting(
     onItem?: (item: SuggestedActionItem) => void; // 👈 callback for each item
   }
 ): Promise<SuggestedActionItem[]> {
+  const token = localStorage.getItem("token");
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
   console.log("Calling the backend n8n proxy");
   const resp = await fetch(`${N8N_PROXY}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers,
     body: JSON.stringify(meeting),
     signal: options?.signal,
   });

@@ -770,13 +770,23 @@ export const MeetingDetailsPage: React.FC = () => {
                 onUpdate={setAttendancePendingUpdates}
               />
             </div>
-            <div className="p-6 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 flex justify-end">
+            <div className="p-6 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3">
+              <button
+                onClick={() => {
+                  setAttendancePendingUpdates({});
+                  setIsAttendanceModalOpen(false);
+                }}
+                disabled={isAttendanceSaving}
+                className="px-6 py-3 text-sm font-black text-slate-500 uppercase transition-all rounded-2xl tracking-widest hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 disabled:opacity-50"
+              >
+                Cancel
+              </button>
               <button
                 onClick={handleAttendanceBulkSave}
-                disabled={isAttendanceSaving}
-                className="px-12 py-3 text-sm font-black text-white uppercase transition-all shadow-lg bg-gray-900 rounded-2xl tracking-widest dark:bg-teal-600 hover:bg-gray-800 dark:hover:bg-teal-500 hover:shadow-xl active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
+                disabled={isAttendanceSaving || Object.keys(attendancePendingUpdates).length === 0}
+                className="px-6 py-3 text-sm font-black text-white uppercase transition-all shadow-lg bg-teal-600 rounded-2xl tracking-widest hover:bg-teal-500 hover:shadow-xl active:scale-95 disabled:opacity-50 disabled:pointer-events-none"
               >
-                {isAttendanceSaving ? "Saving Changes..." : "Done"}
+                {isAttendanceSaving ? "Saving..." : "Save Changes"}
               </button>
             </div>
           </div>

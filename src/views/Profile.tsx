@@ -26,6 +26,7 @@ const Profile: React.FC = () => {
   const [confirmPassword, setConfirmPassword] = React.useState("");
   const [changingPwd, setChangingPwd] = React.useState(false);
   const [showChangePassword, setShowChangePassword] = React.useState(false);
+  const [pwdErrors, setPwdErrors] = React.useState<{ old?: string; new?: string; confirm?: string }>({});
 
   React.useEffect(() => {
     if (user) {
@@ -77,16 +78,20 @@ const Profile: React.FC = () => {
 
   const changePassword = async () => {
     if (!user) return;
+    // Client-side validation
+    const errors: { old?: string; new?: string; confirm?: string } = {};
+    if (!oldPassword) errors.old = "Current password is required.";
+    if (!newPassword) errors.new = "New password is required.";
+    else if (newPassword.length < 8) errors.new = "Password must be at least 8 characters.";
+    else if (!/[A-Z]/.test(newPassword)) errors.new = "Must contain at least one uppercase letter.";
+    else if (!/[0-9]/.test(newPassword)) errors.new = "Must contain at least one number.";
+    if (!confirmPassword) errors.confirm = "Please confirm your new password.";
+    else if (newPassword !== confirmPassword) errors.confirm = "Passwords do not match.";
+    setPwdErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
     setChangingPwd(true);
     try {
-      if (!oldPassword || !newPassword || !confirmPassword) {
-        toast.error("Please fill in all password fields");
-        return;
-      }
-      if (newPassword !== confirmPassword) {
-        toast.error("New passwords do not match");
-        return;
-      }
       const res = await authFetch(`/api/auth/change-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -97,6 +102,7 @@ const Profile: React.FC = () => {
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
+      setPwdErrors({});
       setShowChangePassword(false);
     } catch {
       toast.error("Failed to change password");
@@ -133,6 +139,7 @@ const Profile: React.FC = () => {
 
   return (
     <FormSheet title="User Profile" actions={actions}>
+      <div className="p-8 md:p-10">
       <div className="flex flex-col md:flex-row gap-16">
         {/* Avatar Sidebar */}
         <div className="flex flex-col items-center shrink-0">
@@ -212,29 +219,38 @@ const Profile: React.FC = () => {
                 <div className="bg-slate-50/50 dark:bg-slate-900/50 p-6 rounded-[6px] border border-slate-100 dark:border-slate-800">
                   <FormGrid>
                     <FormField label="Current Password">
-                      <MinimalInput
-                        type="password"
-                        value={oldPassword}
-                        onChange={(e) => setOldPassword(e.target.value)}
-                        placeholder="••••••••"
-                      />
+                      <div className="space-y-1">
+                        <MinimalInput
+                          type="password"
+                          value={oldPassword}
+                          onChange={(e) => { setOldPassword(e.target.value); if (pwdErrors.old) setPwdErrors(p => ({ ...p, old: undefined })); }}
+                          placeholder="••••••••"
+                        />
+                        {pwdErrors.old && <p className="text-[11px] font-semibold text-rose-500 mt-1">{pwdErrors.old}</p>}
+                      </div>
                     </FormField>
                     <div />
                     <FormField label="New Password">
-                      <MinimalInput
-                        type="password"
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        placeholder="••••••••"
-                      />
+                      <div className="space-y-1">
+                        <MinimalInput
+                          type="password"
+                          value={newPassword}
+                          onChange={(e) => { setNewPassword(e.target.value); if (pwdErrors.new) setPwdErrors(p => ({ ...p, new: undefined })); }}
+                          placeholder="••••••••"
+                        />
+                        {pwdErrors.new && <p className="text-[11px] font-semibold text-rose-500 mt-1">{pwdErrors.new}</p>}
+                      </div>
                     </FormField>
                     <FormField label="Confirm New Password">
-                      <MinimalInput
-                        type="password"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="••••••••"
-                      />
+                      <div className="space-y-1">
+                        <MinimalInput
+                          type="password"
+                          value={confirmPassword}
+                          onChange={(e) => { setConfirmPassword(e.target.value); if (pwdErrors.confirm) setPwdErrors(p => ({ ...p, confirm: undefined })); }}
+                          placeholder="••••••••"
+                        />
+                        {pwdErrors.confirm && <p className="text-[11px] font-semibold text-rose-500 mt-1">{pwdErrors.confirm}</p>}
+                      </div>
                     </FormField>
                   </FormGrid>
                   <div className="flex justify-end mt-6">

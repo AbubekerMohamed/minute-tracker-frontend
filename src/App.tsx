@@ -116,7 +116,7 @@ const AppContent: React.FC = () => {
         />
         <main className="flex-1 overflow-y-auto w-full">
           <Routes>
-            <Route path="/meetings/:id" element={<MeetingEditPage />} />
+            <Route path="/meetings/:id" element={<MeetingDetailsPage />} />
             <Route path="/meetings/:id/edit" element={<MeetingEditPage />} />
             <Route path="/tasks/:id" element={<ActionItemDetails />} />
             <Route path="/tasks/:id/edit" element={<ActionItemEditPage />} />

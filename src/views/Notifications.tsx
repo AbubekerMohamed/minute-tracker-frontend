@@ -8,8 +8,6 @@ import {
   AlertCircle,
   Calendar as CalendarIcon,
   ClipboardList,
-  Mail,
-  MoreVertical
 } from "lucide-react";
 
 import { ControlPanel, ViewMode } from "../components/Common/ControlPanel";
@@ -22,6 +20,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useNotifications } from "../hooks/useNotifications";
 import { Notification } from "../types";
 import AppLoader from "../components/Common/Loader";
+import { EmptyState } from "../components/Common/EmptyState";
 
 export const Notifications = () => {
   const { user } = useAuth();
@@ -51,6 +50,15 @@ export const Notifications = () => {
       )
     );
   }, [allNotifications, searchChips]);
+
+  const calendarEvents = useMemo(() => {
+    return filteredNotifications.map(n => ({
+      id: n.id,
+      title: n.title,
+      start: new Date(n.createdAt),
+      color: n.read ? "#cbd5e1" : "var(--color-primary)"
+    }));
+  }, [filteredNotifications]);
 
   const markAll = async () => {
     try {
@@ -156,73 +164,79 @@ export const Notifications = () => {
         </div>
 
         <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          {view === "list" && (
-            <ListView
-              data={filteredNotifications}
-              columns={listColumns}
-              onRowClick={(n) => {
-                if (!n.read) markNotificationAsRead(n.id);
-                if (n.actionItemId) navigate(`/tasks/${n.actionItemId}`);
-              }}
+          {filteredNotifications.length === 0 ? (
+            <EmptyState
+              title="No Notifications"
+              description="You don't have any notifications at the moment."
+              icon={Bell}
             />
-          )}
-
-          {view === "kanban" && (
-            <KanbanView
-              columns={kanbanColumns}
-              renderCard={(n) => (
-                <div onClick={() => !n.read && markNotificationAsRead(n.id)} className="cursor-pointer">
-                  <div className="flex items-start justify-between mb-3">
-                    <div className={`p-2 rounded-[4px] ${!n.read ? 'bg-teal-50 dark:bg-teal-900/30' : 'bg-slate-50 dark:bg-slate-800'}`}>
-                      {getNotificationIcon(n.type)}
-                    </div>
-                    <span className="text-[10px] font-black text-slate-300 uppercase">{n.type.split("-")[0]}</span>
-                  </div>
-                  <h4 className={`text-[14px] font-bold leading-tight mb-1 ${!n.read ? 'text-slate-900 dark:text-white' : 'text-slate-500'}`}>{n.title}</h4>
-                  <p className="text-[12px] text-slate-400 font-medium line-clamp-3 mb-4">{n.message}</p>
-
-                  <div className="flex items-center justify-between pt-3 border-t border-slate-50 dark:border-slate-700/50">
-                    <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
-                      <Clock className="h-3 w-3" />
-                      {formatDistanceToNow(new Date(n.createdAt))} ago
-                    </div>
-                    {!n.read && <div className="w-2 h-2 bg-teal-500 rounded-full" />}
-                  </div>
-                  <KanbanCardFooter />
-                </div>
+          ) : (
+            <>
+              {view === "list" && (
+                <ListView
+                  data={filteredNotifications}
+                  columns={listColumns}
+                  onRowClick={(n) => {
+                    if (!n.read) markNotificationAsRead(n.id);
+                    if (n.actionItemId) navigate(`/tasks/${n.actionItemId}`);
+                  }}
+                />
               )}
-            />
-          )}
 
-          {view === "activity" && (
-            <ActivityView
-              data={filteredNotifications}
-              getActivities={(n) => [
-                { id: n.id, type: "todo", dueDate: n.createdAt, status: n.read ? "completed" : "planned" }
-              ]}
-              renderTitle={(n) => (
-                <div className="flex items-center gap-3">
-                  <div className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-700">
-                    {getNotificationIcon(n.type)}
-                  </div>
-                  <span className={`text-[14px] font-medium ${!n.read ? 'text-slate-800 dark:text-white' : 'text-slate-400'}`}>{n.title}</span>
-                </div>
+              {view === "kanban" && (
+                <KanbanView
+                  columns={kanbanColumns}
+                  renderCard={(n) => (
+                    <div onClick={() => !n.read && markNotificationAsRead(n.id)} className="cursor-pointer">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className={`p-2 rounded-[4px] ${!n.read ? 'bg-teal-50 dark:bg-teal-900/30' : 'bg-slate-50 dark:bg-slate-800'}`}>
+                          {getNotificationIcon(n.type)}
+                        </div>
+                        <span className="text-[10px] font-black text-slate-300 uppercase">{n.type.split("-")[0]}</span>
+                      </div>
+                      <h4 className={`text-[14px] font-bold leading-tight mb-1 ${!n.read ? 'text-slate-900 dark:text-white' : 'text-slate-500'}`}>{n.title}</h4>
+                      <p className="text-[12px] text-slate-400 font-medium line-clamp-3 mb-4">{n.message}</p>
+
+                      <div className="flex items-center justify-between pt-3 border-t border-slate-50 dark:border-slate-700/50">
+                        <div className="flex items-center gap-1.5 text-[11px] font-bold text-slate-400">
+                          <Clock className="h-3 w-3" />
+                          {formatDistanceToNow(new Date(n.createdAt))} ago
+                        </div>
+                        {!n.read && <div className="w-2 h-2 bg-teal-500 rounded-full" />}
+                      </div>
+                      <KanbanCardFooter />
+                    </div>
+                  )}
+                />
               )}
-            />
-          )}
 
-          {view === "calendar" && (
-            <CalendarView
-              events={filteredNotifications.map(n => ({
-                id: n.id,
-                title: n.title,
-                start: new Date(n.createdAt)
-              }))}
-              onEventClick={(e) => {
-                const n = allNotifications.find(nt => nt.id === e.id);
-                if (n && !n.read) markNotificationAsRead(n.id);
-              }}
-            />
+              {view === "activity" && (
+                <ActivityView
+                  data={filteredNotifications}
+                  getActivities={(n) => [
+                    { id: n.id, type: "todo", dueDate: n.createdAt, status: n.read ? "completed" : "planned" }
+                  ]}
+                  renderTitle={(n) => (
+                    <div className="flex items-center gap-3">
+                      <div className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-700">
+                        {getNotificationIcon(n.type)}
+                      </div>
+                      <span className={`text-[14px] font-medium ${!n.read ? 'text-slate-800 dark:text-white' : 'text-slate-400'}`}>{n.title}</span>
+                    </div>
+                  )}
+                />
+              )}
+
+              {view === "calendar" && (
+                <CalendarView
+                  events={calendarEvents}
+                  onEventClick={(e) => {
+                    const n = allNotifications.find(nt => nt.id === e.id);
+                    if (n && !n.read) markNotificationAsRead(n.id);
+                  }}
+                />
+              )}
+            </>
           )}
         </div>
       </div>

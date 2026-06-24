@@ -25,6 +25,8 @@ import { UserAvatar } from "../components/Common/UserAvatar";
 import { getAvatarUrl } from "../services/appwrite";
 import { AddTaskModal } from "../components/ActionItems/AddTaskModal";
 import { Meeting } from "../types";
+import { EmptyState } from "../components/Common/EmptyState";
+import { CheckSquare } from "lucide-react";
 
 import { ActionItem } from "../types";
 import { useAuth } from "../hooks/useAuth";
@@ -416,81 +418,94 @@ export const ActionItems: React.FC = () => {
         </div>
 
         <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          {view === "list" && (
-            <ListView 
-              data={filteredItems} 
-              columns={listColumns} 
-              onRowClick={(it) => navigate(`/tasks/${it.id}`)}
-              selectedIds={selectedItemIds}
-              onSelect={handleSelect}
-              onSelectAll={handleSelectAll}
+          {filteredItems.length === 0 ? (
+            <EmptyState
+              title={t("No Tasks Found")}
+              description={t("There are no action items matching your search or filters.")}
+              icon={CheckSquare}
+              actionLabel={userMeetings.length > 0 ? t("Add Task") : undefined}
+              onAction={() => setIsAddTaskModalOpen(true)}
+              actionIcon={Plus}
             />
-          )}
-
-          {view === "kanban" && (
-            <KanbanView 
-              columns={kanbanColumns} 
-              onMove={handleMove}
-              renderCard={(it) => (
-                <div onClick={() => navigate(`/tasks/${it.id}`)} className="cursor-pointer">
-                  <div className="flex items-center justify-between mb-2">
-                    <StatusPill label={it.priority} type={it.priority === "critical" ? "danger" : "primary"} />
-                    <button className="text-slate-300 hover:text-slate-500"><Clock className="h-4 w-4" /></button>
-                  </div>
-                  <h4 className="text-[13px] text-slate-800 dark:text-white leading-snug mb-2 line-clamp-2">{it.description}</h4>
-                  <div className="flex items-center gap-2 text-[10px] text-slate-400 font-medium uppercase tracking-tight">
-                    <Clock className="h-3.5 w-3.5 text-emerald-500" />
-                    <span>Deadline: {it.deadline ? new Date(it.deadline).toLocaleDateString() : "-"}</span>
-                  </div>
-                  <KanbanCardFooter 
-                    userName={it.assignees?.[0]?.name} 
-                    avatarUrl={it.assignees?.[0]?.avatar ? getAvatarUrl(it.assignees[0].avatar) : undefined}
-                  />
-                </div>
+          ) : (
+            <>
+              {view === "list" && (
+                <ListView 
+                  data={filteredItems} 
+                  columns={listColumns} 
+                  onRowClick={(it) => navigate(`/tasks/${it.id}`)}
+                  selectedIds={selectedItemIds}
+                  onSelect={handleSelect}
+                  onSelectAll={handleSelectAll}
+                />
               )}
-            />
-          )}
 
-          {view === "activity" && (
-            <ActivityView 
-              data={filteredItems}
-              getActivities={(it) => [
-                { id: `${it.id}-t`, type: "todo", dueDate: it.deadline || "", status: it.status === "completed" ? "completed" : "planned" }
-              ]}
-              renderTitle={(it) => (
-                <div className="flex items-center gap-3">
-                  <div className={`p-2 rounded-[4px] ${it.status === 'completed' ? 'bg-emerald-50 text-emerald-500' : 'bg-[var(--form-bg)] text-slate-400'}`}>
-                    <CheckCircle2 className="h-4 w-4" />
-                  </div>
-                  <span className="text-[14px] text-slate-800 dark:text-white truncate max-w-[200px]">{it.description}</span>
-                </div>
+              {view === "kanban" && (
+                <KanbanView 
+                  columns={kanbanColumns} 
+                  onMove={handleMove}
+                  renderCard={(it) => (
+                    <div onClick={() => navigate(`/tasks/${it.id}`)} className="cursor-pointer">
+                      <div className="flex items-center justify-between mb-2">
+                        <StatusPill label={it.priority} type={it.priority === "critical" ? "danger" : "primary"} />
+                        <button className="text-slate-300 hover:text-slate-500"><Clock className="h-4 w-4" /></button>
+                      </div>
+                      <h4 className="text-[13px] text-slate-800 dark:text-white leading-snug mb-2 line-clamp-2">{it.description}</h4>
+                      <div className="flex items-center gap-2 text-[10px] text-slate-400 font-medium uppercase tracking-tight">
+                        <Clock className="h-3.5 w-3.5 text-emerald-500" />
+                        <span>Deadline: {it.deadline ? new Date(it.deadline).toLocaleDateString() : "-"}</span>
+                      </div>
+                      <KanbanCardFooter 
+                        userName={it.assignees?.[0]?.name} 
+                        avatarUrl={it.assignees?.[0]?.avatar ? getAvatarUrl(it.assignees[0].avatar) : undefined}
+                      />
+                    </div>
+                  )}
+                />
               )}
-            />
-          )}
 
-          {view === "calendar" && (
-            <CalendarView 
-              events={calendarEvents} 
-              onEventClick={(e) => navigate(`/tasks/${e.id}`)}
-            />
-          )}
+              {view === "activity" && (
+                <ActivityView 
+                  data={filteredItems}
+                  getActivities={(it) => [
+                    { id: `${it.id}-t`, type: "todo", dueDate: it.deadline || "", status: it.status === "completed" ? "completed" : "planned" }
+                  ]}
+                  renderTitle={(it) => (
+                    <div className="flex items-center gap-3">
+                      <div className={`p-2 rounded-[4px] ${it.status === 'completed' ? 'bg-emerald-50 text-emerald-500' : 'bg-[var(--form-bg)] text-slate-400'}`}>
+                        <CheckCircle2 className="h-4 w-4" />
+                      </div>
+                      <span className="text-[14px] text-slate-800 dark:text-white truncate max-w-[200px]">{it.description}</span>
+                    </div>
+                  )}
+                />
+              )}
 
-          {view === "gantt" && (
-            <GanttView 
-              tasks={filteredItems} 
-              onTaskClick={(t) => navigate(`/tasks/${t.id}`)}
-            />
-          )}
+              {view === "calendar" && (
+                <CalendarView 
+                  events={calendarEvents} 
+                  onEventClick={(e) => navigate(`/tasks/${e.id}`)}
+                />
+              )}
 
-          {view === "map" && (
-            <MapView 
-              tasks={filteredItems} 
-              onTaskClick={(t) => navigate(`/tasks/${t.id}`)}
-            />
-          )}
+              {view === "gantt" && (
+                <GanttView 
+                  tasks={filteredItems} 
+                  onTaskClick={(t) => navigate(`/tasks/${t.id}`)}
+                />
+              )}
 
-          {view === "pivot" && (
-            <PivotView tasks={filteredItems} />
+              {view === "map" && (
+                <MapView 
+                  tasks={filteredItems} 
+                  onTaskClick={(t) => navigate(`/tasks/${t.id}`)}
+                />
+              )}
+
+              {view === "pivot" && (
+                <PivotView tasks={filteredItems} />
+              )}
+            </>
           )}
         </div>
       </div>

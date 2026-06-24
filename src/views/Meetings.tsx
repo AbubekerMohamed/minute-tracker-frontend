@@ -24,6 +24,7 @@ import { AdminMeetingForm, AdminMeetingFormInput } from "../components/Meetings/
 import { getMeetingStatusColor } from "../utils/extensionFuns";
 import { UserAvatar } from "../components/Common/UserAvatar";
 import { getAvatarUrl } from "../services/appwrite";
+import { EmptyState } from "../components/Common/EmptyState";
 
 type DepartmentLite = { id: string; name: string };
 const ALL_DEPTS = "__ALL__";
@@ -381,64 +382,77 @@ export const Meetings: React.FC = () => {
 
         {/* Dynamic View Content */}
         <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          {view === "list" && (
-            <ListView
-              data={filteredMeetings}
-              columns={listColumns}
-              onRowClick={(m) => navigate(`/meetings/${m.id}`)}
-              selectedIds={selectedMeetingIds}
-              onSelect={handleSelect}
-              onSelectAll={handleSelectAll}
+          {filteredMeetings.length === 0 ? (
+            <EmptyState
+              title={t("No Meetings Found")}
+              description={t("There are no meetings matching your search or filters. Create a new meeting to get started.")}
+              icon={CalendarIcon}
+              actionLabel={t("New Meeting")}
+              onAction={() => setShowAddForm(true)}
+              actionIcon={Plus}
             />
-          )}
-
-          {view === "kanban" && (
-            <KanbanView
-              columns={kanbanColumns}
-              onMove={handleMove}
-              renderCard={(m) => (
-                <div onClick={() => navigate(`/meetings/${m.id}`)} className="cursor-pointer">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-black text-[var(--color-primary)] uppercase tracking-tighter">{m.reference}</span>
-                    <button className="text-slate-300 hover:text-slate-500"><MoreVertical className="h-4 w-4" /></button>
-                  </div>
-                  <h4 className="text-[13px] font-bold text-slate-800 dark:text-white leading-tight mb-1">{m.title}</h4>
-                  <p className="text-[11px] text-slate-400 font-bold uppercase tracking-tight mb-2">{m.startTime ? new Date(m.startTime).toLocaleDateString() : "-"}</p>
-                  <KanbanCardFooter
-                    userName={m.createdBy?.name}
-                    avatarUrl={m.createdBy?.avatar ? getAvatarUrl(m.createdBy.avatar) : undefined}
-                  />
-                </div>
+          ) : (
+            <>
+              {view === "list" && (
+                <ListView
+                  data={filteredMeetings}
+                  columns={listColumns}
+                  onRowClick={(m) => navigate(`/meetings/${m.id}`)}
+                  selectedIds={selectedMeetingIds}
+                  onSelect={handleSelect}
+                  onSelectAll={handleSelectAll}
+                />
               )}
-            />
-          )}
 
-          {view === "activity" && (
-            <ActivityView
-              data={filteredMeetings}
-              getActivities={getActivityData}
-              renderTitle={(m) => (
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-[4px] bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700">
-                    <CalendarIcon className="h-4 w-4 text-[var(--color-primary)]" />
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="text-[14px] text-slate-900 dark:text-white leading-none mb-1">{m.title}</span>
-                    <span className="text-[11px] text-slate-400 font-bold uppercase tracking-tight">{m.reference}</span>
-                  </div>
-                </div>
+              {view === "kanban" && (
+                <KanbanView
+                  columns={kanbanColumns}
+                  onMove={handleMove}
+                  renderCard={(m) => (
+                    <div onClick={() => navigate(`/meetings/${m.id}`)} className="cursor-pointer">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-[10px] font-black text-[var(--color-primary)] uppercase tracking-tighter">{m.reference}</span>
+                        <button className="text-slate-300 hover:text-slate-500"><MoreVertical className="h-4 w-4" /></button>
+                      </div>
+                      <h4 className="text-[13px] font-bold text-slate-800 dark:text-white leading-tight mb-1">{m.title}</h4>
+                      <p className="text-[11px] text-slate-400 font-bold uppercase tracking-tight mb-2">{m.startTime ? new Date(m.startTime).toLocaleDateString() : "-"}</p>
+                      <KanbanCardFooter
+                        userName={m.createdBy?.name}
+                        avatarUrl={m.createdBy?.avatar ? getAvatarUrl(m.createdBy.avatar) : undefined}
+                      />
+                    </div>
+                  )}
+                />
               )}
-            />
-          )}
 
-          {view === "calendar" && (
-            <CalendarView
-              events={calendarEvents}
-              onEventClick={(e) => navigate(`/meetings/${e.id}`)}
-              onSlotClick={(date) => {
-                toast.success(`Quick create for ${date.toDateString()}`);
-              }}
-            />
+              {view === "activity" && (
+                <ActivityView
+                  data={filteredMeetings}
+                  getActivities={getActivityData}
+                  renderTitle={(m) => (
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 rounded-[4px] bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700">
+                        <CalendarIcon className="h-4 w-4 text-[var(--color-primary)]" />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-[14px] text-slate-900 dark:text-white leading-none mb-1">{m.title}</span>
+                        <span className="text-[11px] text-slate-400 font-bold uppercase tracking-tight">{m.reference}</span>
+                      </div>
+                    </div>
+                  )}
+                />
+              )}
+
+              {view === "calendar" && (
+                <CalendarView
+                  events={calendarEvents}
+                  onEventClick={(e) => navigate(`/meetings/${e.id}`)}
+                  onSlotClick={(date) => {
+                    toast.success(`Quick create for ${date.toDateString()}`);
+                  }}
+                />
+              )}
+            </>
           )}
         </div>
       </div>

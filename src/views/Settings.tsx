@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Globe, Moon, Sun, User, ChevronRight } from "lucide-react";
 import { FormSheet } from "../components/Common/FormSheet";
 import {
   FormGrid,
@@ -46,60 +47,83 @@ export const Settings: React.FC = () => {
   };
 
   const actions = (
-    <>
-      <button
-        onClick={() => navigate(-1)}
-        className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded font-medium hover:opacity-90 transition-opacity text-sm"
-      >
-        Done
-      </button>
-    </>
+    <button
+      onClick={() => navigate(-1)}
+      className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] font-bold text-[13px] hover:opacity-90 transition-all shadow-sm"
+    >
+      Done
+    </button>
   );
 
   return (
     <FormSheet title="Settings" actions={actions}>
-      <FormGrid>
-        <FormField label="Application Language">
-          <MinimalSelect
-            value={language}
-            onChange={(e) => setLanguage(e.target.value)}
-          >
-            <option value="en">{t("English")}</option>
-            <option value="am">{t("Amharic")}</option>
-          </MinimalSelect>
-        </FormField>
-
-        <FormField label="Appearance Mode">
-          <div className="flex items-center space-x-4">
-            <MinimalToggle
-              label={darkMode ? t("Dark Mode") : t("Light Mode")}
-              checked={darkMode}
-              onChange={toggleDarkMode}
-            />
+      <div className="p-8 md:p-10 space-y-10">
+        {/* ── Appearance ── */}
+        <section>
+          <div className="flex items-center gap-2 mb-6 text-[12px] font-black text-slate-400 uppercase tracking-widest">
+            {darkMode ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+            Appearance
           </div>
-        </FormField>
-      </FormGrid>
 
-      <div className="mt-12 pt-8 border-t border-[var(--border-input)]">
-        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6">
-          Account & Profile
-        </h3>
-        <div className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900/50 rounded-lg border border-[var(--border-input)]">
-          <div>
-            <p className="text-sm font-medium text-gray-900 dark:text-white">
-              Profile Information
-            </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
-              Update your personal details and avatar.
-            </p>
+          <div className="bg-slate-50/50 dark:bg-slate-900/50 p-6 rounded-[6px] border border-slate-100 dark:border-slate-800">
+            <FormGrid>
+              <FormField label="Appearance Mode">
+                <div className="flex items-center gap-3">
+                  <MinimalToggle
+                    label={darkMode ? t("Dark Mode") : t("Light Mode")}
+                    checked={darkMode}
+                    onChange={toggleDarkMode}
+                  />
+                </div>
+              </FormField>
+            </FormGrid>
           </div>
-          <button
+        </section>
+
+        {/* ── Localisation ── */}
+        <section className="pt-8 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 mb-6 text-[12px] font-black text-slate-400 uppercase tracking-widest">
+            <Globe className="h-3.5 w-3.5" />
+            Localisation
+          </div>
+
+          <div className="bg-slate-50/50 dark:bg-slate-900/50 p-6 rounded-[6px] border border-slate-100 dark:border-slate-800">
+            <FormGrid>
+              <FormField label="Application Language">
+                <MinimalSelect
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                >
+                  <option value="en">{t("English")}</option>
+                  <option value="am">{t("Amharic")}</option>
+                </MinimalSelect>
+              </FormField>
+            </FormGrid>
+          </div>
+        </section>
+
+        {/* ── Account & Profile ── */}
+        <section className="pt-8 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 mb-6 text-[12px] font-black text-slate-400 uppercase tracking-widest">
+            <User className="h-3.5 w-3.5" />
+            Account & Profile
+          </div>
+
+          <div
             onClick={() => navigate("/profile")}
-            className="px-4 py-2 text-sm font-medium text-[var(--color-primary)] hover:underline"
+            className="flex items-center justify-between p-5 bg-slate-50/50 dark:bg-slate-900/50 rounded-[6px] border border-slate-100 dark:border-slate-800 cursor-pointer hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/[0.02] transition-all group"
           >
-            {t("Edit Profile")}
-          </button>
-        </div>
+            <div>
+              <p className="text-[14px] font-bold text-slate-800 dark:text-white">
+                Profile Information
+              </p>
+              <p className="text-[12px] text-slate-400 dark:text-slate-500 mt-1">
+                Update your personal details, avatar, and password.
+              </p>
+            </div>
+            <ChevronRight className="h-5 w-5 text-slate-300 dark:text-slate-600 group-hover:text-[var(--color-primary)] transition-colors" />
+          </div>
+        </section>
       </div>
     </FormSheet>
   );

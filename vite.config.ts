@@ -4,6 +4,7 @@ import react from "@vitejs/plugin-react";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", "");
   const target = env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
+  const cspHeader = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.appwrite.io ws: wss:;";
 
   return {
     plugins: [react()],
@@ -12,15 +13,19 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       host: true,
+      watch: {
+        usePolling: true,
+        interval: 1000,
+      },
       headers: {
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.appwrite.io;",
+        "Content-Security-Policy": cspHeader,
         "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
         "X-Frame-Options": "DENY",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "X-XSS-Protection": "1; mode=block",
-        'Server': '', // Overwrites the default 'Vite' header
-    "Access-Control-Allow-Origin": env.VITE_FRONTEND_URL || "http://localhost:5173",
+        "Server": "", // Overwrites the default 'Vite' header
+        "Access-Control-Allow-Origin": env.VITE_FRONTEND_URL || "http://localhost:5173",
       },
       cors: {
         origin: [env.VITE_FRONTEND_URL || "http://localhost:5173"],
@@ -34,20 +39,19 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           secure: false,
         },
-
       },
     },
     preview: {
       host: true,
       port: 5173,
       headers: {
-        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.appwrite.io;",
+        "Content-Security-Policy": cspHeader,
         "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
         "X-Frame-Options": "DENY",
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "X-XSS-Protection": "1; mode=block",
-        'Server': '', // Hides the default 'Vite/x.x.x' header
+        "Server": "", // Hides the default 'Vite/x.x.x' header
         "Access-Control-Allow-Origin": env.VITE_FRONTEND_URL || "http://localhost:5173",
       },
       cors: {
