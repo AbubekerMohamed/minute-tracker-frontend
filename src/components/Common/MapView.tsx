@@ -78,7 +78,7 @@ export const MapView: React.FC<MapViewProps> = ({ tasks, onTaskClick }) => {
   return (
     <div className="h-[600px] w-full rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm relative">
       {loading && (
-        <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-white/50 dark:bg-black/50 backdrop-blur-sm">
+        <div className="absolute inset-0 z-[1000] flex items-center justify-center bg-[var(--theme-surface)]/50 dark:bg-black/50 backdrop-blur-sm">
           <div className="flex flex-col items-center gap-2">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--color-primary)]"></div>
             <p className="text-xs font-medium text-gray-600 dark:text-gray-300">Geocoding locations...</p>

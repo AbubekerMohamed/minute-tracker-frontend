@@ -29,7 +29,7 @@ export const FormSheet: React.FC<FormSheetProps> = ({
     <div className="min-h-full bg-[var(--theme-background)]  font-sans text-[14px]">
       <div className="max-w-5xl mx-auto w-full">
         {/* Control Panel / Statusbar */}
-        <div className="bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-t-[6px] px-2 py-1 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20 shadow-sm shadow-slate-200/50 dark:shadow-none relative">
+        <div className="bg-[var(--theme-surface)]/90 dark:bg-slate-800/90 backdrop-blur-md border border-slate-200 dark:border-slate-700 rounded-t-[6px] px-2 py-1 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20 shadow-sm shadow-slate-200/50 dark:shadow-none relative">
           <div className="flex items-center gap-4">
             {title && (
               <h1 className="text-[18px] text-slate-900 dark:text-white tracking-tight">

@@ -175,7 +175,7 @@ export default function Register() {
         <img src={zamzamLogo} alt="Zamzam Logo" className="mb-2 max-w-sm" />
         <form
           onSubmit={handleVerify}
-          className="bg-white p-8 rounded shadow-md w-80 text-center dark:bg-gray-800 dark:text-gray-300"
+          className="bg-[var(--theme-surface)] p-8 rounded shadow-md w-80 text-center dark:bg-gray-800 dark:text-gray-300"
         >
           <h2 className="text-2xl mb-4">{t("Verify Your Email")}</h2>
           <p className="mb-4">
@@ -211,8 +211,8 @@ export default function Register() {
             disabled={isResendDisabled || resending}
             className={`w-full py-2 rounded flex items-center justify-center ${
               isResendDisabled
-                ? "bg-gray-300 text-gray-500 cursor-not-allowed dark:bg-gray-300 dark:text-gray-500"
-                : "bg-white text-teal-600 border border-teal-600 hover:bg-teal-50"
+                ? "bg-[#F0EEE6] text-gray-500 cursor-not-allowed dark:bg-gray-300 dark:text-gray-500"
+                : "bg-[var(--theme-surface)] text-teal-600 border border-teal-600 hover:bg-teal-50"
             }`}
           >
             {resending ? (
@@ -234,7 +234,7 @@ export default function Register() {
       <img src={zamzamLogo} alt="Zamzam Logo" className="mb-2 max-w-sm" />
       <form
         onSubmit={handleSubmit(handleSubmitForm)}
-        className="bg-white p-8 rounded shadow-md w-96 dark:bg-gray-800 dark:text-gray-300"
+        className="bg-[var(--theme-surface)] p-8 rounded shadow-md w-96 dark:bg-gray-800 dark:text-gray-300"
       >
         <h2 className="text-xl font-semibold mb-2">
           {t("Register")}

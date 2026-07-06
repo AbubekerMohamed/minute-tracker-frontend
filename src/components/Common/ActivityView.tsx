@@ -40,7 +40,7 @@ export const ActivityView = <T extends { id: string }>({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col h-full">
+    <div className="bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col h-full">
       <div className="overflow-x-auto overflow-y-auto max-h-[calc(100vh-180px)] custom-scrollbar">
         <table className="w-full text-left border-collapse">
           <thead className="sticky top-0 z-10 bg-slate-50/90 dark:bg-slate-900/90 backdrop-blur-sm border-b border-slate-200 dark:border-slate-700">

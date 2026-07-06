@@ -72,7 +72,7 @@ const DocumentsPanel: React.FC<Props> = ({
           return (
             <div
               key={doc.id}
-              className="group bg-white dark:bg-gray-900 rounded-[2.5rem] border border-gray-100 dark:border-gray-800 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-amber-500/5 hover:-translate-y-1 flex flex-col h-full"
+              className="group bg-[var(--theme-surface)] dark:bg-gray-900 rounded-[2.5rem] border border-gray-100 dark:border-gray-800 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-amber-500/5 hover:-translate-y-1 flex flex-col h-full"
             >
               <div className="p-8 flex-1 flex flex-col">
                 <div className="flex items-start justify-between mb-6">
@@ -125,7 +125,7 @@ const DocumentsPanel: React.FC<Props> = ({
                     {attachments.map((fid, idx) => (
                       <div
                         key={fid}
-                        className="flex items-center justify-between p-3 bg-gray-50/50 dark:bg-gray-800/40 rounded-2xl border border-gray-100/50 dark:border-gray-700/30 group/file transition-all hover:bg-white dark:hover:bg-gray-800 hover:shadow-sm"
+                        className="flex items-center justify-between p-3 bg-[#FAF9F5]/50 dark:bg-gray-800/40 rounded-2xl border border-gray-100/50 dark:border-gray-700/30 group/file transition-all hover:bg-[var(--theme-surface)] dark:hover:bg-gray-800 hover:shadow-sm"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <FileIcon size={14} className="text-amber-500 flex-shrink-0" />
@@ -223,7 +223,7 @@ const DocumentsPanel: React.FC<Props> = ({
             onClick={() => append({ title: "", description: "", attachments: [] })}
             className="group h-full min-h-[360px] rounded-[2.5rem] border-2 border-dashed border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center gap-6 transition-all hover:border-amber-500/50 hover:bg-amber-50/10 dark:hover:bg-amber-900/10 hover:shadow-2xl hover:shadow-amber-500/5 active:scale-95"
           >
-            <div className="w-20 h-20 rounded-[1.8rem] bg-gray-50 dark:bg-gray-800 text-gray-400 flex items-center justify-center transition-all group-hover:bg-amber-500 group-hover:text-white group-hover:shadow-2xl group-hover:shadow-amber-500/30">
+            <div className="w-20 h-20 rounded-[1.8rem] bg-[#FAF9F5] dark:bg-gray-800 text-gray-400 flex items-center justify-center transition-all group-hover:bg-amber-500 group-hover:text-white group-hover:shadow-2xl group-hover:shadow-amber-500/30">
               <Upload className="w-10 h-10" />
             </div>
             <div className="text-center">

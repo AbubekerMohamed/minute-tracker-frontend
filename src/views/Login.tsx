@@ -167,7 +167,7 @@ export const Login: React.FC = () => {
       <img src={zamzamLogo} alt="Zamzam Logo" className="mb-2 max-w-sm" />
       <form
         onSubmit={handleSubmit(handleSubmitForm)}
-        className="bg-white dark:bg-gray-800 p-8 rounded shadow-md w-96"
+        className="bg-[var(--theme-surface)] dark:bg-gray-800 p-8 rounded shadow-md w-96"
       >
         <h2 className="text-xl font-semibold dark:text-gray-50 mb-2">
           {t("Login")}

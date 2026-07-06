@@ -35,7 +35,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="bg-slate-100 dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 flex items-center shrink-0">
+    <header className="#F0EEE6 dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 flex items-center shrink-0">
       <div className="flex items-center justify-between px-1 w-full">
         <div className="flex items-center space-x-3">
           {onToggleSidebar && (
@@ -109,7 +109,7 @@ export const Header: React.FC<HeaderProps> = ({
                 overflowY: "auto",
               }}
             >
-              <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-2">
+              <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-lg shadow-lg p-2">
                 <NotificationList userId={user?.id || ""} />
               </div>
             </Popup>

@@ -22,7 +22,7 @@ export const NotificationList = ({ userId }: NotificationListProps) => {
         unreadNotifications.map((notification) => (
           <div
             key={notification.id}
-            className="p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
+            className="p-3 border rounded-lg hover:bg-[#FAF9F5] dark:hover:bg-gray-700 cursor-pointer"
             onClick={() => markNotificationAsRead(notification.id)}
           >
             <div className="flex justify-between items-start">

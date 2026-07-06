@@ -100,14 +100,14 @@ export default function GroupEdit() {
       </button>
       <button
         onClick={() => navigate(-1)}
-        className="px-4 py-1.5 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded font-medium hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors text-sm"
+        className="px-4 py-1.5 bg-[var(--theme-surface)] dark:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded font-medium hover:bg-[#FAF9F5] dark:hover:bg-gray-600 transition-colors text-sm"
       >
         Discard
       </button>
       {id && (
         <button
           onClick={handleDelete}
-          className="px-4 py-1.5 bg-white text-red-600 border border-red-200 rounded font-medium hover:bg-red-50 transition-colors text-sm ml-4"
+          className="px-4 py-1.5 bg-[var(--theme-surface)] text-red-600 border border-red-200 rounded font-medium hover:bg-red-50 transition-colors text-sm ml-4"
         >
           Delete
         </button>

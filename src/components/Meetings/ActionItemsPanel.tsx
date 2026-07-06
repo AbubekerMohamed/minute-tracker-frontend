@@ -155,7 +155,7 @@ const ActionItemsPanel: React.FC<Props> = ({
   }, [fields, watchField, setValue]);
 
   return (
-    <div className="bg-white dark:bg-gray-800 dark:text-gray-300">
+    <div className="bg-[var(--theme-surface)] dark:bg-gray-800 dark:text-gray-300">
       <div className="grid gap-6 grid-cols-1">
         {(() => {
           // preserve original indices so RHF watch/setValue paths work
@@ -242,9 +242,9 @@ const ActionItemsPanel: React.FC<Props> = ({
             return (
               <div
                 key={cardKey}
-                className="bg-gray-50/50 dark:bg-gray-900/30 rounded-3xl border border-gray-100 dark:border-gray-700 overflow-hidden transition-all hover:shadow-md"
+                className="bg-[#FAF9F5]/50 dark:bg-gray-900/30 rounded-3xl border border-gray-100 dark:border-gray-700 overflow-hidden transition-all hover:shadow-md"
               >
-                <div className="flex items-center justify-between p-5 bg-white dark:bg-gray-800 border-b border-gray-50 dark:border-gray-700/50">
+                <div className="flex items-center justify-between p-5 bg-[var(--theme-surface)] dark:bg-gray-800 border-b border-gray-50 dark:border-gray-700/50">
                   <div className="flex items-center gap-4 flex-1 min-w-0">
                     <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xs font-black shadow-sm ring-1 ring-orange-100 dark:ring-orange-800/30">
                       {idx + 1}
@@ -306,7 +306,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                         <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3 px-1">
                           Primary Assignees
                         </label>
-                        <div className="bg-white dark:bg-gray-800 rounded-2xl ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm">
+                        <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-2xl ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm">
                           <Select
                             isMulti
                             options={attendeeOptions}
@@ -352,7 +352,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                                 (setValue as any)(`actionItems.${idx}.deadline`, e.target.value ? new Date(e.target.value) : null);
                               }}
                               disabled={!isAdmin}
-                              className="w-full bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-2xl pl-11 pr-4 py-3 text-sm font-bold ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm border-none focus:ring-2 focus:ring-teal-500/20 [color-scheme:light] dark:[color-scheme:dark]"
+                              className="w-full bg-[var(--theme-surface)] dark:bg-gray-800 text-gray-900 dark:text-white rounded-2xl pl-11 pr-4 py-3 text-sm font-bold ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm border-none focus:ring-2 focus:ring-teal-500/20 [color-scheme:light] dark:[color-scheme:dark]"
                             />
                           </div>
                         </div>
@@ -362,7 +362,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                           </label>
                           <select
                             {...(zRegister as any)(`actionItems.${idx}.priority`)}
-                            className="w-full bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-2xl px-4 py-3 text-sm font-bold ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm border-none focus:ring-2 focus:ring-teal-500/20"
+                            className="w-full bg-[var(--theme-surface)] dark:bg-gray-800 text-gray-900 dark:text-white rounded-2xl px-4 py-3 text-sm font-bold ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm border-none focus:ring-2 focus:ring-teal-500/20"
                             disabled={!isAdmin}
                           >
                             <option value="low">Low Priority</option>
@@ -378,7 +378,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                       <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3 px-1">
                         Execution Progress & Completion Status
                       </label>
-                      <div className="flex-1 bg-white dark:bg-gray-800 rounded-3xl p-6 ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm space-y-6">
+                      <div className="flex-1 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-3xl p-6 ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm space-y-6">
                         <Slider
                           min={0} max={1} step={0.01}
                           value={progressValue}
@@ -419,7 +419,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                         name={`actionItems.${idx}.actionTaken` as any}
                         defaultValue={""}
                         render={({ field }) => (
-                          <div className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
+                          <div className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-[var(--theme-surface)] dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
                             <ReactQuill
                               value={field.value || ""}
                               onChange={(v: string) => canEditOwn && field.onChange(v)}
@@ -442,7 +442,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                         name={`actionItems.${idx}.remarks` as any}
                         defaultValue={""}
                         render={({ field }) => (
-                          <div className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
+                          <div className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-[var(--theme-surface)] dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
                             <ReactQuill
                               value={field.value || ""}
                               onChange={(v: string) => canEditOwn && field.onChange(v)}
@@ -506,7 +506,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                             toast.error("Failed to sync task changes");
                           }
                         }}
-                        className="w-full sm:w-auto px-8 py-3 bg-gray-900 dark:bg-white text-white dark:text-gray-900 text-xs font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
+                        className="w-full sm:w-auto px-8 py-3 bg-gray-900 dark:bg-[var(--theme-surface)] text-white dark:text-gray-900 text-xs font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
                       >
                         <ArrowUpRight className="w-4 h-4" />
                         Save Task Progress

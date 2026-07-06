@@ -402,7 +402,7 @@ export const ActionItems: React.FC = () => {
                   <span className="text-[12px] font-medium text-slate-500 mr-2">{selectedItemIds.length} selected</span>
                   <button 
                     onClick={handleBulkExport}
-                    className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-medium hover:bg-slate-200 transition-colors"
+                    className="px-3 py-1.5 bg-[#F0EEE6] dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-medium hover:bg-[#E8E6DD] transition-colors"
                   >
                     Export
                   </button>

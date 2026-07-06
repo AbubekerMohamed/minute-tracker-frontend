@@ -46,7 +46,7 @@ const AgendasPanel: React.FC<Props> = ({
   const quillFormats = ["bold", "italic", "underline", "strike", "list", "bullet", "link"];
 
   return (
-    <div className="border border-slate-200 dark:border-slate-700 rounded-[4px] overflow-hidden bg-white dark:bg-slate-900">
+    <div className="border border-slate-200 dark:border-slate-700 rounded-[4px] overflow-hidden bg-[var(--theme-surface)] dark:bg-slate-900">
       <table className="w-full text-left border-collapse">
         <thead>
           <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -168,7 +168,7 @@ const AgendaField: React.FC<{
       name={name as any}
       defaultValue=""
       render={({ field }) => (
-        <div className={`rounded-[4px] border ${isResolution ? 'border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/10' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'} overflow-hidden shadow-sm`}>
+        <div className={`rounded-[4px] border ${isResolution ? 'border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/10' : 'border-slate-200 dark:border-slate-700 bg-[var(--theme-surface)] dark:bg-slate-900'} overflow-hidden shadow-sm`}>
           <ReactQuill
             value={field.value || ""}
             onChange={(v: string) => isAdmin && field.onChange(v)}

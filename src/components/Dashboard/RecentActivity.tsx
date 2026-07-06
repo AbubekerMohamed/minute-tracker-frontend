@@ -46,7 +46,7 @@ export const RecentActivity: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+      <div className="bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
         <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
            <h3 className="font-bold text-slate-800 dark:text-white uppercase text-[12px] tracking-widest">Recent Activity</h3>
         </div>
@@ -60,7 +60,7 @@ export const RecentActivity: React.FC = () => {
   }
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col h-full">
+    <div className="bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden flex flex-col h-full">
       <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
         <h3 className="font-bold text-slate-800 dark:text-white uppercase text-[12px] tracking-widest">
           Activity Feed
@@ -113,7 +113,7 @@ export const RecentActivity: React.FC = () => {
       </div>
 
       <div className="p-3 border-t border-slate-50 dark:border-slate-700/50 bg-slate-50/30 dark:bg-slate-900/10">
-         <button className="w-full py-1.5 text-[12px] font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors border border-slate-200 dark:border-slate-700 rounded-[4px] bg-white dark:bg-slate-800 shadow-sm">
+         <button className="w-full py-1.5 text-[12px] font-bold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors border border-slate-200 dark:border-slate-700 rounded-[4px] bg-[var(--theme-surface)] dark:bg-slate-800 shadow-sm">
             Load More Activity
          </button>
       </div>

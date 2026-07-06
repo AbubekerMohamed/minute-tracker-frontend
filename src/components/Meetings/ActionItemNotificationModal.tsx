@@ -72,7 +72,7 @@ export const ActionItemNotificationModal: React.FC<
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+      <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
         <div className="p-6">
           <h2 className="text-2xl font-bold mb-4 text-gray-900 dark:text-gray-100">
             Action Item Notification Options
@@ -83,7 +83,7 @@ export const ActionItemNotificationModal: React.FC<
           </p>
 
           {/* Show list of new action items */}
-          <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+          <div className="mb-6 p-4 bg-[#FAF9F5] dark:bg-gray-700 rounded-lg">
             <h3 className="text-sm font-medium mb-2 text-gray-900 dark:text-gray-100">
               New Action Items ({newActionItems.length}):
             </h3>
@@ -104,7 +104,7 @@ export const ActionItemNotificationModal: React.FC<
 
           <div className="space-y-4 mb-6">
             <div>
-              <label className="flex items-center space-x-3 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+              <label className="flex items-center space-x-3 p-3 border rounded-lg cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-gray-700">
                 <input
                   type="radio"
                   name="notifyOption"
@@ -125,7 +125,7 @@ export const ActionItemNotificationModal: React.FC<
             </div>
 
             <div>
-              <label className="flex items-center space-x-3 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+              <label className="flex items-center space-x-3 p-3 border rounded-lg cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-gray-700">
                 <input
                   type="radio"
                   name="notifyOption"
@@ -148,7 +148,7 @@ export const ActionItemNotificationModal: React.FC<
             </div>
 
             <div>
-              <label className="flex items-center space-x-3 p-3 border rounded-lg cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700">
+              <label className="flex items-center space-x-3 p-3 border rounded-lg cursor-pointer hover:bg-[#FAF9F5] dark:hover:bg-gray-700">
                 <input
                   type="radio"
                   name="notifyOption"

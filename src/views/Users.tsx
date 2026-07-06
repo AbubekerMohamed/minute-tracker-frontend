@@ -116,10 +116,10 @@ export const Users: React.FC = () => {
       key: "actions",
       render: (u) => (
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          <button className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded text-slate-400 hover:text-[var(--color-primary)]">
+          <button className="p-1.5 hover:bg-[#FAF9F5] dark:hover:bg-slate-700 rounded text-slate-400 hover:text-[var(--color-primary)]">
             <Key className="h-3.5 w-3.5" />
           </button>
-          <button className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded text-slate-400 hover:text-[var(--color-primary)]">
+          <button className="p-1.5 hover:bg-[#FAF9F5] dark:hover:bg-slate-700 rounded text-slate-400 hover:text-[var(--color-primary)]">
             <Edit className="h-3.5 w-3.5" />
           </button>
           <button className="p-1.5 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded text-slate-400 hover:text-rose-500">
@@ -201,8 +201,8 @@ export const Users: React.FC = () => {
       <div className="p-2 overflow-hidden flex-1 flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
-              <button className="px-3 py-1 bg-white dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">Users</button>
+            <div className="flex bg-[#F0EEE6] dark:bg-slate-700 p-0.5 rounded-[4px]">
+              <button className="px-3 py-1 bg-[var(--theme-surface)] dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">Users</button>
               <button
                 onClick={() => navigate("/groups")}
                 className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500 hover:text-slate-800 transition-colors"
@@ -217,7 +217,7 @@ export const Users: React.FC = () => {
                 <span className="text-[12px] font-bold text-slate-500 mr-2">{selectedUserIds.length} selected</span>
                 <button
                   onClick={handleBulkExport}
-                  className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-bold hover:bg-slate-200 transition-colors"
+                  className="px-3 py-1.5 bg-[#F0EEE6] dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-bold hover:bg-[#E8E6DD] transition-colors"
                 >
                   Export
                 </button>
@@ -294,7 +294,7 @@ export const Users: React.FC = () => {
               ]}
               renderTitle={(u) => (
                 <div className="flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center">
+                  <div className="h-8 w-8 rounded-full bg-[#FAF9F5] dark:bg-slate-700 flex items-center justify-center">
                     <UsersIcon className="h-4 w-4 text-slate-400" />
                   </div>
                   <div className="flex flex-col">
@@ -320,10 +320,10 @@ export const Users: React.FC = () => {
 
       {showModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-[6px] shadow-2xl p-8 w-full max-w-md animate-in zoom-in-95 duration-200">
+          <div className="bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] shadow-2xl p-8 w-full max-w-md animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">INVITE TEAM MEMBER</h2>
-              <button onClick={() => setShowModal(false)} className="p-1 hover:bg-slate-100 rounded-full transition-colors">
+              <button onClick={() => setShowModal(false)} className="p-1 hover:bg-[#FAF9F5] rounded-full transition-colors">
                 <X className="h-5 w-5 text-slate-400" />
               </button>
             </div>
@@ -333,14 +333,14 @@ export const Users: React.FC = () => {
                 <label className="text-[12px] font-bold text-slate-400 uppercase tracking-widest">Full Name</label>
                 <input
                   type="text"
-                  className="w-full bg-slate-50 dark:bg-slate-900 border-b-2 border-slate-200 dark:border-slate-700 p-2 focus:border-[var(--color-primary)] outline-none transition-all text-slate-900 dark:text-white"
+                  className="w-full bg-[#FAF9F5] dark:bg-slate-900 border-b-2 border-slate-200 dark:border-slate-700 p-2 focus:border-[var(--color-primary)] outline-none transition-all text-slate-900 dark:text-white"
                 />
               </div>
               <div className="space-y-1">
                 <label className="text-[12px] font-bold text-slate-400 uppercase tracking-widest">Email Address</label>
                 <input
                   type="email"
-                  className="w-full bg-slate-50 dark:bg-slate-900 border-b-2 border-slate-200 dark:border-slate-700 p-2 focus:border-[var(--color-primary)] outline-none transition-all text-slate-900 dark:text-white"
+                  className="w-full bg-[#FAF9F5] dark:bg-slate-900 border-b-2 border-slate-200 dark:border-slate-700 p-2 focus:border-[var(--color-primary)] outline-none transition-all text-slate-900 dark:text-white"
                 />
               </div>
 

@@ -73,7 +73,7 @@ export const MinimalToggle: React.FC<{
       } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
     >
       <div
-        className={`absolute top-1 left-1 w-3 h-3 bg-white rounded-full transition-transform transform ${
+        className={`absolute top-1 left-1 w-3 h-3 bg-[var(--theme-surface)] rounded-full transition-transform transform ${
           checked ? "translate-x-5" : "translate-x-0"
         }`}
       />

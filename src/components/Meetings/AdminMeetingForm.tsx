@@ -339,7 +339,7 @@ export const AdminMeetingForm: React.FC<{
       <button
         type="button"
         onClick={onCancel}
-        className="px-4 py-1.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold hover:bg-slate-50 transition-all active:scale-95 shadow-sm"
+        className="px-4 py-1.5 bg-[var(--theme-surface)] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold hover:bg-slate-50 transition-all active:scale-95 shadow-sm"
       >
         Discard
       </button>
@@ -621,7 +621,7 @@ export const AdminMeetingForm: React.FC<{
             </div>
             <div className="space-y-6">
               {documentFields.map((field, index) => (
-                <div key={field.id} className="flex gap-4 items-start p-4 bg-gray-50 dark:bg-gray-900/50 rounded-lg">
+                <div key={field.id} className="flex gap-4 items-start p-4 bg-[#FAF9F5] dark:bg-gray-900/50 rounded-lg">
                   <div className="flex-1 space-y-4">
                     <MinimalInput
                       {...zRegister(`documents.${index}.title`)}

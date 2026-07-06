@@ -54,7 +54,7 @@ export const ForgotPassword: React.FC = () => {
       <img src={zamzamLogo} alt="Zamzam Logo" className="mb-2 max-w-sm" />
       <form
         onSubmit={handleSubmit(handleSubmitForm)}
-        className="bg-white dark:bg-gray-800 p-8 rounded shadow-md w-96"
+        className="bg-[var(--theme-surface)] dark:bg-gray-800 p-8 rounded shadow-md w-96"
       >
         <h2 className="text-xl font-semibold mb-4">{t("Forgot Password")}</h2>
         {error && <div className="text-red-500 mb-2">{t(error)}</div>}

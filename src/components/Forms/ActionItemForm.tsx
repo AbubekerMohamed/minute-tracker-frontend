@@ -157,7 +157,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
       </button>
       <button
         onClick={onCancel}
-        className="px-4 py-1.5 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-[4px] text-[13px] font-medium hover:bg-slate-50 transition-colors"
+        className="px-4 py-1.5 bg-[var(--theme-surface)] dark:bg-slate-700 text-slate-600 dark:text-slate-200 border border-slate-200 dark:border-slate-600 rounded-[4px] text-[13px] font-medium hover:bg-slate-50 transition-colors"
       >
         Discard
       </button>
@@ -343,7 +343,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
         {actionItem && (
           <div className="mt-8 border-t border-gray-100 dark:border-gray-800 pt-6">
             <h3 className="text-sm font-semibold text-gray-900 dark:text-white mb-4">Checklist / Sub-tasks</h3>
-            <div className="space-y-3 bg-gray-50 dark:bg-gray-900/50 p-4 rounded-lg">
+            <div className="space-y-3 bg-[#FAF9F5] dark:bg-gray-900/50 p-4 rounded-lg">
               {actionItem.subtasks?.map(st => (
                 <div key={st.id} className="flex items-center justify-between text-sm py-1 border-b border-gray-100 dark:border-gray-800 last:border-0 group">
                   <div className="flex items-center gap-2">
@@ -414,7 +414,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
                     modules={quillModules}
                     formats={quillFormats}
                     readOnly={isViewer}
-                    className="bg-white dark:bg-gray-900 rounded border border-[var(--border-input)]"
+                    className="bg-[var(--theme-surface)] dark:bg-gray-900 rounded border border-[var(--border-input)]"
                   />
                 )}
               />
@@ -434,7 +434,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
                     modules={quillModules}
                     formats={quillFormats}
                     readOnly={isViewer}
-                    className="bg-white dark:bg-gray-900 rounded border border-[var(--border-input)]"
+                    className="bg-[var(--theme-surface)] dark:bg-gray-900 rounded border border-[var(--border-input)]"
                   />
                 )}
               />

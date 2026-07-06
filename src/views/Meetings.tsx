@@ -345,7 +345,7 @@ export const Meetings: React.FC = () => {
             <select
               value={selectedDepartmentId || ""}
               onChange={(e) => setSelectedDepartmentId(e.target.value)}
-              className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold text-slate-700 dark:text-slate-300 outline-none focus:border-[var(--color-primary)] transition-all shadow-sm"
+              className="px-3 py-1.5 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold text-slate-700 dark:text-slate-300 outline-none focus:border-[var(--color-primary)] transition-all shadow-sm"
             >
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>{d.name}</option>
@@ -357,7 +357,7 @@ export const Meetings: React.FC = () => {
                 <span className="text-[12px] font-bold text-slate-500 mr-2">{selectedMeetingIds.length} selected</span>
                 <button
                   onClick={handleBulkExport}
-                  className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-bold hover:bg-slate-200 transition-colors"
+                  className="px-3 py-1.5 bg-[#F0EEE6] dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-bold hover:bg-[#E8E6DD] transition-colors"
                 >
                   Export
                 </button>
@@ -431,7 +431,7 @@ export const Meetings: React.FC = () => {
                   getActivities={getActivityData}
                   renderTitle={(m) => (
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-[4px] bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700">
+                      <div className="p-2 rounded-[4px] bg-[#FAF9F5] dark:bg-slate-900 border border-slate-100 dark:border-slate-700">
                         <CalendarIcon className="h-4 w-4 text-[var(--color-primary)]" />
                       </div>
                       <div className="flex flex-col">

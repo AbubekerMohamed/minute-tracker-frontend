@@ -35,7 +35,7 @@ export const NotificationPane: React.FC<Props> = ({
       />
       {/* Panel */}
       <aside
-        className={`absolute right-0 top-0 h-full w-full sm:w-[380px] bg-white shadow-xl border-l border-gray-200 transform transition-transform ${
+        className={`absolute right-0 top-0 h-full w-full sm:w-[380px] bg-[var(--theme-surface)] shadow-xl border-l border-gray-200 transform transition-transform ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
         role="dialog"
@@ -65,7 +65,7 @@ export const NotificationPane: React.FC<Props> = ({
               {unreadNotifications.map((n) => (
                 <div
                   key={n.id}
-                  className="p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 cursor-pointer"
+                  className="p-3 border rounded-lg hover:bg-[#FAF9F5] dark:hover:bg-gray-700 cursor-pointer"
                   onClick={() => markNotificationAsRead(n.id)}
                 >
                   <div className="flex justify-between items-start">

@@ -5,8 +5,8 @@
 :root {
   --color-primary: #0d9488; /* teal-600 */
   --color-secondary: #94a3b8; /* slate-400 */
-  --form-bg: #f1f5f9; /* slate-100 - more greyish for eye comfort */
-  --sheet-bg: #f8fafc; /* slate-50 - subtle grey instead of pure white */
+  --form-bg: #FAF9F5; /* slate-100 - more greyish for eye comfort */
+  --sheet-bg: #F0EEE6; /* slate-50 - subtle grey instead of pure white */
   --text-label: #64748b; /* slate-500 */
   --border-input: #cbd5e1; /* slate-300 - more defined */
   --sheet-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);

@@ -55,7 +55,7 @@ export const UpcomingDeadlines: React.FC<UpcomingDeadlinesProps> = ({
 
   const navigate = useNavigate();
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+    <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
       <div className="space-y-4">
         {upcomingTasks.slice(0, 5).map((task) => {
           const isOverdue = new Date(task.deadline) < new Date();

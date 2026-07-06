@@ -28,7 +28,7 @@ export const ViewToggle: React.FC<ViewToggleProps> = ({
           "px-2.5 py-2 inline-flex items-center gap-1 text-sm " +
           (isGrid
             ? "bg-teal-600 text-white"
-            : "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-900")
+            : "bg-[var(--theme-surface)] text-gray-700 hover:bg-[#FAF9F5] dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-900")
         }
       >
         <LayoutGrid className="h-4 w-4" />
@@ -42,7 +42,7 @@ export const ViewToggle: React.FC<ViewToggleProps> = ({
           "px-2.5 py-2 inline-flex items-center gap-1 text-sm border-l border-gray-300 dark:border-gray-700 " +
           (!isGrid
             ? "bg-teal-600 text-white"
-            : "bg-white text-gray-700 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-900")
+            : "bg-[var(--theme-surface)] text-gray-700 hover:bg-[#FAF9F5] dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-900")
         }
       >
         <ListIcon className="h-4 w-4" />

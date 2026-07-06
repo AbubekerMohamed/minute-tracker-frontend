@@ -98,7 +98,7 @@ export default function GroupsList() {
               />
             ))}
             {(g.users?.length || 0) > 4 && (
-              <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-700 border border-white dark:border-slate-800 flex items-center justify-center text-[9px] font-bold text-slate-500">
+              <div className="w-6 h-6 rounded-full bg-[#FAF9F5] dark:bg-slate-700 border border-white dark:border-slate-800 flex items-center justify-center text-[9px] font-bold text-slate-500">
                 +{(g.users?.length || 0) - 4}
               </div>
             )}
@@ -141,14 +141,14 @@ export default function GroupsList() {
       <div className="p-2 overflow-hidden flex-1 flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
+            <div className="flex bg-[#F0EEE6] dark:bg-slate-700 p-0.5 rounded-[4px]">
               <button
                 onClick={() => navigate("/users")}
                 className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500 hover:text-slate-800 transition-colors"
               >
                 Users
               </button>
-              <button className="px-3 py-1 bg-white dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">Groups</button>
+              <button className="px-3 py-1 bg-[var(--theme-surface)] dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">Groups</button>
             </div>
             <div className="h-4 w-[1px] bg-slate-300 dark:bg-slate-600 mx-1" />
             <span className="text-[12px] font-bold text-slate-400 uppercase tracking-tighter">{filteredGroups.length} GROUPS FOUND</span>
@@ -181,7 +181,7 @@ export default function GroupsList() {
                     <div className="p-2.5 rounded-[6px] bg-blue-50 dark:bg-blue-900/30">
                       <Users className="h-5 w-5 text-blue-600" />
                     </div>
-                    <button className="p-1 hover:bg-slate-100 dark:hover:bg-slate-700 rounded transition-colors text-slate-400">
+                    <button className="p-1 hover:bg-[#FAF9F5] dark:hover:bg-slate-700 rounded transition-colors text-slate-400">
                       <Settings className="h-4 w-4" />
                     </button>
                   </div>

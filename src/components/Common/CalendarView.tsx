@@ -38,7 +38,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const [currentMonth, setCurrentMonth] = useState(new Date());
 
   const renderHeader = () => (
-    <div className="flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+    <div className="flex items-center justify-between px-4 py-3 bg-[var(--theme-surface)] dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
       <div className="flex items-center gap-4">
         <h2 className="text-[18px] font-bold text-slate-800 dark:text-white">
           {format(currentMonth, "MMMM yyyy")}
@@ -46,7 +46,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
           <button 
             onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-            className="p-1 hover:bg-white dark:hover:bg-slate-600 rounded shadow-sm text-slate-600 dark:text-slate-300"
+            className="p-1 hover:bg-[var(--theme-surface)] dark:hover:bg-slate-600 rounded shadow-sm text-slate-600 dark:text-slate-300"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
@@ -58,14 +58,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           </button>
           <button 
             onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-            className="p-1 hover:bg-white dark:hover:bg-slate-600 rounded shadow-sm text-slate-600 dark:text-slate-300"
+            className="p-1 hover:bg-[var(--theme-surface)] dark:hover:bg-slate-600 rounded shadow-sm text-slate-600 dark:text-slate-300"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
         </div>
       </div>
       <div className="flex gap-2">
-        <button className="px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[12px] font-bold text-slate-600 dark:text-slate-300 shadow-sm">Month</button>
+        <button className="px-3 py-1.5 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[12px] font-bold text-slate-600 dark:text-slate-300 shadow-sm">Month</button>
         <button className="px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[12px] font-bold text-slate-400">Week</button>
       </div>
     </div>
@@ -104,7 +104,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           <div
             key={day.toString()}
             className={`min-h-[120px] border-r border-b border-slate-100 dark:border-slate-700/50 p-1 group relative transition-colors ${
-              !isSameMonth(day, monthStart) ? "bg-slate-50/50 dark:bg-slate-900/30" : "bg-white dark:bg-slate-800"
+              !isSameMonth(day, monthStart) ? "bg-slate-50/50 dark:bg-slate-900/30" : "bg-[var(--theme-surface)] dark:bg-slate-800"
             } hover:bg-slate-50 dark:hover:bg-slate-700/20`}
             onClick={() => onSlotClick?.(cloneDay)}
             onDragOver={(e) => e.preventDefault()}
@@ -148,11 +148,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
       );
       days = [];
     }
-    return <div className="bg-white dark:bg-slate-800">{rows}</div>;
+    return <div className="bg-[var(--theme-surface)] dark:bg-slate-800">{rows}</div>;
   };
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+    <div className="bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
       {renderHeader()}
       {renderDays()}
       {renderCells()}

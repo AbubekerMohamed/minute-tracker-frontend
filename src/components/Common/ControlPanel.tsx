@@ -70,7 +70,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   };
 
   return (
-    <div className="sticky top-0 z-30 bg-slate-100/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 px-2 py-1 flex items-center justify-between gap-4 shadow-sm min-h-[52px]">
+    <div className="sticky top-0 z-30 #F0EEE6/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 px-2 py-1 flex items-center justify-between gap-4 shadow-sm min-h-[52px]">
       {/* Left: Breadcrumbs & Left Actions */}
       <div className="flex-1 basis-0 flex items-center gap-3 justify-start min-w-0">
         {breadcrumbs.length > 0 && (
@@ -129,7 +129,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
 
             {/* Odoo Style Search Dropdown */}
             {isSearchFocused && (
-              <div className="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl rounded-[4px] p-3 flex justify-between z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="absolute top-full left-0 right-0 mt-1 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl rounded-[4px] p-3 flex justify-between z-50 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="flex-1 px-2 border-r border-slate-100 dark:border-slate-700">
                   <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1"><Filter className="h-3.5 w-3.5" /> Filters</h3>
                   <div className="space-y-1">
@@ -201,7 +201,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
         )}
 
         {showViewToggle && activeView && onViewChange && (
-          <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[6px] shadow-inner ml-1">
+          <div className="flex #F0EEE6 dark:bg-slate-700 p-0.5 rounded-[6px] shadow-inner ml-1">
             <ViewButton
               active={activeView === "list"}
               onClick={() => onViewChange("list")}
@@ -252,7 +252,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
 };
 
 const Dropdown: React.FC<{ label: string; icon: any }> = ({ label, icon: Icon }) => (
-  <button className="flex items-center gap-1.5 px-2.5 py-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-[4px] text-[13px] font-semibold transition-colors">
+  <button className="flex items-center gap-1.5 px-2.5 py-1.5 text-slate-600 dark:text-slate-300 hover:#F0EEE6 dark:hover:bg-slate-700 rounded-[4px] text-[13px] font-semibold transition-colors">
     <Icon className="h-4 w-4" />
     {label}
     <ChevronDown className="h-3 w-3 opacity-50" />

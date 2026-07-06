@@ -7,7 +7,7 @@ export default function Verification() {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen">
-      <div className="bg-white p-8 rounded shadow-md w-80 text-center dark:bg-gray-800 dark:text-gray-300">
+      <div className="bg-[var(--theme-surface)] p-8 rounded shadow-md w-80 text-center dark:bg-gray-800 dark:text-gray-300">
         <h2 className="text-2xl mb-4">Check your email</h2>
         <p className="mb-4">
           A verification link has been sent to <b>{email}</b>. Please check your

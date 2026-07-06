@@ -318,7 +318,7 @@ export const MeetingDetailsPage: React.FC = () => {
       <button
         onClick={handlePreviewDownloadDocx}
         disabled={downloading}
-        className="p-2 text-slate-600 hover:text-[var(--color-primary)] dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] transition-all disabled:opacity-50"
+        className="p-2 text-slate-600 hover:text-[var(--color-primary)] dark:text-slate-400 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] transition-all disabled:opacity-50"
         title="Download Report"
       >
         <Download className="w-4 h-4" />
@@ -327,7 +327,7 @@ export const MeetingDetailsPage: React.FC = () => {
       {(isSuperAdmin || myRole === "owner" || (myRole === "editor" && (meeting.attendees || []).some(a => a.id === user?.id))) && (
         <button
           onClick={() => navigate(`/meetings/${id}/edit`)}
-          className="p-2 text-slate-600 hover:text-blue-600 dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] transition-all"
+          className="p-2 text-slate-600 hover:text-blue-600 dark:text-slate-400 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] transition-all"
           title="Edit Details"
         >
           <Edit className="w-4 h-4" />
@@ -337,7 +337,7 @@ export const MeetingDetailsPage: React.FC = () => {
       {(isSuperAdmin || myRole === "owner") && (
         <button
           onClick={() => setIsDeleteModalOpen(true)}
-          className="p-2 text-slate-600 hover:text-red-600 dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] transition-all"
+          className="p-2 text-slate-600 hover:text-red-600 dark:text-slate-400 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] transition-all"
           title="Delete Meeting"
         >
           <Trash2 className="w-4 h-4" />
@@ -360,7 +360,7 @@ export const MeetingDetailsPage: React.FC = () => {
         <div className="max-w-6xl mx-auto bg-[var(--sheet-bg)] border border-slate-200 dark:border-slate-700 rounded-[6px] shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
           
           {/* Odoo 18 Statusbar & Actions Row */}
-          <div className="px-4 py-2 bg-slate-50/50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
+          <div className="px-4 py-2 bg-[#FAF9F5]/50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               {(isSuperAdmin || myRole === "owner" || myRole === "admin") && (
                 <>
@@ -388,7 +388,7 @@ export const MeetingDetailsPage: React.FC = () => {
               <button
                 onClick={handlePreviewDownloadDocx}
                 disabled={downloading}
-                className="flex items-center gap-2 px-3 py-1.5 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-medium hover:bg-slate-50 transition-all disabled:opacity-50"
+                className="flex items-center gap-2 px-3 py-1.5 text-slate-700 dark:text-slate-200 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-medium hover:bg-[#FAF9F5] transition-all disabled:opacity-50"
               >
                 <Download className="w-4 h-4" />
                 Download Report
@@ -397,7 +397,7 @@ export const MeetingDetailsPage: React.FC = () => {
               {(isSuperAdmin || myRole === "owner" || (myRole === "editor" && (meeting.attendees || []).some(a => a.id === user?.id))) && (
                 <button
                   onClick={() => navigate(`/meetings/${id}/edit`)}
-                  className="flex items-center gap-2 px-3 py-1.5 text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-medium hover:bg-slate-50 transition-all"
+                  className="flex items-center gap-2 px-3 py-1.5 text-slate-700 dark:text-slate-200 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-medium hover:bg-[#FAF9F5] transition-all"
                 >
                   <Edit className="w-4 h-4" />
                   Edit
@@ -449,11 +449,11 @@ export const MeetingDetailsPage: React.FC = () => {
           </div>
 
 
-      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700 overflow-hidden">
+      <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700 overflow-hidden">
         <div className="p-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 p-6 bg-gray-50 dark:bg-gray-900/50 rounded-2xl mb-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 p-6 bg-[#FAF9F5] dark:bg-gray-900/50 rounded-2xl mb-8">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+              <div className="p-3 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
                 <Clock className="w-5 h-5 text-blue-500" />
               </div>
               <div>
@@ -465,7 +465,7 @@ export const MeetingDetailsPage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+              <div className="p-3 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
                 <CheckSquare className="w-5 h-5 text-green-500" />
               </div>
               <div>
@@ -482,7 +482,7 @@ export const MeetingDetailsPage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+              <div className="p-3 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
                 <MapPin className="w-5 h-5 text-orange-500" />
               </div>
               <div>
@@ -494,7 +494,7 @@ export const MeetingDetailsPage: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
+              <div className="p-3 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
                 <Info className="w-5 h-5 text-purple-500" />
               </div>
               <div>
@@ -510,7 +510,7 @@ export const MeetingDetailsPage: React.FC = () => {
                 <span className="w-6 h-[2px] bg-teal-500 rounded-full"></span>
                 Meeting Summary
               </h3>
-              <div className="bg-gray-50/50 dark:bg-gray-900/20 rounded-2xl p-6 border border-gray-100 dark:border-gray-800">
+              <div className="bg-[#FAF9F5]/50 dark:bg-gray-900/20 rounded-2xl p-6 border border-gray-100 dark:border-gray-800">
                 <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-base font-medium">
                   {meeting.summary || "No summary provided."}
                 </p>
@@ -529,20 +529,20 @@ export const MeetingDetailsPage: React.FC = () => {
                   const aid = ag.id || String(aIdx);
                   const expanded = !!expandedAgendaIds[aid];
                   return (
-                    <div key={aid} className="group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl overflow-hidden transition-all hover:border-gray-300 dark:hover:border-gray-600 shadow-sm">
+                    <div key={aid} className="group bg-[var(--theme-surface)] dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl overflow-hidden transition-all hover:border-gray-300 dark:hover:border-gray-600 shadow-sm">
                       <button
                         onClick={() => toggleAgenda(aid)}
-                        className="w-full flex items-center justify-between p-5 text-left transition-colors hover:bg-gray-50/50 dark:hover:bg-gray-900/30"
+                        className="w-full flex items-center justify-between p-5 text-left transition-colors hover:bg-[#FAF9F5]/50 dark:hover:bg-gray-900/30"
                       >
                         <div className="flex items-center gap-4">
-                          <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-gray-100 dark:bg-gray-700 text-sm font-black text-gray-500 dark:text-gray-400">
+                          <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#F0EEE6] dark:bg-gray-700 text-sm font-black text-gray-500 dark:text-gray-400">
                             {aIdx + 1}
                           </span>
                           <span className="text-lg font-extrabold text-gray-800 dark:text-gray-200 tracking-tight">
                             {ag.title || "Untitled Agenda Item"}
                           </span>
                         </div>
-                        <div className="p-2 rounded-lg bg-gray-50 dark:bg-gray-900 text-gray-400 transition-transform group-hover:scale-110">
+                        <div className="p-2 rounded-lg bg-[#FAF9F5] dark:bg-gray-900 text-gray-400 transition-transform group-hover:scale-110">
                           {expanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
                         </div>
                       </button>
@@ -565,7 +565,7 @@ export const MeetingDetailsPage: React.FC = () => {
                                   {section.label}
                                 </button>
                                 {isSectionExpanded(aid, section.id) && (
-                                  <div className="prose prose-sm dark:prose-invert max-w-none bg-gray-50 dark:bg-gray-900/50 rounded-xl p-4 border border-gray-100 dark:border-gray-800">
+                                  <div className="prose prose-sm dark:prose-invert max-w-none bg-[#FAF9F5] dark:bg-gray-900/50 rounded-xl p-4 border border-gray-100 dark:border-gray-800">
                                     <ReactQuill
                                       value={section.value}
                                       readOnly={true}
@@ -594,14 +594,14 @@ export const MeetingDetailsPage: React.FC = () => {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {visibleActionItems.map((ai, idx) => (
-                  <div key={ai.id || idx} className="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all border-l-4 border-l-teal-500">
+                  <div key={ai.id || idx} className="bg-[var(--theme-surface)] dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all border-l-4 border-l-teal-500">
                     <div className="flex justify-between items-start mb-3">
                       <span className="text-[10px] font-black uppercase tracking-widest text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/30 px-2 py-1 rounded">
                         Priority: {ai.priority}
                       </span>
                       <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded ${
                         ai.status === 'completed' ? 'bg-green-100 text-green-700' : 
-                        ai.status === 'in-progress' ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'
+                        ai.status === 'in-progress' ? 'bg-blue-100 text-blue-700' : 'bg-[#F0EEE6] text-gray-700'
                       }`}>
                         {ai.status}
                       </span>
@@ -641,7 +641,7 @@ export const MeetingDetailsPage: React.FC = () => {
                 {meeting.documents?.map((doc, idx) => (
                   <div key={doc.id || idx} className="bg-amber-50/50 dark:bg-gray-900/30 border border-amber-100 dark:border-amber-900/30 rounded-2xl p-5 group transition-all hover:bg-amber-50 dark:hover:bg-gray-900/50">
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="p-2 bg-white dark:bg-gray-800 rounded-lg text-amber-500 shadow-sm group-hover:scale-110 transition-transform">
+                      <div className="p-2 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-lg text-amber-500 shadow-sm group-hover:scale-110 transition-transform">
                         <FileText className="w-5 h-5" />
                       </div>
                       <span className="font-extrabold text-gray-800 dark:text-gray-200 tracking-tight">{doc.title}</span>
@@ -655,7 +655,7 @@ export const MeetingDetailsPage: React.FC = () => {
                           <button
                             key={fid}
                             onClick={() => handleDownloadAttachment(fid, fidx)}
-                            className="w-full flex items-center justify-between p-2 bg-white dark:bg-gray-800 rounded-xl text-[11px] font-bold text-gray-600 dark:text-gray-300 border border-amber-100/50 hover:border-amber-300 transition-colors shadow-sm"
+                            className="w-full flex items-center justify-between p-2 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl text-[11px] font-bold text-gray-600 dark:text-gray-300 border border-amber-100/50 hover:border-amber-300 transition-colors shadow-sm"
                           >
                             <span className="pr-4 truncate">{fileNameById[fid] || `Attachment ${fidx + 1}`}</span>
                             <Download className="w-3.5 h-3.5 flex-shrink-0" />
@@ -670,7 +670,7 @@ export const MeetingDetailsPage: React.FC = () => {
 
             {/* Attendance Sections moved to the bottom */}
             <section className="pt-6 border-t border-gray-100 dark:border-gray-700">
-              <div className="flex items-center justify-between bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm">
+              <div className="flex items-center justify-between bg-[var(--theme-surface)] dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm">
                 <div className="flex items-center gap-6">
                   <div className="flex -space-x-3">
                     {(() => {
@@ -692,7 +692,7 @@ export const MeetingDetailsPage: React.FC = () => {
                             />
                           ))}
                           {combined.length > 8 && (
-                            <div className="h-10 w-10 rounded-full bg-slate-100 dark:bg-slate-700 border-4 border-white dark:border-slate-800 flex items-center justify-center text-[10px] font-black text-slate-500 z-0 shadow-sm -ml-3">
+                            <div className="h-10 w-10 rounded-full bg-[#F0EEE6] dark:bg-slate-700 border-4 border-white dark:border-slate-800 flex items-center justify-center text-[10px] font-black text-slate-500 z-0 shadow-sm -ml-3">
                               +{combined.length - 8}
                             </div>
                           )}
@@ -737,7 +737,7 @@ export const MeetingDetailsPage: React.FC = () => {
                     Attendance Overview
                   </h3>
                 </div>
-                <div className="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-6 shadow-sm">
+                <div className="bg-[var(--theme-surface)] dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-6 shadow-sm">
                   <AttendanceList meetingId={meeting.id} meeting={meeting} />
                 </div>
               </section>
@@ -748,7 +748,7 @@ export const MeetingDetailsPage: React.FC = () => {
 
       {isAttendanceModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col border border-gray-200 dark:border-gray-800 animate-in zoom-in-95 duration-200">
+          <div className="bg-[var(--theme-surface)] dark:bg-gray-900 rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col border border-gray-200 dark:border-gray-800 animate-in zoom-in-95 duration-200">
             <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-black text-gray-900 dark:text-white tracking-tight">Manage Attendance</h2>
@@ -756,12 +756,12 @@ export const MeetingDetailsPage: React.FC = () => {
               </div>
               <button 
                 onClick={() => setIsAttendanceModalOpen(false)}
-                className="p-2 text-gray-500 bg-gray-100 rounded-full hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 transition-colors"
+                className="p-2 text-gray-500 bg-[#F0EEE6] rounded-full hover:bg-[#E8E6DD] dark:bg-gray-800 dark:hover:bg-gray-700 transition-colors"
               >
                 <XCircle className="w-6 h-6" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto bg-gray-50/50 dark:bg-gray-900/50">
+            <div className="flex-1 overflow-y-auto bg-[#FAF9F5]/50 dark:bg-gray-900/50">
               <AttendanceList 
                 meetingId={meeting.id} 
                 meeting={meeting} 
@@ -770,14 +770,14 @@ export const MeetingDetailsPage: React.FC = () => {
                 onUpdate={setAttendancePendingUpdates}
               />
             </div>
-            <div className="p-6 bg-white dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3">
+            <div className="p-6 bg-[var(--theme-surface)] dark:bg-gray-900 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3">
               <button
                 onClick={() => {
                   setAttendancePendingUpdates({});
                   setIsAttendanceModalOpen(false);
                 }}
                 disabled={isAttendanceSaving}
-                className="px-6 py-3 text-sm font-black text-slate-500 uppercase transition-all rounded-2xl tracking-widest hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 disabled:opacity-50"
+                className="px-6 py-3 text-sm font-black text-slate-500 uppercase transition-all rounded-2xl tracking-widest hover:bg-[#FAF9F5] dark:hover:bg-slate-800 active:scale-95 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -888,7 +888,7 @@ const AttendanceList: React.FC<AttendanceListProps> = ({
             status === "excused" ? "bg-blue-500" : "bg-gray-400";
 
           return (
-            <div key={uid} className={`flex items-center justify-between p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm transition-all ${forModal ? 'hover:shadow-md' : ''}`}>
+            <div key={uid} className={`flex items-center justify-between p-4 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm transition-all ${forModal ? 'hover:shadow-md' : ''}`}>
               <div className="flex items-center gap-4 min-w-0">
                 <div className="relative">
                   <UserAvatar 
@@ -911,12 +911,12 @@ const AttendanceList: React.FC<AttendanceListProps> = ({
               </div>
               
               {forModal && canEdit && (
-                <div className="flex bg-gray-100 dark:bg-gray-700 p-1 rounded-xl gap-1">
+                <div className="flex bg-[#F0EEE6] dark:bg-gray-700 p-1 rounded-xl gap-1">
                   {[
-                    { id: 'present', label: 'P', color: 'text-green-600 dark:text-green-400 bg-white dark:bg-gray-800 shadow-sm' },
-                    { id: 'absent', label: 'A', color: 'text-gray-500 dark:text-gray-400 hover:bg-white/50 dark:hover:bg-gray-800/50' },
-                    { id: 'late', label: 'L', color: 'text-yellow-600 dark:text-yellow-400 hover:bg-white/50 dark:hover:bg-gray-800/50' },
-                    { id: 'excused', label: 'E', color: 'text-blue-600 dark:text-blue-400 hover:bg-white/50 dark:hover:bg-gray-800/50' }
+                    { id: 'present', label: 'P', color: 'text-green-600 dark:text-green-400 bg-[var(--theme-surface)] dark:bg-gray-800 shadow-sm' },
+                    { id: 'absent', label: 'A', color: 'text-gray-500 dark:text-gray-400 hover:bg-[var(--theme-surface)]/50 dark:hover:bg-gray-800/50' },
+                    { id: 'late', label: 'L', color: 'text-yellow-600 dark:text-yellow-400 hover:bg-[var(--theme-surface)]/50 dark:hover:bg-gray-800/50' },
+                    { id: 'excused', label: 'E', color: 'text-blue-600 dark:text-blue-400 hover:bg-[var(--theme-surface)]/50 dark:hover:bg-gray-800/50' }
                   ].map((opt) => {
                     const isActive = status === opt.id;
                     return (
@@ -924,7 +924,7 @@ const AttendanceList: React.FC<AttendanceListProps> = ({
                         key={opt.id}
                         onClick={() => handleStageUpdate(uid, opt.id)}
                         className={`w-8 h-8 flex items-center justify-center rounded-lg text-[10px] font-black transition-all ${
-                          isActive ? opt.color : 'text-gray-400 dark:text-gray-500 hover:bg-white/30 dark:hover:bg-gray-800/30'
+                          isActive ? opt.color : 'text-gray-400 dark:text-gray-500 hover:bg-[var(--theme-surface)]/30 dark:hover:bg-gray-800/30'
                         }`}
                         title={opt.id.charAt(0).toUpperCase() + opt.id.slice(1)}
                       >

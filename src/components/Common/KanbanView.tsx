@@ -100,7 +100,7 @@ export const KanbanView = <T extends { id: string }>({
                   draggable
                   onDragStart={() => handleDragStart(item.id, col.id)}
                   className={`
-                    bg-white dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 p-3 shadow-sm 
+                    bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 p-3 shadow-sm 
                     hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 cursor-grab active:cursor-grabbing
                     ${draggedItem?.id === item.id ? "opacity-50 border-dashed border-[var(--color-primary)]" : ""}
                   `}

@@ -65,7 +65,7 @@ export const Settings: React.FC = () => {
             Appearance
           </div>
 
-          <div className="bg-slate-50/50 dark:bg-slate-900/50 p-6 rounded-[6px] border border-slate-100 dark:border-slate-800">
+          <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-[6px] border border-slate-100 dark:border-slate-800">
             <FormGrid>
               <FormField label="Appearance Mode">
                 <div className="flex items-center gap-3">
@@ -87,7 +87,7 @@ export const Settings: React.FC = () => {
             Localisation
           </div>
 
-          <div className="bg-slate-50/50 dark:bg-slate-900/50 p-6 rounded-[6px] border border-slate-100 dark:border-slate-800">
+          <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-[6px] border border-slate-100 dark:border-slate-800">
             <FormGrid>
               <FormField label="Application Language">
                 <MinimalSelect
@@ -111,7 +111,7 @@ export const Settings: React.FC = () => {
 
           <div
             onClick={() => navigate("/profile")}
-            className="flex items-center justify-between p-5 bg-slate-50/50 dark:bg-slate-900/50 rounded-[6px] border border-slate-100 dark:border-slate-800 cursor-pointer hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/[0.02] transition-all group"
+            className="flex items-center justify-between p-5 bg-[#FAF9F5]/50 dark:bg-slate-900/50 rounded-[6px] border border-slate-100 dark:border-slate-800 cursor-pointer hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/[0.02] transition-all group"
           >
             <div>
               <p className="text-[14px] font-bold text-slate-800 dark:text-white">

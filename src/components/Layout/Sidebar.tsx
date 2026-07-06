@@ -79,7 +79,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
 
   // Sidebar content as a component for reuse
   const SidebarContent = (
-    <div className="bg-slate-100 dark:bg-gray-800 shadow-lg h-screen overflow-hidden flex flex-col w-full">
+    <div className="#F0EEE6 dark:bg-gray-800 shadow-lg h-screen overflow-hidden flex flex-col w-full">
       <div className="p-1 border-b border-gray-200 dark:border-gray-700 flex flex-col items-center shrink-0">
         <img
           src={isOpen ? (isDark ? zamzamFullWhite : zamzamFull) : zamzamIcon}
@@ -108,8 +108,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
                 if (window.innerWidth < 768 && onClose) onClose();
               }}
               className={`w-full flex items-center px-3 py-2 text-left transition-all duration-200 ${isOpen ? "rounded-[4px]" : "justify-center"} ${isActiveResult
-                ? "bg-slate-100 dark:bg-slate-700/50 text-[var(--color-primary)] font-bold shadow-sm"
-                : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-200"
+                ? "#F0EEE6 dark:bg-slate-700/50 text-[var(--color-primary)] font-bold shadow-sm"
+                : "text-slate-600 dark:text-slate-400 hover:#F0EEE6 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-200"
                 }`}
             >
               <Icon className={`h-[18px] w-[18px] shrink-0 ${isActiveResult ? "text-[var(--color-primary)]" : "text-slate-400 dark:text-slate-500"}`} />
@@ -125,7 +125,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
       <div className="shrink-0 border-t border-gray-200 dark:border-gray-700">
         <Popup
           trigger={
-            <div className={`flex items-center ${isOpen ? "space-x-3" : "justify-center"} cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 p-1 rounded transition-colors`}>
+            <div className={`flex items-center ${isOpen ? "space-x-3" : "justify-center"} cursor-pointer hover:#F0EEE6 dark:hover:bg-slate-800 p-1 rounded transition-colors`}>
               <UserAvatar
                 name={user?.name}
                 avatar={user?.avatar ? getAvatarUrl(user.avatar) : undefined}
@@ -153,7 +153,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
             border: "1px solid var(--popup-border, #e5e7eb)",
           }}
         >
-          <div className="w-52 bg-slate-100 dark:bg-gray-800 rounded-lg shadow-lg py-2 z-10 border border-gray-200 dark:border-gray-700">
+          <div className="w-52 #F0EEE6 dark:bg-gray-800 rounded-lg shadow-lg py-2 z-10 border border-gray-200 dark:border-gray-700">
             <div className="flex items-center px-4 py-2">
               <div className="mr-3">
                 <UserAvatar
@@ -174,14 +174,14 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
             <div className="border-t border-gray-200 dark:border-gray-700 my-1"></div>
             <button
               onClick={() => navigate("/profile")}
-              className="w-full flex items-center space-x-3 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              className="w-full flex items-center space-x-3 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-[#F0EEE6] dark:hover:bg-gray-700 transition-colors"
             >
               <span className="text-sm">{t("Edit Profile")}</span>
             </button>
             <div className="border-t border-gray-200 dark:border-gray-700 my-1"></div>
             <button
               onClick={logout}
-              className="w-full flex items-center space-x-3 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+              className="w-full flex items-center space-x-3 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-[#F0EEE6] dark:hover:bg-gray-700 transition-colors"
             >
               <LogOut className="h-4 w-4" />
               <span className="text-sm">{t("Logout")}</span>
@@ -202,7 +202,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
           }`}
       >
         <div
-          className={`w-64 h-screen bg-slate-100 dark:bg-gray-900 shadow-lg relative transform transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full"
+          className={`w-64 h-screen #F0EEE6 dark:bg-gray-900 shadow-lg relative transform transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full"
             }`}
         >
           <button

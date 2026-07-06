@@ -195,7 +195,7 @@ export const Reports: React.FC = () => {
             { label: "Completion Rate", value: `${stats.completionRate}%`, icon: TrendingUp, color: "emerald" },
             { label: "Overdue Tasks", value: stats.overdue, icon: AlertCircle, color: "rose" },
           ].map((stat, i) => (
-            <div key={i} className="bg-white dark:bg-slate-800 p-5 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm">
+            <div key={i} className="bg-[var(--theme-surface)] dark:bg-slate-800 p-5 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm">
                <div className="flex items-center justify-between mb-3">
                   <div className={`p-2 rounded-[4px] bg-${stat.color}-50 dark:bg-${stat.color}-900/30`}>
                     <stat.icon className={`h-4 w-4 text-${stat.color}-600`} />
@@ -210,7 +210,7 @@ export const Reports: React.FC = () => {
         <div className="grid grid-cols-12 gap-6">
           {/* Main Performance Column */}
           <div className="col-span-12 lg:col-span-8 space-y-6">
-            <div className="bg-white dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+            <div className="bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
               <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                    <BarChart3 className="h-5 w-5 text-[var(--color-primary)]" />
@@ -223,7 +223,7 @@ export const Reports: React.FC = () => {
               
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
-                  <thead className="bg-slate-50/50 dark:bg-slate-900/50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <thead className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                     <tr>
                       <th className="px-5 py-3 border-b border-slate-100 dark:border-slate-700">Member</th>
                       <th className="px-5 py-3 border-b border-slate-100 dark:border-slate-700">Assigned</th>
@@ -233,7 +233,7 @@ export const Reports: React.FC = () => {
                   </thead>
                   <tbody className="text-[13px]">
                     {userWorkload.map((item, i) => (
-                      <tr key={i} className="group hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
+                      <tr key={i} className="group hover:bg-[#FAF9F5] dark:hover:bg-slate-700/30 transition-colors">
                         <td className="px-5 py-3 border-b border-slate-100 dark:border-slate-700">
                           <div className="flex items-center gap-3">
                             <UserAvatar 
@@ -248,7 +248,7 @@ export const Reports: React.FC = () => {
                         <td className="px-5 py-3 border-b border-slate-100 dark:border-slate-700 font-medium text-emerald-600">{item.completed}</td>
                         <td className="px-5 py-3 border-b border-slate-100 dark:border-slate-700">
                            <div className="flex items-center gap-3">
-                             <div className="flex-1 h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                             <div className="flex-1 h-1.5 bg-[#F0EEE6] dark:bg-slate-700 rounded-full overflow-hidden">
                                <div className="h-full bg-[var(--color-primary)] transition-all" style={{ width: `${item.completionRate}%` }}></div>
                              </div>
                              <span className="text-[11px] font-black w-8">{item.completionRate}%</span>
@@ -262,7 +262,7 @@ export const Reports: React.FC = () => {
             </div>
 
             {/* Recent Meeting Reports */}
-            <div className="bg-white dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
+            <div className="bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
                <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <FileText className="h-5 w-5 text-[var(--color-primary)]" />
@@ -274,7 +274,7 @@ export const Reports: React.FC = () => {
                       value={query} 
                       onChange={e => setQuery(e.target.value)}
                       placeholder="Quick find..." 
-                      className="pl-7 pr-3 py-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[11px] w-48 outline-none focus:border-[var(--color-primary)]"
+                      className="pl-7 pr-3 py-1 bg-[#FAF9F5] dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[11px] w-48 outline-none focus:border-[var(--color-primary)]"
                     />
                   </div>
                </div>
@@ -284,7 +284,7 @@ export const Reports: React.FC = () => {
                     const total = meeting.actionItems?.length || 0;
                     const rate = total > 0 ? Math.round((completed / total) * 100) : 0;
                     return (
-                      <div key={i} className="px-5 py-4 flex items-center justify-between hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
+                      <div key={i} className="px-5 py-4 flex items-center justify-between hover:bg-[#FAF9F5] dark:hover:bg-slate-700/30 transition-colors">
                         <div className="flex-1 min-w-0 mr-4">
                            <div className="flex items-center gap-2 mb-1">
                               <span className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">{meeting.reference}</span>
@@ -297,7 +297,7 @@ export const Reports: React.FC = () => {
                         <div className="flex items-center gap-6">
                            <div className="hidden md:flex flex-col items-end">
                               <span className="text-[11px] font-black text-slate-500 uppercase">{completed}/{total} COMPLETED</span>
-                              <div className="w-24 h-1 bg-slate-100 dark:bg-slate-700 rounded-full mt-1 overflow-hidden">
+                              <div className="w-24 h-1 bg-[#F0EEE6] dark:bg-slate-700 rounded-full mt-1 overflow-hidden">
                                 <div className="h-full bg-emerald-500" style={{ width: `${rate}%` }}></div>
                               </div>
                            </div>
@@ -332,7 +332,7 @@ export const Reports: React.FC = () => {
 
           {/* Sidebar / Filters */}
           <div className="col-span-12 lg:col-span-4 space-y-6">
-             <div className="bg-white dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm p-5">
+             <div className="bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm p-5">
                 <h3 className="text-[12px] font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
                   <Filter className="h-3.5 w-3.5" />
                   Filter Analytics
@@ -343,7 +343,7 @@ export const Reports: React.FC = () => {
                       <select 
                         value={selectedOwnedDeptId}
                         onChange={e => setSelectedOwnedDeptId(e.target.value)}
-                        className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2 rounded-[4px] text-[13px] outline-none focus:border-[var(--color-primary)]"
+                        className="w-full bg-[#FAF9F5] dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2 rounded-[4px] text-[13px] outline-none focus:border-[var(--color-primary)]"
                       >
                          <option value="">All Accessible</option>
                          {ownedDepartments.map(d => (
@@ -357,8 +357,8 @@ export const Reports: React.FC = () => {
                         <span className="text-[11px] font-black text-[var(--color-primary)]">LAST 30 DAYS</span>
                       </div>
                       <div className="grid grid-cols-2 gap-2">
-                        <button className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 rounded-[4px] text-[11px] font-bold text-slate-600 hover:bg-slate-200 transition-colors">YTD</button>
-                        <button className="px-3 py-1.5 bg-slate-100 dark:bg-slate-700 rounded-[4px] text-[11px] font-bold text-slate-600 hover:bg-slate-200 transition-colors">Q1 2026</button>
+                        <button className="px-3 py-1.5 bg-[#F0EEE6] dark:bg-slate-700 rounded-[4px] text-[11px] font-bold text-slate-600 hover:bg-[#E8E6DD] transition-colors">YTD</button>
+                        <button className="px-3 py-1.5 bg-[#F0EEE6] dark:bg-slate-700 rounded-[4px] text-[11px] font-bold text-slate-600 hover:bg-[#E8E6DD] transition-colors">Q1 2026</button>
                       </div>
                    </div>
                 </div>
@@ -368,7 +368,7 @@ export const Reports: React.FC = () => {
                 <BarChart3 className="absolute -right-4 -bottom-4 h-24 w-24 text-white/10 group-hover:scale-110 transition-transform" />
                 <h3 className="text-[16px] font-black mb-1 relative z-10">Export Executive Digest</h3>
                 <p className="text-[12px] text-white/80 mb-4 relative z-10 leading-relaxed">Generate a comprehensive performance overview of all departments in PDF format.</p>
-                <button className="w-full bg-white text-[var(--color-primary)] py-2 rounded-[4px] text-[13px] font-black shadow-xl hover:translate-y-[-1px] active:translate-y-0 transition-all relative z-10">
+                <button className="w-full bg-[var(--theme-surface)] text-[var(--color-primary)] py-2 rounded-[4px] text-[13px] font-black shadow-xl hover:translate-y-[-1px] active:translate-y-0 transition-all relative z-10">
                   GENERATE PDF
                 </button>
              </div>

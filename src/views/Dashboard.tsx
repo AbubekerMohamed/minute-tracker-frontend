@@ -136,13 +136,13 @@ export const Dashboard: React.FC = () => {
 
             {/* Performance Metrics Table / Grid */}
             <div className="bg-[var(--theme-surface)] rounded-[6px] border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
-              <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
+              <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-[#FAF9F5]/50 dark:bg-slate-900/50">
                 <h3 className="font-bold text-slate-800 dark:text-white uppercase text-[12px] tracking-widest">Departmental Breakdown</h3>
                 <button className="text-[11px] font-black text-[var(--theme-primary)] uppercase tracking-wider hover:underline">View All</button>
               </div>
               <div className="p-0 overflow-x-auto">
                 <table className="w-full text-left border-collapse">
-                  <thead className="bg-white dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
+                  <thead className="bg-[var(--theme-surface)] dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
                     <tr>
                       <th className="px-4 py-3 font-semibold">Department</th>
                       <th className="px-4 py-3 font-semibold">Open Tasks</th>
@@ -157,12 +157,12 @@ export const Dashboard: React.FC = () => {
                       { name: 'Human Resources', tasks: 15, rate: '76%', trend: 'down' },
                       { name: 'Operations', tasks: 24, rate: '82%', trend: 'up' },
                     ].map((row, i) => (
-                      <tr key={i} className="group hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
+                      <tr key={i} className="group hover:bg-[#FAF9F5] dark:hover:bg-slate-700/30 transition-colors">
                         <td className="px-4 py-3 font-bold text-slate-700 dark:text-slate-300">{row.name}</td>
                         <td className="px-4 py-3">{row.tasks}</td>
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-3">
-                            <div className="w-24 h-1.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div className="w-24 h-1.5 bg-[#F0EEE6] dark:bg-slate-700 rounded-full overflow-hidden">
                               <div className="h-full bg-[var(--theme-primary)]" style={{ width: row.rate }}></div>
                             </div>
                             <span className="font-bold text-[11px] text-slate-600 dark:text-slate-400">{row.rate}</span>

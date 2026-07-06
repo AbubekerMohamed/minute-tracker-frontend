@@ -148,7 +148,7 @@ const Profile: React.FC = () => {
       </button>
       <button
         onClick={() => navigate(-1)}
-        className="px-4 py-1.5 bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 rounded-[4px] font-bold text-[13px] hover:bg-slate-50 transition-colors"
+        className="px-4 py-1.5 bg-[var(--theme-surface)] dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 rounded-[4px] font-bold text-[13px] hover:bg-[#FAF9F5] transition-colors"
       >
         Discard
       </button>
@@ -162,7 +162,7 @@ const Profile: React.FC = () => {
           {/* Avatar Sidebar */}
           <div className="flex flex-col items-center shrink-0">
             <div className="relative group">
-              <div className="h-40 w-40 rounded-[6px] overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 flex items-center justify-center shadow-inner">
+              <div className="h-40 w-40 rounded-[6px] overflow-hidden border border-slate-200 dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-900 flex items-center justify-center shadow-inner">
                 {avatarPreviewUrl ? (
                   <img
                     src={avatarPreviewUrl}
@@ -173,7 +173,7 @@ const Profile: React.FC = () => {
                   <UserIcon className="h-16 w-16 text-slate-200 dark:text-slate-800" />
                 )}
               </div>
-              <label className="absolute bottom-[-8px] right-[-8px] h-10 w-10 bg-[var(--sheet-bg)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:bg-slate-50 transition-colors group-hover:scale-110">
+              <label className="absolute bottom-[-8px] right-[-8px] h-10 w-10 bg-[var(--sheet-bg)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:bg-[#FAF9F5] transition-colors group-hover:scale-110">
                 <Camera className="h-5 w-5 text-[var(--color-primary)]" />
                 <input
                   type="file"
@@ -183,7 +183,7 @@ const Profile: React.FC = () => {
                 />
               </label>
               {isUploading && (
-                <div className="absolute inset-0 bg-white/60 dark:bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center">
+                <div className="absolute inset-0 bg-[var(--theme-surface)]/60 dark:bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center">
                   <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-[var(--color-primary)]"></div>
                 </div>
               )}
@@ -226,7 +226,7 @@ const Profile: React.FC = () => {
                       value={user?.email || ""}
                       readOnly
                       disabled
-                      className="pl-7 bg-slate-50/50"
+                      className="pl-7 bg-[#FAF9F5]/50"
                     />
                   </div>
                 </FormField>
@@ -248,7 +248,7 @@ const Profile: React.FC = () => {
 
               {showChangePassword && (
                 <div className="space-y-6 animate-in slide-in-from-top-4 duration-500">
-                  <div className="bg-slate-50/50 dark:bg-slate-900/50 p-6 rounded-[6px] border border-slate-100 dark:border-slate-800">
+                  <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-[6px] border border-slate-100 dark:border-slate-800">
                     <FormGrid>
                       <FormField label="Current Password">
                         <div className="space-y-1">

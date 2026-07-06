@@ -107,7 +107,7 @@ export default function ResetPassword() {
       <img src={zamzamLogo} alt="Zamzam Logo" className="mb-2 max-w-sm" />
       <form
         onSubmit={handleSubmit(handleSubmitForm)}
-        className="bg-white p-8 rounded shadow-md w-80 text-center dark:bg-gray-800 dark:text-gray-300"
+        className="bg-[var(--theme-surface)] p-8 rounded shadow-md w-80 text-center dark:bg-gray-800 dark:text-gray-300"
       >
         <p className="text-teal-800 dark:text-teal-400">
           Welcome to Task Tracker

@@ -642,7 +642,7 @@ export const MeetingFormBase: React.FC<{
         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6 border-b border-[var(--border-input)] pb-2">
           Attendance
         </h3>
-        <div className="border border-slate-200 dark:border-slate-700 rounded-[4px] overflow-hidden bg-white dark:bg-slate-900">
+        <div className="border border-slate-200 dark:border-slate-700 rounded-[4px] overflow-hidden bg-[var(--theme-surface)] dark:bg-slate-900">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -726,7 +726,7 @@ export const MeetingFormBase: React.FC<{
                 reset(mergedDefaults);
               }
             }}
-            className="px-4 py-1.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold hover:bg-slate-50 transition-all active:scale-95 shadow-sm"
+            className="px-4 py-1.5 bg-[var(--theme-surface)] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold hover:bg-slate-50 transition-all active:scale-95 shadow-sm"
           >
             Discard
           </button>
@@ -737,7 +737,7 @@ export const MeetingFormBase: React.FC<{
     <button
       type="button"
       onClick={onCancel}
-      className="px-4 py-1.5 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold hover:bg-slate-50 transition-all shadow-sm"
+      className="px-4 py-1.5 bg-[var(--theme-surface)] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold hover:bg-slate-50 transition-all shadow-sm"
     >
       Back
     </button>
@@ -970,7 +970,7 @@ export const MeetingFormBase: React.FC<{
                           {editorUsers
                             .filter((u) => (watch("attendees") || []).includes(u.id))
                             .map((u) => (
-                              <span key={u.id} className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-[4px] text-[12px] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                              <span key={u.id} className="px-2 py-1 bg-[#F0EEE6] dark:bg-slate-800 rounded-[4px] text-[12px] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
                                 {u.name}
                               </span>
                             ))}
@@ -1128,7 +1128,7 @@ const AttendanceToggleRow: React.FC<{
   const initials = user.name ? user.name.split(" ").map((n) => n[0]).join("").substring(0, 2).toUpperCase() : "?";
 
   return (
-    <div className="flex items-center justify-between p-4 bg-gray-50/50 dark:bg-gray-900/30 rounded-2xl border border-gray-100 dark:border-gray-700 transition-all hover:bg-white dark:hover:bg-gray-800 shadow-sm">
+    <div className="flex items-center justify-between p-4 bg-[#FAF9F5]/50 dark:bg-gray-900/30 rounded-2xl border border-gray-100 dark:border-gray-700 transition-all hover:bg-[var(--theme-surface)] dark:hover:bg-gray-800 shadow-sm">
       <div className="flex items-center gap-4 min-w-0">
         <div className="relative">
           {user.avatar ? (
@@ -1147,10 +1147,10 @@ const AttendanceToggleRow: React.FC<{
       {canToggle && (
         <div className="flex bg-gray-100 dark:bg-gray-700 p-1 rounded-xl gap-1 ml-4">
           {[
-            { id: 'present', label: 'P', color: 'text-green-600 dark:text-green-400 bg-white dark:bg-gray-800 shadow-sm' },
-            { id: 'absent', label: 'A', color: 'text-gray-500 dark:text-gray-400 hover:bg-white/50 dark:hover:bg-gray-800/50' },
-            { id: 'late', label: 'L', color: 'text-yellow-600 dark:text-yellow-400 hover:bg-white/50 dark:hover:bg-gray-800/50' },
-            { id: 'excused', label: 'E', color: 'text-blue-600 dark:text-blue-400 hover:bg-white/50 dark:hover:bg-gray-800/50' }
+            { id: 'present', label: 'P', color: 'text-green-600 dark:text-green-400 bg-[var(--theme-surface)] dark:bg-gray-800 shadow-sm' },
+            { id: 'absent', label: 'A', color: 'text-gray-500 dark:text-gray-400 hover:bg-[var(--theme-surface)]/50 dark:hover:bg-gray-800/50' },
+            { id: 'late', label: 'L', color: 'text-yellow-600 dark:text-yellow-400 hover:bg-[var(--theme-surface)]/50 dark:hover:bg-gray-800/50' },
+            { id: 'excused', label: 'E', color: 'text-blue-600 dark:text-blue-400 hover:bg-[var(--theme-surface)]/50 dark:hover:bg-gray-800/50' }
           ].map((opt) => {
             const isActive = status === opt.id;
             return (
@@ -1175,7 +1175,7 @@ const AttendanceToggleRow: React.FC<{
                     setBusy(false);
                   }
                 }}
-                className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black transition-all ${isActive ? opt.color : 'text-gray-400 hover:bg-white/50 dark:hover:bg-gray-800/50'}`}
+                className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black transition-all ${isActive ? opt.color : 'text-gray-400 hover:bg-[var(--theme-surface)]/50 dark:hover:bg-gray-800/50'}`}
                 title={opt.id.charAt(0).toUpperCase() + opt.id.slice(1)}
               >
                 {opt.label}

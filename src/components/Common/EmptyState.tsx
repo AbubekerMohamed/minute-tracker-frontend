@@ -19,7 +19,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   actionIcon: ActionIcon,
 }) => {
   return (
-    <div className="flex flex-col items-center justify-center p-8 text-center bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[6px] shadow-sm max-w-md mx-auto my-8 animate-in fade-in zoom-in duration-300">
+    <div className="flex flex-col items-center justify-center p-8 text-center bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[6px] shadow-sm max-w-md mx-auto my-8 animate-in fade-in zoom-in duration-300">
       <div className="p-4 bg-slate-50 dark:bg-slate-900 rounded-full text-slate-400 dark:text-slate-500 mb-4">
         <Icon className="h-12 w-12 stroke-[1.5]" />
       </div>

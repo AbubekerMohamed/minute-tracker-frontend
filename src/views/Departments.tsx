@@ -149,14 +149,14 @@ export default function Departments() {
             {currentId && (
               <button
                 onClick={() => setCurrentId(null)}
-                className="flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 shadow-sm"
+                className="flex items-center gap-2 px-3 py-1.5 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-50 shadow-sm"
               >
                 <ChevronLeft className="h-4 w-4" />
                 BACK
               </button>
             )}
-            <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
-              <button className="px-3 py-1 bg-white dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">Hierarchical</button>
+            <div className="flex bg-[#F0EEE6] dark:bg-slate-700 p-0.5 rounded-[4px]">
+              <button className="px-3 py-1 bg-[var(--theme-surface)] dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">Hierarchical</button>
               <button className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500">Flat List</button>
             </div>
           </div>
@@ -188,7 +188,7 @@ export default function Departments() {
                     <div className="p-2 rounded-[4px] bg-teal-50 dark:bg-teal-900/30">
                       <Folder className="h-5 w-5 text-teal-600" />
                     </div>
-                    <span className="text-[10px] font-bold text-slate-400 bg-slate-50 dark:bg-slate-700 px-1.5 py-0.5 rounded-full uppercase">
+                    <span className="text-[10px] font-bold text-slate-400 bg-[#FAF9F5] dark:bg-slate-700 px-1.5 py-0.5 rounded-full uppercase">
                       {d._count?.children || 0} SUB
                     </span>
                   </div>

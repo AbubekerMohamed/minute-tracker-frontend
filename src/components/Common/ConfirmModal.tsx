@@ -48,7 +48,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-100 dark:border-gray-800 animate-in zoom-in-95 duration-200">
+      <div className="bg-[var(--theme-surface)] dark:bg-gray-900 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-100 dark:border-gray-800 animate-in zoom-in-95 duration-200">
         <div className="p-6">
           <div className="flex items-center justify-between mb-6">
             <div className={`w-12 h-12 rounded-2xl ${style.bg} flex items-center justify-center ${style.icon}`}>
@@ -70,10 +70,10 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           </p>
         </div>
 
-        <div className="p-6 bg-gray-50/50 dark:bg-gray-800/50 flex flex-col sm:flex-row gap-3">
+        <div className="p-6 bg-[#FAF9F5]/50 dark:bg-gray-800/50 flex flex-col sm:flex-row gap-3">
           <button
             onClick={onClose}
-            className="flex-1 px-6 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-2xl text-sm font-black hover:bg-gray-50 dark:hover:bg-gray-700 transition-all shadow-sm"
+            className="flex-1 px-6 py-3 bg-[var(--theme-surface)] dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300 rounded-2xl text-sm font-black hover:bg-[#FAF9F5] dark:hover:bg-gray-700 transition-all shadow-sm"
           >
             {cancelText}
           </button>

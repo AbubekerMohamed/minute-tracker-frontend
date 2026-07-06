@@ -137,7 +137,7 @@ export const ActionItemDetails: React.FC = () => {
 
                   <div className="flex items-center py-2 min-h-[36px]">
                     <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Priority</span>
-                    <span className="px-2 py-0.5 rounded-[3px] text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 uppercase">
+                    <span className="px-2 py-0.5 rounded-[3px] text-[11px] font-semibold bg-[#F0EEE6] dark:bg-slate-700 text-slate-600 dark:text-slate-300 uppercase">
                       {actionItem.priority}
                     </span>
                   </div>
@@ -173,7 +173,7 @@ export const ActionItemDetails: React.FC = () => {
                   <div className="flex items-center py-2 min-h-[36px]">
                     <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Progress</span>
                     <div className="flex items-center gap-2 flex-1">
-                      <div className="flex-1 bg-slate-100 dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                      <div className="flex-1 bg-[#F0EEE6] dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
                         <div
                           className={`h-full transition-all duration-1000 ease-out ${
                             actionItem.status === "completed" ? "bg-emerald-500" : "bg-[var(--color-primary)]"

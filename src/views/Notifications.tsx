@@ -88,7 +88,7 @@ export const Notifications = () => {
       key: "title",
       render: (n) => (
         <div className="flex items-start gap-3">
-          <div className={`p-2 rounded-[4px] ${!n.read ? 'bg-teal-50 dark:bg-teal-900/30' : 'bg-slate-50 dark:bg-slate-800'}`}>
+          <div className={`p-2 rounded-[4px] ${!n.read ? 'bg-teal-50 dark:bg-teal-900/30' : 'bg-[#FAF9F5] dark:bg-slate-800'}`}>
             {getNotificationIcon(n.type)}
           </div>
           <div className="flex flex-col">
@@ -143,8 +143,8 @@ export const Notifications = () => {
       <div className="p-2 overflow-hidden flex-1 flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-4">
-            <div className="flex bg-slate-100 dark:bg-slate-700 p-0.5 rounded-[4px]">
-              <button className="px-3 py-1 bg-white dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">All</button>
+            <div className="flex bg-[#F0EEE6] dark:bg-slate-700 p-0.5 rounded-[4px]">
+              <button className="px-3 py-1 bg-[var(--theme-surface)] dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">All</button>
               <button className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500">Mentions</button>
             </div>
             <div className="text-[12px] font-bold text-slate-400 uppercase tracking-tighter">
@@ -189,7 +189,7 @@ export const Notifications = () => {
                   renderCard={(n) => (
                     <div onClick={() => !n.read && markNotificationAsRead(n.id)} className="cursor-pointer">
                       <div className="flex items-start justify-between mb-3">
-                        <div className={`p-2 rounded-[4px] ${!n.read ? 'bg-teal-50 dark:bg-teal-900/30' : 'bg-slate-50 dark:bg-slate-800'}`}>
+                        <div className={`p-2 rounded-[4px] ${!n.read ? 'bg-teal-50 dark:bg-teal-900/30' : 'bg-[#FAF9F5] dark:bg-slate-800'}`}>
                           {getNotificationIcon(n.type)}
                         </div>
                         <span className="text-[10px] font-black text-slate-300 uppercase">{n.type.split("-")[0]}</span>
@@ -218,7 +218,7 @@ export const Notifications = () => {
                   ]}
                   renderTitle={(n) => (
                     <div className="flex items-center gap-3">
-                      <div className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-700">
+                      <div className="p-1.5 rounded-full bg-[#FAF9F5] dark:bg-slate-700">
                         {getNotificationIcon(n.type)}
                       </div>
                       <span className={`text-[14px] font-medium ${!n.read ? 'text-slate-800 dark:text-white' : 'text-slate-400'}`}>{n.title}</span>

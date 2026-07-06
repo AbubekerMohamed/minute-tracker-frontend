@@ -36,14 +36,14 @@ export const PivotView: React.FC<PivotViewProps> = ({ tasks }) => {
 
   return (
     <div className="bg-slate-50 dark:bg-slate-900 rounded-lg shadow-sm border border-slate-200 dark:border-slate-800 overflow-hidden">
-      <div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50">
+      <div className="p-4 border-b border-gray-100 dark:border-gray-800 bg-[#FAF9F5] dark:bg-gray-800/50">
         <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-200 uppercase tracking-wider">Task Pivot Analysis</h3>
       </div>
       
       <div className="overflow-x-auto">
         <table className="w-full text-sm text-left border-collapse">
           <thead>
-            <tr className="bg-gray-50 dark:bg-gray-800">
+            <tr className="bg-[#F0EEE6] dark:bg-gray-800">
               <th className="p-4 border-b border-r border-gray-100 dark:border-gray-800 font-bold text-gray-500 uppercase text-[10px]">Priority / Status</th>
               {statuses.map(s => (
                 <th key={s} className="p-4 border-b border-gray-100 dark:border-gray-800 font-bold text-gray-500 uppercase text-[10px] text-center">
@@ -55,7 +55,7 @@ export const PivotView: React.FC<PivotViewProps> = ({ tasks }) => {
           </thead>
           <tbody>
             {priorities.map((p, i) => (
-              <tr key={p} className="hover:bg-gray-50/50 dark:hover:bg-gray-800/30 transition-colors">
+              <tr key={p} className="hover:bg-[#FAF9F5]/50 dark:hover:bg-gray-800/30 transition-colors">
                 <td className="p-4 border-b border-r border-gray-100 dark:border-gray-800 font-medium capitalize">{p}</td>
                 {statuses.map(s => (
                   <td key={s} className="p-4 border-b border-gray-100 dark:border-gray-800 text-center font-mono">
@@ -73,7 +73,7 @@ export const PivotView: React.FC<PivotViewProps> = ({ tasks }) => {
             ))}
           </tbody>
           <tfoot>
-            <tr className="bg-gray-50 dark:bg-gray-800/50 font-bold">
+            <tr className="bg-[#F0EEE6] dark:bg-gray-800/50 font-bold">
               <td className="p-4 border-r border-gray-100 dark:border-gray-800 uppercase text-[10px]">Total</td>
               {colTotals.map((t, i) => (
                 <td key={i} className="p-4 text-center">{t}</td>
@@ -84,7 +84,7 @@ export const PivotView: React.FC<PivotViewProps> = ({ tasks }) => {
         </table>
       </div>
       
-      <div className="p-6 bg-gray-50/50 dark:bg-gray-800/20 border-t border-gray-100 dark:border-gray-800">
+      <div className="p-6 bg-[#FAF9F5]/50 dark:bg-gray-800/20 border-t border-gray-100 dark:border-gray-800">
         <p className="text-[11px] text-gray-500 italic">
           * This matrix shows the distribution of tasks across different priority levels and current execution statuses.
         </p>

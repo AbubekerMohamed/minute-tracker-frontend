@@ -100,7 +100,7 @@ const Checkbox: React.FC<{ checked: boolean; onChange: () => void }> = ({ checke
     className={`w-4 h-4 rounded-[3px] border transition-all flex items-center justify-center cursor-pointer ${
       checked 
         ? "bg-[var(--color-primary)] border-[var(--color-primary)] text-white shadow-sm" 
-        : "border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 hover:border-[var(--color-primary)]"
+        : "border-slate-300 dark:border-slate-600 bg-[var(--theme-surface)] dark:bg-slate-800 hover:border-[var(--color-primary)]"
     }`}
   >
     {checked && <Check className="h-3 w-3 stroke-[4px]" />}
