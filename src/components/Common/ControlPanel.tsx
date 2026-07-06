@@ -70,7 +70,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   };
 
   return (
-    <div className="sticky top-0 z-30 #F0EEE6/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 px-2 py-1 flex items-center justify-between gap-4 shadow-sm min-h-[52px]">
+    <div className="sticky top-0 z-30 bg-[var(--form-bg)] dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 px-2 py-1 flex items-center justify-between gap-4 shadow-sm min-h-[52px]">
       {/* Left: Breadcrumbs & Left Actions */}
       <div className="flex-1 basis-0 flex items-center gap-3 justify-start min-w-0">
         {breadcrumbs.length > 0 && (
@@ -269,7 +269,7 @@ const ViewButton: React.FC<{ active: boolean; onClick: () => void; icon: any; ti
     onClick={onClick}
     title={title}
     className={`p-1.5 rounded-[4px] transition-all duration-200 ${active
-      ? "bg-gray-200 dark:bg-slate-600 text-[var(--color-primary)] shadow-sm"
+      ? "bg-gray-300 dark:bg-slate-600 text-[var(--color-primary)] shadow-sm"
       : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
       }`}
   >
