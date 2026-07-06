@@ -28,6 +28,7 @@ import { useTranslation } from "react-i18next";
 import Profile from "./views/Profile";
 import DepartmentsPage from "./views/DepartmentsPage";
 import GuidelinesViewer from "./views/GuidelinesViewer";
+import { FontProvider } from "./contexts/FontContext";
 
 const AppContent: React.FC = () => {
   const { user, isAuthenticated, loading } = useAuth();
@@ -163,7 +164,11 @@ const AppContent: React.FC = () => {
 };
 
 function App() {
-  return <AppContent />;
+  return (
+    <FontProvider>
+      <AppContent />
+    </FontProvider>
+  );
 }
 
 export default App;

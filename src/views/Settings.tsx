@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Globe, Moon, Sun, User, ChevronRight } from "lucide-react";
+import { Globe, Moon, Sun, User, ChevronRight, Type } from "lucide-react";
 import { FormSheet } from "../components/Common/FormSheet";
 import {
   FormGrid,
@@ -9,10 +9,12 @@ import {
   MinimalSelect,
   MinimalToggle,
 } from "../components/Common/FormFields";
+import { useFont } from "../contexts/FontContext";
 
 export const Settings: React.FC = () => {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
+  const { fontFamily, fontSize, setFontFamily, setFontSize } = useFont();
 
   // Language state
   const [language, setLanguage] = useState(
@@ -57,15 +59,17 @@ export const Settings: React.FC = () => {
 
   return (
     <FormSheet title="Settings" actions={actions}>
-      <div className="p-8 md:p-10 space-y-10">
+      <div className="max-w-3xl mx-auto py-8">
         {/* ── Appearance ── */}
-        <section>
-          <div className="flex items-center gap-2 mb-6 text-[12px] font-black text-slate-400 uppercase tracking-widest">
-            {darkMode ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-            Appearance
+        <section className="mb-8">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-2 rounded-lg bg-[var(--color-primary)]/10">
+              {darkMode ? <Moon className="h-5 w-5 text-[var(--color-primary)]" /> : <Sun className="h-5 w-5 text-[var(--color-primary)]" />}
+            </div>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Appearance</h2>
           </div>
 
-          <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-[6px] border border-slate-100 dark:border-slate-800">
+          <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-100 dark:border-slate-800">
             <FormGrid>
               <FormField label="Appearance Mode">
                 <div className="flex items-center gap-3">
@@ -76,18 +80,43 @@ export const Settings: React.FC = () => {
                   />
                 </div>
               </FormField>
+              <FormField label={t("Font Family")}>
+                <MinimalSelect
+                  value={fontFamily}
+                  onChange={(e) => setFontFamily(e.target.value as any)}
+                >
+                  <option value="Inter">Inter</option>
+                  <option value="Lato">Lato</option>
+                  <option value="Merriweather">Merriweather</option>
+                  {language === "am" && (
+                    <option value="Noto Serif Ethiopic">Ethiopic Serif</option>
+                  )}
+                </MinimalSelect>
+              </FormField>
+              <FormField label={t("Font Size")}>
+                <MinimalSelect
+                  value={fontSize}
+                  onChange={(e) => setFontSize(e.target.value as any)}
+                >
+                  <option value="small">{t("Small")}</option>
+                  <option value="medium">{t("Medium")}</option>
+                  <option value="large">{t("Large")}</option>
+                </MinimalSelect>
+              </FormField>
             </FormGrid>
           </div>
         </section>
 
         {/* ── Localisation ── */}
-        <section className="pt-8 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-2 mb-6 text-[12px] font-black text-slate-400 uppercase tracking-widest">
-            <Globe className="h-3.5 w-3.5" />
-            Localisation
+        <section className="mb-8">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-2 rounded-lg bg-[var(--color-primary)]/10">
+              <Globe className="h-5 w-5 text-[var(--color-primary)]" />
+            </div>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Localisation</h2>
           </div>
 
-          <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-[6px] border border-slate-100 dark:border-slate-800">
+          <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-100 dark:border-slate-800">
             <FormGrid>
               <FormField label="Application Language">
                 <MinimalSelect
@@ -103,21 +132,23 @@ export const Settings: React.FC = () => {
         </section>
 
         {/* ── Account & Profile ── */}
-        <section className="pt-8 border-t border-slate-100 dark:border-slate-800">
-          <div className="flex items-center gap-2 mb-6 text-[12px] font-black text-slate-400 uppercase tracking-widest">
-            <User className="h-3.5 w-3.5" />
-            Account & Profile
+        <section>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-2 rounded-lg bg-[var(--color-primary)]/10">
+              <User className="h-5 w-5 text-[var(--color-primary)]" />
+            </div>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Account & Profile</h2>
           </div>
 
           <div
             onClick={() => navigate("/profile")}
-            className="flex items-center justify-between p-5 bg-[#FAF9F5]/50 dark:bg-slate-900/50 rounded-[6px] border border-slate-100 dark:border-slate-800 cursor-pointer hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/[0.02] transition-all group"
+            className="flex items-center justify-between p-5 bg-[#FAF9F5]/50 dark:bg-slate-900/50 rounded-xl border border-slate-100 dark:border-slate-800 cursor-pointer hover:border-[var(--color-primary)]/40 hover:bg-[var(--color-primary)]/[0.02] transition-all group"
           >
             <div>
-              <p className="text-[14px] font-bold text-slate-800 dark:text-white">
+              <p className="text-[15px] font-semibold text-slate-800 dark:text-white">
                 Profile Information
               </p>
-              <p className="text-[12px] text-slate-400 dark:text-slate-500 mt-1">
+              <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-1">
                 Update your personal details, avatar, and password.
               </p>
             </div>

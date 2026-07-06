@@ -149,11 +149,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
             padding: 0,
             borderRadius: 8,
             minWidth: 192,
-            backgroundColor: "var(--popup-bg, #fcfcfcff)",
+            backgroundColor: "var(--popup-bg, #F0EEE6)",
             border: "1px solid var(--popup-border, #e5e7eb)",
           }}
         >
-          <div className="w-52 #F0EEE6 dark:bg-gray-800 rounded-lg shadow-lg py-2 z-10 border border-gray-200 dark:border-gray-700">
+          <div className="w-52 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-lg shadow-lg py-2 z-10 border border-gray-200 dark:border-gray-700">
             <div className="flex items-center px-4 py-2">
               <div className="mr-3">
                 <UserAvatar

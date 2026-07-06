@@ -157,12 +157,13 @@ const Profile: React.FC = () => {
 
   return (
     <FormSheet title="User Profile" actions={actions}>
-      <div className="p-8 md:p-10">
-        <div className="flex flex-col md:flex-row gap-16">
-          {/* Avatar Sidebar */}
-          <div className="flex flex-col items-center shrink-0">
-            <div className="relative group">
-              <div className="h-40 w-40 rounded-[6px] overflow-hidden border border-slate-200 dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-900 flex items-center justify-center shadow-inner">
+      <div className="max-w-5xl mx-auto py-10">
+        {/* Profile Header Card */}
+        <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 rounded-2xl border border-slate-100 dark:border-slate-800 p-8 mb-8">
+          <div className="flex flex-col md:flex-row items-center gap-8">
+            {/* Avatar Section */}
+            <div className="relative group shrink-0">
+              <div className="h-32 w-32 rounded-2xl overflow-hidden border-2 border-slate-200 dark:border-slate-700 bg-[#FAF9F5] dark:bg-slate-900 flex items-center justify-center shadow-lg">
                 {avatarPreviewUrl ? (
                   <img
                     src={avatarPreviewUrl}
@@ -170,10 +171,10 @@ const Profile: React.FC = () => {
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 ) : (
-                  <UserIcon className="h-16 w-16 text-slate-200 dark:text-slate-800" />
+                  <UserIcon className="h-16 w-16 text-slate-300 dark:text-slate-700" />
                 )}
               </div>
-              <label className="absolute bottom-[-8px] right-[-8px] h-10 w-10 bg-[var(--sheet-bg)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:bg-[#FAF9F5] transition-colors group-hover:scale-110">
+              <label className="absolute bottom-[-8px] right-[-8px] h-10 w-10 bg-[var(--theme-surface)] dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-full flex items-center justify-center cursor-pointer shadow-xl hover:bg-[#FAF9F5] transition-colors group-hover:scale-110">
                 <Camera className="h-5 w-5 text-[var(--color-primary)]" />
                 <input
                   type="file"
@@ -183,30 +184,40 @@ const Profile: React.FC = () => {
                 />
               </label>
               {isUploading && (
-                <div className="absolute inset-0 bg-[var(--theme-surface)]/60 dark:bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center">
+                <div className="absolute inset-0 bg-[var(--theme-surface)]/60 dark:bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center rounded-2xl">
                   <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-[var(--color-primary)]"></div>
                 </div>
               )}
             </div>
-            <div className="mt-6 text-center">
-              <h3 className="text-[16px] font-bold text-slate-900 dark:text-white">
+            
+            {/* User Info */}
+            <div className="flex-1 text-center md:text-left">
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
                 {user?.name}
-              </h3>
-              <p className="text-[12px] font-medium text-slate-400 mt-1 uppercase tracking-widest">
+              </h1>
+              <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3">
                 {(user as any)?.isSuperAdmin
                   ? "System Administrator"
                   : "Department Member"}
               </p>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                {user?.email}
+              </p>
             </div>
           </div>
+        </div>
 
-          {/* Form Content */}
-          <div className="flex-1 space-y-12">
-            <section>
-              <div className="flex items-center gap-2 mb-6 text-[12px] font-black text-slate-400 uppercase tracking-widest">
-                <UserIcon className="h-3.5 w-3.5" />
-                Account Information
+        {/* Form Sections */}
+        <div className="space-y-8">
+          {/* Account Information */}
+          <section>
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-2 rounded-lg bg-[var(--color-primary)]/10">
+                <UserIcon className="h-5 w-5 text-[var(--color-primary)]" />
               </div>
+              <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Account Information</h2>
+            </div>
+            <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-100 dark:border-slate-800">
               <FormGrid>
                 <FormField label="Full Name">
                   <div className="relative">
@@ -219,113 +230,105 @@ const Profile: React.FC = () => {
                     />
                   </div>
                 </FormField>
-                <FormField label="Email Address">
-                  <div className="relative">
-                    <Mail className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
-                    <MinimalInput
-                      value={user?.email || ""}
-                      readOnly
-                      disabled
-                      className="pl-7 bg-[#FAF9F5]/50"
-                    />
-                  </div>
-                </FormField>
               </FormGrid>
-            </section>
+            </div>
+          </section>
 
-            <section className="pt-10 border-t border-slate-100 dark:border-slate-800">
-              <div className="flex items-center justify-between mb-8">
-                <div className="flex items-center gap-2 text-[12px] font-black text-slate-400 uppercase tracking-widest">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  Security & Access
+          {/* Security & Access */}
+          <section>
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-[var(--color-primary)]/10">
+                  <ShieldCheck className="h-5 w-5 text-[var(--color-primary)]" />
                 </div>
-                <MinimalToggle
-                  label={showChangePassword ? "Collapse" : "Change Password"}
-                  checked={showChangePassword}
-                  onChange={setShowChangePassword}
-                />
+                <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Security & Access</h2>
               </div>
+              <MinimalToggle
+                label={showChangePassword ? "Collapse" : "Change Password"}
+                checked={showChangePassword}
+                onChange={setShowChangePassword}
+              />
+            </div>
 
-              {showChangePassword && (
-                <div className="space-y-6 animate-in slide-in-from-top-4 duration-500">
-                  <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-[6px] border border-slate-100 dark:border-slate-800">
-                    <FormGrid>
-                      <FormField label="Current Password">
-                        <div className="space-y-1">
-                          <MinimalInput
-                            type="password"
-                            value={oldPassword}
-                            onChange={(e) => {
-                              setOldPassword(e.target.value);
-                              if (pwdErrors.old)
-                                setPwdErrors((p) => ({ ...p, old: undefined }));
-                            }}
-                            placeholder="••••••••"
-                          />
-                          {pwdErrors.old && (
-                            <p className="text-[11px] font-semibold text-rose-500 mt-1">
-                              {pwdErrors.old}
-                            </p>
-                          )}
-                        </div>
-                      </FormField>
-                      <div />
-                      <FormField label="New Password">
-                        <div className="space-y-1">
-                          <MinimalInput
-                            type="password"
-                            value={newPassword}
-                            onChange={(e) => {
-                              setNewPassword(e.target.value);
-                              if (pwdErrors.new)
-                                setPwdErrors((p) => ({ ...p, new: undefined }));
-                            }}
-                            placeholder="••••••••"
-                          />
-                          {pwdErrors.new && (
-                            <p className="text-[11px] font-semibold text-rose-500 mt-1">
-                              {pwdErrors.new}
-                            </p>
-                          )}
-                        </div>
-                      </FormField>
-                      <FormField label="Confirm New Password">
-                        <div className="space-y-1">
-                          <MinimalInput
-                            type="password"
-                            value={confirmPassword}
-                            onChange={(e) => {
-                              setConfirmPassword(e.target.value);
-                              if (pwdErrors.confirm)
-                                setPwdErrors((p) => ({
-                                  ...p,
-                                  confirm: undefined,
-                                }));
-                            }}
-                            placeholder="••••••••"
-                          />
-                          {pwdErrors.confirm && (
-                            <p className="text-[11px] font-semibold text-rose-500 mt-1">
-                              {pwdErrors.confirm}
-                            </p>
-                          )}
-                        </div>
-                      </FormField>
-                    </FormGrid>
-                    <div className="flex justify-end mt-6">
-                      <button
-                        onClick={changePassword}
-                        disabled={changingPwd}
-                        className="px-6 py-2 bg-[var(--color-primary)] text-white rounded-[4px] font-bold text-[13px] hover:opacity-90 disabled:opacity-50 transition-all"
-                      >
-                        {changingPwd ? "Updating..." : "Update Password"}
-                      </button>
-                    </div>
+            {showChangePassword && (
+              <div className="space-y-6 animate-in slide-in-from-top-4 duration-500">
+                <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-100 dark:border-slate-800">
+                  <FormGrid>
+                    <FormField label="Current Password">
+                      <div className="space-y-1">
+                        <MinimalInput
+                          type="password"
+                          value={oldPassword}
+                          onChange={(e) => {
+                            setOldPassword(e.target.value);
+                            if (pwdErrors.old)
+                              setPwdErrors((p) => ({ ...p, old: undefined }));
+                          }}
+                          placeholder="••••••••"
+                        />
+                        {pwdErrors.old && (
+                          <p className="text-[11px] font-semibold text-rose-500 mt-1">
+                            {pwdErrors.old}
+                          </p>
+                        )}
+                      </div>
+                    </FormField>
+                    <div />
+                    <FormField label="New Password">
+                      <div className="space-y-1">
+                        <MinimalInput
+                          type="password"
+                          value={newPassword}
+                          onChange={(e) => {
+                            setNewPassword(e.target.value);
+                            if (pwdErrors.new)
+                              setPwdErrors((p) => ({ ...p, new: undefined }));
+                          }}
+                          placeholder="••••••••"
+                        />
+                        {pwdErrors.new && (
+                          <p className="text-[11px] font-semibold text-rose-500 mt-1">
+                            {pwdErrors.new}
+                          </p>
+                        )}
+                      </div>
+                    </FormField>
+                    <FormField label="Confirm New Password">
+                      <div className="space-y-1">
+                        <MinimalInput
+                          type="password"
+                          value={confirmPassword}
+                          onChange={(e) => {
+                            setConfirmPassword(e.target.value);
+                            if (pwdErrors.confirm)
+                              setPwdErrors((p) => ({
+                              ...p,
+                              confirm: undefined,
+                            }));
+                          }}
+                          placeholder="••••••••"
+                        />
+                        {pwdErrors.confirm && (
+                          <p className="text-[11px] font-semibold text-rose-500 mt-1">
+                            {pwdErrors.confirm}
+                          </p>
+                        )}
+                      </div>
+                    </FormField>
+                  </FormGrid>
+                  <div className="flex justify-end mt-6">
+                    <button
+                      onClick={changePassword}
+                      disabled={changingPwd}
+                      className="px-6 py-2 bg-[var(--color-primary)] text-white rounded-[4px] font-bold text-[13px] hover:opacity-90 disabled:opacity-50 transition-all"
+                    >
+                      {changingPwd ? "Updating..." : "Update Password"}
+                    </button>
                   </div>
                 </div>
-              )}
-            </section>
-          </div>
+              </div>
+            )}
+          </section>
         </div>
       </div>
     </FormSheet>
