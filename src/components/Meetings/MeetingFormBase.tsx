@@ -558,7 +558,9 @@ export const MeetingFormBase: React.FC<{
           <FormField label="Individual Attendees">
             <Select
               isMulti
-              options={editorUsers.map((u) => ({ value: u.id, label: u.name }))}
+              options={editorUsers
+                .filter((u) => !(watch("alsoInAttendance") || []).includes(u.id))
+                .map((u) => ({ value: u.id, label: u.name }))}
               value={editorUsers
                 .filter((u) => (watch("attendees") || []).includes(u.id))
                 .map((u) => ({ value: u.id, label: u.name }))}
@@ -586,7 +588,9 @@ export const MeetingFormBase: React.FC<{
           <FormField label="Guest Attendees">
             <Select
               isMulti
-              options={users.map((u) => ({ value: u.id, label: u.name }))}
+              options={users
+                .filter((u) => !(watch("attendees") || []).includes(u.id))
+                .map((u) => ({ value: u.id, label: u.name }))}
               value={users
                 .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
                 .map((u) => ({ value: u.id, label: u.name }))}
@@ -998,7 +1002,9 @@ export const MeetingFormBase: React.FC<{
                       ) : (
                         <Select
                           isMulti
-                          options={editorUsers.map((u) => ({ value: u.id, label: u.name }))}
+                          options={editorUsers
+                            .filter((u) => !(watch("alsoInAttendance") || []).includes(u.id))
+                            .map((u) => ({ value: u.id, label: u.name }))}
                           value={editorUsers
                             .filter((u) => (watch("attendees") || []).includes(u.id))
                             .map((u) => ({ value: u.id, label: u.name }))}
@@ -1038,7 +1044,9 @@ export const MeetingFormBase: React.FC<{
                       ) : (
                         <Select
                           isMulti
-                          options={users.map((u) => ({ value: u.id, label: u.name }))}
+                          options={users
+                            .filter((u) => !(watch("attendees") || []).includes(u.id))
+                            .map((u) => ({ value: u.id, label: u.name }))}
                           value={users
                             .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
                             .map((u) => ({ value: u.id, label: u.name }))}
@@ -1123,9 +1131,9 @@ const AttendanceToggleRow: React.FC<{
                 setStatus(next);
                 setBusy(true);
                 try {
-                  await authFetch(`/api/meetings/${meetingId}/attendance`, {
-                    method: "POST",
-                    body: JSON.stringify({ userId: user.id, status: next }),
+                  await authFetch(`/api/meetings/${meetingId}/attendance/${user.id}`, {
+                    method: "PATCH",
+                    body: JSON.stringify({ status: next }),
                   });
                   onStatusChange?.(next);
                 } catch (e) {
@@ -1184,9 +1192,9 @@ const AttendanceToggleRow: React.FC<{
                   setStatus(next);
                   setBusy(true);
                   try {
-                    await authFetch(`/api/meetings/${meetingId}/attendance`, {
-                      method: "POST",
-                      body: JSON.stringify({ userId: user.id, status: next }),
+                    await authFetch(`/api/meetings/${meetingId}/attendance/${user.id}`, {
+                      method: "PATCH",
+                      body: JSON.stringify({ status: next }),
                     });
                     onStatusChange?.(next);
                   } catch (e) {
