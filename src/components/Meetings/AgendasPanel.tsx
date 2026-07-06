@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import { ChevronDown, ChevronRight, Trash2 } from "lucide-react";
+import { Input, Button } from "antd";
 import {
   Control,
   UseFormWatch,
@@ -68,19 +69,19 @@ const AgendasPanel: React.FC<Props> = ({
                   onClick={() => setExpandedIdx(isExpanded ? null : i)}
                 >
                   <td className="px-4 py-3">
-                    {isExpanded ? <ChevronDown size={14} className="text-slate-400" /> : <ChevronRight size={14} className="text-slate-400" />}
+                    {isExpanded ? <ChevronDown size={14} className="text-slate-600 dark:text-slate-300" /> : <ChevronRight size={14} className="text-slate-600 dark:text-slate-300" />}
                   </td>
                   <td className="px-4 py-3">
                     {isAdmin ? (
-                      <input
-                        type="text"
+                      <Input
                         value={title}
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) =>
                           setValue(`agendas.${i}.title` as Path<MeetingFormInput>, e.target.value)
                         }
                         placeholder="New Agenda Item..."
-                        className="w-full bg-transparent border-none focus:ring-0 text-[13px] font-medium text-slate-700 dark:text-slate-200 p-0"
+                        variant="borderless"
+                        className="text-[13px] font-medium"
                       />
                     ) : (
                       <span className="text-[13px] font-medium text-slate-700 dark:text-slate-200">{title || "Untitled Agenda Item"}</span>
@@ -88,13 +89,12 @@ const AgendasPanel: React.FC<Props> = ({
                   </td>
                   <td className="px-4 py-3 text-right">
                     {isOwner && remove && (
-                      <button
-                        type="button"
+                      <Button
+                        type="text"
+                        icon={<Trash2 size={14} />}
                         onClick={(e) => { e.stopPropagation(); remove(i); }}
-                        className="p-1.5 text-slate-300 hover:text-red-500 transition-colors"
-                      >
-                        <Trash2 size={14} />
-                      </button>
+                        danger
+                      />
                     )}
                   </td>
                 </tr>

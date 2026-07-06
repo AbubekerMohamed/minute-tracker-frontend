@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from "react";
-import { X, Calendar, User as UserIcon, Star, CheckCircle2 } from "lucide-react";
+import { X, CheckCircle2 } from "lucide-react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "react-hot-toast";
 import { authFetch } from "../../services/api";
 import { Meeting, User, ActionItem } from "../../types";
-import { MinimalInput, FormField, FormGrid } from "../Common/FormFields";
+import { Input, Button, DatePicker, Select as AntSelect } from "antd";
+import dayjs from "dayjs";
+import { FormField, FormGrid } from "../Common/FormFields";
 import Select from "react-select";
 
 const addTaskSchema = z.object({
@@ -17,12 +19,6 @@ const addTaskSchema = z.object({
   deadline: z.string().min(1, "Deadline is required"),
   location: z.string().optional(),
   remarks: z.string().optional(),
-}).refine((data) => {
-  // We'll validate deadline against meeting date in the component logic where we have meeting data
-  return true;
-}, {
-  message: "Deadline must be after the meeting date",
-  path: ["deadline"],
 });
 
 type AddTaskFormInput = z.infer<typeof addTaskSchema>;
@@ -192,7 +188,7 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
           </FormField>
 
           <FormField label="Task Description" error={errors.description?.message}>
-            <MinimalInput
+            <Input
               {...register("description")}
               placeholder="What needs to be done?"
               autoFocus
@@ -229,23 +225,15 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
                 name="priority"
                 control={control}
                 render={({ field }) => (
-                  <div className="flex items-center gap-1">
-                    {["low", "medium", "high", "critical"].map((p, i) => (
-                      <button
-                        key={p}
-                        type="button"
-                        onClick={() => field.onChange(p)}
-                        className={`h-7 w-7 flex items-center justify-center transition-colors rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 ${
-                          ["low", "medium", "high", "critical"].indexOf(field.value) >= i
-                            ? "text-yellow-400"
-                            : "text-slate-200 dark:text-slate-700"
-                        }`}
-                      >
-                        <Star size={18} fill={["low", "medium", "high", "critical"].indexOf(field.value) >= i ? "currentColor" : "none"} />
-                      </button>
-                    ))}
-                    <span className="ml-2 text-[11px] font-semibold text-slate-500 uppercase tracking-tight">{field.value}</span>
-                  </div>
+                  <AntSelect
+                    {...field}
+                    options={[
+                      { value: "low", label: "Low" },
+                      { value: "medium", label: "Medium" },
+                      { value: "high", label: "High" },
+                      { value: "critical", label: "Critical" },
+                    ]}
+                  />
                 )}
               />
             </FormField>
@@ -253,15 +241,28 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
 
           <FormGrid>
             <FormField label="Deadline" error={errors.deadline?.message}>
-              <MinimalInput
-                type="datetime-local"
-                {...register("deadline")}
-                min={selectedMeeting ? new Date(selectedMeeting.startTime || selectedMeeting.createdAt).toISOString().slice(0, 16) : undefined}
+              <Controller
+                name="deadline"
+                control={control}
+                render={({ field }) => (
+                  <DatePicker
+                    showTime
+                    format="YYYY-MM-DD HH:mm"
+                    value={field.value ? dayjs(field.value) : null}
+                    onChange={(date) => field.onChange(date ? date.toISOString() : null)}
+                    disabledDate={(current) => {
+                      if (!selectedMeeting) return false;
+                      const meetingStart = dayjs(selectedMeeting.startTime || selectedMeeting.createdAt);
+                      return current && current.isBefore(meetingStart, 'day');
+                    }}
+                    className="w-full"
+                  />
+                )}
               />
             </FormField>
 
             <FormField label="Location" error={errors.location?.message}>
-              <MinimalInput
+              <Input
                 {...register("location")}
                 placeholder="Where?"
               />
@@ -269,28 +270,28 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
           </FormGrid>
 
           <FormField label="Remarks" error={errors.remarks?.message}>
-            <textarea
+            <Input.TextArea
               {...register("remarks")}
               placeholder="Any additional notes..."
-              className="w-full bg-transparent border-0 border-b border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 focus:outline-none focus:ring-0 focus:border-[var(--color-primary)] transition-colors duration-200 text-slate-800 dark:text-slate-100 text-[13px] py-1 px-0 min-h-[60px] resize-none"
+              autoSize={{ minRows: 2, maxRows: 4 }}
             />
           </FormField>
 
           <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3">
-            <button
-              type="button"
+            <Button
+              type="default"
               onClick={onClose}
-              className="px-4 py-2 text-slate-600 dark:text-slate-400 font-medium text-[13px] hover:bg-slate-50 dark:hover:bg-slate-800 rounded-[4px] transition-colors"
             >
               Cancel
-            </button>
-            <button
-              type="submit"
+            </Button>
+            <Button
+              type="primary"
+              htmlType="submit"
               disabled={loading}
-              className="px-6 py-2 bg-[var(--color-primary)] text-white font-medium text-[13px] rounded-[4px] hover:opacity-90 shadow-sm transition-all disabled:opacity-50"
+              loading={loading}
             >
-              {loading ? "Creating..." : "Create Task"}
-            </button>
+              Create Task
+            </Button>
           </div>
         </form>
       </div>

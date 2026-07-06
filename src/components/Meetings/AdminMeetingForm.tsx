@@ -10,12 +10,11 @@ import { authFetch } from "../../services/api";
 import { filterAssignableUsers } from "../../utils/userFilter";
 import { NotificationModal } from "./NotificationModal";
 import { FormSheet } from "../Common/FormSheet";
+import { Input, Button, Select as AntSelect, DatePicker } from "antd";
+import dayjs from "dayjs";
 import {
   FormGrid,
   FormField,
-  MinimalInput,
-  MinimalSelect,
-  MinimalTextArea,
 } from "../Common/FormFields";
 import { ControlPanel } from "../Common/ControlPanel";
 
@@ -328,21 +327,17 @@ export const AdminMeetingForm: React.FC<{
 
   const controlPanelActions = (
     <div className="flex items-center gap-2">
-      <button
-        type="submit"
+      <Button
+        type="primary"
+        htmlType="submit"
         form="admin-meeting-form"
         disabled={loading}
-        className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-bold hover:opacity-90 shadow-sm transition-all active:scale-95 disabled:opacity-50"
       >
         {submitButtonText}
-      </button>
-      <button
-        type="button"
-        onClick={onCancel}
-        className="px-4 py-1.5 bg-[var(--theme-surface)] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold hover:bg-slate-50 transition-all active:scale-95 shadow-sm"
-      >
+      </Button>
+      <Button onClick={onCancel}>
         Discard
-      </button>
+      </Button>
     </div>
   );
 
@@ -388,51 +383,51 @@ export const AdminMeetingForm: React.FC<{
             </h3>
             <FormGrid>
               <FormField label="Meeting Title" error={errors.title?.message}>
-                <MinimalInput
+                <Input
                   {...zRegister("title")}
                   placeholder="e.g. Weekly Strategy Sync"
                   className="text-lg font-medium"
                 />
               </FormField>
               <FormField label="Reference" error={errors.reference?.message}>
-                <MinimalInput
+                <Input
                   {...zRegister("reference")}
                   placeholder="e.g. MTG-2024-001"
                 />
               </FormField>
               <FormField label="Venue" error={errors.venue?.message}>
-                <MinimalInput
+                <Input
                   {...zRegister("venue")}
                   placeholder="e.g. Conference Room A"
                 />
               </FormField>
               <FormField label="Department" error={errors.departmentId?.message}>
-                <MinimalSelect {...zRegister("departmentId")}>
-                  <option value="">Select department</option>
-                  {adminDepartments.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </MinimalSelect>
+                <Controller
+                  control={control}
+                  name="departmentId"
+                  render={({ field }) => (
+                    <AntSelect
+                      {...field}
+                      placeholder="Select department"
+                      options={[
+                        { value: "", label: "Select department" },
+                        ...adminDepartments.map((d) => ({ value: d.id, label: d.name }))
+                      ]}
+                    />
+                  )}
+                />
               </FormField>
               <FormField label="Start Date & Time" error={readErrorMessage(errors.startTime)}>
                 <Controller
                   control={control}
                   name="startTime"
                   render={({ field }) => (
-                    <MinimalInput
-                      type="datetime-local"
-                      {...field}
-                      value={
-                        field.value instanceof Date
-                          ? new Date(field.value.getTime() - field.value.getTimezoneOffset() * 60000).toISOString().slice(0, 16)
-                          : typeof field.value === "string" && field.value
-                          ? (() => { const d = new Date(field.value); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); })()
-                          : ""
-                      }
-                      onChange={(e) => {
-                        const newDate = e.target.value ? new Date(e.target.value) : null;
+                    <DatePicker
+                      showTime
+                      format="YYYY-MM-DD HH:mm"
+                      value={field.value ? dayjs(field.value) : null}
+                      onChange={(date) => {
+                        const newDate = date ? date.toDate() : null;
                         field.onChange(newDate);
                         if (newDate) {
                           const currentEndTime = getValues("endTime");
@@ -447,61 +442,54 @@ export const AdminMeetingForm: React.FC<{
                 />
               </FormField>
               <FormField label="Duration">
-                <MinimalSelect
+                <AntSelect
                   value={(() => {
                     const s = watch("startTime");
                     const e = watch("endTime");
-                    if (!s || !e) return "";
+                    if (!s || !e) return "custom";
                     const diff = Math.round((new Date(e).getTime() - new Date(s).getTime()) / 60000);
                     const predefined = [15, 30, 45, 60, 90, 120, 180, 240, 300, 480];
                     return predefined.includes(diff) ? diff.toString() : "custom";
                   })()}
-                  onChange={(e) => {
-                    const mins = parseInt(e.target.value, 10);
+                  onChange={(value) => {
+                    const mins = parseInt(value as string, 10);
                     if (isNaN(mins)) return;
                     const startVal = getValues("startTime");
                     if (!startVal) return;
                     const end = new Date(new Date(startVal).getTime() + mins * 60000);
                     setValue("endTime", end, { shouldValidate: true, shouldDirty: true });
                   }}
-                >
-                  <option value="custom" disabled hidden>Custom</option>
-                  <option value="15">15 minutes</option>
-                  <option value="30">30 minutes</option>
-                  <option value="45">45 minutes</option>
-                  <option value="60">1 hour</option>
-                  <option value="90">1.5 hours</option>
-                  <option value="120">2 hours</option>
-                  <option value="180">3 hours</option>
-                  <option value="240">4 hours</option>
-                  <option value="300">5 hours</option>
-                  <option value="480">8 hours</option>
-                </MinimalSelect>
+                  options={[
+                    { value: "custom", label: "Custom", disabled: true },
+                    { value: "15", label: "15 minutes" },
+                    { value: "30", label: "30 minutes" },
+                    { value: "45", label: "45 minutes" },
+                    { value: "60", label: "1 hour" },
+                    { value: "90", label: "1.5 hours" },
+                    { value: "120", label: "2 hours" },
+                    { value: "180", label: "3 hours" },
+                    { value: "240", label: "4 hours" },
+                    { value: "300", label: "5 hours" },
+                    { value: "480", label: "8 hours" },
+                  ]}
+                />
               </FormField>
               <FormField label="End Time" error={readErrorMessage(errors.endTime)}>
                 <Controller
                   control={control}
                   name="endTime"
                   render={({ field }) => (
-                    <MinimalInput
-                      type="time"
-                      value={
-                        field.value instanceof Date
-                          ? field.value.toTimeString().slice(0, 5)
-                          : typeof field.value === "string" && field.value
-                          ? new Date(field.value).toTimeString().slice(0, 5)
-                          : ""
-                      }
-                      onChange={(e) => {
-                        const timeVal = e.target.value;
-                        if (!timeVal) {
+                    <DatePicker.TimePicker
+                      format="HH:mm"
+                      value={field.value ? dayjs(field.value) : null}
+                      onChange={(time) => {
+                        if (!time) {
                           field.onChange(null);
                           return;
                         }
-                        const [hrs, mins] = timeVal.split(':');
                         const baseDateVal = getValues("startTime");
                         const baseDate = baseDateVal ? new Date(baseDateVal) : new Date();
-                        baseDate.setHours(parseInt(hrs, 10), parseInt(mins, 10), 0, 0);
+                        baseDate.setHours(time.hour(), time.minute(), 0, 0);
                         field.onChange(baseDate);
                       }}
                     />
@@ -511,10 +499,10 @@ export const AdminMeetingForm: React.FC<{
             </FormGrid>
             <div className="mt-8">
               <FormField label="Meeting Summary" error={errors.summary?.message}>
-                <MinimalTextArea
+                <Input.TextArea
                   {...zRegister("summary")}
                   placeholder="Brief overview of the meeting purpose..."
-                  rows={4}
+                  autoSize={{ minRows: 4, maxRows: 8 }}
                 />
               </FormField>
             </div>
@@ -579,30 +567,23 @@ export const AdminMeetingForm: React.FC<{
           <section>
             <div className="flex items-center justify-between mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
               <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">Agendas</h3>
-              <button
-                type="button"
-                onClick={() => appendAgenda({ title: "" })}
-                className="text-xs font-semibold text-[var(--color-primary)] hover:underline uppercase tracking-widest"
-              >
-                + Add Agenda
-              </button>
             </div>
             <div className="space-y-4">
               {agendaFields.map((field, index) => (
                 <div key={field.id} className="flex gap-4 items-end">
                   <div className="flex-1">
-                    <MinimalInput
+                    <Input
                       {...zRegister(`agendas.${index}.title`)}
                       placeholder={`Agenda #${index + 1}`}
                     />
                   </div>
-                  <button
-                    type="button"
+                  <Button
+                    type="text"
+                    danger
                     onClick={() => removeAgenda(index)}
-                    className="mb-2 text-red-500 hover:text-red-700 p-1"
                   >
                     Remove
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>
@@ -611,34 +592,27 @@ export const AdminMeetingForm: React.FC<{
           <section>
             <div className="flex items-center justify-between mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
               <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">Documents</h3>
-              <button
-                type="button"
-                onClick={() => appendDocument({ title: "", description: "" })}
-                className="text-xs font-semibold text-[var(--color-primary)] hover:underline uppercase tracking-widest"
-              >
-                + Add Document
-              </button>
             </div>
             <div className="space-y-6">
               {documentFields.map((field, index) => (
                 <div key={field.id} className="flex gap-4 items-start p-4 bg-[#FAF9F5] dark:bg-gray-900/50 rounded-lg">
                   <div className="flex-1 space-y-4">
-                    <MinimalInput
+                    <Input
                       {...zRegister(`documents.${index}.title`)}
                       placeholder="Document title"
                     />
-                    <MinimalInput
+                    <Input
                       {...zRegister(`documents.${index}.description`)}
                       placeholder="Short description (optional)"
                     />
                   </div>
-                  <button
-                    type="button"
+                  <Button
+                    type="text"
+                    danger
                     onClick={() => removeDocument(index)}
-                    className="text-red-500 hover:text-red-700 mt-2"
                   >
                     Remove
-                  </button>
+                  </Button>
                 </div>
               ))}
             </div>

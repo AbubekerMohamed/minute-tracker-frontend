@@ -1,11 +1,10 @@
 import React from "react";
 import Select, { MultiValue } from "react-select";
 import { useForm } from "react-hook-form";
+import { Input, Button, Select as AntSelect } from "antd";
 import {
   FormGrid,
   FormField,
-  MinimalInput,
-  MinimalSelect,
 } from "../Common/FormFields";
 
 type DepartmentMemberRole = "owner" | "admin" | "editor" | "viewer";
@@ -60,22 +59,23 @@ export const DepartmentForm: React.FC<{
       <div className="space-y-8">
         <FormGrid>
           <FormField label="Department Name">
-            <MinimalInput
+            <Input
               placeholder="e.g. Finance"
               {...register("name", { required: true })}
             />
           </FormField>
           <FormField label="Members Role">
-            <MinimalSelect
+            <AntSelect
               value={role}
-              onChange={(e) =>
-                setValue("role", e.target.value as DepartmentMemberRole)
+              onChange={(value) =>
+                setValue("role", value as DepartmentMemberRole)
               }
-            >
-              <option value="admin">Admin</option>
-              <option value="editor">Editor</option>
-              <option value="viewer">Viewer</option>
-            </MinimalSelect>
+              options={[
+                { value: "admin", label: "Admin" },
+                { value: "editor", label: "Editor" },
+                { value: "viewer", label: "Viewer" },
+              ]}
+            />
           </FormField>
         </FormGrid>
 
@@ -119,20 +119,19 @@ export const DepartmentForm: React.FC<{
         </FormField>
 
         <div className="flex items-center gap-2 pt-6 border-t border-[var(--border-input)]">
-          <button
-            type="submit"
+          <Button
+            type="primary"
+            htmlType="submit"
             disabled={!!loading}
-            className="px-6 py-1.5 rounded bg-[var(--color-primary)] text-white font-medium hover:opacity-90 disabled:opacity-50 text-sm"
           >
             {submitButtonText}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            type="default"
             onClick={onCancel}
-            className="px-6 py-1.5 rounded border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-medium hover:bg-[#FAF9F5] dark:hover:bg-gray-700 text-sm"
           >
             Cancel
-          </button>
+          </Button>
         </div>
       </div>
     </form>

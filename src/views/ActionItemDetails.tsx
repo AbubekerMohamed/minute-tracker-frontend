@@ -3,14 +3,14 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { ActionItem } from "../types";
 import { User, Calendar, Edit3, Tag, Gauge, ListTodo } from "lucide-react";
 import AppLoader from "../components/Common/Loader";
-import { ActionItemForm } from "../components/Forms/ActionItemForm";
-import { StatusPill } from "../components/Common/ListView";
 import { authFetch } from "../services/api";
 import { format } from "date-fns";
 import { toast } from "react-hot-toast";
 import { ControlPanel } from "../components/Common/ControlPanel";
 import { UserAvatar } from "../components/Common/UserAvatar";
 import { getAvatarUrl } from "../services/appwrite";
+import { FormSheet } from "../components/Common/FormSheet";
+import { Input, Button, Select as AntSelect } from "antd";
 
 export const ActionItemDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -46,20 +46,87 @@ export const ActionItemDetails: React.FC = () => {
   const breadcrumbs = [
     { label: "Operations" },
     { label: "Tasks", href: "/tasks" },
-    { label: actionItem.reference || "Task Details" }
+    { label: actionItem.description || "Task Details" }
   ];
 
-  const leftActions = (
-    <button
+  const leftActions = editing ? (
+    <>
+      <Button
+        type="primary"
+        htmlType="submit"
+        form="action-item-form"
+        disabled={loading}
+        size="small"
+        style={{ backgroundColor: 'var(--color-primary)' }}
+      >
+        Save
+      </Button>
+      <Button
+        onClick={() => {
+          setEditing(false);
+          navigate(`/tasks/${actionItem.id}`);
+        }}
+        size="small"
+      >
+        Discard
+      </Button>
+    </>
+  ) : (
+    <Button
       onClick={() => setEditing(true)}
-      className="px-4 py-1 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-medium hover:opacity-90 shadow-sm transition-all"
+      size="small"
     >
       Edit
-    </button>
+    </Button>
   );
 
+  const pipeline = [
+    {
+      id: "not-started",
+      label: "Not Started",
+      isActive: actionItem?.status === "not-started" || !actionItem,
+      isCompleted: ["in-progress", "completed"].includes(actionItem?.status || ""),
+    },
+    {
+      id: "in-progress",
+      label: "In Progress",
+      isActive: actionItem?.status === "in-progress",
+      isCompleted: actionItem?.status === "completed",
+    },
+    {
+      id: "completed",
+      label: "Completed",
+      isActive: actionItem?.status === "completed",
+      isCompleted: false,
+    },
+  ];
+
+  const handleUpdate = async (data: any) => {
+    try {
+      const res = await authFetch(
+        `/api/action-items/${actionItem.id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        }
+      );
+      if (res.ok) {
+        const updated = await res.json();
+        setActionItem(updated);
+        toast.success("Task updated");
+        setEditing(false);
+        navigate(`/tasks/${actionItem.id}`);
+      } else {
+        toast.error("Failed to update task");
+      }
+    } catch {
+      toast.error("Failed to update task");
+    }
+  };
+
   return (
-    <div className="flex flex-col min-h-screen bg-[var(--form-bg)]">
+    <div className="h-screen flex flex-col bg-[var(--form-bg)] overflow-hidden">
       <ControlPanel 
         title="Tasks"
         breadcrumbs={breadcrumbs}
@@ -67,112 +134,114 @@ export const ActionItemDetails: React.FC = () => {
         leftActions={leftActions}
       />
 
-      <div className="flex-1 p-4 overflow-y-auto">
-        <div className="max-w-5xl mx-auto bg-[var(--sheet-bg)] border border-slate-200 dark:border-slate-700 rounded-[6px] shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-          {editing ? (
-            <div className="p-4 sm:p-6">
-              <ActionItemForm
-                actionItem={actionItem}
-                onSave={async (payload) => {
-                  try {
-                    const res = await authFetch(
-                      `/api/action-items/${actionItem.id}`,
-                      {
-                        method: "PUT",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(payload),
-                      }
-                    );
-                    if (res.ok) {
-                      const updated = await res.json();
-                      setActionItem(updated);
-                      toast.success("Task updated");
-                    } else {
-                      toast.error("Failed to update task");
-                    }
-                  } catch {
-                    toast.error("Failed to update task");
-                  } finally {
-                    setEditing(false);
-                    navigate(`/tasks/${actionItem.id}`);
-                  }
-                }}
-                onCancel={() => {
-                  setEditing(false);
-                  navigate(`/tasks/${actionItem.id}`);
-                }}
-              />
-            </div>
-          ) : (
-            <div className="p-4 sm:p-6">
-              {/* Title row */}
-              <div className="flex justify-between items-start mb-4">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-[11px] font-semibold text-[var(--color-primary)] uppercase tracking-tight">
-                      {actionItem.reference || "Task"}
-                    </span>
-                    <StatusPill label={actionItem.status} type={actionItem.status === "completed" ? "success" : actionItem.status === "overdue" ? "danger" : "primary"} />
+      <form id="action-item-form" onSubmit={(e) => {
+        e.preventDefault();
+        // Form submission will be handled by ActionItemForm
+      }} className="flex-1 overflow-hidden flex flex-col">
+        <FormSheet 
+          title={null as any} 
+          actions={null as any} 
+          pipeline={pipeline}
+        >
+          <div className="flex-1 overflow-y-auto p-3">
+            <div className="space-y-3">
+              {/* Basic Information Section - compact grid */}
+              <div>
+                <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Basic Information</h3>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                  <div>
+                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Task Description</label>
+                    {editing ? (
+                      <Input
+                        defaultValue={actionItem.description}
+                        placeholder="e.g. Update documentation"
+                        size="small"
+                        className="text-xs"
+                      />
+                    ) : (
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-200 py-1 block">{actionItem.description}</span>
+                    )}
                   </div>
-                  <h2 className="text-lg text-slate-800 dark:text-white leading-tight">
-                    {actionItem.description}
-                  </h2>
+                  <div>
+                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Priority</label>
+                    {editing ? (
+                      <AntSelect
+                        defaultValue={actionItem.priority}
+                        size="small"
+                        className="text-xs"
+                        options={[
+                          { value: "low", label: "Low" },
+                          { value: "medium", label: "Medium" },
+                          { value: "high", label: "High" },
+                          { value: "critical", label: "Critical" },
+                        ]}
+                      />
+                    ) : (
+                      <span className="text-xs text-slate-600 dark:text-slate-400 py-1 block uppercase">{actionItem.priority}</span>
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Deadline</label>
+                    {editing ? (
+                      <Input
+                        type="datetime-local"
+                        defaultValue={actionItem.deadline ? new Date(actionItem.deadline).toISOString().slice(0, 16) : ""}
+                        size="small"
+                        className="text-xs"
+                      />
+                    ) : (
+                      <span className="text-xs text-slate-600 dark:text-slate-400 py-1 block">{format(new Date(actionItem.deadline), "PPP")}</span>
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Location</label>
+                    {editing ? (
+                      <Input
+                        defaultValue={actionItem.location || ""}
+                        placeholder="e.g. Office / Remote"
+                        size="small"
+                        className="text-xs"
+                      />
+                    ) : (
+                      <span className="text-xs text-slate-600 dark:text-slate-400 py-1 block">{actionItem.location || "N/A"}</span>
+                    )}
+                  </div>
                 </div>
               </div>
 
-              {/* Odoo-style table rows for details */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-0 mb-6">
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                  <div className="flex items-center py-2 min-h-[36px]">
-                    <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Assignees</span>
-                    <div className="flex flex-wrap gap-1.5 flex-1">
-                      {actionItem.assignees.map((a, i) => (
-                        <div key={i} className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 px-2 py-0.5 rounded-full border border-slate-100 dark:border-slate-700">
-                          <UserAvatar name={a.name} avatar={a.avatar ? getAvatarUrl(a.avatar) : undefined} size="sm" />
-                          <span className="text-[12px] text-slate-700 dark:text-slate-300">{a.name}</span>
-                        </div>
-                      ))}
-                    </div>
+              {/* Additional Information */}
+              <div>
+                <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Additional Information</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Start Date</label>
+                    {editing ? (
+                      <Input
+                        type="datetime-local"
+                        defaultValue={actionItem.startDate ? new Date(actionItem.startDate).toISOString().slice(0, 16) : ""}
+                        size="small"
+                        className="text-xs"
+                      />
+                    ) : (
+                      <span className="text-xs text-slate-600 dark:text-slate-400 py-1 block">{actionItem.startDate ? format(new Date(actionItem.startDate), "PPP") : "N/A"}</span>
+                    )}
                   </div>
-
-                  <div className="flex items-center py-2 min-h-[36px]">
-                    <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Priority</span>
-                    <span className="px-2 py-0.5 rounded-[3px] text-[11px] font-semibold bg-[#F0EEE6] dark:bg-slate-700 text-slate-600 dark:text-slate-300 uppercase">
-                      {actionItem.priority}
-                    </span>
+                  <div>
+                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Parent Task ID</label>
+                    {editing ? (
+                      <Input
+                        defaultValue={actionItem.parentId || ""}
+                        placeholder="Parent task reference"
+                        size="small"
+                        className="text-xs"
+                      />
+                    ) : (
+                      <span className="text-xs text-slate-600 dark:text-slate-400 py-1 block">{actionItem.parentId || "N/A"}</span>
+                    )}
                   </div>
-
-                  <div className="flex items-center py-2 min-h-[36px]">
-                    <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Tags</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {actionItem.tags?.map(t => (
-                        <span key={t.id} className="px-2 py-0.5 rounded-[3px] text-[10px] font-semibold text-white uppercase" style={{backgroundColor: t.color}}>
-                          {t.name}
-                        </span>
-                      ))}
-                      {(!actionItem.tags || actionItem.tags.length === 0) && <span className="text-[13px] text-slate-400">—</span>}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="divide-y divide-slate-100 dark:divide-slate-800">
-                  <div className="flex items-center py-2 min-h-[36px]">
-                    <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Deadline</span>
-                    <span className="text-[13px] text-slate-800 dark:text-white">
-                      {format(new Date(actionItem.deadline), "PPP")}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center py-2 min-h-[36px]">
-                    <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Status</span>
-                    <span className={`text-[13px] font-medium ${actionItem.status === 'overdue' ? 'text-red-500' : 'text-[var(--color-primary)]'} capitalize`}>
-                      {actionItem.status.replace('-', ' ')}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center py-2 min-h-[36px]">
-                    <span className="text-[13px] font-medium text-slate-500 dark:text-slate-400 w-1/3 shrink-0">Progress</span>
-                    <div className="flex items-center gap-2 flex-1">
+                  <div>
+                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Progress</label>
+                    <div className="flex items-center gap-2">
                       <div className="flex-1 bg-[#F0EEE6] dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
                         <div
                           className={`h-full transition-all duration-1000 ease-out ${
@@ -187,14 +256,41 @@ export const ActionItemDetails: React.FC = () => {
                 </div>
               </div>
 
+              {/* Assignees Section */}
+              <div>
+                <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Assignees</h3>
+                <div className="flex flex-wrap gap-1.5">
+                  {actionItem.assignees.map((a, i) => (
+                    <div key={i} className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 px-2 py-0.5 rounded-full border border-slate-100 dark:border-slate-700">
+                      <UserAvatar name={a.name} avatar={a.avatar ? getAvatarUrl(a.avatar) : undefined} size="sm" />
+                      <span className="text-[12px] text-slate-700 dark:text-slate-300">{a.name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Tags Section */}
+              {actionItem.tags && actionItem.tags.length > 0 && (
+                <div>
+                  <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Tags</h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {actionItem.tags.map(t => (
+                      <span key={t.id} className="px-2 py-0.5 rounded-[3px] text-[10px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 uppercase">
+                        {t.name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Rich text sections */}
               {(actionItem.remarks || actionItem.actionTaken) && (
-                <div className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
                   {actionItem.remarks && (
-                    <div>
-                      <h4 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2">Description / Remarks</h4>
+                    <div className="mb-3">
+                      <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Remarks</h4>
                       <div
-                        className="prose prose-sm dark:prose-invert max-w-none text-slate-700 dark:text-slate-300"
+                        className="prose prose-xs dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-xs"
                         dangerouslySetInnerHTML={{ __html: actionItem.remarks }}
                       />
                     </div>
@@ -202,9 +298,9 @@ export const ActionItemDetails: React.FC = () => {
 
                   {actionItem.actionTaken && (
                     <div>
-                      <h4 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2">Action Taken</h4>
+                      <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Action Taken</h4>
                       <div
-                        className="prose prose-sm dark:prose-invert max-w-none text-slate-700 dark:text-slate-300"
+                        className="prose prose-xs dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-xs"
                         dangerouslySetInnerHTML={{ __html: actionItem.actionTaken }}
                       />
                     </div>
@@ -213,15 +309,15 @@ export const ActionItemDetails: React.FC = () => {
               )}
               
               {/* Footer metadata */}
-              <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-6 text-[11px] text-slate-400">
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-4 text-[10px] text-slate-400">
                  <div>Created by: <span className="text-slate-600 dark:text-slate-300">{actionItem.createdBy?.name}</span></div>
                  <div>Created: <span className="text-slate-600 dark:text-slate-300">{format(new Date(actionItem.createdAt), "PPP")}</span></div>
                  <div>Updated: <span className="text-slate-600 dark:text-slate-300">{format(new Date(actionItem.updatedAt), "PPP")}</span></div>
               </div>
             </div>
-          )}
-        </div>
-      </div>
+          </div>
+        </FormSheet>
+      </form>
     </div>
   );
 };

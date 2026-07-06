@@ -1,5 +1,6 @@
 import React from "react";
 import { Upload, Download, Trash2, File as FileIcon, ArrowUpRight } from "lucide-react";
+import { Input, Button } from "antd";
 import { authFetch } from "../../services/api";
 import toast from "react-hot-toast";
 import {
@@ -80,35 +81,35 @@ const DocumentsPanel: React.FC<Props> = ({
                     <FileIcon size={24} />
                   </div>
                   {isAdmin && remove && (
-                    <button
-                      type="button"
+                    <Button
+                      type="text"
+                      icon={<Trash2 size={20} />}
                       onClick={() => remove(i)}
-                      className="p-3 text-gray-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-2xl transition-all"
-                      title="Remove category"
-                    >
-                      <Trash2 size={20} />
-                    </button>
+                      danger
+                    />
                   )}
                 </div>
 
                 <div className="space-y-4 mb-8">
-                  <input
-                    type="text"
+                  <Input
                     placeholder="Document Category Name..."
                     value={title}
                     onChange={(e) =>
                       isAdmin && setValue(`documents.${i}.title`, e.target.value)
                     }
-                    className="w-full bg-transparent border-none focus:ring-0 text-xl font-black text-gray-900 dark:text-white placeholder-gray-300 dark:placeholder-gray-600 p-0"
+                    variant="borderless"
+                    className="text-xl font-black"
                     readOnly={!isAdmin}
                   />
-                  <textarea
+                  <Input.TextArea
                     placeholder="Add specific instructions or requirements for this document type..."
                     value={description}
                     onChange={(e) =>
                       isAdmin && setValue(`documents.${i}.description`, e.target.value)
                     }
-                    className="w-full bg-transparent border-none focus:ring-0 text-sm font-bold text-gray-400 dark:text-gray-500 placeholder-gray-200 dark:placeholder-gray-700 p-0 resize-none min-h-[60px]"
+                    variant="borderless"
+                    className="text-sm font-bold resize-none"
+                    autoSize={{ minRows: 2 }}
                     readOnly={!isAdmin}
                   />
                 </div>
@@ -134,8 +135,9 @@ const DocumentsPanel: React.FC<Props> = ({
                           </span>
                         </div>
                         <div className="flex items-center gap-1 opacity-0 group-hover/file:opacity-100 transition-opacity">
-                          <button
-                            type="button"
+                          <Button
+                            type="text"
+                            icon={<Download size={14} />}
                             onClick={async () => {
                               try {
                                 const downloadUrl = getDocumentFileDownloadUrl(fid);
@@ -144,13 +146,11 @@ const DocumentsPanel: React.FC<Props> = ({
                                 toast.error("Failed to download");
                               }
                             }}
-                            className="p-1.5 text-gray-400 hover:text-amber-600"
-                          >
-                            <Download size={14} />
-                          </button>
+                          />
                           {isAdmin && (
-                            <button
-                              type="button"
+                            <Button
+                              type="text"
+                              icon={<Trash2 size={14} />}
                               onClick={async () => {
                                 const docId = watch(`documents.${i}.id`);
                                 try {
@@ -164,10 +164,8 @@ const DocumentsPanel: React.FC<Props> = ({
                                   toast.error("Failed to remove file");
                                 }
                               }}
-                              className="p-1.5 text-gray-400 hover:text-red-500"
-                            >
-                              <Trash2 size={14} />
-                            </button>
+                              danger
+                            />
                           )}
                         </div>
                       </div>
@@ -175,13 +173,16 @@ const DocumentsPanel: React.FC<Props> = ({
                   </div>
 
                   {isAdmin && (
-                    <label className="flex items-center justify-center p-4 border-2 border-dashed border-gray-200 dark:border-gray-700/50 rounded-[1.5rem] hover:border-amber-500/50 hover:bg-amber-50/10 dark:hover:bg-amber-900/10 transition-all cursor-pointer group mt-4">
-                      <input
-                        type="file"
-                        multiple
-                        className="hidden"
-                        onChange={async (e) => {
-                          const files = Array.from(e.target.files || []);
+                    <Button
+                      type="dashed"
+                      icon={<Upload size={14} />}
+                      className="mt-4 w-full"
+                      onClick={() => {
+                        const input = document.createElement('input');
+                        input.type = 'file';
+                        input.multiple = true;
+                        input.onchange = async (e) => {
+                          const files = Array.from((e.target as HTMLInputElement).files || []);
                           if (!files.length) return;
                           try {
                             const uploadedIds: string[] = [];
@@ -193,7 +194,6 @@ const DocumentsPanel: React.FC<Props> = ({
                             const next = Array.from(new Set([...current, ...uploadedIds]));
                             setValue(`documents.${i}.attachments`, next);
                             
-                            // Re-fetch metadata
                             const metas = await getDocumentFilesMetadata(uploadedIds);
                             const map: Record<string, string> = {};
                             metas.forEach(m => map[m.id] = m.name);
@@ -203,13 +203,12 @@ const DocumentsPanel: React.FC<Props> = ({
                           } catch {
                             toast.error("Upload failed");
                           }
-                        }}
-                      />
-                      <div className="flex items-center gap-3 text-[10px] font-black text-gray-400 uppercase tracking-widest group-hover:text-amber-600">
-                        <Upload size={14} className="group-hover:-translate-y-0.5 transition-transform" />
-                        Link Digital Assets
-                      </div>
-                    </label>
+                        };
+                        input.click();
+                      }}
+                    >
+                      Link Digital Assets
+                    </Button>
                   )}
                 </div>
               </div>
@@ -218,19 +217,17 @@ const DocumentsPanel: React.FC<Props> = ({
         })}
 
         {isAdmin && append && (
-          <button
-            type="button"
+          <Button
+            type="dashed"
+            icon={<Upload className="w-10 h-10" />}
             onClick={() => append({ title: "", description: "", attachments: [] })}
-            className="group h-full min-h-[360px] rounded-[2.5rem] border-2 border-dashed border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center gap-6 transition-all hover:border-amber-500/50 hover:bg-amber-50/10 dark:hover:bg-amber-900/10 hover:shadow-2xl hover:shadow-amber-500/5 active:scale-95"
+            className="h-full min-h-[360px] rounded-[2.5rem] flex flex-col items-center justify-center gap-6"
           >
-            <div className="w-20 h-20 rounded-[1.8rem] bg-[#FAF9F5] dark:bg-gray-800 text-gray-400 flex items-center justify-center transition-all group-hover:bg-amber-500 group-hover:text-white group-hover:shadow-2xl group-hover:shadow-amber-500/30">
-              <Upload className="w-10 h-10" />
-            </div>
             <div className="text-center">
               <span className="text-sm font-black text-gray-900 dark:text-white block mb-1">Target New Document Requirement</span>
               <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Formalize documentation process</span>
             </div>
-          </button>
+          </Button>
         )}
       </div>
     </div>

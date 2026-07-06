@@ -74,16 +74,17 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
       {/* Left: Breadcrumbs & Left Actions */}
       <div className="flex-1 basis-0 flex items-center gap-3 justify-start min-w-0">
         {breadcrumbs.length > 0 && (
-          <div className="flex items-center gap-1.5 text-[10px] font-medium truncate">
+          <div className="flex items-center gap-1.5 text-[10px] font-medium truncate" style={{ fontSize: '10px' }}>
             {breadcrumbs.map((bc, i) => (
               <React.Fragment key={i}>
-                <span 
+                <span
                   onClick={() => bc.href && navigate(bc.href)}
                   className={`transition-colors truncate ${i === breadcrumbs.length - 1 ? "text-slate-800 dark:text-white" : "text-slate-400 hover:text-[var(--color-primary)] cursor-pointer"}`}
+                  style={{ fontSize: '10px' }}
                 >
                   {bc.label}
                 </span>
-                {i < breadcrumbs.length - 1 && <span className="text-slate-300 dark:text-slate-700 flex-shrink-0">/</span>}
+                {i < breadcrumbs.length - 1 && <span className="text-slate-300 dark:text-slate-700 flex-shrink-0" style={{ fontSize: '10px' }}>/</span>}
               </React.Fragment>
             ))}
           </div>

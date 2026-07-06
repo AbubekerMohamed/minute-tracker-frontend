@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import { Bot, ChevronDown, Trash2, AlertCircle, Clock, ArrowUpRight } from "lucide-react";
+import { Input, Button, DatePicker, Select as AntSelect } from "antd";
+import dayjs from "dayjs";
 import {
   FieldArrayWithId,
   UseFormSetValue,
@@ -251,11 +253,11 @@ const ActionItemsPanel: React.FC<Props> = ({
                     </div>
                     <div className="min-w-0 flex-1">
                       {expanded ? (
-                        <input
-                          type="text"
+                        <Input
                           {...zRegister(`actionItems.${idx}.description` as any)}
                           placeholder="What needs to be done?"
-                          className="w-full bg-transparent border-none focus:ring-0 text-base font-black text-gray-900 dark:text-white placeholder-gray-400 p-0"
+                          variant="borderless"
+                          className="text-base font-black"
                           readOnly={!canEditItem}
                         />
                       ) : (
@@ -286,16 +288,11 @@ const ActionItemsPanel: React.FC<Props> = ({
                         {statusValue}
                       </Chip>
                     </div>
-                    <button
-                      type="button"
+                    <Button
+                      type="text"
+                      icon={<ChevronDown size={20} className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`} />}
                       onClick={() => setExpandedMap((s) => ({ ...s, [cardKey]: !expanded }))}
-                      className="p-2.5 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all shadow-sm border border-gray-50 dark:border-gray-700"
-                    >
-                      <ChevronDown
-                        size={20}
-                        className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
-                      />
-                    </button>
+                    />
                   </div>
                 </div>
 
@@ -338,38 +335,45 @@ const ActionItemsPanel: React.FC<Props> = ({
                           <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-1">
                             Deadline Date
                           </label>
-                          <div className="relative">
-                            <Clock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-                            <input
-                              type="date"
-                              value={
-                                deadlineRaw instanceof Date
-                                  ? (deadlineRaw as Date).toISOString().slice(0, 10)
-                                  : typeof deadlineRaw === "string" ? (deadlineRaw as string) : ""
-                              }
-                              onChange={(e) => {
-                                if (!isAdmin) return;
-                                (setValue as any)(`actionItems.${idx}.deadline`, e.target.value ? new Date(e.target.value) : null);
-                              }}
-                              disabled={!isAdmin}
-                              className="w-full bg-[var(--theme-surface)] dark:bg-gray-800 text-gray-900 dark:text-white rounded-2xl pl-11 pr-4 py-3 text-sm font-bold ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm border-none focus:ring-2 focus:ring-teal-500/20 [color-scheme:light] dark:[color-scheme:dark]"
-                            />
-                          </div>
+                          <Controller
+                            control={control}
+                            name={`actionItems.${idx}.deadline` as any}
+                            render={({ field }) => (
+                              <DatePicker
+                                value={field.value ? dayjs(field.value) : null}
+                                onChange={(date) => {
+                                  if (!isAdmin) return;
+                                  field.onChange(date ? date.toDate() : null);
+                                }}
+                                disabled={!isAdmin}
+                                className="w-full"
+                                size="small"
+                              />
+                            )}
+                          />
                         </div>
                         <div>
                           <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-1">
                             Task Priority
                           </label>
-                          <select
-                            {...(zRegister as any)(`actionItems.${idx}.priority`)}
-                            className="w-full bg-[var(--theme-surface)] dark:bg-gray-800 text-gray-900 dark:text-white rounded-2xl px-4 py-3 text-sm font-bold ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm border-none focus:ring-2 focus:ring-teal-500/20"
-                            disabled={!isAdmin}
-                          >
-                            <option value="low">Low Priority</option>
-                            <option value="medium">Medium Priority</option>
-                            <option value="high">High Priority</option>
-                            <option value="critical">Critical Path</option>
-                          </select>
+                          <Controller
+                            control={control}
+                            name={`actionItems.${idx}.priority` as any}
+                            render={({ field }) => (
+                              <AntSelect
+                                {...field}
+                                disabled={!isAdmin}
+                                className="w-full"
+                                size="small"
+                                options={[
+                                  { value: "low", label: "Low Priority" },
+                                  { value: "medium", label: "Medium Priority" },
+                                  { value: "high", label: "High Priority" },
+                                  { value: "critical", label: "Critical Path" },
+                                ]}
+                              />
+                            )}
+                          />
                         </div>
                       </div>
                     </div>
@@ -480,8 +484,9 @@ const ActionItemsPanel: React.FC<Props> = ({
 
                   <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-6 mt-4 border-t border-gray-50 dark:border-gray-700/50">
                     {canEditOwn && (
-                      <button
-                        type="button"
+                      <Button
+                        type="primary"
+                        icon={<ArrowUpRight className="w-4 h-4" />}
                         onClick={async () => {
                           const id = (watchField(`actionItems.${idx}.id`) as string) || undefined;
                           if (!id) { toast.error("Please save the meeting first to persist this item"); return; }
@@ -506,21 +511,20 @@ const ActionItemsPanel: React.FC<Props> = ({
                             toast.error("Failed to sync task changes");
                           }
                         }}
-                        className="w-full sm:w-auto px-8 py-3 bg-gray-900 dark:bg-[var(--theme-surface)] text-white dark:text-gray-900 text-xs font-black uppercase tracking-widest rounded-2xl shadow-xl transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
+                        className="w-full sm:w-auto"
                       >
-                        <ArrowUpRight className="w-4 h-4" />
                         Save Task Progress
-                      </button>
+                      </Button>
                     )}
                     {isAdmin && (
-                      <button
-                        type="button"
+                      <Button
+                        type="text"
+                        danger
+                        icon={<Trash2 className="w-4 h-4" />}
                         onClick={() => remove(idx)}
-                        className="text-[10px] font-black text-red-500 uppercase tracking-widest hover:text-red-600 transition-colors py-2 px-4 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/10 flex items-center gap-2"
                       >
-                        <Trash2 className="w-4 h-4" />
                         Delete Task
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -533,8 +537,8 @@ const ActionItemsPanel: React.FC<Props> = ({
 
       <div className="mt-4">
         {isAdmin && !isSuggesting && !isEditMode && (
-          <button
-            type="button"
+          <Button
+            type="default"
             onClick={() =>
               append({
                 description: "",
@@ -548,15 +552,16 @@ const ActionItemsPanel: React.FC<Props> = ({
                 status: "not-started",
               })
             }
-            className="mt-2 bg-gray-100 text-gray-700 rounded px-3 py-1"
+            className="mt-2"
           >
             + Add Action Item
-          </button>
+          </Button>
         )}
         {isAdmin && !isEditMode && (
           <div className="inline-flex items-center">
-            <button
-              type="button"
+            <Button
+              type="primary"
+              icon={<Bot size={18} />}
               onClick={async () => {
                 if (isSuggesting) return;
                 setIsSuggesting(true);
@@ -597,7 +602,6 @@ const ActionItemsPanel: React.FC<Props> = ({
                     groupIds: values.groupIds,
                     groups: undefined,
                   };
-                  // Streaming: append each suggestion as it comes in
                   let suggestionCount = 0;
                   console.log(
                     "the payload is this",
@@ -646,56 +650,29 @@ const ActionItemsPanel: React.FC<Props> = ({
                   suggestAbortRef.current = null;
                 }
               }}
-              className="mt-2 ml-2 bg-gradient-to-r from-teal-600 to-blue-800 text-white rounded px-4 py-2 flex items-center transition-all min-w-[220px] justify-center"
               disabled={isSuggesting}
-              aria-busy={isSuggesting}
+              loading={isSuggesting}
+              className="min-w-[220px]"
             >
               {isSuggesting ? (
-                <div className="flex items-center">
-                  {/* Animated Bot Icon */}
-                  <div className="relative mr-3">
-                    <Bot size={18} className="text-white" />
-                    <div className="absolute inset-0 rounded-full border-2 border-teal-300 animate-ping opacity-50"></div>
-                  </div>
-
-                  {/* Single dynamic text - NO absolute positioning */}
-                  <span className="transition-opacity duration-500">
-                    {showCancelSuggest
-                      ? "Please be patient..."
-                      : "Generating suggestions..."}
-                  </span>
-                </div>
+                showCancelSuggest
+                  ? "Please be patient..."
+                  : "Generating suggestions..."
               ) : (
-                <div className="flex items-center">
-                  <Bot size={18} className="mr-2" />
-                  <span>Suggest Action Items (AI)</span>
-                </div>
+                "Suggest Action Items (AI)"
               )}
-            </button>
+            </Button>
 
             {isSuggesting && showCancelSuggest && (
-              <button
-                type="button"
+              <Button
+                type="default"
                 onClick={() => {
                   suggestAbortRef.current?.abort();
                 }}
-                className="mt-2 ml-2 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-200 rounded px-3 py-2 flex items-center"
+                className="ml-2"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  className="mr-1"
-                >
-                  <line x1="18" y1="6" x2="6" y2="18"></line>
-                  <line x1="6" y1="6" x2="18" y2="18"></line>
-                </svg>
                 Cancel
-              </button>
+              </Button>
             )}
           </div>
         )}

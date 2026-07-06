@@ -50,25 +50,21 @@ export const FormSheet: React.FC<FormSheetProps> = ({
           )}
 
           {pipeline && pipeline.length > 0 && (
-            <div className="flex items-center bg-slate-50 dark:bg-slate-900/50 p-0.5 rounded-[4px] border border-slate-100 dark:border-slate-800">
+            <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-md border border-slate-200 dark:border-slate-700">
               {pipeline.map((step, idx) => (
                 <React.Fragment key={step.id}>
                   <div
-                    className={`flex items-center gap-1.5 px-3 py-1 rounded-[3px] text-[11px] font-black uppercase tracking-wider transition-all duration-300 ${step.isActive
-                      ? "bg-[var(--theme-primary)] text-white shadow-sm"
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all duration-300 ${step.isActive
+                      ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
                       : step.isCompleted
-                        ? "text-[var(--theme-primary)] hover:bg-[var(--theme-primary)]/5"
-                        : "text-slate-400 opacity-60"
+                        ? "text-slate-600 dark:text-slate-400 hover:bg-white/50 dark:hover:bg-slate-700/50"
+                        : "text-slate-400 dark:text-slate-500 opacity-70"
                       }`}
                   >
-                    {step.isCompleted && <Check className="w-3 h-3 stroke-[3]" />}
+                    {step.isActive && <div className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]"></div>}
+                    {step.isCompleted && !step.isActive && <Check className="w-3 h-3 stroke-[3]" />}
                     {step.label}
                   </div>
-                  {idx < pipeline.length - 1 && (
-                    <div className="px-0.5 opacity-20">
-                      <ChevronRight className="h-3 w-3" />
-                    </div>
-                  )}
                 </React.Fragment>
               ))}
             </div>
@@ -76,7 +72,7 @@ export const FormSheet: React.FC<FormSheetProps> = ({
         </div>
 
         {/* The "Sheet" */}
-        <div className="bg-[var(--theme-surface)] border border-t-0 border-slate-200 dark:border-slate-700 rounded-b-[6px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none">
+        <div className="bg-[var(--theme-surface)] border border-t-0 border-slate-200 dark:border-slate-700 rounded-b-[6px] shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none overflow-y-auto max-h-[calc(100vh-80px)]">
           {children}
         </div>
       </div>

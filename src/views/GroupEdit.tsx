@@ -5,8 +5,9 @@ import { api } from "../services/api";
 import { Group, User } from "../types";
 import AppLoader from "../components/Common/Loader";
 import toast from "react-hot-toast";
+import { Input, Button } from "antd";
 import { FormSheet } from "../components/Common/FormSheet";
-import { FormGrid, FormField, MinimalInput } from "../components/Common/FormFields";
+import { FormGrid, FormField } from "../components/Common/FormFields";
 import { getAvatarUrl } from "../services/appwrite";
 
 export default function GroupEdit() {
@@ -91,26 +92,27 @@ export default function GroupEdit() {
 
   const actions = (
     <div className="flex gap-2">
-      <button
+      <Button
+        type="primary"
         onClick={handleSave}
         disabled={saving}
-        className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded font-medium hover:opacity-90 disabled:opacity-50 text-sm"
+        loading={saving}
       >
-        {saving ? "Saving..." : "Save"}
-      </button>
-      <button
+        Save
+      </Button>
+      <Button
         onClick={() => navigate(-1)}
-        className="px-4 py-1.5 bg-[var(--theme-surface)] dark:bg-gray-700 text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 rounded font-medium hover:bg-[#FAF9F5] dark:hover:bg-gray-600 transition-colors text-sm"
       >
         Discard
-      </button>
+      </Button>
       {id && (
-        <button
+        <Button
+          type="default"
+          danger
           onClick={handleDelete}
-          className="px-4 py-1.5 bg-[var(--theme-surface)] text-red-600 border border-red-200 rounded font-medium hover:bg-red-50 transition-colors text-sm ml-4"
         >
           Delete
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -119,14 +121,14 @@ export default function GroupEdit() {
     <FormSheet title={id ? "Edit Group" : "New Group"} actions={actions}>
       <FormGrid>
         <FormField label="Group Name">
-          <MinimalInput
+          <Input
             value={group.name}
             onChange={(e) => setGroup({ ...group, name: e.target.value })}
             placeholder="e.g. Executive Board"
           />
         </FormField>
         <FormField label="Group Type">
-          <MinimalInput
+          <Input
             value={group.type}
             onChange={(e) => setGroup({ ...group, type: e.target.value })}
             placeholder="e.g. management"
@@ -136,7 +138,7 @@ export default function GroupEdit() {
       
       <div className="mt-8">
         <FormField label="Description">
-          <MinimalInput
+          <Input
             value={group.description || ""}
             onChange={(e) => setGroup({ ...group, description: e.target.value })}
             placeholder="Brief description of the group"

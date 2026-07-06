@@ -5,8 +5,8 @@
 :root {
   --color-primary: #0d9488; /* teal-600 */
   --color-secondary: #023378; /* slate-400 */
-  --form-bg: #f0eeed; /* slate-100 - more greyish for eye comfort */
-  --sheet-bg: #F0EEE6; /* slate-50 - subtle grey instead of pure white */
+  --form-bg: #F0EEE6; /* f0eeef F0EEE6*/
+  --sheet-bg: #F6EEDE; /* #F6EEDE */
   --text-label: #64748b; /* slate-500 */
   --border-input: #cbd5e1; /* slate-300 - more defined */
   --sheet-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
@@ -198,4 +198,114 @@ body::-webkit-scrollbar-thumb {
 .dark html::-webkit-scrollbar-thumb,
 .dark body::-webkit-scrollbar-thumb {
   background: #374151;
+}
+
+/* Form sheet shadow and text styling */
+div[style*="--form-sheet"],
+div[style*="var(--form-bg)"],
+div[style*="var(--sheet-bg)"],
+.bg-\[var\(--form-bg\)\],
+.bg-\[var\(--sheet-bg\)\] {
+  box-shadow: var(--sheet-shadow);
+}
+
+/* ReactQuill toolbar styling - flat neutral icons */
+.ql-toolbar {
+  border: none !important;
+  border-bottom: 1px solid var(--border-input) !important;
+  padding: 8px !important;
+  background: transparent !important;
+}
+
+.ql-toolbar button {
+  border: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  padding: 4px !important;
+  color: #64748b !important;
+}
+
+.ql-toolbar button:hover,
+.ql-toolbar button.ql-active {
+  color: var(--color-primary) !important;
+  background: transparent !important;
+}
+
+.ql-toolbar .ql-picker {
+  color: #64748b !important;
+}
+
+.ql-toolbar .ql-picker:hover,
+.ql-toolbar .ql-picker.ql-active {
+  color: var(--color-primary) !important;
+}
+
+.ql-toolbar .ql-picker-label {
+  border: none !important;
+}
+
+.ql-toolbar .ql-picker-options {
+  border: 1px solid var(--border-input) !important;
+  border-radius: 4px !important;
+}
+
+.ql-container {
+  border: none !important;
+  border-top: none !important;
+}
+
+/* Make text inside form sheet backgrounds black for better readability */
+div[style*="--form-sheet"] label,
+div[style*="--form-sheet"] span,
+div[style*="--form-sheet"] p,
+div[style*="--form-sheet"] h1,
+div[style*="--form-sheet"] h2,
+div[style*="--form-sheet"] h3,
+div[style*="--form-sheet"] h4,
+div[style*="--form-sheet"] h5,
+div[style*="--form-sheet"] h6,
+div[style*="var(--form-bg)"] label,
+div[style*="var(--form-bg)"] span,
+div[style*="var(--form-bg)"] p,
+div[style*="var(--form-bg)"] h1,
+div[style*="var(--form-bg)"] h2,
+div[style*="var(--form-bg)"] h3,
+div[style*="var(--form-bg)"] h4,
+div[style*="var(--form-bg)"] h5,
+div[style*="var(--form-bg)"] h6,
+div[style*="var(--sheet-bg)"] label,
+div[style*="var(--sheet-bg)"] span,
+div[style*="var(--sheet-bg)"] p,
+div[style*="var(--sheet-bg)"] h1,
+div[style*="var(--sheet-bg)"] h2,
+div[style*="var(--sheet-bg)"] h3,
+div[style*="var(--sheet-bg)"] h4,
+div[style*="var(--sheet-bg)"] h5,
+div[style*="var(--sheet-bg)"] h6,
+.bg-\[var\(--form-bg\)\] label,
+.bg-\[var\(--form-bg\)\] span,
+.bg-\[var\(--form-bg\)\] p,
+.bg-\[var\(--form-bg\)\] h1,
+.bg-\[var\(--form-bg\)\] h2,
+.bg-\[var\(--form-bg\)\] h3,
+.bg-\[var\(--form-bg\)\] h4,
+.bg-\[var\(--form-bg\)\] h5,
+.bg-\[var\(--form-bg\)\] h6,
+.bg-\[var\(--sheet-bg\)\] label,
+.bg-\[var\(--sheet-bg\)\] span,
+.bg-\[var\(--sheet-bg\)\] p,
+.bg-\[var\(--sheet-bg\)\] h1,
+.bg-\[var\(--sheet-bg\)\] h2,
+.bg-\[var\(--sheet-bg\)\] h3,
+.bg-\[var\(--sheet-bg\)\] h4,
+.bg-\[var\(--sheet-bg\)\] h5,
+.bg-\[var\(--sheet-bg\)\] h6 {
+  color: #000000;
+}
+
+/* Add padding to input fields */
+input,
+.ant-input,
+.ant-select-selector {
+  padding: 8px 12px !important;
 }

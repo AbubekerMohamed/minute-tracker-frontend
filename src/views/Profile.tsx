@@ -3,12 +3,11 @@ import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
 import { uploadFile, getFileViewUrl, getAvatarUrl } from "../services/appwrite";
 import { useNavigate } from "react-router-dom";
+import { Input, Button, Switch } from "antd";
 import { FormSheet } from "../components/Common/FormSheet";
 import {
   FormGrid,
   FormField,
-  MinimalInput,
-  MinimalToggle,
 } from "../components/Common/FormFields";
 import { toast } from "react-hot-toast";
 import {
@@ -139,19 +138,19 @@ const Profile: React.FC = () => {
 
   const actions = (
     <div className="flex gap-2">
-      <button
+      <Button
+        type="primary"
         onClick={saveProfile}
         disabled={busy}
-        className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] font-bold text-[13px] hover:opacity-90 disabled:opacity-50 transition-all shadow-sm"
+        loading={busy}
       >
-        {busy ? "Saving..." : "Save Changes"}
-      </button>
-      <button
+        Save Changes
+      </Button>
+      <Button
         onClick={() => navigate(-1)}
-        className="px-4 py-1.5 bg-[var(--theme-surface)] dark:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 rounded-[4px] font-bold text-[13px] hover:bg-[#FAF9F5] transition-colors"
       >
         Discard
-      </button>
+      </Button>
     </div>
   );
 
@@ -222,7 +221,7 @@ const Profile: React.FC = () => {
                 <FormField label="Full Name">
                   <div className="relative">
                     <UserIcon className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
-                    <MinimalInput
+                    <Input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Enter your name"
@@ -243,10 +242,11 @@ const Profile: React.FC = () => {
                 </div>
                 <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Security & Access</h2>
               </div>
-              <MinimalToggle
-                label={showChangePassword ? "Collapse" : "Change Password"}
+              <Switch
                 checked={showChangePassword}
                 onChange={setShowChangePassword}
+                checkedChildren="Collapse"
+                unCheckedChildren="Change Password"
               />
             </div>
 
@@ -256,8 +256,7 @@ const Profile: React.FC = () => {
                   <FormGrid>
                     <FormField label="Current Password">
                       <div className="space-y-1">
-                        <MinimalInput
-                          type="password"
+                        <Input.Password
                           value={oldPassword}
                           onChange={(e) => {
                             setOldPassword(e.target.value);
@@ -276,8 +275,7 @@ const Profile: React.FC = () => {
                     <div />
                     <FormField label="New Password">
                       <div className="space-y-1">
-                        <MinimalInput
-                          type="password"
+                        <Input.Password
                           value={newPassword}
                           onChange={(e) => {
                             setNewPassword(e.target.value);
@@ -295,8 +293,7 @@ const Profile: React.FC = () => {
                     </FormField>
                     <FormField label="Confirm New Password">
                       <div className="space-y-1">
-                        <MinimalInput
-                          type="password"
+                        <Input.Password
                           value={confirmPassword}
                           onChange={(e) => {
                             setConfirmPassword(e.target.value);
@@ -317,13 +314,14 @@ const Profile: React.FC = () => {
                     </FormField>
                   </FormGrid>
                   <div className="flex justify-end mt-6">
-                    <button
+                    <Button
+                      type="primary"
                       onClick={changePassword}
                       disabled={changingPwd}
-                      className="px-6 py-2 bg-[var(--color-primary)] text-white rounded-[4px] font-bold text-[13px] hover:opacity-90 disabled:opacity-50 transition-all"
+                      loading={changingPwd}
                     >
-                      {changingPwd ? "Updating..." : "Update Password"}
-                    </button>
+                      Update Password
+                    </Button>
                   </div>
                 </div>
               </div>

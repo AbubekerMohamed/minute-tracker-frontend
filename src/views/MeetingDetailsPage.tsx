@@ -56,6 +56,12 @@ export const MeetingDetailsPage: React.FC = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [searchChips, setSearchChips] = useState<string[]>([]);
+  const [expandedMainSections, setExpandedMainSections] = useState<Record<string, boolean>>({
+    actionItems: false,
+    documents: false,
+    agendas: false,
+  });
+  const [showFullSummary, setShowFullSummary] = useState(false);
 
   // Staging state for attendance modal
   const [attendancePendingUpdates, setAttendancePendingUpdates] = useState<Record<string, string>>({});
@@ -75,6 +81,9 @@ export const MeetingDetailsPage: React.FC = () => {
 
   const isSectionExpanded = (agendaId: string, section: string) =>
     !!expandedSections[agendaId]?.[section];
+
+  const toggleMainSection = (section: string) =>
+    setExpandedMainSections((prev) => ({ ...prev, [section]: !prev[section] }));
 
   useEffect(() => {
     if (!id) return;
@@ -429,319 +438,289 @@ export const MeetingDetailsPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-8 sm:p-12">
-            <div className="flex justify-between items-start mb-10">
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-[11px] font-black text-[var(--color-primary)] uppercase tracking-tighter">
-                    {meeting.reference}
-                  </span>
-                </div>
-                <h2 className="text-3xl font-extrabold text-slate-800 dark:text-white leading-tight">
-                  {meeting.title}
-                </h2>
-                <div className="flex items-center gap-2 text-[12px] font-bold text-slate-400 uppercase tracking-widest mt-2">
-                  <Building2 className="w-3.5 h-3.5" />
-                  <span>{meeting.department?.name}</span>
-                </div>
-              </div>
+      <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden">
+        <div className="p-3">
+          {/* Compact horizontal info bar */}
+          <div className="flex items-center gap-4 mb-3 pb-3 border-b border-slate-200 dark:border-slate-700">
+            <div className="flex items-center gap-2">
+              <Clock className="w-3.5 h-3.5 text-slate-500" />
+              <span className="text-xs text-slate-600 dark:text-slate-400">
+                {meeting.startTime ? new Date(meeting.startTime).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : 'N/A'}
+              </span>
+            </div>
+            <div className="w-px h-3 bg-slate-200 dark:bg-slate-700" />
+            <div className="flex items-center gap-2">
+              <CheckSquare className="w-3.5 h-3.5 text-slate-500" />
+              <span className="text-xs text-slate-600 dark:text-slate-400 capitalize">{meeting.status}</span>
+            </div>
+            <div className="w-px h-3 bg-slate-200 dark:bg-slate-700" />
+            <div className="flex items-center gap-2">
+              <MapPin className="w-3.5 h-3.5 text-slate-500" />
+              <span className="text-xs text-slate-600 dark:text-slate-400 truncate max-w-[100px]">{meeting.venue || 'TBD'}</span>
+            </div>
+            <div className="w-px h-3 bg-slate-200 dark:bg-slate-700" />
+            <div className="flex items-center gap-2">
+              <Info className="w-3.5 h-3.5 text-slate-500" />
+              <span className="text-xs text-slate-600 dark:text-slate-400">{meeting.reference}</span>
             </div>
           </div>
 
-
-      <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-2xl shadow-xl shadow-gray-200/50 dark:shadow-none border border-gray-100 dark:border-gray-700 overflow-hidden">
-        <div className="p-8">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 p-6 bg-[#FAF9F5] dark:bg-gray-900/50 rounded-2xl mb-8">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-                <Clock className="w-5 h-5 text-blue-500" />
+          {/* Header with summary */}
+          <div className="flex gap-4">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-[10px] font-black text-[var(--color-primary)] uppercase tracking-tighter">
+                  {meeting.reference}
+                </span>
               </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-widest text-gray-400 font-extrabold mb-0.5">Start Time</div>
-                <div className="text-sm font-bold text-gray-800 dark:text-gray-200">
-                  {meeting.startTime ? new Date(meeting.startTime).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'N/A'}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-                <CheckSquare className="w-5 h-5 text-green-500" />
-              </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-widest text-gray-400 font-extrabold mb-0.5">Status</div>
-                <div className="flex items-center gap-2">
-                  <div className={`w-2.5 h-2.5 rounded-full ${
-                    meeting.status === 'completed' ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : 
-                    meeting.status === 'in-progress' ? 'bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.4)]' :
-                    meeting.status === 'cancelled' ? 'bg-red-500' : 'bg-gray-400'
-                  }`} />
-                  <span className="text-sm font-bold text-gray-800 dark:text-gray-200 capitalize tracking-tight">{meeting.status}</span>
-                </div>
+              <h2 className="text-xl font-extrabold text-slate-800 dark:text-white leading-tight">
+                {meeting.title}
+              </h2>
+              <div className="flex items-center gap-2 text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+                <Building2 className="w-3 h-3" />
+                <span>{meeting.department?.name}</span>
               </div>
             </div>
-
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-                <MapPin className="w-5 h-5 text-orange-500" />
-              </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-widest text-gray-400 font-extrabold mb-0.5">Venue</div>
-                <div className="text-sm font-bold text-gray-800 dark:text-gray-200 truncate max-w-[140px]" title={meeting.venue || 'TBD'}>
-                  {meeting.venue || 'TBD'}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
-                <Info className="w-5 h-5 text-purple-500" />
-              </div>
-              <div>
-                <div className="text-[10px] uppercase tracking-widest text-gray-400 font-extrabold mb-0.5">Reference</div>
-                <div className="text-sm font-bold text-gray-800 dark:text-gray-200 tracking-tight">{meeting.reference}</div>
-              </div>
+            <div className="w-1/3">
+              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Summary</div>
+              <p className={`text-xs text-slate-600 dark:text-slate-400 leading-relaxed ${!showFullSummary && 'line-clamp-2'}`}>
+                {meeting.summary || "No summary provided."}
+              </p>
+              {meeting.summary && meeting.summary.length > 100 && (
+                <button
+                  onClick={() => setShowFullSummary(!showFullSummary)}
+                  className="text-[10px] font-bold text-[var(--color-primary)] hover:underline mt-1"
+                >
+                  {showFullSummary ? 'Show less' : 'Show more'}
+                </button>
+              )}
             </div>
           </div>
+        </div>
 
-          <div className="space-y-10">
-            <section>
-              <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-4 flex items-center gap-2">
-                <span className="w-6 h-[2px] bg-teal-500 rounded-full"></span>
-                Meeting Summary
-              </h3>
-              <div className="bg-[#FAF9F5]/50 dark:bg-gray-900/20 rounded-2xl p-6 border border-gray-100 dark:border-gray-800">
-                <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-base font-medium">
-                  {meeting.summary || "No summary provided."}
-                </p>
-              </div>
-            </section>
-
-            <section>
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
-                  <span className="w-6 h-[2px] bg-blue-500 rounded-full"></span>
+        {/* Grid layout for side-by-side sections */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 p-3">
+          {/* Left column - Agendas (2fr) */}
+          <div className="lg:col-span-2 space-y-3">
+            <div className="border border-slate-200 dark:border-slate-700 rounded-md">
+              <button
+                onClick={() => toggleMainSection('agendas')}
+                className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-900/30 transition-colors"
+              >
+                <h3 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                   Meeting Agendas ({filteredAgendas.length})
                 </h3>
-              </div>
-              <div className="space-y-4">
-                {filteredAgendas.map((ag, aIdx) => {
-                  const aid = ag.id || String(aIdx);
-                  const expanded = !!expandedAgendaIds[aid];
-                  return (
-                    <div key={aid} className="group bg-[var(--theme-surface)] dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl overflow-hidden transition-all hover:border-gray-300 dark:hover:border-gray-600 shadow-sm">
-                      <button
-                        onClick={() => toggleAgenda(aid)}
-                        className="w-full flex items-center justify-between p-5 text-left transition-colors hover:bg-[#FAF9F5]/50 dark:hover:bg-gray-900/30"
-                      >
-                        <div className="flex items-center gap-4">
-                          <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-[#F0EEE6] dark:bg-gray-700 text-sm font-black text-gray-500 dark:text-gray-400">
-                            {aIdx + 1}
-                          </span>
-                          <span className="text-lg font-extrabold text-gray-800 dark:text-gray-200 tracking-tight">
-                            {ag.title || "Untitled Agenda Item"}
-                          </span>
-                        </div>
-                        <div className="p-2 rounded-lg bg-[#FAF9F5] dark:bg-gray-900 text-gray-400 transition-transform group-hover:scale-110">
-                          {expanded ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                        </div>
-                      </button>
-                      
-                      {expanded && (
-                        <div className="p-6 pt-0 border-t border-gray-50 dark:border-gray-750">
-                          <div className="space-y-6 pt-6">
-                            {[
-                              { label: "Comments", value: ag.comments, id: "comments" },
-                              { label: "Discussion", value: ag.discussion, id: "discussion" },
-                              { label: "Responses", value: ag.responses, id: "responses" },
-                              { label: "Resolution", value: ag.resolution, id: "resolution" }
-                            ].map((section) => section.value && (
-                              <div key={section.id} className="space-y-3">
-                                <button
-                                  onClick={() => toggleSection(aid, section.id)}
-                                  className="flex items-center gap-2 text-xs font-black text-gray-400 uppercase tracking-widest hover:text-teal-500 transition-colors"
-                                >
-                                  <div className={`w-1.5 h-1.5 rounded-full ${isSectionExpanded(aid, section.id) ? 'bg-teal-500' : 'bg-gray-300'}`} />
-                                  {section.label}
-                                </button>
-                                {isSectionExpanded(aid, section.id) && (
-                                  <div className="prose prose-sm dark:prose-invert max-w-none bg-[#FAF9F5] dark:bg-gray-900/50 rounded-xl p-4 border border-gray-100 dark:border-gray-800">
-                                    <ReactQuill
-                                      value={section.value}
-                                      readOnly={true}
-                                      theme="bubble"
-                                      className="details-quill"
-                                    />
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            <section>
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
-                  <span className="w-6 h-[2px] bg-red-500 rounded-full"></span>
-                  Action Items ({visibleActionItems.length})
-                </h3>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {visibleActionItems.map((ai, idx) => (
-                  <div key={ai.id || idx} className="bg-[var(--theme-surface)] dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm hover:shadow-md transition-all border-l-4 border-l-teal-500">
-                    <div className="flex justify-between items-start mb-3">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-900/30 px-2 py-1 rounded">
-                        Priority: {ai.priority}
-                      </span>
-                      <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded ${
-                        ai.status === 'completed' ? 'bg-green-100 text-green-700' : 
-                        ai.status === 'in-progress' ? 'bg-blue-100 text-blue-700' : 'bg-[#F0EEE6] text-gray-700'
-                      }`}>
-                        {ai.status}
-                      </span>
-                    </div>
-                    <p className="text-gray-800 dark:text-gray-200 font-bold mb-4 leading-snug">
-                      {ai.description}
-                    </p>
-                    <div className="flex items-center justify-between pt-4 border-t border-gray-50 dark:border-gray-750">
-                      <div className="flex -space-x-2">
-                        {(ai.assignees || []).map((a: any, i: number) => (
-                          <UserAvatar 
-                            key={i} 
-                            name={a.name} 
-                            avatar={a.avatar ? getAvatarUrl(a.avatar) : undefined} 
-                            size="xs" 
-                            className="ring-2 ring-white dark:ring-slate-800"
-                          />
-                        ))}
-                      </div>
-                      <div className="text-[11px] font-bold text-gray-400">
-                        Due: {ai.deadline ? new Date(ai.deadline).toLocaleDateString() : 'No date'}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            <section>
-              <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
-                  <span className="w-6 h-[2px] bg-amber-500 rounded-full"></span>
-                  Required Documents ({meeting.documents?.length || 0})
-                </h3>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {meeting.documents?.map((doc, idx) => (
-                  <div key={doc.id || idx} className="bg-amber-50/50 dark:bg-gray-900/30 border border-amber-100 dark:border-amber-900/30 rounded-2xl p-5 group transition-all hover:bg-amber-50 dark:hover:bg-gray-900/50">
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="p-2 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-lg text-amber-500 shadow-sm group-hover:scale-110 transition-transform">
-                        <FileText className="w-5 h-5" />
-                      </div>
-                      <span className="font-extrabold text-gray-800 dark:text-gray-200 tracking-tight">{doc.title}</span>
-                    </div>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-4 line-clamp-2">
-                      {doc.description || "No description provided."}
-                    </p>
-                    {doc.attachments && doc.attachments.length > 0 && (
-                      <div className="space-y-2">
-                        {doc.attachments.map((fid, fidx) => (
-                          <button
-                            key={fid}
-                            onClick={() => handleDownloadAttachment(fid, fidx)}
-                            className="w-full flex items-center justify-between p-2 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl text-[11px] font-bold text-gray-600 dark:text-gray-300 border border-amber-100/50 hover:border-amber-300 transition-colors shadow-sm"
-                          >
-                            <span className="pr-4 truncate">{fileNameById[fid] || `Attachment ${fidx + 1}`}</span>
-                            <Download className="w-3.5 h-3.5 flex-shrink-0" />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Attendance Sections moved to the bottom */}
-            <section className="pt-6 border-t border-gray-100 dark:border-gray-700">
-              <div className="flex items-center justify-between bg-[var(--theme-surface)] dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-5 shadow-sm">
-                <div className="flex items-center gap-6">
-                  <div className="flex -space-x-3">
-                    {(() => {
-                      const userMap = new Map<string, User>();
-                      (meeting.attendees || []).forEach((u) => userMap.set(u.id, u));
-                      (meeting.alsoInAttendance || []).forEach((u) => userMap.set(u.id, u));
-                      groupUsers.forEach((u) => userMap.set(u.id, u));
-                      const combined = Array.from(userMap.values());
-                      
+                {expandedMainSections.agendas ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+              </button>
+              {expandedMainSections.agendas && (
+                <div className="p-3 pt-0 border-t border-slate-100 dark:border-slate-800">
+                  <div className="space-y-2">
+                    {filteredAgendas.map((ag, aIdx) => {
+                      const aid = ag.id || String(aIdx);
+                      const expanded = !!expandedAgendaIds[aid];
                       return (
-                        <>
-                          {combined.slice(0, 8).map((u, i) => (
-                            <UserAvatar 
-                              key={u.id}
-                              name={u.name}
-                              avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined}
-                              size="md"
-                              className="-ml-3 first:ml-0 ring-4 ring-white dark:ring-slate-800 shadow-sm"
-                            />
-                          ))}
-                          {combined.length > 8 && (
-                            <div className="h-10 w-10 rounded-full bg-[#F0EEE6] dark:bg-slate-700 border-4 border-white dark:border-slate-800 flex items-center justify-center text-[10px] font-black text-slate-500 z-0 shadow-sm -ml-3">
-                              +{combined.length - 8}
+                        <div key={aid} className="group bg-slate-50 dark:bg-gray-900/30 border border-slate-200 dark:border-slate-700 rounded-md overflow-hidden">
+                          <button
+                            onClick={() => toggleAgenda(aid)}
+                            className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-gray-900/50 transition-colors"
+                          >
+                            <div className="flex items-center gap-2">
+                              <span className="flex items-center justify-center w-5 h-5 rounded bg-slate-200 dark:bg-gray-700 text-xs font-black text-slate-500">
+                                {aIdx + 1}
+                              </span>
+                              <span className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                                {ag.title || "Untitled Agenda Item"}
+                              </span>
+                            </div>
+                            {expanded ? <ChevronUp className="w-3.5 h-3.5 text-slate-400" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-400" />}
+                          </button>
+                          {expanded && (
+                            <div className="px-3 py-2 border-t border-slate-100 dark:border-slate-800">
+                              <div className="space-y-2">
+                                {[
+                                  { label: "Comments", value: ag.comments, id: "comments" },
+                                  { label: "Discussion", value: ag.discussion, id: "discussion" },
+                                  { label: "Responses", value: ag.responses, id: "responses" },
+                                  { label: "Resolution", value: ag.resolution, id: "resolution" }
+                                ].map((section) => section.value && (
+                                  <div key={section.id}>
+                                    <button
+                                      onClick={() => toggleSection(aid, section.id)}
+                                      className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-wider hover:text-slate-600 transition-colors"
+                                    >
+                                      <div className={`w-1 h-1 rounded-full ${isSectionExpanded(aid, section.id) ? 'bg-slate-500' : 'bg-slate-300'}`} />
+                                      {section.label}
+                                    </button>
+                                    {isSectionExpanded(aid, section.id) && (
+                                      <div className="prose prose-xs dark:prose-invert max-w-none mt-2">
+                                        <ReactQuill
+                                          value={section.value}
+                                          readOnly={true}
+                                          theme="bubble"
+                                          className="details-quill"
+                                        />
+                                      </div>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
                             </div>
                           )}
-                        </>
+                        </div>
                       );
-                    })()}
-                  </div>
-                  <div>
-                    <div className="text-base font-extrabold text-gray-900 dark:text-white leading-tight">
-                      {(() => {
-                        const ids = new Set([
-                          ...(meeting.attendees?.map(u => u.id) || []),
-                          ...(meeting.alsoInAttendance?.map(u => u.id) || []),
-                          ...groupUsers.map(u => u.id)
-                        ]);
-                        return ids.size;
-                      })()} Participants
-                    </div>
-                    <div className="text-xs text-gray-500 font-bold uppercase tracking-wide mt-0.5">
-                      Assigned to {meeting.groups?.length || 0} Groups
-                    </div>
+                    })}
                   </div>
                 </div>
+              )}
+            </div>
+          </div>
 
-                {(isSuperAdmin || myRole === "owner" || myRole === "admin" || myRole === "editor") && (
-                  <button
-                    onClick={() => setIsAttendanceModalOpen(true)}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-teal-50 hover:bg-teal-100 dark:bg-teal-900/20 dark:hover:bg-teal-900/40 text-teal-700 dark:text-teal-400 rounded-xl transition-all text-sm font-black shadow-none hover:shadow-sm ring-1 ring-teal-200/50 dark:ring-teal-800/50"
-                  >
-                    <UserIcon className="w-4 h-4" />
-                    Manage Attendance
-                  </button>
-                )}
+          {/* Right column - Action Items & Documents (1fr) */}
+          <div className="space-y-3">
+            {/* Action Items */}
+            <div className="border border-slate-200 dark:border-slate-700 rounded-md">
+              <button
+                onClick={() => toggleMainSection('actionItems')}
+                className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-900/30 transition-colors"
+              >
+                <h3 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  Action Items ({visibleActionItems.length})
+                </h3>
+                {expandedMainSections.actionItems ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+              </button>
+              {expandedMainSections.actionItems && (
+                <div className="p-3 pt-0 border-t border-slate-100 dark:border-slate-800">
+                  <div className="space-y-2">
+                    {visibleActionItems.map((ai, idx) => (
+                      <div key={ai.id || idx} className="bg-slate-50 dark:bg-gray-900/30 border border-slate-200 dark:border-slate-700 rounded-md p-3">
+                        <div className="flex justify-between items-start mb-2">
+                          <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+                            {ai.priority}
+                          </span>
+                          <span className={`text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
+                            ai.status === 'completed' ? 'bg-green-100 text-green-700' : 
+                            ai.status === 'in-progress' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'
+                          }`}>
+                            {ai.status}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-700 dark:text-slate-300 font-bold mb-2 leading-snug">
+                          {ai.description}
+                        </p>
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+                          <div className="flex -space-x-1">
+                            {(ai.assignees || []).map((a: any, i: number) => (
+                              <UserAvatar 
+                                key={i} 
+                                name={a.name} 
+                                avatar={a.avatar ? getAvatarUrl(a.avatar) : undefined} 
+                                size="xs" 
+                                className="ring-1 ring-white dark:ring-slate-800"
+                              />
+                            ))}
+                          </div>
+                          <div className="text-[10px] font-bold text-slate-400">
+                            {ai.deadline ? new Date(ai.deadline).toLocaleDateString() : 'No date'}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Documents */}
+            <div className="border border-slate-200 dark:border-slate-700 rounded-md">
+              <button
+                onClick={() => toggleMainSection('documents')}
+                className="w-full flex items-center justify-between px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-900/30 transition-colors"
+              >
+                <h3 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  Documents ({meeting.documents?.length || 0})
+                </h3>
+                {expandedMainSections.documents ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+              </button>
+              {expandedMainSections.documents && (
+                <div className="p-3 pt-0 border-t border-slate-100 dark:border-slate-800">
+                  <div className="space-y-2">
+                    {meeting.documents?.map((doc, idx) => (
+                      <div key={doc.id || idx} className="bg-slate-50 dark:bg-gray-900/30 border border-slate-200 dark:border-slate-700 rounded-md p-3">
+                        <div className="flex items-center gap-2 mb-1">
+                          <FileText className="w-3.5 h-3.5 text-slate-500" />
+                          <span className="text-xs font-bold text-slate-700 dark:text-slate-300">{doc.title}</span>
+                        </div>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 mb-2 line-clamp-1">
+                          {doc.description || "No description."}
+                        </p>
+                        {doc.attachments && doc.attachments.length > 0 && (
+                          <div className="space-y-1">
+                            {doc.attachments.map((fid, fidx) => (
+                              <button
+                                key={fid}
+                                onClick={() => handleDownloadAttachment(fid, fidx)}
+                                className="w-full flex items-center justify-between px-2 py-1.5 bg-white dark:bg-slate-800 rounded text-[10px] font-bold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:border-slate-300 transition-colors"
+                              >
+                                <span className="truncate">{fileNameById[fid] || `Attachment ${fidx + 1}`}</span>
+                                <Download className="w-3 h-3 flex-shrink-0" />
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Combined Participants & Attendance */}
+            <div className="border border-slate-200 dark:border-slate-700 rounded-md">
+              <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800">
+                <h3 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  Participants
+                </h3>
               </div>
-            </section>
-
-            {(meeting.status === "in-progress" || meeting.status === "completed") && (
-              <section className="pt-4 pb-8">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] flex items-center gap-2">
-                    <span className="w-6 h-[2px] bg-green-500 rounded-full"></span>
-                    Attendance Overview
-                  </h3>
+              <div className="p-3">
+                <div className="space-y-2">
+                  {(() => {
+                    const userMap = new Map<string, User>();
+                    (meeting.attendees || []).forEach((u) => userMap.set(u.id, u));
+                    (meeting.alsoInAttendance || []).forEach((u) => userMap.set(u.id, u));
+                    groupUsers.forEach((u) => userMap.set(u.id, u));
+                    const combined = Array.from(userMap.values());
+                    
+                    return combined.slice(0, 6).map((u) => (
+                      <div key={u.id} className="flex items-center gap-2">
+                        <UserAvatar 
+                          name={u.name}
+                          avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined}
+                          size="xs"
+                          className="ring-1 ring-white dark:ring-slate-800"
+                        />
+                        <span className="text-xs font-medium text-slate-700 dark:text-slate-300 flex-1">{u.name}</span>
+                      </div>
+                    ));
+                  })()}
+                  {(() => {
+                    const userMap = new Map<string, User>();
+                    (meeting.attendees || []).forEach((u) => userMap.set(u.id, u));
+                    (meeting.alsoInAttendance || []).forEach((u) => userMap.set(u.id, u));
+                    groupUsers.forEach((u) => userMap.set(u.id, u));
+                    const combined = Array.from(userMap.values());
+                    
+                    if (combined.length > 6) {
+                      return (
+                        <div className="text-[10px] font-bold text-slate-400 text-center pt-1">
+                          +{combined.length - 6} more
+                        </div>
+                      );
+                    }
+                    return null;
+                  })()}
                 </div>
-                <div className="bg-[var(--theme-surface)] dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl p-6 shadow-sm">
-                  <AttendanceList meetingId={meeting.id} meeting={meeting} />
-                </div>
-              </section>
-            )}
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -802,8 +781,8 @@ export const MeetingDetailsPage: React.FC = () => {
         message={`Are you sure you want to delete "${meeting.title}"? This action is permanent and cannot be undone.`}
         confirmText="Confirm Delete"
       />
-    </div>
-    </div>
+        </div>
+      </div>
     </div>
   );
 };

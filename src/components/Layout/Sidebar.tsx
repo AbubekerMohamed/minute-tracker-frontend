@@ -109,11 +109,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
               }}
               className={`w-full flex items-center px-3 py-2 text-left transition-all duration-200 ${isOpen ? "rounded-[4px]" : "justify-center"} ${isActiveResult
                 ? "#F0EEE6 dark:bg-slate-700/50 text-[var(--color-primary)] font-bold shadow-sm"
-                : "text-slate-600 dark:text-slate-400 hover:#F0EEE6 dark:hover:bg-slate-800/50 hover:text-slate-900 dark:hover:text-slate-200"
+                : "text-slate-900 dark:text-slate-400 hover:#F0EEE6 dark:hover:bg-slate-800/50 hover:text-black dark:hover:text-slate-300"
                 }`}
             >
-              <Icon className={`h-[18px] w-[18px] shrink-0 ${isActiveResult ? "text-[var(--color-primary)]" : "text-slate-400 dark:text-slate-500"}`} />
-              <span className={`text-[12px] font-semibold whitespace-nowrap overflow-hidden transition-all duration-300 ${isOpen ? "ml-3 max-w-[200px] opacity-100" : "max-w-0 opacity-0 ml-0"}`}>
+              <Icon className={`h-[20px] w-[20px] shrink-0 ${isActiveResult ? "text-[var(--color-primary)]" : "text-slate-700 dark:text-slate-500"}`} />
+              <span className={`text-[16px] font-semibold whitespace-nowrap overflow-hidden transition-all duration-300 ${isOpen ? "ml-3 max-w-[200px] opacity-100" : "max-w-0 opacity-0 ml-0"}`}>
                 {item.name}
               </span>
             </Link>

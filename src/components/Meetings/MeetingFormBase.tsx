@@ -1,6 +1,8 @@
 import Select from "react-select";
 import React from "react";
 import { Lock, Info, MapPin, Clock, User as UserIcon, CheckSquare, FileText } from "lucide-react";
+import { Input, Button, Select as AntSelect, DatePicker } from "antd";
+import dayjs from "dayjs";
 import { User, Group } from "../../types";
 import {
   useForm,
@@ -92,7 +94,18 @@ export const MeetingFormBase: React.FC<{
     formState: { errors },
   } = useForm({
     resolver: zodResolver(meetingSchema) as any,
-    defaultValues,
+    defaultValues: {
+      title: "",
+      startTime: new Date(),
+      reference: "",
+      summary: "",
+      status: "scheduled",
+      attendees: [],
+      alsoInAttendance: [],
+      actionItems: [],
+      agendas: [],
+      documents: [],
+    },
   });
 
   const mergedDefaults: MeetingFormInput = React.useMemo(() => {
@@ -174,12 +187,10 @@ export const MeetingFormBase: React.FC<{
   });
 
   React.useEffect(() => {
-    if (defaultValues) {
-      reset({
-        ...mergedDefaults,
-      });
+    if (defaultValues && Object.keys(defaultValues).length > 0) {
+      reset(defaultValues as Partial<MeetingFormInput>, { keepDefaultValues: false });
     }
-  }, [mergedDefaults, reset, defaultValues]);
+  }, [defaultValues, reset]);
 
   const [localGroups, setLocalGroups] = React.useState<Group[]>([]);
 
@@ -278,8 +289,9 @@ export const MeetingFormBase: React.FC<{
       </span>
     ) : null;
 
-  const [agendasExpanded, setAgendasExpanded] = React.useState(true);
-  const [actionItemsExpanded, setActionItemsExpanded] = React.useState(true);
+  const [agendasExpanded, setAgendasExpanded] = React.useState(false);
+  const [actionItemsExpanded, setActionItemsExpanded] = React.useState(false);
+  const [activeTab, setActiveTab] = React.useState<'details' | 'participants' | 'agenda' | 'attendance' | 'documents'>('details');
 
   const [attendanceByUser, setAttendanceByUser] = React.useState<
     Record<
@@ -519,15 +531,6 @@ export const MeetingFormBase: React.FC<{
           <h3 className="text-md font-bold text-gray-700 dark:text-gray-300">
             Documents
           </h3>
-          {isAdmin && (
-            <button
-              type="button"
-              onClick={() => appendDocument({ title: "", description: "" })}
-              className="text-xs font-bold text-[var(--color-primary)] hover:underline uppercase tracking-widest"
-            >
-              + Add Document
-            </button>
-          )}
         </div>
         <DocumentsPanel
           fields={documentFields}
@@ -581,6 +584,10 @@ export const MeetingFormBase: React.FC<{
                     borderBottom: "1px solid var(--color-primary)",
                   },
                 }),
+                valueContainer: (base) => ({
+                  ...base,
+                  padding: "8px 0",
+                }),
               }}
             />
           </FormField>
@@ -611,6 +618,10 @@ export const MeetingFormBase: React.FC<{
                     borderBottom: "1px solid var(--color-primary)",
                   },
                 }),
+                valueContainer: (base) => ({
+                  ...base,
+                  padding: "8px 0",
+                }),
               }}
             />
           </FormField>
@@ -620,84 +631,111 @@ export const MeetingFormBase: React.FC<{
   );
 
   const AgendasSection = (
-    <div className="mt-4">
-      <div className="flex items-center justify-between mb-3 border-b border-slate-200 dark:border-slate-700 pb-1.5">
-        <h3 className="text-base font-bold text-gray-900 dark:text-white">
-          Meeting Agendas
-        </h3>
-        {isAdmin && mode === "edit" && (
-          <button
-            type="button"
-            onClick={() => appendAgenda({ title: "", comments: "", discussion: "", responses: "", resolution: "" })}
-            className="text-xs font-bold text-[var(--color-primary)] hover:underline uppercase tracking-widest"
-          >
-            + Add a line
-          </button>
-        )}
-      </div>
-      <AgendasPanel
-        fields={agendaFields}
-        control={control}
-        watch={watch}
-        setValue={setValue}
-        isAdmin={isAdmin && mode === "edit"}
-        remove={removeAgenda}
-        isOwner={isOwner}
-      />
+    <div>
+      <Button
+        type="text"
+        block
+        onClick={() => setActiveTab(activeTab === 'agenda' ? 'details' : 'agenda')}
+        className="flex items-center justify-between py-2 border-b border-slate-200 dark:border-slate-700"
+      >
+        <div className="flex items-center gap-2">
+          <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            Meeting Agendas
+          </h3>
+          <span className="text-[10px] font-medium text-slate-500">
+            {agendaFields.length}
+          </span>
+        </div>
+      </Button>
+      {activeTab === 'agenda' && (
+        <div className="py-2">
+          <AgendasPanel
+            fields={agendaFields}
+            control={control}
+            watch={watch}
+            setValue={setValue}
+            isAdmin={isAdmin && mode === "edit"}
+            remove={removeAgenda}
+            isOwner={isOwner}
+          />
+          {isAdmin && mode === "edit" && (
+            <Button
+              type="text"
+              size="small"
+              onClick={() => appendAgenda({ title: "", comments: "", discussion: "", responses: "", resolution: "" })}
+              className="mt-2"
+            >
+              + Add a line
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 
   const AttendanceSection = (
     (watch("status") === "in-progress" || watch("status") === "completed") ? (
-      <div className="mt-4">
-        <h3 className="text-base font-bold text-gray-900 dark:text-white mb-3 border-b border-slate-200 dark:border-slate-700 pb-1.5">
-          Attendance
-        </h3>
-        <div className="border border-slate-200 dark:border-slate-700 rounded-[4px] overflow-hidden bg-[var(--theme-surface)] dark:bg-slate-900">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                <th className="px-3 py-1.5 w-1/2">Attendee</th>
-                <th className="px-3 py-1.5">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-              {(() => {
-                const selectedUserIds = new Set<string>((watch("attendees") || []) as string[]);
-                (watch("alsoInAttendance") || []).forEach((uid: string) => selectedUserIds.add(uid));
-                const combinedUsers = users.filter((u) => selectedUserIds.has(u.id));
-                const meetingIdForToggle = (watch("id" as any) as string) || (getValues("id" as any) as string) || "";
-                const statusForToggle = (watch("status") as string) || (getValues("status") as string) || "";
-                
-                return combinedUsers.map((u) => (
-                  <tr key={u.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
-                    <td className="px-3 py-1.5">
-                      <div className="flex items-center gap-2">
-                        <UserAvatar name={u.name} avatar={u.avatar} size="xs" />
-                        <span className="text-[13px] font-medium text-slate-700 dark:text-slate-200">{u.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-3 py-1.5">
-                      <AttendanceToggleRow
-                        user={u}
-                        initialStatus={attendanceByUser[u.id]?.status}
-                        meetingId={meetingIdForToggle}
-                        canToggle={statusForToggle === "in-progress"}
-                        onStatusChange={(newStatus) => {
-                          setAttendanceByUser((prev) => ({
-                            ...prev,
-                            [u.id]: { ...prev[u.id], status: newStatus },
-                          }));
-                        }}
-                        compact
-                      />
-                    </td>
+      <div>
+        <button
+          type="button"
+          onClick={() => setActiveTab(activeTab === 'attendance' ? 'details' : 'attendance')}
+          className="w-full flex items-center justify-between py-2 border-b border-slate-200 dark:border-slate-700"
+        >
+          <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            Attendance
+          </h3>
+        </button>
+        {activeTab === 'attendance' && (
+          <div className="py-2">
+            <div className="border border-slate-200 dark:border-slate-700 rounded-md overflow-hidden bg-[var(--theme-surface)] dark:bg-slate-900">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                    <th className="px-2 py-1 w-1/2">Attendee</th>
+                    <th className="px-2 py-1">Status</th>
                   </tr>
-                ));
-              })()}
-            </tbody>
-          </table>
-        </div>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {(() => {
+                    const selectedUserIds = new Set<string>((watch("attendees") || []) as string[]);
+                    (watch("alsoInAttendance") || []).forEach((uid: string) => selectedUserIds.add(uid));
+                    const combinedUsers = users.filter((u) => selectedUserIds.has(u.id));
+                    const meetingIdForToggle = (watch("id" as any) as string) || (getValues("id" as any) as string) || "";
+                    const statusForToggle = (watch("status") as string) || (getValues("status") as string) || "";
+                    
+                    return combinedUsers.map((u) => (
+                      <tr key={u.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                        <td className="px-2 py-1">
+                          <div className="flex items-center gap-1.5">
+                            <div className="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 text-[8px] font-black text-slate-600 dark:text-slate-300 flex items-center justify-center">
+                              {u.name ? u.name.split(" ").map((n) => n[0]).join("").substring(0, 2).toUpperCase() : "?"}
+                            </div>
+                            <span className="text-[10px] font-medium text-slate-700 dark:text-slate-200">{u.name}</span>
+                          </div>
+                        </td>
+                        <td className="px-2 py-1">
+                          <AttendanceToggleRow
+                            user={u}
+                            initialStatus={attendanceByUser[u.id]?.status}
+                            meetingId={meetingIdForToggle}
+                            canToggle={statusForToggle === "in-progress"}
+                            onStatusChange={(newStatus) => {
+                              setAttendanceByUser((prev) => ({
+                                ...prev,
+                                [u.id]: { ...prev[u.id], status: newStatus },
+                              }));
+                            }}
+                            compact
+                          />
+                        </td>
+                      </tr>
+                    ));
+                  })()}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
     ) : null
   );
@@ -705,29 +743,30 @@ export const MeetingFormBase: React.FC<{
   const controlPanelActions = isAdmin ? (
     <div className="flex items-center gap-2">
       {mode === "view" ? (
-        <button
-          type="button"
+        <Button
+          type="primary"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
             setMode("edit");
           }}
-          className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-bold hover:opacity-90 shadow-sm transition-all active:scale-95"
+          size="small"
         >
           Edit
-        </button>
+        </Button>
       ) : (
         <>
-          <button
-            type="submit"
+          <Button
+            type="primary"
+            htmlType="submit"
             form="meeting-form"
             disabled={loading}
-            className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-bold hover:opacity-90 shadow-sm transition-all active:scale-95 disabled:opacity-50"
+            size="small"
+            style={{ backgroundColor: 'var(--color-primary)' }}
           >
             {submitButtonText}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
             onClick={async () => {
               if (initialMode === "edit") {
                 await purgeStagedDocumentUploads();
@@ -737,38 +776,37 @@ export const MeetingFormBase: React.FC<{
                 reset(mergedDefaults);
               }
             }}
-            className="px-4 py-1.5 bg-[var(--theme-surface)] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold hover:bg-slate-50 transition-all active:scale-95 shadow-sm"
+            size="small"
           >
             Discard
-          </button>
+          </Button>
         </>
       )}
     </div>
   ) : (
-    <button
-      type="button"
+    <Button
       onClick={onCancel}
-      className="px-4 py-1.5 bg-[var(--theme-surface)] dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold hover:bg-slate-50 transition-all shadow-sm"
+      size="small"
     >
       Back
-    </button>
+    </Button>
   );
 
   const taskCount = (defaultValues as any)?.actionItems?.length || 0;
 
   const smartButtons = (
-    <button
-      type="button"
+    <Button
+      type="text"
       onClick={() => navigate(`/tasks?meetingId=${(defaultValues as any)?.id}`)}
-      className="flex flex-col items-center justify-center min-w-[70px] h-10 px-2 hover:bg-slate-50 dark:hover:bg-slate-900/50 transition-all border border-transparent hover:border-slate-200 dark:hover:border-slate-700 rounded-[4px]"
+      className="flex flex-col items-center justify-center min-w-[70px] h-10 px-2"
     >
       <span className="text-[14px] font-bold text-slate-900 dark:text-white leading-none">{taskCount}</span>
       <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter mt-0.5">Tasks</span>
-    </button>
+    </Button>
   );
 
   return (
-    <div className="flex flex-col min-h-screen bg-[var(--form-bg)]">
+    <div className="h-screen flex flex-col bg-[var(--form-bg)] overflow-hidden">
       <ControlPanel 
         title={title}
         breadcrumbs={breadcrumbs}
@@ -776,91 +814,103 @@ export const MeetingFormBase: React.FC<{
         leftActions={controlPanelActions}
       />
 
-      <form id="meeting-form" onSubmit={handleSubmit(wrappedSubmit)} className="flex-1 overflow-y-auto p-2 sm:p-4">
+      <form id="meeting-form" onSubmit={handleSubmit(wrappedSubmit)} className="flex-1 overflow-hidden flex flex-col">
         <FormSheet 
           title={null as any} 
           actions={null as any} 
           pipeline={pipeline}
           smartButtons={smartButtons}
         >
-          <div className="p-4">
-            <div className="space-y-6">
-              {/* Basic Information Section */}
-              <div className="mb-4">
-                <h3 className="text-base font-bold text-gray-900 dark:text-white mb-3 border-b border-slate-200 dark:border-slate-700 pb-1.5">
-                  Basic Information
-                </h3>
-                <FormGrid>
-                  <FormField label="Meeting Title" error={errors.title?.message}>
+          <div className="flex-1 overflow-y-auto p-3">
+            <div className="space-y-3">
+              {/* Basic Information Section - compact grid */}
+              <div>
+                <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Basic Information</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Meeting Title</label>
                     {mode === "view" ? (
-                      <span className="text-[14px] font-bold text-slate-800 dark:text-slate-100 py-1">{watch("title")}</span>
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-200 py-1 block">{watch("title")}</span>
                     ) : (
-                      <MinimalInput
-                        {...zRegister("title")}
-                        readOnly={makeReadOnly()}
-                        placeholder="e.g. Quarterly Strategic Review"
+                      <Controller
+                        control={control}
+                        name="title"
+                        render={({ field }) => (
+                          <Input
+                            {...field}
+                            readOnly={makeReadOnly()}
+                            placeholder="e.g. Quarterly Strategic Review"
+                            size="small"
+                            className="text-xs"
+                          />
+                        )}
                       />
                     )}
-                  </FormField>
-                  <FormField label="Reference Number" error={errors.reference?.message}>
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Reference</label>
                     {mode === "view" ? (
-                      <span className="text-[14px] text-slate-600 dark:text-slate-300 py-1 font-mono">{watch("reference")}</span>
+                      <span className="text-xs text-slate-600 dark:text-slate-400 py-1 font-mono block">{watch("reference")}</span>
                     ) : (
-                      <MinimalInput
-                        {...zRegister("reference")}
-                        readOnly={makeReadOnly()}
-                        placeholder="REF-2024-001"
+                      <Controller
+                        control={control}
+                        name="reference"
+                        render={({ field }) => (
+                          <Input
+                            {...field}
+                            readOnly={makeReadOnly()}
+                            placeholder="REF-2024-001"
+                            size="small"
+                            className="text-xs"
+                          />
+                        )}
                       />
                     )}
-                  </FormField>
-                  <FormField label="Venue / Location" error={errors.venue?.message}>
+                  </div>
+                  <div>
+                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Venue</label>
                     {mode === "view" ? (
-                      <span className="text-[14px] text-slate-600 dark:text-slate-300 py-1">{watch("venue") || "N/A"}</span>
+                      <span className="text-xs text-slate-600 dark:text-slate-400 py-1 block">{watch("venue") || "N/A"}</span>
                     ) : (
-                      <MinimalInput
-                        {...zRegister("venue")}
-                        readOnly={makeReadOnly()}
-                        placeholder="Boardroom A / Zoom"
+                      <Controller
+                        control={control}
+                        name="venue"
+                        render={({ field }) => (
+                          <Input
+                            {...field}
+                            readOnly={makeReadOnly()}
+                            placeholder="Boardroom A / Zoom"
+                            size="small"
+                            className="text-xs"
+                          />
+                        )}
                       />
                     )}
-                  </FormField>
+                  </div>
                   <div className="md:col-span-2">
-                    <label className="text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-2 block">
-                      Date & Time
-                    </label>
+                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Date & Time</label>
                     {mode === "view" ? (
-                      <div className="flex items-center gap-3">
-                        <span className="text-[14px] text-slate-600 dark:text-slate-300 py-1">
-                          {watch("startTime") ? new Date(watch("startTime") as any).toLocaleString() : "N/A"}
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-slate-600 dark:text-slate-400">
+                          {watch("startTime") ? new Date(watch("startTime") as any).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : "N/A"}
                         </span>
-                        <span className="text-slate-400 font-medium">to</span>
-                        <span className="text-[14px] text-slate-600 dark:text-slate-300 py-1">
+                        <span className="text-slate-400">→</span>
+                        <span className="text-xs text-slate-600 dark:text-slate-400">
                           {watch("endTime") ? new Date(watch("endTime") as any).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "N/A"}
                         </span>
                       </div>
                     ) : (
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
                         <Controller
                           control={control}
                           name="startTime"
                           render={({ field }) => (
-                            <MinimalInput
-                              type="datetime-local"
-                              {...field}
-                              value={
-                                field.value instanceof Date
-                                  ? new Date(
-                                      field.value.getTime() -
-                                        field.value.getTimezoneOffset() * 60000
-                                    )
-                                      .toISOString()
-                                      .slice(0, 16)
-                                  : ""
-                              }
-                              onChange={(e) => {
-                                const newDate = e.target.value
-                                  ? new Date(e.target.value)
-                                  : null;
+                            <DatePicker
+                              showTime
+                              format="YYYY-MM-DD HH:mm"
+                              value={field.value ? dayjs(field.value) : null}
+                              onChange={(date) => {
+                                const newDate = date ? date.toDate() : null;
                                 field.onChange(newDate);
                                 if (newDate) {
                                   const currentEnd = getValues("endTime");
@@ -880,39 +930,40 @@ export const MeetingFormBase: React.FC<{
                                 }
                               }}
                               disabled={!isAdmin}
-                              className="flex-1"
+                              className="flex-1 text-xs"
+                              size="small"
                             />
                           )}
                         />
-                        <span className="text-slate-400 font-medium">to</span>
+                        <span className="text-slate-400 text-xs">→</span>
                         <Controller
                           control={control}
                           name="endTime"
                           render={({ field }) => (
-                            <MinimalInput
-                              type="time"
-                              value={
-                                field.value instanceof Date
-                                  ? field.value.toTimeString().slice(0, 5)
-                                  : ""
-                              }
-                              onChange={(e) => {
-                                const [h, m] = e.target.value.split(":");
-                                const base = getValues("startTime")
-                                  ? new Date(getValues("startTime")!)
-                                  : new Date();
-                                base.setHours(parseInt(h, 10), parseInt(m, 10), 0, 0);
-                                field.onChange(base);
+                            <DatePicker.TimePicker
+                              format="HH:mm"
+                              value={field.value ? dayjs(field.value) : null}
+                              onChange={(time) => {
+                                if (time) {
+                                  const base = getValues("startTime")
+                                    ? new Date(getValues("startTime")!)
+                                    : new Date();
+                                  const [h, m] = [time.hour(), time.minute()];
+                                  base.setHours(h, m, 0, 0);
+                                  field.onChange(base);
+                                }
                               }}
                               disabled={!isAdmin}
-                              className="w-32"
+                              className="w-24 text-xs"
+                              size="small"
                             />
                           )}
                         />
                       </div>
                     )}
                   </div>
-                  <FormField label="Status">
+                  <div>
+                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Status</label>
                     {mode === "view" ? (
                       <div className="py-1">
                         <StatusPill 
@@ -921,158 +972,177 @@ export const MeetingFormBase: React.FC<{
                         />
                       </div>
                     ) : (
-                      <MinimalSelect
-                        {...zRegister("status")}
-                        disabled={!isAdmin}
-                        value={watch("status") || "scheduled"}
-                      >
-                        <option value="scheduled">Scheduled</option>
-                        <option value="in-progress">In Progress</option>
-                        <option value="completed">Completed</option>
-                        <option value="cancelled">Cancelled</option>
-                      </MinimalSelect>
-                    )}
-                  </FormField>
-                </FormGrid>
-
-                <div className="mt-4">
-                  <div className="flex items-center justify-between mb-3 border-b border-slate-200 dark:border-slate-700 pb-1.5">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-base font-bold text-gray-900 dark:text-white">
-                        Documents
-                      </h3>
-                      {documentFields.length > 0 && (
-                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-                          {documentFields.length}
-                        </span>
-                      )}
-                    </div>
-                    {isAdmin && mode === "edit" && (
-                      <button
-                        type="button"
-                        onClick={() => appendDocument({ title: "", description: "" })}
-                        className="text-xs font-bold text-[var(--color-primary)] hover:underline uppercase tracking-widest"
-                      >
-                        + Add Document
-                      </button>
+                      <Controller
+                        control={control}
+                        name="status"
+                        render={({ field }) => (
+                          <AntSelect
+                            {...field}
+                            disabled={!isAdmin}
+                            value={watch("status") || "scheduled"}
+                            className="text-xs"
+                            size="small"
+                            options={[
+                              { value: "scheduled", label: "Scheduled" },
+                              { value: "in-progress", label: "In Progress" },
+                              { value: "completed", label: "Completed" },
+                              { value: "cancelled", label: "Cancelled" },
+                            ]}
+                          />
+                        )}
+                      />
                     )}
                   </div>
-                  <DocumentsPanel
-                    fields={documentFields}
-                    watch={watch}
-                    setValue={setValue}
-                    isAdmin={isAdmin && mode === "edit"}
-                    remove={removeDocument}
-                  />
                 </div>
               </div>
 
-              {/* Participants & Executive Summary Section */}
-              <div className="mb-4">
-                <h3 className="text-base font-bold text-gray-900 dark:text-white mb-3 border-b border-slate-200 dark:border-slate-700 pb-1.5">
-                  Participants & Executive Summary
-                </h3>
-                <div className="space-y-4">
-                  <FormField label="Executive Summary" stacked>
-                    {mode === "view" ? (
-                      <p className="text-[14px] text-slate-700 dark:text-slate-300 leading-relaxed py-1 whitespace-pre-wrap">
-                        {watch("summary") || "No summary provided."}
-                      </p>
-                    ) : (
-                      <MinimalTextArea
-                        {...zRegister("summary")}
-                        readOnly={makeReadOnly()}
-                        placeholder="Provide a high-level summary..."
-                        rows={3}
-                      />
-                    )}
-                  </FormField>
-                  <FormGrid>
-                    <FormField label="Individual Attendees">
+              {/* Documents Section - collapsible */}
+              <div>
+                <Button
+                  type="text"
+                  block
+                  onClick={() => setActiveTab(activeTab === 'documents' ? 'details' : 'documents')}
+                  className="flex items-center justify-between py-2 border-b border-slate-200 dark:border-slate-700"
+                >
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                      Documents
+                    </h3>
+                    <span className="text-[10px] font-medium text-slate-500">
+                      {documentFields.length}
+                    </span>
+                  </div>
+                </Button>
+                {activeTab === 'documents' && (
+                  <div className="py-2">
+                    <DocumentsPanel
+                      fields={documentFields}
+                      watch={watch}
+                      setValue={setValue}
+                      isAdmin={isAdmin && mode === "edit"}
+                      remove={removeDocument}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Participants & Executive Summary Section - collapsible */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab(activeTab === 'participants' ? 'details' : 'participants')}
+                  className="w-full flex items-center justify-between py-2 border-b border-slate-200 dark:border-slate-700"
+                >
+                  <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    Participants & Summary
+                  </h3>
+                </button>
+                {activeTab === 'participants' && (
+                  <div className="py-2 space-y-3">
+                    <div>
+                      <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Executive Summary</label>
                       {mode === "view" ? (
-                        <div className="flex flex-wrap gap-2 py-1">
-                          {editorUsers
-                            .filter((u) => (watch("attendees") || []).includes(u.id))
-                            .map((u) => (
-                              <span key={u.id} className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-[4px] text-[12px] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                                {u.name}
-                              </span>
-                            ))}
-                        </div>
+                        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-wrap">
+                          {watch("summary") || "No summary provided."}
+                        </p>
                       ) : (
-                        <Select
-                          isMulti
-                          options={editorUsers
-                            .filter((u) => !(watch("alsoInAttendance") || []).includes(u.id))
-                            .map((u) => ({ value: u.id, label: u.name }))}
-                          value={editorUsers
-                            .filter((u) => (watch("attendees") || []).includes(u.id))
-                            .map((u) => ({ value: u.id, label: u.name }))}
-                          onChange={(s) =>
-                            !makeReadOnly() &&
-                            setValue("attendees", s ? s.map((x) => x.value) : [])
-                          }
-                          isDisabled={makeReadOnly()}
-                          styles={{
-                            control: (base) => ({
-                              ...base,
-                              border: "none",
-                              borderBottom: "1px solid var(--border-input)",
-                              borderRadius: 0,
-                              boxShadow: "none",
-                              backgroundColor: "transparent",
-                              "&:hover": {
-                                borderBottom: "1px solid var(--color-primary)",
-                              },
-                            }),
-                          }}
+                        <Input.TextArea
+                          {...zRegister("summary")}
+                          readOnly={makeReadOnly()}
+                          placeholder="Provide a high-level summary..."
+                          autoSize={{ minRows: 2, maxRows: 4 }}
+                          className="text-xs"
                         />
                       )}
-                    </FormField>
-                    <div className="md:col-span-2 border-t border-slate-200 dark:border-slate-700 my-4"></div>
-                    <FormField label="Guest Attendees">
-                      {mode === "view" ? (
-                        <div className="flex flex-wrap gap-2 py-1">
-                          {users
-                            .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
-                            .map((u) => (
-                              <span key={u.id} className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-[4px] text-[12px] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                                {u.name}
-                              </span>
-                            ))}
-                        </div>
-                      ) : (
-                        <Select
-                          isMulti
-                          options={users
-                            .filter((u) => !(watch("attendees") || []).includes(u.id))
-                            .map((u) => ({ value: u.id, label: u.name }))}
-                          value={users
-                            .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
-                            .map((u) => ({ value: u.id, label: u.name }))}
-                          onChange={(s) =>
-                            !makeReadOnly() &&
-                            setValue("alsoInAttendance", s ? s.map((x) => x.value) : [])
-                          }
-                          isDisabled={makeReadOnly()}
-                          styles={{
-                            control: (base) => ({
-                              ...base,
-                              border: "none",
-                              borderBottom: "1px solid var(--border-input)",
-                              borderRadius: 0,
-                              boxShadow: "none",
-                              backgroundColor: "transparent",
-                              "&:hover": {
-                                borderBottom: "1px solid var(--color-primary)",
-                              },
-                            }),
-                          }}
-                        />
-                      )}
-                    </FormField>
-                  </FormGrid>
-                </div>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Individual Attendees</label>
+                        {mode === "view" ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {editorUsers
+                              .filter((u) => (watch("attendees") || []).includes(u.id))
+                              .map((u) => (
+                                <span key={u.id} className="px-2 py-0.5 border border-slate-200 dark:border-slate-700 text-[10px] text-slate-600 dark:text-slate-400">
+                                  {u.name}
+                                </span>
+                              ))}
+                          </div>
+                        ) : (
+                          <Select
+                            isMulti
+                            options={editorUsers
+                              .filter((u) => !(watch("alsoInAttendance") || []).includes(u.id))
+                              .map((u) => ({ value: u.id, label: u.name }))}
+                            value={editorUsers
+                              .filter((u) => (watch("attendees") || []).includes(u.id))
+                              .map((u) => ({ value: u.id, label: u.name }))}
+                            onChange={(s) =>
+                              !makeReadOnly() &&
+                              setValue("attendees", s ? s.map((x) => x.value) : [])
+                            }
+                            isDisabled={makeReadOnly()}
+                            styles={{
+                              control: (base) => ({
+                                ...base,
+                                border: "none",
+                                borderBottom: "1px solid var(--border-input)",
+                                borderRadius: 0,
+                                boxShadow: "none",
+                                backgroundColor: "transparent",
+                                "&:hover": {
+                                  borderBottom: "1px solid var(--color-primary)",
+                                },
+                              }),
+                            }}
+                          />
+                        )}
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Guest Attendees</label>
+                        {mode === "view" ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {users
+                              .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
+                              .map((u) => (
+                                <span key={u.id} className="px-2 py-0.5 border border-slate-200 dark:border-slate-700 text-[10px] text-slate-600 dark:text-slate-400">
+                                  {u.name}
+                                </span>
+                              ))}
+                          </div>
+                        ) : (
+                          <Select
+                            isMulti
+                            options={users
+                              .filter((u) => !(watch("attendees") || []).includes(u.id))
+                              .map((u) => ({ value: u.id, label: u.name }))}
+                            value={users
+                              .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
+                              .map((u) => ({ value: u.id, label: u.name }))}
+                            onChange={(s) =>
+                              !makeReadOnly() &&
+                              setValue("alsoInAttendance", s ? s.map((x) => x.value) : [])
+                            }
+                            isDisabled={makeReadOnly()}
+                            styles={{
+                              control: (base) => ({
+                                ...base,
+                                border: "none",
+                                borderBottom: "1px solid var(--border-input)",
+                                borderRadius: 0,
+                                boxShadow: "none",
+                                backgroundColor: "transparent",
+                                "&:hover": {
+                                  borderBottom: "1px solid var(--color-primary)",
+                                },
+                              }),
+                            }}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {AgendasSection}
@@ -1114,10 +1184,10 @@ const AttendanceToggleRow: React.FC<{
     return (
       <div className="flex items-center gap-1">
         {[
-          { id: 'present', label: 'P', color: 'bg-emerald-500 text-white', inactive: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20 dark:text-emerald-400 hover:bg-emerald-100' },
-          { id: 'absent', label: 'A', color: 'bg-rose-500 text-white', inactive: 'bg-rose-50 text-rose-600 dark:bg-rose-900/20 dark:text-rose-400 hover:bg-rose-100' },
-          { id: 'late', label: 'L', color: 'bg-amber-500 text-white', inactive: 'bg-amber-50 text-amber-600 dark:bg-amber-900/20 dark:text-amber-400 hover:bg-amber-100' },
-          { id: 'excused', label: 'E', color: 'bg-blue-500 text-white', inactive: 'bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400 hover:bg-blue-100' }
+          { id: 'present', label: 'P', color: 'bg-green-500 text-white', inactive: 'bg-green-50 text-green-600 dark:bg-green-900/20 dark:text-green-400 hover:bg-green-100' },
+          { id: 'absent', label: 'A', color: 'bg-red-500 text-white', inactive: 'bg-red-50 text-red-600 dark:bg-red-900/20 dark:text-red-400 hover:bg-red-100' },
+          { id: 'late', label: 'L', color: 'bg-slate-500 text-white', inactive: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200' },
+          { id: 'excused', label: 'E', color: 'bg-slate-500 text-white', inactive: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200' }
         ].map((opt) => {
           const isActive = status === opt.id;
           return (
@@ -1144,7 +1214,7 @@ const AttendanceToggleRow: React.FC<{
                 }
               }}
               title={opt.id.toUpperCase()}
-              className={`w-7 h-7 rounded-[4px] flex items-center justify-center text-[10px] font-black transition-all ${isActive ? opt.color : opt.inactive} ${!canToggle ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className={`w-6 h-6 rounded-md flex items-center justify-center text-[9px] font-black transition-all ${isActive ? opt.color : opt.inactive} ${!canToggle ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {opt.label}
             </button>

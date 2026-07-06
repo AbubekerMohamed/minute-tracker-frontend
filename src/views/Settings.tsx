@@ -2,12 +2,11 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Globe, Moon, Sun, User, ChevronRight, Type } from "lucide-react";
+import { Button, Select, Switch } from "antd";
 import { FormSheet } from "../components/Common/FormSheet";
 import {
   FormGrid,
   FormField,
-  MinimalSelect,
-  MinimalToggle,
 } from "../components/Common/FormFields";
 import { useFont } from "../contexts/FontContext";
 
@@ -49,12 +48,12 @@ export const Settings: React.FC = () => {
   };
 
   const actions = (
-    <button
+    <Button
+      type="primary"
       onClick={() => navigate(-1)}
-      className="px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] font-bold text-[13px] hover:opacity-90 transition-all shadow-sm"
     >
       Done
-    </button>
+    </Button>
   );
 
   return (
@@ -73,35 +72,36 @@ export const Settings: React.FC = () => {
             <FormGrid>
               <FormField label="Appearance Mode">
                 <div className="flex items-center gap-3">
-                  <MinimalToggle
-                    label={darkMode ? t("Dark Mode") : t("Light Mode")}
+                  <Switch
                     checked={darkMode}
                     onChange={toggleDarkMode}
+                    checkedChildren={t("Dark Mode")}
+                    unCheckedChildren={t("Light Mode")}
                   />
                 </div>
               </FormField>
               <FormField label={t("Font Family")}>
-                <MinimalSelect
+                <Select
                   value={fontFamily}
-                  onChange={(e) => setFontFamily(e.target.value as any)}
-                >
-                  <option value="Inter">Inter</option>
-                  <option value="Lato">Lato</option>
-                  <option value="Merriweather">Merriweather</option>
-                  {language === "am" && (
-                    <option value="Noto Serif Ethiopic">Ethiopic Serif</option>
-                  )}
-                </MinimalSelect>
+                  onChange={(value) => setFontFamily(value as any)}
+                  options={[
+                    { value: "Inter", label: "Inter" },
+                    { value: "Lato", label: "Lato" },
+                    { value: "Merriweather", label: "Merriweather" },
+                    ...(language === "am" ? [{ value: "Noto Serif Ethiopic", label: "Ethiopic Serif" }] : []),
+                  ]}
+                />
               </FormField>
               <FormField label={t("Font Size")}>
-                <MinimalSelect
+                <Select
                   value={fontSize}
-                  onChange={(e) => setFontSize(e.target.value as any)}
-                >
-                  <option value="small">{t("Small")}</option>
-                  <option value="medium">{t("Medium")}</option>
-                  <option value="large">{t("Large")}</option>
-                </MinimalSelect>
+                  onChange={(value) => setFontSize(value as any)}
+                  options={[
+                    { value: "small", label: t("Small") },
+                    { value: "medium", label: t("Medium") },
+                    { value: "large", label: t("Large") },
+                  ]}
+                />
               </FormField>
             </FormGrid>
           </div>
@@ -119,13 +119,14 @@ export const Settings: React.FC = () => {
           <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-100 dark:border-slate-800">
             <FormGrid>
               <FormField label="Application Language">
-                <MinimalSelect
+                <Select
                   value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                >
-                  <option value="en">{t("English")}</option>
-                  <option value="am">{t("Amharic")}</option>
-                </MinimalSelect>
+                  onChange={(value) => setLanguage(value)}
+                  options={[
+                    { value: "en", label: t("English") },
+                    { value: "am", label: t("Amharic") },
+                  ]}
+                />
               </FormField>
             </FormGrid>
           </div>
