@@ -398,7 +398,7 @@ export const MeetingFormBase: React.FC<{
   ];
 
   const BasicInformationSection = (
-    <div className="mb-12">
+    <div className="mb-8">
       <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6 border-b border-[var(--border-input)] pb-2">
         Basic Information
       </h3>
@@ -424,76 +424,82 @@ export const MeetingFormBase: React.FC<{
             placeholder="Boardroom A / Zoom"
           />
         </FormField>
-        <FormField label="Start Date & Time">
-          <Controller
-            control={control}
-            name="startTime"
-            render={({ field }) => (
-              <MinimalInput
-                type="datetime-local"
-                {...field}
-                value={
-                  field.value instanceof Date
-                    ? new Date(
-                        field.value.getTime() -
-                          field.value.getTimezoneOffset() * 60000
-                      )
-                        .toISOString()
-                        .slice(0, 16)
-                    : ""
-                }
-                onChange={(e) => {
-                  const newDate = e.target.value
-                    ? new Date(e.target.value)
-                    : null;
-                  field.onChange(newDate);
-                  if (newDate) {
-                    const currentEnd = getValues("endTime");
-                    const end = currentEnd
-                      ? new Date(currentEnd)
-                      : new Date(newDate);
-                    if (!currentEnd) end.setHours(end.getHours() + 1);
-                    end.setFullYear(
-                      newDate.getFullYear(),
-                      newDate.getMonth(),
-                      newDate.getDate()
-                    );
-                    setValue("endTime", end, {
-                      shouldValidate: true,
-                      shouldDirty: true,
-                    });
+        <div className="md:col-span-2">
+          <label className="text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-2 block">
+            Date & Time
+          </label>
+          <div className="flex items-center gap-3">
+            <Controller
+              control={control}
+              name="startTime"
+              render={({ field }) => (
+                <MinimalInput
+                  type="datetime-local"
+                  {...field}
+                  value={
+                    field.value instanceof Date
+                      ? new Date(
+                          field.value.getTime() -
+                            field.value.getTimezoneOffset() * 60000
+                        )
+                          .toISOString()
+                          .slice(0, 16)
+                      : ""
                   }
-                }}
-                disabled={!isAdmin}
-              />
-            )}
-          />
-        </FormField>
-        <FormField label="End Time">
-          <Controller
-            control={control}
-            name="endTime"
-            render={({ field }) => (
-              <MinimalInput
-                type="time"
-                value={
-                  field.value instanceof Date
-                    ? field.value.toTimeString().slice(0, 5)
-                    : ""
-                }
-                onChange={(e) => {
-                  const [h, m] = e.target.value.split(":");
-                  const base = getValues("startTime")
-                    ? new Date(getValues("startTime")!)
-                    : new Date();
-                  base.setHours(parseInt(h, 10), parseInt(m, 10), 0, 0);
-                  field.onChange(base);
-                }}
-                disabled={!isAdmin}
-              />
-            )}
-          />
-        </FormField>
+                  onChange={(e) => {
+                    const newDate = e.target.value
+                      ? new Date(e.target.value)
+                      : null;
+                    field.onChange(newDate);
+                    if (newDate) {
+                      const currentEnd = getValues("endTime");
+                      const end = currentEnd
+                        ? new Date(currentEnd)
+                        : new Date(newDate);
+                      if (!currentEnd) end.setHours(end.getHours() + 1);
+                      end.setFullYear(
+                        newDate.getFullYear(),
+                        newDate.getMonth(),
+                        newDate.getDate()
+                      );
+                      setValue("endTime", end, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
+                    }
+                  }}
+                  disabled={!isAdmin}
+                  className="flex-1"
+                />
+              )}
+            />
+            <span className="text-slate-400 font-medium">to</span>
+            <Controller
+              control={control}
+              name="endTime"
+              render={({ field }) => (
+                <MinimalInput
+                  type="time"
+                  value={
+                    field.value instanceof Date
+                      ? field.value.toTimeString().slice(0, 5)
+                      : ""
+                  }
+                  onChange={(e) => {
+                    const [h, m] = e.target.value.split(":");
+                    const base = getValues("startTime")
+                      ? new Date(getValues("startTime")!)
+                      : new Date();
+                    base.setHours(parseInt(h, 10), parseInt(m, 10), 0, 0);
+                    field.onChange(base);
+                  }}
+                  disabled={!isAdmin}
+                  className="w-32"
+                />
+              )}
+            />
+          </div>
+        </div>
         <FormField label="Status">
           <MinimalSelect
             {...zRegister("status")}
@@ -535,12 +541,12 @@ export const MeetingFormBase: React.FC<{
   );
 
   const ParticipantsSummarySection = (
-    <div className="mb-12">
+    <div className="mb-8">
       <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6 border-b border-[var(--border-input)] pb-2">
         Participants & Executive Summary
       </h3>
       <div className="space-y-8">
-        <FormField label="Executive Summary">
+        <FormField label="Executive Summary" stacked>
           <MinimalTextArea
             {...zRegister("summary")}
             readOnly={makeReadOnly()}
@@ -576,6 +582,7 @@ export const MeetingFormBase: React.FC<{
               }}
             />
           </FormField>
+          <div className="md:col-span-2 border-t border-slate-200 dark:border-slate-700 my-4"></div>
           <FormField label="Guest Attendees">
             <Select
               isMulti
@@ -609,7 +616,7 @@ export const MeetingFormBase: React.FC<{
   );
 
   const AgendasSection = (
-    <div className="mt-12">
+    <div className="mt-8">
       <div className="flex items-center justify-between mb-6 border-b border-[var(--border-input)] pb-2">
         <h3 className="text-lg font-bold text-gray-900 dark:text-white">
           Meeting Agendas
@@ -638,7 +645,7 @@ export const MeetingFormBase: React.FC<{
 
   const AttendanceSection = (
     (watch("status") === "in-progress" || watch("status") === "completed") ? (
-      <div className="mt-12">
+      <div className="mt-8">
         <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6 border-b border-[var(--border-input)] pb-2">
           Attendance
         </h3>
@@ -775,7 +782,7 @@ export const MeetingFormBase: React.FC<{
           <div className="p-8">
             <div className="space-y-12">
               {/* Basic Information Section */}
-              <div className="mb-12">
+              <div className="mb-8">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6 border-b border-[var(--border-input)] pb-2">
                   Basic Information
                 </h3>
@@ -813,88 +820,94 @@ export const MeetingFormBase: React.FC<{
                       />
                     )}
                   </FormField>
-                  <FormField label="Start Date & Time">
+                  <div className="md:col-span-2">
+                    <label className="text-[13px] font-medium text-slate-700 dark:text-slate-300 mb-2 block">
+                      Date & Time
+                    </label>
                     {mode === "view" ? (
-                      <span className="text-[14px] text-slate-600 dark:text-slate-300 py-1">
-                        {watch("startTime") ? new Date(watch("startTime") as any).toLocaleString() : "N/A"}
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className="text-[14px] text-slate-600 dark:text-slate-300 py-1">
+                          {watch("startTime") ? new Date(watch("startTime") as any).toLocaleString() : "N/A"}
+                        </span>
+                        <span className="text-slate-400 font-medium">to</span>
+                        <span className="text-[14px] text-slate-600 dark:text-slate-300 py-1">
+                          {watch("endTime") ? new Date(watch("endTime") as any).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "N/A"}
+                        </span>
+                      </div>
                     ) : (
-                      <Controller
-                        control={control}
-                        name="startTime"
-                        render={({ field }) => (
-                          <MinimalInput
-                            type="datetime-local"
-                            {...field}
-                            value={
-                              field.value instanceof Date
-                                ? new Date(
-                                    field.value.getTime() -
-                                      field.value.getTimezoneOffset() * 60000
-                                  )
-                                    .toISOString()
-                                    .slice(0, 16)
-                                : ""
-                            }
-                            onChange={(e) => {
-                              const newDate = e.target.value
-                                ? new Date(e.target.value)
-                                : null;
-                              field.onChange(newDate);
-                              if (newDate) {
-                                const currentEnd = getValues("endTime");
-                                const end = currentEnd
-                                  ? new Date(currentEnd)
-                                  : new Date(newDate);
-                                if (!currentEnd) end.setHours(end.getHours() + 1);
-                                end.setFullYear(
-                                  newDate.getFullYear(),
-                                  newDate.getMonth(),
-                                  newDate.getDate()
-                                );
-                                setValue("endTime", end, {
-                                  shouldValidate: true,
-                                  shouldDirty: true,
-                                });
+                      <div className="flex items-center gap-3">
+                        <Controller
+                          control={control}
+                          name="startTime"
+                          render={({ field }) => (
+                            <MinimalInput
+                              type="datetime-local"
+                              {...field}
+                              value={
+                                field.value instanceof Date
+                                  ? new Date(
+                                      field.value.getTime() -
+                                        field.value.getTimezoneOffset() * 60000
+                                    )
+                                      .toISOString()
+                                      .slice(0, 16)
+                                  : ""
                               }
-                            }}
-                            disabled={!isAdmin}
-                          />
-                        )}
-                      />
+                              onChange={(e) => {
+                                const newDate = e.target.value
+                                  ? new Date(e.target.value)
+                                  : null;
+                                field.onChange(newDate);
+                                if (newDate) {
+                                  const currentEnd = getValues("endTime");
+                                  const end = currentEnd
+                                    ? new Date(currentEnd)
+                                    : new Date(newDate);
+                                  if (!currentEnd) end.setHours(end.getHours() + 1);
+                                  end.setFullYear(
+                                    newDate.getFullYear(),
+                                    newDate.getMonth(),
+                                    newDate.getDate()
+                                  );
+                                  setValue("endTime", end, {
+                                    shouldValidate: true,
+                                    shouldDirty: true,
+                                  });
+                                }
+                              }}
+                              disabled={!isAdmin}
+                              className="flex-1"
+                            />
+                          )}
+                        />
+                        <span className="text-slate-400 font-medium">to</span>
+                        <Controller
+                          control={control}
+                          name="endTime"
+                          render={({ field }) => (
+                            <MinimalInput
+                              type="time"
+                              value={
+                                field.value instanceof Date
+                                  ? field.value.toTimeString().slice(0, 5)
+                                  : ""
+                              }
+                              onChange={(e) => {
+                                const [h, m] = e.target.value.split(":");
+                                const base = getValues("startTime")
+                                  ? new Date(getValues("startTime")!)
+                                  : new Date();
+                                base.setHours(parseInt(h, 10), parseInt(m, 10), 0, 0);
+                                field.onChange(base);
+                              }}
+                              disabled={!isAdmin}
+                              className="w-32"
+                            />
+                          )}
+                        />
+                      </div>
                     )}
-                  </FormField>
-                  <FormField label="End Time">
-                    {mode === "view" ? (
-                      <span className="text-[14px] text-slate-600 dark:text-slate-300 py-1">
-                        {watch("endTime") ? new Date(watch("endTime") as any).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "N/A"}
-                      </span>
-                    ) : (
-                      <Controller
-                        control={control}
-                        name="endTime"
-                        render={({ field }) => (
-                          <MinimalInput
-                            type="time"
-                            value={
-                              field.value instanceof Date
-                                ? field.value.toTimeString().slice(0, 5)
-                                : ""
-                            }
-                            onChange={(e) => {
-                              const [h, m] = e.target.value.split(":");
-                              const base = getValues("startTime")
-                                ? new Date(getValues("startTime")!)
-                                : new Date();
-                              base.setHours(parseInt(h, 10), parseInt(m, 10), 0, 0);
-                              field.onChange(base);
-                            }}
-                            disabled={!isAdmin}
-                          />
-                        )}
-                      />
-                    )}
-                  </FormField>
+                  </div>
                   <FormField label="Status">
                     {mode === "view" ? (
                       <div className="py-1">
@@ -920,9 +933,16 @@ export const MeetingFormBase: React.FC<{
 
                 <div className="mt-8">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-md font-bold text-gray-700 dark:text-gray-300">
-                      Documents
-                    </h3>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-md font-bold text-gray-700 dark:text-gray-300">
+                        Documents
+                      </h3>
+                      {documentFields.length > 0 && (
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+                          {documentFields.length}
+                        </span>
+                      )}
+                    </div>
                     {isAdmin && mode === "edit" && (
                       <button
                         type="button"
@@ -944,12 +964,12 @@ export const MeetingFormBase: React.FC<{
               </div>
 
               {/* Participants & Executive Summary Section */}
-              <div className="mb-12">
+              <div className="mb-8">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6 border-b border-[var(--border-input)] pb-2">
                   Participants & Executive Summary
                 </h3>
                 <div className="space-y-8">
-                  <FormField label="Executive Summary">
+                  <FormField label="Executive Summary" stacked>
                     {mode === "view" ? (
                       <p className="text-[14px] text-slate-700 dark:text-slate-300 leading-relaxed py-1 whitespace-pre-wrap">
                         {watch("summary") || "No summary provided."}
@@ -1003,6 +1023,7 @@ export const MeetingFormBase: React.FC<{
                         />
                       )}
                     </FormField>
+                    <div className="md:col-span-2 border-t border-slate-200 dark:border-slate-700 my-4"></div>
                     <FormField label="Guest Attendees">
                       {mode === "view" ? (
                         <div className="flex flex-wrap gap-2 py-1">

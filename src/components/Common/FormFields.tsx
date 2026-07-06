@@ -12,10 +12,11 @@ export const FormField: React.FC<{
   error?: string;
   className?: string;
   labelClassName?: string;
-}> = ({ label, children, error, className = "", labelClassName = "" }) => (
+  stacked?: boolean;
+}> = ({ label, children, error, className = "", labelClassName = "", stacked = false }) => (
   <div className={`flex flex-col mb-1 ${className}`}>
-    <div className="flex flex-col md:flex-row md:items-center min-h-[32px]">
-      <label className={`text-[13px] font-medium text-slate-700 dark:text-slate-300 md:w-1/3 shrink-0 mb-1 md:mb-0 ${labelClassName}`}>
+    <div className={`flex ${stacked ? 'flex-col' : 'flex-col md:flex-row md:items-center'} min-h-[32px]`}>
+      <label className={`text-[13px] font-medium text-slate-700 dark:text-slate-300 ${stacked ? 'mb-2' : 'md:w-1/3 shrink-0 mb-1 md:mb-0'} ${labelClassName}`}>
         {label}
       </label>
       <div className="flex-1 w-full relative flex items-center">
@@ -24,7 +25,7 @@ export const FormField: React.FC<{
     </div>
     {error && (
       <div className="flex">
-        <div className="md:w-1/3 hidden md:block" />
+        <div className={`${stacked ? 'hidden' : 'md:w-1/3 hidden md:block'}`} />
         <p className="text-red-500 text-[11px] mt-0.5 flex-1">{error}</p>
       </div>
     )}
