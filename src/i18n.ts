@@ -308,7 +308,6 @@ const resources = {
       Overdue: "ተዘግቷል",
       "All Priorities": "ሁሉም ቅደም ተከተል",
       Low: "ዝቅተኛ",
-      Medium: "መካከለኛ",
       High: "ከፍተኛ",
       Critical: "አስቸኳይ",
       "New Action Item": "አዲስ የተደረገ ነገር",

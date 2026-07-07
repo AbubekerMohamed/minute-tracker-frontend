@@ -94,6 +94,14 @@ export const ActionItems: React.FC = () => {
     fetchBase();
   }, [t, user?.id]);
 
+  // Handle filter from URL query parameter
+  useEffect(() => {
+    const filterParam = queryParams.get("filter");
+    if (filterParam) {
+      setSearchChips([filterParam]);
+    }
+  }, [location.search]);
+
   const filteredItems = useMemo(() => {
     let items = isSuperAdmin 
       ? actionItems 

@@ -6,6 +6,7 @@ interface StatusStep {
   label: string;
   isActive: boolean;
   isCompleted?: boolean;
+  onClick?: () => void;
 }
 
 interface FormSheetProps {
@@ -53,18 +54,22 @@ export const FormSheet: React.FC<FormSheetProps> = ({
             <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-0.5 rounded-md border border-slate-200 dark:border-slate-700">
               {pipeline.map((step, idx) => (
                 <React.Fragment key={step.id}>
-                  <div
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all duration-300 ${step.isActive
-                      ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm"
-                      : step.isCompleted
-                        ? "text-slate-600 dark:text-slate-400 hover:bg-white/50 dark:hover:bg-slate-700/50"
-                        : "text-slate-400 dark:text-slate-500 opacity-70"
-                      }`}
+                  <button
+                    type="button"
+                    onClick={step.onClick}
+                    disabled={!step.onClick}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all duration-300 ${
+                      step.isActive
+                        ? "bg-white dark:bg-slate-700 text-[var(--color-primary)] dark:text-teal-400 shadow-sm border border-[var(--color-primary)] dark:border-teal-500"
+                        : step.isCompleted
+                          ? "text-slate-600 dark:text-slate-400 hover:bg-white/50 dark:hover:bg-slate-700/50"
+                          : "text-slate-400 dark:text-slate-500 opacity-70 hover:bg-white/30 dark:hover:bg-slate-700/30"
+                    } ${!step.onClick ? "cursor-default pointer-events-none" : "cursor-pointer"}`}
                   >
                     {step.isActive && <div className="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]"></div>}
                     {step.isCompleted && !step.isActive && <Check className="w-3 h-3 stroke-[3]" />}
                     {step.label}
-                  </div>
+                  </button>
                 </React.Fragment>
               ))}
             </div>

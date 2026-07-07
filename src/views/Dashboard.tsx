@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 import {
   CheckSquare,
   Calendar,
@@ -20,6 +21,7 @@ import { ControlPanel } from "../components/Common/ControlPanel";
 export const Dashboard: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
@@ -109,22 +111,25 @@ export const Dashboard: React.FC = () => {
         {/* KPI Stat Row */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
-            title="Total Actions"
+            title="All tasks"
             value={stats.total.toString()}
             icon={CheckSquare}
             trend={{ value: 12, isUp: true }}
+            onClick={() => navigate('/tasks')}
           />
           <StatCard
             title="Completed"
             value={stats.completed.toString()}
             icon={TrendingUp}
             trend={{ value: 8, isUp: true }}
+            onClick={() => navigate('/tasks?filter=Completed')}
           />
           <StatCard
             title="Overdue"
             value={stats.overdue.toString()}
             icon={AlertTriangle}
             trend={{ value: 5, isUp: false }}
+            onClick={() => navigate('/tasks?filter=Overdue')}
           />
           <StatCard
             title="Meetings"

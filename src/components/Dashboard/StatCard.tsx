@@ -10,6 +10,7 @@ interface StatCardProps {
     value: number;
     isUp: boolean;
   };
+  onClick?: () => void;
 }
 
 export const StatCard: React.FC<StatCardProps> = ({
@@ -17,9 +18,13 @@ export const StatCard: React.FC<StatCardProps> = ({
   value,
   icon: Icon,
   trend,
+  onClick,
 }) => {
   return (
-    <div className="bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 p-4 shadow-sm hover:shadow-md transition-all duration-200 group">
+    <div 
+      className={`bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 p-4 shadow-sm hover:shadow-md transition-all duration-200 group ${onClick ? 'cursor-pointer hover:border-[var(--color-primary)]' : ''}`}
+      onClick={onClick}
+    >
       <div className="flex items-start justify-between">
         <div className="space-y-1">
           <p className="text-[12px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
