@@ -23,6 +23,15 @@ export default function GroupEdit() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(word => word[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+  };
+
   useEffect(() => {
     let mounted = true;
     Promise.all([
@@ -32,6 +41,7 @@ export default function GroupEdit() {
       .then(([uRes, gRes]) => {
         if (!mounted) return;
         const fetchedUsers: User[] = uRes.data || [];
+        console.log("Fetched users:", fetchedUsers);
         setUsers(fetchedUsers);
         if (gRes && gRes.data) {
           const grp = gRes.data as Group;
@@ -39,7 +49,10 @@ export default function GroupEdit() {
           setGroup(grp);
         }
       })
-      .catch(() => {})
+      .catch((err) => {
+        console.error("Error fetching data:", err);
+        toast.error("Failed to load data");
+      })
       .finally(() => mounted && setLoading(false));
     return () => {
       mounted = false;
@@ -108,8 +121,8 @@ export default function GroupEdit() {
       {id && (
         <Button
           type="default"
-          danger
           onClick={handleDelete}
+          className="hover:bg-rose-50 hover:text-rose-600 hover:border-rose-300"
         >
           Delete
         </Button>
@@ -119,39 +132,40 @@ export default function GroupEdit() {
 
   return (
     <FormSheet title={id ? "Edit Group" : "New Group"} actions={actions}>
-      <FormGrid>
-        <FormField label="Group Name">
-          <Input
-            value={group.name}
-            onChange={(e) => setGroup({ ...group, name: e.target.value })}
-            placeholder="e.g. Executive Board"
-          />
-        </FormField>
-        <FormField label="Group Type">
-          <Input
-            value={group.type}
-            onChange={(e) => setGroup({ ...group, type: e.target.value })}
-            placeholder="e.g. management"
-          />
-        </FormField>
-      </FormGrid>
-      
-      <div className="mt-8">
-        <FormField label="Description">
-          <Input
-            value={group.description || ""}
-            onChange={(e) => setGroup({ ...group, description: e.target.value })}
-            placeholder="Brief description of the group"
-          />
-        </FormField>
-      </div>
+      <div className="p-6">
+        <FormGrid>
+          <FormField label="Group Name" labelClassName="text-[12px] font-bold text-slate-400 uppercase tracking-widest">
+            <Input
+              value={group.name}
+              onChange={(e) => setGroup({ ...group, name: e.target.value })}
+              placeholder="e.g. Executive Board"
+            />
+          </FormField>
+          <FormField label="Group Type" labelClassName="text-[12px] font-bold text-slate-400 uppercase tracking-widest">
+            <Input
+              value={group.type}
+              onChange={(e) => setGroup({ ...group, type: e.target.value })}
+              placeholder="e.g. management"
+            />
+          </FormField>
+        </FormGrid>
 
-      <div className="mt-12">
-        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-6 border-b border-[var(--border-input)] pb-2">
-          Members
-        </h3>
-        <FormField label="Assign Members">
-          <Select
+        <div className="mt-6">
+          <FormField label="Description" labelClassName="text-[12px] font-bold text-slate-400 uppercase tracking-widest" stacked={true}>
+            <Input
+              value={group.description || ""}
+              onChange={(e) => setGroup({ ...group, description: e.target.value })}
+              placeholder="Brief description of the group"
+            />
+          </FormField>
+        </div>
+
+        <div className="mt-6 w-full bg-[var(--theme-surface)] dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-[6px] p-4">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-4 uppercase tracking-wider">
+            Members
+          </h3>
+          <FormField label="Assign Members" labelClassName="text-[12px] font-bold text-slate-400 uppercase tracking-widest" stacked={true}>
+            <Select
             isMulti
             options={users.map((u) => ({
               value: u.id,
@@ -172,26 +186,38 @@ export default function GroupEdit() {
                 users: users.filter((u: User) => ids.includes(u.id)),
               });
             }}
+            menuPortalTarget={document.body}
+            menuShouldBlockScroll={false}
             styles={{
               control: (base) => ({
                 ...base,
-                border: "none",
-                borderBottom: "1px solid var(--border-input)",
-                borderRadius: 0,
+                width: "100%",
+                border: "1px solid var(--border-input)",
+                borderRadius: "4px",
                 boxShadow: "none",
                 backgroundColor: "transparent",
                 "&:hover": {
-                  borderBottom: "1px solid var(--color-primary)",
+                  borderColor: "var(--color-primary)",
                 },
+              }),
+              menuPortal: (base) => ({
+                ...base,
+                zIndex: 9999,
               }),
             }}
             formatOptionLabel={(opt) => (
               <div className="flex items-center">
-                <img
-                  src={getAvatarUrl(opt.avatar) || "/assets/images/zamzam_icon_transparent.png"}
-                  alt={opt.label}
-                  className="h-6 w-6 rounded-full object-cover mr-3"
-                />
+                {opt.avatar ? (
+                  <img
+                    src={getAvatarUrl(opt.avatar)}
+                    alt={opt.label}
+                    className="h-6 w-6 rounded-full object-cover mr-3"
+                  />
+                ) : (
+                  <div className="h-6 w-6 rounded-full bg-blue-100 flex items-center justify-center mr-3 text-blue-600 text-xs font-bold">
+                    {getInitials(opt.label)}
+                  </div>
+                )}
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">{opt.label}</span>
                   <span className="text-xs text-gray-500">{opt.email}</span>
@@ -200,6 +226,7 @@ export default function GroupEdit() {
             )}
           />
         </FormField>
+      </div>
       </div>
     </FormSheet>
   );
