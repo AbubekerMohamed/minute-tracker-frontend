@@ -40,6 +40,31 @@ const DocumentsPanel: React.FC<Props> = ({
   const [fileNameById, setFileNameById] = React.useState<
     Record<string, string>
   >({});
+  const [uploading, setUploading] = React.useState(false);
+  const [uploadProgress, setUploadProgress] = React.useState(0);
+
+  const UploadOverlay = () => {
+    if (!uploading) return null;
+    return (
+      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
+        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-2xl flex flex-col items-center gap-4 min-w-[300px]">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600"></div>
+          <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+            Uploading files...
+          </p>
+          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+            <div 
+              className="bg-teal-600 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${uploadProgress}%` }}
+            ></div>
+          </div>
+          <p className="text-xs text-gray-500 dark:text-gray-400">
+            {uploadProgress}% complete
+          </p>
+        </div>
+      </div>
+    );
+  };
 
   // Prefetch metadata for all currently listed attachments to display original filenames
   React.useEffect(() => {
@@ -63,8 +88,10 @@ const DocumentsPanel: React.FC<Props> = ({
   }, [fields, watch, fileNameById]);
 
   return (
-    <div className="space-y-10">
-      <div className="grid grid-cols-1 gap-6">
+    <>
+      <UploadOverlay />
+      <div className="space-y-10">
+        <div className="grid grid-cols-1 gap-6">
         {(fields || []).map((doc, i) => {
           const title = watch(`documents.${i}.title`) || "";
           const description = watch(`documents.${i}.description`) || "";
@@ -173,24 +200,30 @@ const DocumentsPanel: React.FC<Props> = ({
                         input.onchange = async (e) => {
                           const files = Array.from((e.target as HTMLInputElement).files || []);
                           if (!files.length) return;
+                          setUploading(true);
+                          setUploadProgress(0);
                           try {
                             const uploadedIds: string[] = [];
-                            for (const f of files) {
+                            for (let idx = 0; idx < files.length; idx++) {
+                              const f = files[idx];
                               const up = await uploadDocumentFile(f);
                               uploadedIds.push(up.id);
+                              setUploadProgress(Math.round(((idx + 1) / files.length) * 100));
                             }
                             const current = (watch(`documents.${i}.attachments`) as string[]) || [];
                             const next = Array.from(new Set([...current, ...uploadedIds]));
                             setValue(`documents.${i}.attachments`, next);
-                            
+
                             const metas = await getDocumentFilesMetadata(uploadedIds);
                             const map: Record<string, string> = {};
                             metas.forEach(m => map[m.id] = m.name);
                             setFileNameById(prev => ({ ...prev, ...map }));
-                            
+
                             toast.success(`${uploadedIds.length} file(s) added`);
                           } catch {
                             toast.error("Upload failed");
+                          } finally {
+                            setUploading(false);
                           }
                         };
                         input.click();
@@ -230,6 +263,7 @@ const DocumentsPanel: React.FC<Props> = ({
         )}
       </div>
     </div>
+    </>
   );
 };
 

@@ -119,7 +119,10 @@ export const Users: React.FC = () => {
           <button className="p-1.5 hover:bg-[#FAF9F5] dark:hover:bg-slate-700 rounded text-slate-400 hover:text-[var(--color-primary)]">
             <Key className="h-3.5 w-3.5" />
           </button>
-          <button className="p-1.5 hover:bg-[#FAF9F5] dark:hover:bg-slate-700 rounded text-slate-400 hover:text-[var(--color-primary)]">
+          <button 
+            onClick={() => navigate(`/users/${u.id}/edit`)}
+            className="p-1.5 hover:bg-[#FAF9F5] dark:hover:bg-slate-700 rounded text-slate-400 hover:text-[var(--color-primary)]"
+          >
             <Edit className="h-3.5 w-3.5" />
           </button>
           <button className="p-1.5 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded text-slate-400 hover:text-rose-500">
