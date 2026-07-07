@@ -19,7 +19,7 @@ import { CalendarView } from "../components/Common/CalendarView";
 import { useAuth } from "../hooks/useAuth";
 import { useNotifications } from "../hooks/useNotifications";
 import { Notification } from "../types";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { EmptyState } from "../components/Common/EmptyState";
 
 export const Notifications = () => {
@@ -127,7 +127,7 @@ export const Notifications = () => {
     ];
   }, [filteredNotifications]);
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">

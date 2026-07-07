@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { User } from "../types";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { MeetingDetails } from "./MeetingDetails";
 import { authFetch } from "../services/api";
 import { filterAssignableUsers } from "../utils/userFilter";
@@ -23,7 +23,7 @@ export const MeetingEditPage: React.FC = () => {
   const location = useLocation();
   const isEditing = location.pathname.endsWith("/edit");
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
 
   return (
     <>

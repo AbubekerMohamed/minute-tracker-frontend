@@ -19,7 +19,7 @@ import { CalendarView } from "../components/Common/CalendarView";
 
 import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { DepartmentForm, DepartmentFormInput } from "../components/Departments/DepartmentForm";
 
 type Department = {
@@ -130,7 +130,7 @@ export default function Departments() {
     ];
   }, [filteredDepts]);
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">

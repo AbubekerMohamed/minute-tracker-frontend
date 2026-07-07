@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-hot-toast";
 import { User, Group } from "../types";
 import { api } from "../services/api";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { ControlPanel } from "../components/Common/ControlPanel";
 import { UserAvatar } from "../components/Common/UserAvatar";
 import { getAvatarUrl } from "../services/appwrite";
@@ -86,7 +86,7 @@ const UserEditPage: React.FC = () => {
     }
   };
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
   if (!user) return <div className="p-6">User not found</div>;
 
   return (

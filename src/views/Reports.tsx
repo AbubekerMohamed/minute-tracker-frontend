@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { User, ActionItem, Meeting } from "../types";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { authFetch } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
 import { useTranslation } from "react-i18next";
@@ -175,7 +175,7 @@ export const Reports: React.FC = () => {
     }).filter(i => i.assigned > 0);
   }, [isSuperAdmin, users, user, actionItems]);
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">

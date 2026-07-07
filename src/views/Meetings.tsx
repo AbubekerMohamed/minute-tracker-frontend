@@ -19,7 +19,7 @@ import { CalendarView, CalendarEvent } from "../components/Common/CalendarView";
 import { Meeting, ActionItem, Group } from "../types";
 import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { AdminMeetingForm, AdminMeetingFormInput } from "../components/Meetings/AdminMeetingForm";
 import { getMeetingStatusColor } from "../utils/extensionFuns";
 import { UserAvatar } from "../components/Common/UserAvatar";
@@ -305,7 +305,7 @@ export const Meetings: React.FC = () => {
     }
   };
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
 
   if (showAddForm) {
     return (

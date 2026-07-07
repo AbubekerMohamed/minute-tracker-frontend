@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { User, Meeting } from "../types";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { toast } from "react-hot-toast";
 import { SubmitHandler } from "react-hook-form";
 import {
@@ -150,7 +150,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
 
   // Delete handled on the page view. Removed from inline details component.
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
   if (!meeting) return <div>Meeting not found.</div>;
 
   return (

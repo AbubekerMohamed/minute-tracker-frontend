@@ -13,7 +13,7 @@ import { StatCard } from "../components/Dashboard/StatCard";
 import { TaskChart } from "../components/Dashboard/TaskChart";
 import { RecentActivity } from "../components/Dashboard/RecentActivity";
 import { ActionItem, Meeting, Group } from "../types";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { authFetch } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
 import { ControlPanel } from "../components/Common/ControlPanel";
@@ -102,7 +102,7 @@ export const Dashboard: React.FC = () => {
     });
   }, [groups, visibleActionItems]);
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--theme-background)] font-sans text-[14px]">

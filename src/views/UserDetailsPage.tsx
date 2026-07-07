@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { User, Group } from "../types";
 import { Edit, Mail, Shield, Users, Key, Trash2 } from "lucide-react";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { api } from "../services/api";
 import { toast } from "react-hot-toast";
 import { ControlPanel } from "../components/Common/ControlPanel";
@@ -60,7 +60,7 @@ const UserDetailsPage: React.FC = () => {
 
   const userGroups = groups.filter(g => g.users?.some((u: any) => u.id === user?.id));
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
   if (!user) return <div className="p-8">User not found</div>;
 
   const breadcrumbs = [

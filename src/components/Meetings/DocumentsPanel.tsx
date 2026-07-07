@@ -251,14 +251,11 @@ const DocumentsPanel: React.FC<Props> = ({
           {isAdmin && append && (
             <Button
               type="dashed"
-              icon={<Upload className="w-8 h-8 text-slate-400" />}
+              icon={<Upload size={14} />}
               onClick={() => append({ title: "", description: "", attachments: [] })}
-              className="min-h-[54px] rounded-lg flex items-center justify-center gap-2 border-dashed border-2"
+              className="w-full"
             >
-              <div className="text-center">
-                <span className="text-sm font-bold text-gray-900 dark:text-white block ">Target New Document Requirement</span>
-                <span className="text-[8px] font-bold text-gray-400 uppercase tracking-wider">Formalize documentation process</span>
-              </div>
+              Add Document Requirement
             </Button>
           )}
         </div>

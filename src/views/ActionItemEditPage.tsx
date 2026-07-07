@@ -5,7 +5,7 @@ import ActionItemsPanel from "../components/Meetings/ActionItemsPanel";
 import { MeetingFormInput } from "../components/Meetings/MeetingFormBase";
 import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { ActionItem, Group, User } from "../types";
 import { filterAssignableUsers } from "../utils/userFilter";
 import { ControlPanel } from "../components/Common/ControlPanel";
@@ -107,7 +107,7 @@ const ActionItemEditPage: React.FC = () => {
     [item]
   );
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
   if (!item) return <div className="p-6">Not found</div>;
 
   return (

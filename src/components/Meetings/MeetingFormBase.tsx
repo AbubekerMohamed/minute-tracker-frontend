@@ -294,7 +294,7 @@ export const MeetingFormBase: React.FC<{
 
   const [agendasExpanded, setAgendasExpanded] = React.useState(false);
   const [actionItemsExpanded, setActionItemsExpanded] = React.useState(false);
-  const [activeTab, setActiveTab] = React.useState<'details' | 'participants' | 'summary' | 'agenda' | 'attendance' | 'documents'>('details');
+  const [activeTab, setActiveTab] = React.useState<'details' | 'participants' | 'summary' | 'agenda' | 'attendance' | 'documents' | 'actionItems'>('details');
 
   const [attendanceByUser, setAttendanceByUser] = React.useState<
     Record<
@@ -671,6 +671,47 @@ export const MeetingFormBase: React.FC<{
               + Add a line
             </Button>
           )}
+        </div>
+      )}
+    </div>
+  );
+
+  const ActionItemsSection = (
+    <div>
+      <Button
+        type="text"
+        block
+        onClick={() => setActiveTab(activeTab === 'actionItems' ? 'details' : 'actionItems')}
+        className="flex items-center justify-between py-2 border-b border-slate-200 dark:border-slate-700"
+      >
+        <div className="flex items-center gap-2">
+          <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+            Action Items
+          </h3>
+          <span className="text-[10px] font-medium text-slate-500">
+            {actionItemFields.length}
+          </span>
+        </div>
+      </Button>
+      {activeTab === 'actionItems' && (
+        <div className="py-2">
+          <ActionItemsPanel
+            fields={actionItemFields}
+            watch={watch}
+            control={control}
+            setValue={setValue}
+            getValues={getValues}
+            append={append}
+            remove={removeActionItem}
+            users={users}
+            groups={propGroups}
+            isAdmin={isAdmin}
+            isEditor={isEditor}
+            user={user}
+            mergedDefaults={mergedDefaults}
+            zRegister={zRegister}
+            isEditMode={mode === "edit"}
+          />
         </div>
       )}
     </div>
@@ -1175,6 +1216,9 @@ export const MeetingFormBase: React.FC<{
 
               {/* Meeting Agendas Section - full width */}
               {AgendasSection}
+
+              {/* Action Items Section - full width */}
+              {ActionItemsSection}
             </div>
           </div>
         </FormSheet>

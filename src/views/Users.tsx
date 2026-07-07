@@ -25,7 +25,7 @@ import { CalendarView } from "../components/Common/CalendarView";
 import { User, Group } from "../types";
 import { api } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { UserAvatar } from "../components/Common/UserAvatar";
 import { getAvatarUrl } from "../services/appwrite";
 
@@ -189,7 +189,7 @@ export const Users: React.FC = () => {
     toast.success("Export generated");
   };
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">

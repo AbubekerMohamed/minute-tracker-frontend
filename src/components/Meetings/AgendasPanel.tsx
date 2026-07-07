@@ -38,10 +38,10 @@ const AgendasPanel: React.FC<Props> = ({
   const quillModules = {
     toolbar: isAdmin
       ? [
-          ["bold", "italic", "underline", "strike"],
-          [{ list: "ordered" }, { list: "bullet" }],
-          ["link"],
-        ]
+        ["bold", "italic", "underline", "strike"],
+        [{ list: "ordered" }, { list: "bullet" }],
+        ["link"],
+      ]
       : false,
   };
 
@@ -62,10 +62,10 @@ const AgendasPanel: React.FC<Props> = ({
             const key = (ag as any).id || String(i);
             const isExpanded = expandedIdx === i;
             const title = (watch(`agendas.${i}.title`) as string) || "";
-            
+
             return (
               <React.Fragment key={key}>
-                <tr 
+                <tr
                   className={`group hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer ${isExpanded ? 'bg-slate-50/80 dark:bg-slate-800/80' : ''}`}
                   onClick={() => setExpandedIdx(isExpanded ? null : i)}
                 >
@@ -82,7 +82,7 @@ const AgendasPanel: React.FC<Props> = ({
                         }
                         placeholder="New Agenda Item..."
                         variant="borderless"
-                        className="text-[13px] font-medium"
+                        className="text-[16px] font-semibold"
                       />
                     ) : (
                       <span className="text-[13px] font-medium text-slate-700 dark:text-slate-200">{title || "Untitled Agenda Item"}</span>
@@ -101,8 +101,8 @@ const AgendasPanel: React.FC<Props> = ({
                 </tr>
                 {isExpanded && (
                   <tr>
-                    <td colSpan={3} className="py-6 bg-slate-50/30 dark:bg-slate-900/30">
-                      <div className="space-y-4">
+                    <td colSpan={3} className="p-1 bg-slate-50/30 dark:bg-slate-900/30">
+                      <div className="space-y-2">
                         {/* Toggle Button */}
                         <button
                           type="button"
@@ -116,52 +116,52 @@ const AgendasPanel: React.FC<Props> = ({
                           /* Show all 4 fields in 2-column layout */
                           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                             <div className="space-y-6">
-                              <AgendaField 
-                                label="Context / Comments" 
-                                name={`agendas.${i}.comments`} 
-                                control={control} 
-                                isAdmin={isAdmin} 
-                                modules={quillModules} 
-                                formats={quillFormats} 
+                              <AgendaField
+                                label="Context / Comments"
+                                name={`agendas.${i}.comments`}
+                                control={control}
+                                isAdmin={isAdmin}
+                                modules={quillModules}
+                                formats={quillFormats}
                               />
-                              <AgendaField 
-                                label="Discussion" 
-                                name={`agendas.${i}.discussion`} 
-                                control={control} 
-                                isAdmin={isAdmin} 
-                                modules={quillModules} 
-                                formats={quillFormats} 
+                              <AgendaField
+                                label="Discussion"
+                                name={`agendas.${i}.discussion`}
+                                control={control}
+                                isAdmin={isAdmin}
+                                modules={quillModules}
+                                formats={quillFormats}
                               />
                             </div>
                             <div className="space-y-6">
-                              <AgendaField 
-                                label="Stakeholder Responses" 
-                                name={`agendas.${i}.responses`} 
-                                control={control} 
-                                isAdmin={isAdmin} 
-                                modules={quillModules} 
-                                formats={quillFormats} 
+                              <AgendaField
+                                label="Stakeholder Responses"
+                                name={`agendas.${i}.responses`}
+                                control={control}
+                                isAdmin={isAdmin}
+                                modules={quillModules}
+                                formats={quillFormats}
                               />
-                              <AgendaField 
-                                label="Final Resolution" 
-                                name={`agendas.${i}.resolution`} 
-                                control={control} 
-                                isAdmin={isAdmin} 
-                                modules={quillModules} 
-                                formats={quillFormats} 
+                              <AgendaField
+                                label="Final Resolution"
+                                name={`agendas.${i}.resolution`}
+                                control={control}
+                                isAdmin={isAdmin}
+                                modules={quillModules}
+                                formats={quillFormats}
                                 isResolution
                               />
                             </div>
                           </div>
                         ) : (
                           /* Show only Final Resolution in full width */
-                          <AgendaField 
-                            label="Final Resolution" 
-                            name={`agendas.${i}.resolution`} 
-                            control={control} 
-                            isAdmin={isAdmin} 
-                            modules={quillModules} 
-                            formats={quillFormats} 
+                          <AgendaField
+                            label="Final Resolution"
+                            name={`agendas.${i}.resolution`}
+                            control={control}
+                            isAdmin={isAdmin}
+                            modules={quillModules}
+                            formats={quillFormats}
                             isResolution
                           />
                         )}

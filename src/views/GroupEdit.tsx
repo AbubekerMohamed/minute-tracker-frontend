@@ -3,7 +3,7 @@ import Select, { MultiValue } from "react-select";
 import { useParams, useNavigate } from "react-router-dom";
 import { api } from "../services/api";
 import { Group, User } from "../types";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import toast from "react-hot-toast";
 import { Input, Button } from "antd";
 import { FormSheet } from "../components/Common/FormSheet";
@@ -59,7 +59,7 @@ export default function GroupEdit() {
     };
   }, [id]);
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
 
   const handleSave = async () => {
     setSaving(true);

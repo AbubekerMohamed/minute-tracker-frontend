@@ -20,7 +20,7 @@ import { CalendarView } from "../components/Common/CalendarView";
 
 import { api } from "../services/api";
 import { Group, User } from "../types";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { UserAvatar } from "../components/Common/UserAvatar";
 import { getAvatarUrl } from "../services/appwrite";
 
@@ -125,7 +125,7 @@ export default function GroupsList() {
     ];
   }, [filteredGroups]);
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">

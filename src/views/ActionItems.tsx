@@ -31,7 +31,7 @@ import { CheckSquare } from "lucide-react";
 import { ActionItem } from "../types";
 import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { getPriorityColor, getStatusColor } from "../utils/extensionFuns";
 
 type DepartmentLite = { id: string; name: string };
@@ -367,7 +367,7 @@ export const ActionItems: React.FC = () => {
     toast.success("Export generated");
   };
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">

@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
 import { Bot, ChevronDown, Trash2, AlertCircle, Clock, ArrowUpRight } from "lucide-react";
-import { Input, Button, DatePicker, Select as AntSelect } from "antd";
+import { Input, Button, DatePicker, Select as AntSelect, Modal } from "antd";
 import dayjs from "dayjs";
 import {
   FieldArrayWithId,
@@ -158,7 +158,7 @@ const ActionItemsPanel: React.FC<Props> = ({
 
   return (
     <div className="bg-[var(--theme-surface)] dark:bg-gray-800 dark:text-gray-300">
-      <div className="grid gap-6 grid-cols-1">
+      <div className="grid gap-3 grid-cols-1 lg:grid-cols-2">
         {(() => {
           // preserve original indices so RHF watch/setValue paths work
           const entries = fields.map((ai, idx) => ({ ai, idx }));
@@ -244,28 +244,32 @@ const ActionItemsPanel: React.FC<Props> = ({
             return (
               <div
                 key={cardKey}
-                className="bg-[#FAF9F5]/50 dark:bg-gray-900/30 rounded-3xl border border-gray-100 dark:border-gray-700 overflow-hidden transition-all hover:shadow-md"
+                className="bg-[#FAF9F5]/50 dark:bg-gray-900/30 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden transition-all hover:shadow-md"
               >
-                <div className="flex items-center justify-between p-5 bg-[var(--theme-surface)] dark:bg-gray-800 border-b border-gray-50 dark:border-gray-700/50">
-                  <div className="flex items-center gap-4 flex-1 min-w-0">
-                    <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 flex items-center justify-center text-xs font-black shadow-sm ring-1 ring-orange-100 dark:ring-orange-800/30">
+                <div className="flex items-center justify-between p-3 bg-[var(--theme-surface)] dark:bg-gray-800 border-b border-gray-50 dark:border-gray-700/50">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <div className="flex-shrink-0 w-7 h-7 rounded-lg bg-orange-50 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 flex items-center justify-center text-[10px] font-black shadow-sm ring-1 ring-orange-100 dark:ring-orange-800/30">
                       {idx + 1}
                     </div>
                     <div className="min-w-0 flex-1">
                       {expanded ? (
                         <Input
-                          {...zRegister(`actionItems.${idx}.description` as any)}
+                          value={(watchField(`actionItems.${idx}.description`) as string) || ""}
+                          onChange={(e) => {
+                            if (!canEditItem) return;
+                            setValue(`actionItems.${idx}.description` as any, e.target.value);
+                          }}
                           placeholder="What needs to be done?"
                           variant="borderless"
-                          className="text-base font-black"
+                          className="text-sm font-bold p-0"
                           readOnly={!canEditItem}
                         />
                       ) : (
                         <div>
-                          <h4 className="text-base font-black text-gray-900 dark:text-white truncate">
+                          <h4 className="text-sm font-bold text-gray-900 dark:text-white truncate">
                             {watch(`actionItems.${idx}.description`) || "Untitled Action Item"}
                           </h4>
-                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest truncate mt-0.5">
+                          <p className="text-[9px] font-medium text-gray-500 truncate mt-0.5">
                             {(assigneeIds.length &&
                               users
                                 .filter((u) => assigneeIds.includes(u.id))
@@ -276,34 +280,34 @@ const ActionItemsPanel: React.FC<Props> = ({
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <div className="hidden sm:flex items-center gap-2 mr-2">
+                  <div className="flex items-center gap-2">
+                    <div className="hidden sm:flex items-center gap-1">
                       <Chip color={priorityColors[priorityValue]}>
-                        <span className="flex items-center gap-1">
-                          <AlertCircle size={10} />
+                        <span className="flex items-center gap-1 text-[9px]">
+                          <AlertCircle size={9} />
                           {priorityValue}
                         </span>
                       </Chip>
                       <Chip color={statusColors[statusValue]}>
-                        {statusValue}
+                        <span className="text-[9px]">{statusValue}</span>
                       </Chip>
                     </div>
                     <Button
                       type="text"
-                      icon={<ChevronDown size={20} className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`} />}
+                      icon={<ChevronDown size={16} className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`} />}
                       onClick={() => setExpandedMap((s) => ({ ...s, [cardKey]: !expanded }))}
                     />
                   </div>
                 </div>
 
-                <div className={`transition-all duration-300 ${expanded ? "p-8 space-y-8" : "h-0 invisible overflow-hidden"}`}>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <div className="space-y-6">
+                <div className={`transition-all duration-300 ${expanded ? "p-4 space-y-4" : "h-0 invisible overflow-hidden"}`}>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div className="space-y-4">
                       <div>
-                        <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3 px-1">
+                        <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
                           Primary Assignees
                         </label>
-                        <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-2xl ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm">
+                        <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-lg ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm">
                           <Select
                             isMulti
                             options={attendeeOptions}
@@ -319,8 +323,8 @@ const ActionItemsPanel: React.FC<Props> = ({
                             styles={{
                               control: (base) => ({
                                 ...base,
-                                borderRadius: '1rem',
-                                padding: '4px',
+                                borderRadius: '0.5rem',
+                                padding: '2px',
                                 border: 'none',
                                 boxShadow: 'none',
                                 backgroundColor: 'transparent'
@@ -330,9 +334,9 @@ const ActionItemsPanel: React.FC<Props> = ({
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-1">
+                          <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1 px-1">
                             Deadline Date
                           </label>
                           <Controller
@@ -346,14 +350,14 @@ const ActionItemsPanel: React.FC<Props> = ({
                                   field.onChange(date ? date.toDate() : null);
                                 }}
                                 disabled={!isAdmin}
-                                className="w-full"
+                                className="w-full text-xs"
                                 size="small"
                               />
                             )}
                           />
                         </div>
                         <div>
-                          <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-2 px-1">
+                          <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1 px-1">
                             Task Priority
                           </label>
                           <Controller
@@ -363,7 +367,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                               <AntSelect
                                 {...field}
                                 disabled={!isAdmin}
-                                className="w-full"
+                                className="w-full text-xs"
                                 size="small"
                                 options={[
                                   { value: "low", label: "Low Priority" },
@@ -379,10 +383,10 @@ const ActionItemsPanel: React.FC<Props> = ({
                     </div>
 
                     <div className="flex flex-col">
-                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3 px-1">
+                      <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
                         Execution Progress & Completion Status
                       </label>
-                      <div className="flex-1 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-3xl p-6 ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm space-y-6">
+                      <div className="flex-1 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl p-3 ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm space-y-3">
                         <Slider
                           min={0} max={1} step={0.01}
                           value={progressValue}
@@ -394,18 +398,18 @@ const ActionItemsPanel: React.FC<Props> = ({
                             (setValue as any)(`actionItems.${idx}.progress`, v);
                           }}
                           disabled={!canEditOwn}
-                          className="h-10"
+                          className="h-8"
                         />
-                        <div className="flex items-center justify-between pt-2 border-t border-gray-50 dark:border-gray-700/50">
-                          <div className="flex items-center gap-2">
-                             <div className={`w-2 h-2 rounded-full ${
-                               statusValue === 'completed' ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : 
-                               statusValue === 'overdue' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' : 
-                               statusValue === 'in-progress' ? 'bg-blue-500 animate-pulse' : 'bg-gray-400'
-                             }`} />
-                             <span className="text-xs font-black uppercase tracking-widest text-gray-600 dark:text-gray-400">{statusValue}</span>
+                        <div className="flex items-center justify-between pt-1 border-t border-gray-50 dark:border-gray-700/50">
+                          <div className="flex items-center gap-1.5">
+                            <div className={`w-1.5 h-1.5 rounded-full ${
+                              statusValue === 'completed' ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : 
+                              statusValue === 'overdue' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' : 
+                              statusValue === 'in-progress' ? 'bg-blue-500 animate-pulse' : 'bg-gray-400'
+                            }`} />
+                            <span className="text-[10px] font-black uppercase tracking-wider text-gray-600 dark:text-gray-400">{statusValue}</span>
                           </div>
-                          <span className="text-xl font-black text-gray-900 dark:text-white tabular-nums">
+                          <span className="text-sm font-black text-gray-900 dark:text-white tabular-nums">
                             {Math.round(progressValue * 100)}%
                           </span>
                         </div>
@@ -413,9 +417,9 @@ const ActionItemsPanel: React.FC<Props> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4 border-t border-gray-50 dark:border-gray-700/50">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-gray-50 dark:border-gray-700/50">
                     <div>
-                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3 px-1">
+                      <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
                         Actions Taken
                       </label>
                       <Controller
@@ -423,7 +427,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                         name={`actionItems.${idx}.actionTaken` as any}
                         defaultValue={""}
                         render={({ field }) => (
-                          <div className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-[var(--theme-surface)] dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
+                          <div className="rounded-lg border border-gray-100 dark:border-gray-700 bg-[var(--theme-surface)] dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
                             <ReactQuill
                               value={field.value || ""}
                               onChange={(v: string) => canEditOwn && field.onChange(v)}
@@ -431,14 +435,14 @@ const ActionItemsPanel: React.FC<Props> = ({
                               formats={quillFormats}
                               readOnly={!canEditOwn}
                               placeholder="Describe what has been accomplished..."
-                              className="text-gray-900 dark:text-gray-100 min-h-[150px] [&_.ql-toolbar]:border-none [&_.ql-container]:border-none [&_.ql-editor]:min-h-[150px]"
+                              className="text-gray-900 dark:text-gray-100 min-h-[80px] [&_.ql-toolbar]:border-none [&_.ql-container]:border-none [&_.ql-editor]:min-h-[80px] [&_.ql-editor]:text-xs"
                             />
                           </div>
                         )}
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-3 px-1">
+                      <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
                         Stakeholder Remarks
                       </label>
                       <Controller
@@ -446,7 +450,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                         name={`actionItems.${idx}.remarks` as any}
                         defaultValue={""}
                         render={({ field }) => (
-                          <div className="rounded-2xl border border-gray-100 dark:border-gray-700 bg-[var(--theme-surface)] dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
+                          <div className="rounded-lg border border-gray-100 dark:border-gray-700 bg-[var(--theme-surface)] dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
                             <ReactQuill
                               value={field.value || ""}
                               onChange={(v: string) => canEditOwn && field.onChange(v)}
@@ -454,7 +458,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                               formats={quillFormats}
                               readOnly={!canEditOwn}
                               placeholder="Any additional feedback or dependencies..."
-                              className="text-gray-900 dark:text-gray-100 min-h-[150px] [&_.ql-toolbar]:border-none [&_.ql-container]:border-none [&_.ql-editor]:min-h-[150px]"
+                              className="text-gray-900 dark:text-gray-100 min-h-[80px] [&_.ql-toolbar]:border-none [&_.ql-container]:border-none [&_.ql-editor]:min-h-[80px] [&_.ql-editor]:text-xs"
                             />
                           </div>
                         )}
@@ -462,8 +466,8 @@ const ActionItemsPanel: React.FC<Props> = ({
                     </div>
                   </div>
 
-                  <div className="pt-6 border-t border-gray-50 dark:border-gray-700/50">
-                    <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest block mb-4 px-1">
+                  <div className="pt-3 border-t border-gray-50 dark:border-gray-700/50">
+                    <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
                       Evidence & Attachments
                     </label>
                     <Controller
@@ -482,11 +486,11 @@ const ActionItemsPanel: React.FC<Props> = ({
                     />
                   </div>
 
-                  <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-6 mt-4 border-t border-gray-50 dark:border-gray-700/50">
+                  <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-3 mt-2 border-t border-gray-50 dark:border-gray-700/50">
                     {canEditOwn && (
                       <Button
                         type="primary"
-                        icon={<ArrowUpRight className="w-4 h-4" />}
+                        icon={<ArrowUpRight className="w-3.5 h-3.5" />}
                         onClick={async () => {
                           const id = (watchField(`actionItems.${idx}.id`) as string) || undefined;
                           if (!id) { toast.error("Please save the meeting first to persist this item"); return; }
@@ -511,7 +515,8 @@ const ActionItemsPanel: React.FC<Props> = ({
                             toast.error("Failed to sync task changes");
                           }
                         }}
-                        className="w-full sm:w-auto"
+                        className="w-full sm:w-auto text-xs animate-none"
+                        size="small"
                       >
                         Save Task Progress
                       </Button>
@@ -520,8 +525,21 @@ const ActionItemsPanel: React.FC<Props> = ({
                       <Button
                         type="text"
                         danger
-                        icon={<Trash2 className="w-4 h-4" />}
-                        onClick={() => remove(idx)}
+                        icon={<Trash2 className="w-3.5 h-3.5" />}
+                        onClick={() => {
+                          Modal.confirm({
+                            title: "Delete Task",
+                            content: "Are you sure you want to delete this task? This action cannot be undone.",
+                            okText: "Delete",
+                            okType: "danger",
+                            cancelText: "Cancel",
+                            onOk() {
+                              remove(idx);
+                            },
+                          });
+                        }}
+                        size="small"
+                        className="text-xs"
                       >
                         Delete Task
                       </Button>
@@ -536,7 +554,7 @@ const ActionItemsPanel: React.FC<Props> = ({
       </div>
 
       <div className="mt-4">
-        {isAdmin && !isSuggesting && !isEditMode && (
+        {isAdmin && !isSuggesting && (
           <Button
             type="default"
             onClick={() =>
@@ -557,7 +575,7 @@ const ActionItemsPanel: React.FC<Props> = ({
             + Add Action Item
           </Button>
         )}
-        {isAdmin && !isEditMode && (
+        {isAdmin && (
           <div className="inline-flex items-center">
             <Button
               type="primary"

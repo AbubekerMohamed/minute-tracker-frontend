@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { toast } from "react-hot-toast";
 import {
   Trash2,
@@ -347,7 +347,7 @@ export const MeetingDetailsPage: React.FC = () => {
     });
   }, [meeting, restrictActionItemsToAssigned, user?.id]);
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
   if (!meeting) return <div className="p-8">Not found</div>;
 
   const filteredAgendas = (meeting.agendas || []).filter(ag => {
@@ -493,35 +493,12 @@ export const MeetingDetailsPage: React.FC = () => {
           </div>
 
       <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-md border border-slate-200 dark:border-slate-700 overflow-hidden">
-        <div className="p-3">
-          {/* Compact horizontal info bar */}
-          <div className="flex items-center gap-4 mb-3 pb-3 border-b border-slate-200 dark:border-slate-700">
-            <div className="flex items-center gap-2">
-              <Clock className="w-3.5 h-3.5 text-slate-500" />
-              <span className="text-xs text-slate-600 dark:text-slate-400">
-                {meeting.startTime ? new Date(meeting.startTime).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : 'N/A'}
-              </span>
-            </div>
-            <div className="w-px h-3 bg-slate-200 dark:bg-slate-700" />
-            <div className="flex items-center gap-2">
-              <CheckSquare className="w-3.5 h-3.5 text-slate-500" />
-              <span className="text-xs text-slate-600 dark:text-slate-400 capitalize">{meeting.status}</span>
-            </div>
-            <div className="w-px h-3 bg-slate-200 dark:bg-slate-700" />
-            <div className="flex items-center gap-2">
-              <MapPin className="w-3.5 h-3.5 text-slate-500" />
-              <span className="text-xs text-slate-600 dark:text-slate-400 truncate max-w-[100px]">{meeting.venue || 'TBD'}</span>
-            </div>
-            <div className="w-px h-3 bg-slate-200 dark:bg-slate-700" />
-            <div className="flex items-center gap-2">
-              <Info className="w-3.5 h-3.5 text-slate-500" />
-              <span className="text-xs text-slate-600 dark:text-slate-400">{meeting.reference}</span>
-            </div>
-          </div>
-
-          {/* Header with summary */}
-          <div className="flex gap-4">
-            <div className="flex-1">
+        {/* Grid layout for side-by-side sections - Equal Columns */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 p-3">
+          {/* Left column - Summary & Agendas */}
+          <div className="space-y-3">
+            {/* Header Block */}
+            <div className="bg-slate-50/50 dark:bg-slate-900/30 p-4 rounded-md border border-slate-200 dark:border-slate-700">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-[10px] font-black text-[var(--color-primary)] uppercase tracking-tighter">
                   {meeting.reference}
@@ -531,31 +508,38 @@ export const MeetingDetailsPage: React.FC = () => {
                 {meeting.title}
               </h2>
               <div className="flex items-center gap-2 text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-1">
-                <Building2 className="w-3 h-3" />
+                <Building2 className="w-3.5 h-3.5" />
                 <span>{meeting.department?.name}</span>
               </div>
+
+              {/* Compact horizontal info bar */}
+              <div className="flex flex-wrap items-center gap-3 mt-3 pt-3 border-t border-slate-200 dark:border-slate-700">
+                <div className="flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-slate-500" />
+                  <span className="text-xs text-slate-600 dark:text-slate-400">
+                    {meeting.startTime ? new Date(meeting.startTime).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' }) : 'N/A'}
+                  </span>
+                </div>
+                <div className="w-px h-3 bg-slate-200 dark:bg-slate-700" />
+                <div className="flex items-center gap-1.5">
+                  <CheckSquare className="w-3.5 h-3.5 text-slate-500" />
+                  <span className="text-xs text-slate-600 dark:text-slate-400 capitalize">{meeting.status}</span>
+                </div>
+                <div className="w-px h-3 bg-slate-200 dark:bg-slate-700" />
+                <div className="flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                  <span className="text-xs text-slate-600 dark:text-slate-400 truncate max-w-[120px]">{meeting.venue || 'TBD'}</span>
+                </div>
+              </div>
             </div>
-            <div className="w-1/3">
-              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">Summary</div>
-              <p className={`text-xs text-slate-600 dark:text-slate-400 leading-relaxed ${!showFullSummary && 'line-clamp-2'}`}>
+
+            {/* Executive Summary */}
+            <div className="bg-slate-50/50 dark:bg-slate-900/30 border border-slate-200 dark:border-slate-700 rounded-md p-3">
+              <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Executive Summary</div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-wrap">
                 {meeting.summary || "No summary provided."}
               </p>
-              {meeting.summary && meeting.summary.length > 100 && (
-                <button
-                  onClick={() => setShowFullSummary(!showFullSummary)}
-                  className="text-[10px] font-bold text-[var(--color-primary)] hover:underline mt-1"
-                >
-                  {showFullSummary ? 'Show less' : 'Show more'}
-                </button>
-              )}
             </div>
-          </div>
-        </div>
-
-        {/* Grid layout for side-by-side sections */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 p-3">
-          {/* Left column - Agendas (2fr) */}
-          <div className="lg:col-span-2 space-y-3">
             <div className="border border-slate-200 dark:border-slate-700 rounded-md">
               <button
                 onClick={() => toggleMainSection('agendas')}

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { ActionItem } from "../types";
 import { User, Calendar, Edit3, Tag, Gauge, ListTodo, CalendarCheck } from "lucide-react";
-import AppLoader from "../components/Common/Loader";
+import PageLoader from "../components/Common/PageLoader";
 import { authFetch } from "../services/api";
 import { format } from "date-fns";
 import { toast } from "react-hot-toast";
@@ -82,7 +82,7 @@ export const ActionItemDetails: React.FC = () => {
     }
   }, [actionItem, progressPercent]);
 
-  if (loading) return <AppLoader />;
+  if (loading) return <PageLoader />;
   if (!actionItem) return <div className="p-8">Not found</div>;
 
   const breadcrumbs = [
