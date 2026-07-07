@@ -9,10 +9,6 @@ import ReactQuill from "react-quill";
 import { Input, Button, Select as AntSelect, Slider, Checkbox, DatePicker, Upload } from "antd";
 import dayjs from "dayjs";
 import { FormSheet } from "../Common/FormSheet";
-import {
-  FormGrid,
-  FormField,
-} from "../Common/FormFields";
 
 const actionItemSchema = z.object({
   description: z.string().min(1, { message: "Description is required" }),
@@ -20,11 +16,9 @@ const actionItemSchema = z.object({
     .array(z.string())
     .min(1, { message: "At least one assignee is required" }),
   deadline: z.string().min(1, { message: "Deadline is required" }),
-  startDate: z.string().optional(),
   priority: z.enum(["low", "medium", "high", "critical"]),
   progress: z.number().min(0).max(100),
   location: z.string().optional(),
-  parentId: z.string().optional(),
   tagIds: z.array(z.string()).optional(),
   recurring: z.object({
     frequency: z.enum(["daily", "weekly", "monthly", "yearly"]),
@@ -54,7 +48,6 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
   const {
     register,
     handleSubmit,
-    formState: { errors },
     watch,
     control,
     setValue,
@@ -64,11 +57,9 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
       description: actionItem?.description || "",
       assigneeIds: actionItem?.assignees?.map((a) => a.id) || [],
       deadline: actionItem?.deadline || "",
-      startDate: actionItem?.startDate || "",
       priority: actionItem?.priority || "medium",
       progress: actionItem?.progress ?? 0,
       location: actionItem?.location || "",
-      parentId: actionItem?.parentId || "",
       tagIds: actionItem?.tags?.map(t => t.id) || [],
       remarks: actionItem?.remarks || "",
       actionTaken: actionItem?.actionTaken || "",
@@ -205,24 +196,6 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
             />
           </div>
 
-          <div>
-            <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Start Date</label>
-            <Controller
-              name="startDate"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  showTime
-                  value={field.value ? dayjs(field.value) : null}
-                  onChange={(date) => field.onChange(date ? date.toISOString() : null)}
-                  disabled={!isAdmin}
-                  className="w-full text-xs"
-                  size="small"
-                  style={{ borderColor: 'var(--border-input)', borderRadius: '4px' }}
-                />
-              )}
-            />
-          </div>
 
           <div>
             <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Deadline</label>
@@ -261,7 +234,7 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
                     ]}
                     size="small"
                     className="text-xs"
-                    style={{ borderColor: 'var(--border-input)', borderRadius: '4px' }}
+                    style={{ borderColor: 'var(--border-input)', borderRadius: '4px', padding: '4px 8px' }}
                   />
                 )}
               />
@@ -285,24 +258,12 @@ export const ActionItemForm: React.FC<ActionItemFormProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
             <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Location</label>
             <Input
               {...register("location")}
               placeholder="e.g. Office / Remote"
-              readOnly={!isAdmin}
-              size="small"
-              className="text-xs"
-              style={{ borderColor: 'var(--border-input)', borderRadius: '4px' }}
-            />
-          </div>
-
-          <div>
-            <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Parent Task ID</label>
-            <Input
-              {...register("parentId")}
-              placeholder="Parent task reference"
               readOnly={!isAdmin}
               size="small"
               className="text-xs"

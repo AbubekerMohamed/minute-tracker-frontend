@@ -75,7 +75,7 @@ const DocumentsPanel: React.FC<Props> = ({
               key={doc.id}
               className="group bg-[var(--theme-surface)] dark:bg-gray-900 rounded-[2.5rem] border border-gray-100 dark:border-gray-800 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-amber-500/5 hover:-translate-y-1 flex flex-col h-full"
             >
-              <div className="p-8 flex-1 flex flex-col">
+              <div className="pr-8 pt-8 pb-8 flex-1 flex flex-col">
                 <div className="flex items-start justify-between mb-6">
                   <div className="w-14 h-14 rounded-2xl bg-amber-500 dark:bg-amber-600 text-white flex items-center justify-center shadow-lg shadow-amber-500/20">
                     <FileIcon size={24} />

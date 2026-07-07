@@ -100,7 +100,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
       <div className="flex-[2] flex justify-center max-w-2xl w-full">
         {onSearch && (
           <div className="relative w-full group">
-            <div className="flex flex-wrap items-center gap-1.5 p-1.5 pl-9 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-[4px] focus-within:border-[var(--color-primary)] focus-within:ring-1 focus-within:ring-[var(--color-primary)]/20 transition-all min-h-[36px]">
+            <div className="flex flex-wrap items-center gap-1.5 pl-5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-[4px] focus-within:border-[var(--color-primary)] focus-within:ring-1 focus-within:ring-[var(--color-primary)]/20 transition-all min-h-[36px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[var(--color-primary)]" />
 
               {chips.map((chip, i) => (
@@ -130,7 +130,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
 
             {/* Odoo Style Search Dropdown */}
             {isSearchFocused && (
-              <div className="absolute top-full left-0 right-0 mt-1 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl rounded-[4px] p-3 flex justify-between z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="absolute top-full left-0 right-0 mt-1 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl rounded-[4px] p-2 flex justify-between z-50 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="flex-1 px-2 border-r border-slate-100 dark:border-slate-700">
                   <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1"><Filter className="h-3.5 w-3.5" /> Filters</h3>
                   <div className="space-y-1">

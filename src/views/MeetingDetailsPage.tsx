@@ -59,7 +59,7 @@ export const MeetingDetailsPage: React.FC = () => {
   const [expandedMainSections, setExpandedMainSections] = useState<Record<string, boolean>>({
     actionItems: false,
     documents: false,
-    agendas: false,
+    agendas: true,
   });
   const [showFullSummary, setShowFullSummary] = useState(false);
 

@@ -291,7 +291,7 @@ export const MeetingFormBase: React.FC<{
 
   const [agendasExpanded, setAgendasExpanded] = React.useState(false);
   const [actionItemsExpanded, setActionItemsExpanded] = React.useState(false);
-  const [activeTab, setActiveTab] = React.useState<'details' | 'participants' | 'agenda' | 'attendance' | 'documents'>('details');
+  const [activeTab, setActiveTab] = React.useState<'details' | 'participants' | 'summary' | 'agenda' | 'attendance' | 'documents'>('details');
 
   const [attendanceByUser, setAttendanceByUser] = React.useState<
     Record<
@@ -811,13 +811,12 @@ export const MeetingFormBase: React.FC<{
         title={title}
         breadcrumbs={breadcrumbs}
         showViewToggle={false}
-        leftActions={controlPanelActions}
       />
 
       <form id="meeting-form" onSubmit={handleSubmit(wrappedSubmit)} className="flex-1 overflow-hidden flex flex-col">
         <FormSheet 
           title={null as any} 
-          actions={null as any} 
+          actions={controlPanelActions} 
           pipeline={pipeline}
           smartButtons={smartButtons}
         >
@@ -982,6 +981,7 @@ export const MeetingFormBase: React.FC<{
                             value={watch("status") || "scheduled"}
                             className="text-xs"
                             size="small"
+                            style={{ padding: '4px 8px' }}
                             options={[
                               { value: "scheduled", label: "Scheduled" },
                               { value: "in-progress", label: "In Progress" },
@@ -996,7 +996,146 @@ export const MeetingFormBase: React.FC<{
                 </div>
               </div>
 
-              {/* Documents Section - collapsible */}
+              {/* Sections Grid - 2 columns on md+ screens */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {/* Executive Summary Section */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab(activeTab === 'summary' ? 'details' : 'summary')}
+                  className="w-full flex items-center justify-between py-2 border-b border-slate-200 dark:border-slate-700"
+                >
+                  <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    Executive Summary
+                  </h3>
+                </button>
+                {activeTab === 'summary' && (
+                  <div className="py-2">
+                    {mode === "view" ? (
+                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-wrap">
+                        {watch("summary") || "No summary provided."}
+                      </p>
+                    ) : (
+                      <Controller
+                        control={control}
+                        name="summary"
+                        render={({ field }) => (
+                          <Input.TextArea
+                            {...field}
+                            readOnly={makeReadOnly()}
+                            placeholder="Provide a high-level summary..."
+                            autoSize={{ minRows: 2, maxRows: 4 }}
+                            className="text-xs"
+                          />
+                        )}
+                      />
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* Participants Section */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab(activeTab === 'participants' ? 'details' : 'participants')}
+                  className="w-full flex items-center justify-between py-2 border-b border-slate-200 dark:border-slate-700"
+                >
+                  <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                    Participants
+                  </h3>
+                </button>
+                {activeTab === 'participants' && (
+                  <div className="py-2 grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Individual Attendees</label>
+                      {mode === "view" ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {editorUsers
+                            .filter((u) => (watch("attendees") || []).includes(u.id))
+                            .map((u) => (
+                              <span key={u.id} className="px-2 py-0.5 border border-slate-200 dark:border-slate-700 text-[10px] text-slate-600 dark:text-slate-400">
+                                {u.name}
+                              </span>
+                            ))}
+                        </div>
+                      ) : (
+                        <Select
+                          isMulti
+                          options={editorUsers
+                            .filter((u) => !(watch("alsoInAttendance") || []).includes(u.id))
+                            .map((u) => ({ value: u.id, label: u.name }))}
+                          value={editorUsers
+                            .filter((u) => (watch("attendees") || []).includes(u.id))
+                            .map((u) => ({ value: u.id, label: u.name }))}
+                          onChange={(s) =>
+                            !makeReadOnly() &&
+                            setValue("attendees", s ? s.map((x) => x.value) : [])
+                          }
+                          isDisabled={makeReadOnly()}
+                          styles={{
+                            control: (base) => ({
+                              ...base,
+                              border: "none",
+                              borderBottom: "1px solid var(--border-input)",
+                              borderRadius: 0,
+                              boxShadow: "none",
+                              backgroundColor: "transparent",
+                              "&:hover": {
+                                borderBottom: "1px solid var(--color-primary)",
+                              },
+                            }),
+                          }}
+                        />
+                      )}
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Guest Attendees</label>
+                      {mode === "view" ? (
+                        <div className="flex flex-wrap gap-1.5">
+                          {users
+                            .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
+                            .map((u) => (
+                              <span key={u.id} className="px-2 py-0.5 border border-slate-200 dark:border-slate-700 text-[10px] text-slate-600 dark:text-slate-400">
+                                {u.name}
+                              </span>
+                            ))}
+                        </div>
+                      ) : (
+                        <Select
+                          isMulti
+                          options={users
+                            .filter((u) => !(watch("attendees") || []).includes(u.id))
+                            .map((u) => ({ value: u.id, label: u.name }))}
+                          value={users
+                            .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
+                            .map((u) => ({ value: u.id, label: u.name }))}
+                          onChange={(s) =>
+                            !makeReadOnly() &&
+                            setValue("alsoInAttendance", s ? s.map((x) => x.value) : [])
+                          }
+                          isDisabled={makeReadOnly()}
+                          styles={{
+                            control: (base) => ({
+                              ...base,
+                              border: "none",
+                              borderBottom: "1px solid var(--border-input)",
+                              borderRadius: 0,
+                              boxShadow: "none",
+                              backgroundColor: "transparent",
+                              "&:hover": {
+                                borderBottom: "1px solid var(--color-primary)",
+                              },
+                            }),
+                          }}
+                        />
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Documents Section */}
               <div>
                 <Button
                   type="text"
@@ -1026,127 +1165,12 @@ export const MeetingFormBase: React.FC<{
                 )}
               </div>
 
-              {/* Participants & Executive Summary Section - collapsible */}
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab(activeTab === 'participants' ? 'details' : 'participants')}
-                  className="w-full flex items-center justify-between py-2 border-b border-slate-200 dark:border-slate-700"
-                >
-                  <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    Participants & Summary
-                  </h3>
-                </button>
-                {activeTab === 'participants' && (
-                  <div className="py-2 space-y-3">
-                    <div>
-                      <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Executive Summary</label>
-                      {mode === "view" ? (
-                        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-wrap">
-                          {watch("summary") || "No summary provided."}
-                        </p>
-                      ) : (
-                        <Input.TextArea
-                          {...zRegister("summary")}
-                          readOnly={makeReadOnly()}
-                          placeholder="Provide a high-level summary..."
-                          autoSize={{ minRows: 2, maxRows: 4 }}
-                          className="text-xs"
-                        />
-                      )}
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div>
-                        <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Individual Attendees</label>
-                        {mode === "view" ? (
-                          <div className="flex flex-wrap gap-1.5">
-                            {editorUsers
-                              .filter((u) => (watch("attendees") || []).includes(u.id))
-                              .map((u) => (
-                                <span key={u.id} className="px-2 py-0.5 border border-slate-200 dark:border-slate-700 text-[10px] text-slate-600 dark:text-slate-400">
-                                  {u.name}
-                                </span>
-                              ))}
-                          </div>
-                        ) : (
-                          <Select
-                            isMulti
-                            options={editorUsers
-                              .filter((u) => !(watch("alsoInAttendance") || []).includes(u.id))
-                              .map((u) => ({ value: u.id, label: u.name }))}
-                            value={editorUsers
-                              .filter((u) => (watch("attendees") || []).includes(u.id))
-                              .map((u) => ({ value: u.id, label: u.name }))}
-                            onChange={(s) =>
-                              !makeReadOnly() &&
-                              setValue("attendees", s ? s.map((x) => x.value) : [])
-                            }
-                            isDisabled={makeReadOnly()}
-                            styles={{
-                              control: (base) => ({
-                                ...base,
-                                border: "none",
-                                borderBottom: "1px solid var(--border-input)",
-                                borderRadius: 0,
-                                boxShadow: "none",
-                                backgroundColor: "transparent",
-                                "&:hover": {
-                                  borderBottom: "1px solid var(--color-primary)",
-                                },
-                              }),
-                            }}
-                          />
-                        )}
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Guest Attendees</label>
-                        {mode === "view" ? (
-                          <div className="flex flex-wrap gap-1.5">
-                            {users
-                              .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
-                              .map((u) => (
-                                <span key={u.id} className="px-2 py-0.5 border border-slate-200 dark:border-slate-700 text-[10px] text-slate-600 dark:text-slate-400">
-                                  {u.name}
-                                </span>
-                              ))}
-                          </div>
-                        ) : (
-                          <Select
-                            isMulti
-                            options={users
-                              .filter((u) => !(watch("attendees") || []).includes(u.id))
-                              .map((u) => ({ value: u.id, label: u.name }))}
-                            value={users
-                              .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
-                              .map((u) => ({ value: u.id, label: u.name }))}
-                            onChange={(s) =>
-                              !makeReadOnly() &&
-                              setValue("alsoInAttendance", s ? s.map((x) => x.value) : [])
-                            }
-                            isDisabled={makeReadOnly()}
-                            styles={{
-                              control: (base) => ({
-                                ...base,
-                                border: "none",
-                                borderBottom: "1px solid var(--border-input)",
-                                borderRadius: 0,
-                                boxShadow: "none",
-                                backgroundColor: "transparent",
-                                "&:hover": {
-                                  borderBottom: "1px solid var(--color-primary)",
-                                },
-                              }),
-                            }}
-                          />
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
+              {/* Attendance Section */}
+              {AttendanceSection}
               </div>
 
+              {/* Meeting Agendas Section - full width */}
               {AgendasSection}
-              {AttendanceSection}
             </div>
           </div>
         </FormSheet>

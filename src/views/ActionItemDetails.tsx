@@ -10,7 +10,7 @@ import { ControlPanel } from "../components/Common/ControlPanel";
 import { UserAvatar } from "../components/Common/UserAvatar";
 import { getAvatarUrl } from "../services/appwrite";
 import { FormSheet } from "../components/Common/FormSheet";
-import { Input, Button, Select as AntSelect } from "antd";
+import { Input, Button, Select as AntSelect, Slider, Upload, InputNumber } from "antd";
 
 export const ActionItemDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -131,7 +131,6 @@ export const ActionItemDetails: React.FC = () => {
         title="Tasks"
         breadcrumbs={breadcrumbs}
         showViewToggle={false}
-        leftActions={leftActions}
       />
 
       <form id="action-item-form" onSubmit={(e) => {
@@ -140,7 +139,7 @@ export const ActionItemDetails: React.FC = () => {
       }} className="flex-1 overflow-hidden flex flex-col">
         <FormSheet 
           title={null as any} 
-          actions={null as any} 
+          actions={leftActions} 
           pipeline={pipeline}
         >
           <div className="flex-1 overflow-y-auto p-3">
@@ -169,6 +168,7 @@ export const ActionItemDetails: React.FC = () => {
                         defaultValue={actionItem.priority}
                         size="small"
                         className="text-xs"
+                        style={{ padding: '4px 8px' }}
                         options={[
                           { value: "low", label: "Low" },
                           { value: "medium", label: "Medium" },
@@ -209,51 +209,39 @@ export const ActionItemDetails: React.FC = () => {
                 </div>
               </div>
 
-              {/* Additional Information */}
+              {/* Progress Section */}
               <div>
-                <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Additional Information</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div>
-                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Start Date</label>
-                    {editing ? (
-                      <Input
-                        type="datetime-local"
-                        defaultValue={actionItem.startDate ? new Date(actionItem.startDate).toISOString().slice(0, 16) : ""}
-                        size="small"
-                        className="text-xs"
-                      />
-                    ) : (
-                      <span className="text-xs text-slate-600 dark:text-slate-400 py-1 block">{actionItem.startDate ? format(new Date(actionItem.startDate), "PPP") : "N/A"}</span>
-                    )}
+                <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Progress</h3>
+                {editing ? (
+                  <div className="flex items-center gap-3">
+                    <Slider
+                      defaultValue={progressPercent}
+                      min={0}
+                      max={100}
+                      className="flex-1"
+                      style={{ marginBottom: 0 }}
+                    />
+                    <InputNumber
+                      defaultValue={progressPercent}
+                      min={0}
+                      max={100}
+                      size="small"
+                      className="w-16"
+                    />
                   </div>
-                  <div>
-                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Parent Task ID</label>
-                    {editing ? (
-                      <Input
-                        defaultValue={actionItem.parentId || ""}
-                        placeholder="Parent task reference"
-                        size="small"
-                        className="text-xs"
-                      />
-                    ) : (
-                      <span className="text-xs text-slate-600 dark:text-slate-400 py-1 block">{actionItem.parentId || "N/A"}</span>
-                    )}
-                  </div>
-                  <div>
-                    <label className="text-[10px] font-medium text-slate-500 uppercase tracking-wider mb-1 block">Progress</label>
-                    <div className="flex items-center gap-2">
-                      <div className="flex-1 bg-[#F0EEE6] dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
-                        <div
-                          className={`h-full transition-all duration-1000 ease-out ${
-                            actionItem.status === "completed" ? "bg-emerald-500" : "bg-[var(--color-primary)]"
-                          }`}
-                          style={{ width: `${progressPercent}%` }}
-                        ></div>
-                      </div>
-                      <span className="text-[12px] text-slate-500 tabular-nums">{progressPercent}%</span>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 bg-[#F0EEE6] dark:bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                      <div
+                        className={`h-full transition-all duration-1000 ease-out ${
+                          actionItem.status === "completed" ? "bg-emerald-500" : "bg-[var(--color-primary)]"
+                        }`}
+                        style={{ width: `${progressPercent}%` }}
+                      ></div>
                     </div>
+                    <span className="text-[12px] text-slate-500 tabular-nums">{progressPercent}%</span>
                   </div>
-                </div>
+                )}
               </div>
 
               {/* Assignees Section */}
@@ -283,30 +271,70 @@ export const ActionItemDetails: React.FC = () => {
                 </div>
               )}
 
-              {/* Rich text sections */}
-              {(actionItem.remarks || actionItem.actionTaken) && (
-                <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
-                  {actionItem.remarks && (
-                    <div className="mb-3">
-                      <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Remarks</h4>
-                      <div
-                        className="prose prose-xs dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-xs"
-                        dangerouslySetInnerHTML={{ __html: actionItem.remarks }}
-                      />
-                    </div>
+              {/* Remarks and Action Taken Section */}
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
+                <div className="mb-3">
+                  <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Remarks</h4>
+                  {editing ? (
+                    <Input.TextArea
+                      defaultValue={actionItem.remarks || ""}
+                      placeholder="Add remarks..."
+                      size="small"
+                      className="text-xs"
+                      rows={3}
+                    />
+                  ) : (
+                    <div
+                      className="prose prose-xs dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-xs"
+                      dangerouslySetInnerHTML={{ __html: actionItem.remarks || "<em>No remarks</em>" }}
+                    />
                   )}
+                </div>
 
-                  {actionItem.actionTaken && (
-                    <div>
-                      <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Action Taken</h4>
-                      <div
-                        className="prose prose-xs dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-xs"
-                        dangerouslySetInnerHTML={{ __html: actionItem.actionTaken }}
-                      />
+                <div className="mb-3">
+                  <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Action Taken</h4>
+                  {editing ? (
+                    <Input.TextArea
+                      defaultValue={actionItem.actionTaken || ""}
+                      placeholder="Describe actions taken..."
+                      size="small"
+                      className="text-xs"
+                      rows={3}
+                    />
+                  ) : (
+                    <div
+                      className="prose prose-xs dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-xs"
+                      dangerouslySetInnerHTML={{ __html: actionItem.actionTaken || "<em>No action taken recorded</em>" }}
+                    />
+                  )}
+                </div>
+
+                <div>
+                  <h4 className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Attachments</h4>
+                  {editing ? (
+                    <Upload
+                      multiple
+                      listType="text"
+                    >
+                      <Button size="small" icon={<span>📎</span>}>
+                        Select Files
+                      </Button>
+                    </Upload>
+                  ) : (
+                    <div className="text-xs text-slate-600 dark:text-slate-400">
+                      {actionItem.attachments && actionItem.attachments.length > 0 ? (
+                        <ul className="list-disc list-inside">
+                          {actionItem.attachments.map((att, i) => (
+                            <li key={i}>{att}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <em>No attachments</em>
+                      )}
                     </div>
                   )}
                 </div>
-              )}
+              </div>
               
               {/* Footer metadata */}
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-4 text-[10px] text-slate-400">
