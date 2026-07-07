@@ -202,7 +202,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
           }`}
       >
         <div
-          className={`w-64 h-screen #F0EEE6 dark:bg-gray-900 shadow-lg relative transform transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full"
+          className={`w-64 h-screen bg-[#F0EEE6] dark:bg-gray-900 shadow-lg relative transform transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full"
             }`}
         >
           <button

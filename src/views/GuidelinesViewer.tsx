@@ -10,7 +10,7 @@ const MarkdownViewerPage: React.FC = () => {
           </h1>
         </div>
         <div className="max-h-screen overflow-y-auto">
-          <MarkdownViewer filePath="/guidelines.md" />
+          <MarkdownViewer filePath="/guidlines.md" />
         </div>
       </div>
     </div>
