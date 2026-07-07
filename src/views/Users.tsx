@@ -39,6 +39,7 @@ export const Users: React.FC = () => {
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [statusModalUser, setStatusModalUser] = useState<User | null>(null);
   const [searchChips, setSearchChips] = useState<string[]>([]);
 
   const isSuperAdmin = Boolean((currentUser as any)?.isSuperAdmin);
@@ -116,17 +117,17 @@ export const Users: React.FC = () => {
       key: "actions",
       render: (u) => (
         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-          <button className="p-1.5 hover:bg-[#FAF9F5] dark:hover:bg-slate-700 rounded text-slate-400 hover:text-[var(--color-primary)]">
+          <button 
+            onClick={(e) => { e.stopPropagation(); setStatusModalUser(u); }}
+            className="p-1.5 hover:bg-[#FAF9F5] dark:hover:bg-slate-700 rounded text-slate-400 hover:text-[var(--color-primary)]"
+          >
             <Key className="h-3.5 w-3.5" />
           </button>
           <button 
-            onClick={() => navigate(`/users/${u.id}/edit`)}
+            onClick={(e) => { e.stopPropagation(); navigate(`/users/${u.id}/edit`); }}
             className="p-1.5 hover:bg-[#FAF9F5] dark:hover:bg-slate-700 rounded text-slate-400 hover:text-[var(--color-primary)]"
           >
             <Edit className="h-3.5 w-3.5" />
-          </button>
-          <button className="p-1.5 hover:bg-rose-50 dark:hover:bg-rose-900/30 rounded text-slate-400 hover:text-rose-500">
-            <Trash2 className="h-3.5 w-3.5" />
           </button>
         </div>
       )
@@ -353,6 +354,54 @@ export const Users: React.FC = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {statusModalUser && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] shadow-2xl p-6 w-full max-w-sm animate-in zoom-in-95 duration-200">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-slate-900 dark:text-white">Change User Status</h3>
+              <button onClick={() => setStatusModalUser(null)} className="p-1 hover:bg-[#FAF9F5] rounded-full transition-colors">
+                <X className="h-5 w-5 text-slate-400" />
+              </button>
+            </div>
+            <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
+              Change status for <span className="font-bold text-slate-900 dark:text-white">{statusModalUser.name}</span>
+            </p>
+            <div className="flex gap-2">
+              <button
+                onClick={async () => {
+                  try {
+                    await api.put(`/api/users/${statusModalUser.id}`, { verified: true });
+                    toast.success("User verified successfully");
+                    fetchData();
+                    setStatusModalUser(null);
+                  } catch {
+                    toast.error("Failed to update user status");
+                  }
+                }}
+                className="flex-1 px-4 py-2 bg-emerald-50 text-emerald-600 rounded-[4px] text-[13px] font-bold hover:bg-emerald-100 transition-colors"
+              >
+                Verify
+              </button>
+              <button
+                onClick={async () => {
+                  try {
+                    await api.put(`/api/users/${statusModalUser.id}`, { verified: false });
+                    toast.success("User unverified successfully");
+                    fetchData();
+                    setStatusModalUser(null);
+                  } catch {
+                    toast.error("Failed to update user status");
+                  }
+                }}
+                className="flex-1 px-4 py-2 bg-amber-50 text-amber-600 rounded-[4px] text-[13px] font-bold hover:bg-amber-100 transition-colors"
+              >
+                Unverify
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -13,6 +13,7 @@ type UserFormData = {
   name: string;
   email: string;
   groupIds: string[];
+  verified: boolean;
 };
 
 const UserEditPage: React.FC = () => {
@@ -54,6 +55,7 @@ const UserEditPage: React.FC = () => {
           name: userData.name || "",
           email: userData.email || "",
           groupIds: userGroupIds,
+          verified: userData.verified || false,
         });
       } catch (error) {
         toast.error("Failed to load user data");
@@ -73,6 +75,7 @@ const UserEditPage: React.FC = () => {
         name: data.name,
         email: data.email,
         groupIds: data.groupIds,
+        verified: data.verified,
       });
       toast.success("User updated successfully");
       navigate("/users");
@@ -180,6 +183,19 @@ const UserEditPage: React.FC = () => {
                       {form.formState.errors.email.message}
                     </span>
                   )}
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-[12px] font-bold text-slate-400 uppercase tracking-widest">
+                    Status
+                  </label>
+                  <select
+                    {...form.register("verified")}
+                    className="w-full bg-[#FAF9F5] dark:bg-slate-900 border-b-2 border-slate-200 dark:border-slate-700 p-2 focus:border-[var(--color-primary)] outline-none transition-all text-slate-900 dark:text-white"
+                  >
+                    <option value="true">Verified</option>
+                    <option value="false">Unverified</option>
+                  </select>
                 </div>
               </div>
 
