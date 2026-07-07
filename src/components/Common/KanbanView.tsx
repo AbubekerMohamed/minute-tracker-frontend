@@ -44,7 +44,7 @@ export const KanbanView = <T extends { id: string }>({
   };
 
   return (
-    <div className="flex gap-4 p-4 overflow-x-auto min-h-[calc(100vh-180px)] bg-[var(--form-bg)] custom-scrollbar pb-8">
+    <div className="flex gap-4 p-4 overflow-x-auto min-h-[calc(100vh-180px)] bg-[var(--form-bg)]  custom-scrollbar pb-8">
       {columns.map((col) => {
         const isFolded = foldedCols[col.id] !== undefined ? foldedCols[col.id] : col.items.length === 0;
         return (

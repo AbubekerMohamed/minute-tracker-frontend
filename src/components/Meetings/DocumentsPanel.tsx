@@ -64,7 +64,7 @@ const DocumentsPanel: React.FC<Props> = ({
 
   return (
     <div className="space-y-10">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 gap-6">
         {(fields || []).map((doc, i) => {
           const title = watch(`documents.${i}.title`) || "";
           const description = watch(`documents.${i}.description`) || "";
@@ -73,24 +73,11 @@ const DocumentsPanel: React.FC<Props> = ({
           return (
             <div
               key={doc.id}
-              className="group bg-[var(--theme-surface)] dark:bg-gray-900 rounded-[2.5rem] border border-gray-100 dark:border-gray-800 overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-amber-500/5 hover:-translate-y-1 flex flex-col h-full"
+              className="group bg-[var(--theme-surface)] dark:bg-gray-900 rounded-lg border border-gray-100 dark:border-gray-800 overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 flex flex-col min-h-[320px]"
             >
-              <div className="pr-8 pt-8 pb-8 flex-1 flex flex-col">
-                <div className="flex items-start justify-between mb-6">
-                  <div className="w-14 h-14 rounded-2xl bg-amber-500 dark:bg-amber-600 text-white flex items-center justify-center shadow-lg shadow-amber-500/20">
-                    <FileIcon size={24} />
-                  </div>
-                  {isAdmin && remove && (
-                    <Button
-                      type="text"
-                      icon={<Trash2 size={20} />}
-                      onClick={() => remove(i)}
-                      danger
-                    />
-                  )}
-                </div>
+              <div className="p-6 flex-1 flex flex-col">
 
-                <div className="space-y-4 mb-8">
+                <div className="space-y-3 mb-6 flex-1">
                   <Input
                     placeholder="Document Category Name..."
                     value={title}
@@ -98,8 +85,9 @@ const DocumentsPanel: React.FC<Props> = ({
                       isAdmin && setValue(`documents.${i}.title`, e.target.value)
                     }
                     variant="borderless"
-                    className="text-xl font-black"
+                    className="text-lg font-bold"
                     readOnly={!isAdmin}
+                    style={{ whiteSpace: 'normal', overflowWrap: 'break-word' }}
                   />
                   <Input.TextArea
                     placeholder="Add specific instructions or requirements for this document type..."
@@ -108,16 +96,16 @@ const DocumentsPanel: React.FC<Props> = ({
                       isAdmin && setValue(`documents.${i}.description`, e.target.value)
                     }
                     variant="borderless"
-                    className="text-sm font-bold resize-none"
-                    autoSize={{ minRows: 2 }}
+                    className="text-sm font-medium resize-none"
+                    autoSize={{ minRows: 2, maxRows: 4 }}
                     readOnly={!isAdmin}
                   />
                 </div>
 
                 <div className="space-y-3 mt-auto">
                   <div className="flex items-center gap-2 mb-2">
-                    <div className="w-1 h-3 bg-amber-500 rounded-full"></div>
-                    <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                    <div className="w-1 h-2 bg-slate-300 dark:bg-slate-600 rounded-full"></div>
+                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
                       Linked Assets ({attachments.length})
                     </span>
                   </div>
@@ -126,18 +114,18 @@ const DocumentsPanel: React.FC<Props> = ({
                     {attachments.map((fid, idx) => (
                       <div
                         key={fid}
-                        className="flex items-center justify-between p-3 bg-[#FAF9F5]/50 dark:bg-gray-800/40 rounded-2xl border border-gray-100/50 dark:border-gray-700/30 group/file transition-all hover:bg-[var(--theme-surface)] dark:hover:bg-gray-800 hover:shadow-sm"
+                        className="flex items-center justify-between p-2 bg-[#FAF9F5]/50 dark:bg-gray-800/40 rounded-lg border border-gray-100/50 dark:border-gray-700/30 group/file transition-all hover:bg-[var(--theme-surface)] dark:hover:bg-gray-800"
                       >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <FileIcon size={14} className="text-amber-500 flex-shrink-0" />
-                          <span className="text-xs font-bold text-gray-700 dark:text-gray-300 truncate">
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                          <FileIcon size={12} className="text-slate-500 flex-shrink-0" />
+                          <span className="text-xs font-medium text-gray-700 dark:text-gray-300 truncate">
                             {fileNameById[fid] || `Attachment ${idx + 1}`}
                           </span>
                         </div>
-                        <div className="flex items-center gap-1 opacity-0 group-hover/file:opacity-100 transition-opacity">
+                        <div className="flex items-center gap-1 opacity-0 group-hover/file:opacity-100 transition-opacity flex-shrink-0">
                           <Button
                             type="text"
-                            icon={<Download size={14} />}
+                            icon={<Download size={12} />}
                             onClick={async () => {
                               try {
                                 const downloadUrl = getDocumentFileDownloadUrl(fid);
@@ -150,7 +138,7 @@ const DocumentsPanel: React.FC<Props> = ({
                           {isAdmin && (
                             <Button
                               type="text"
-                              icon={<Trash2 size={14} />}
+                              icon={<Trash2 size={12} />}
                               onClick={async () => {
                                 const docId = watch(`documents.${i}.id`);
                                 try {
@@ -170,13 +158,14 @@ const DocumentsPanel: React.FC<Props> = ({
                         </div>
                       </div>
                     ))}
+
                   </div>
 
                   {isAdmin && (
                     <Button
                       type="dashed"
-                      icon={<Upload size={14} />}
-                      className="mt-4 w-full"
+                      icon={<Upload size={12} />}
+                      className="mt-3 w-full"
                       onClick={() => {
                         const input = document.createElement('input');
                         input.type = 'file';
@@ -211,6 +200,16 @@ const DocumentsPanel: React.FC<Props> = ({
                     </Button>
                   )}
                 </div>
+                 <div className="flex items-end justify-end mt-2">
+                  {isAdmin && remove && (
+                    <Button
+                      type="text"
+                      icon={<Trash2 size={16} />}
+                      onClick={() => remove(i)}
+                      danger
+                    />
+                  )}
+                </div>
               </div>
             </div>
           );
@@ -219,13 +218,13 @@ const DocumentsPanel: React.FC<Props> = ({
         {isAdmin && append && (
           <Button
             type="dashed"
-            icon={<Upload className="w-10 h-10" />}
+            icon={<Upload className="w-8 h-8 text-slate-400" />}
             onClick={() => append({ title: "", description: "", attachments: [] })}
-            className="h-full min-h-[360px] rounded-[2.5rem] flex flex-col items-center justify-center gap-6"
+            className="min-h-[54px] rounded-lg flex items-center justify-center gap-2 border-dashed border-2"
           >
             <div className="text-center">
-              <span className="text-sm font-black text-gray-900 dark:text-white block mb-1">Target New Document Requirement</span>
-              <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Formalize documentation process</span>
+              <span className="text-sm font-bold text-gray-900 dark:text-white block ">Target New Document Requirement</span>
+              <span className="text-[8px] font-bold text-gray-400 uppercase tracking-wider">Formalize documentation process</span>
             </div>
           </Button>
         )}

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { ActionItem } from "../types";
-import { User, Calendar, Edit3, Tag, Gauge, ListTodo } from "lucide-react";
+import { User, Calendar, Edit3, Tag, Gauge, ListTodo, CalendarCheck } from "lucide-react";
 import AppLoader from "../components/Common/Loader";
 import { authFetch } from "../services/api";
 import { format } from "date-fns";
@@ -125,6 +125,17 @@ export const ActionItemDetails: React.FC = () => {
     }
   };
 
+  const smartButtons = actionItem.meetingId ? (
+    <button
+      onClick={() => navigate(`/meetings/${actionItem.meetingId}`)}
+      className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-all"
+      title="View Meeting"
+    >
+      <CalendarCheck className="w-3.5 h-3.5" />
+      Meeting
+    </button>
+  ) : null;
+
   return (
     <div className="h-screen flex flex-col bg-[var(--form-bg)] overflow-hidden">
       <ControlPanel 
@@ -141,6 +152,7 @@ export const ActionItemDetails: React.FC = () => {
           title={null as any} 
           actions={leftActions} 
           pipeline={pipeline}
+          smartButtons={smartButtons}
         >
           <div className="flex-1 overflow-y-auto p-3">
             <div className="space-y-3">

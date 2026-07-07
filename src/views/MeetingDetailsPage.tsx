@@ -20,9 +20,12 @@ import {
   MapPin,
   MoreVertical,
   Clock,
+  Printer,
+  FileDown,
 } from "lucide-react";
 import ReactQuill from "react-quill";
 import { User, Meeting } from "../types";
+import { Dropdown, Button } from "antd";
 
 import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
@@ -257,7 +260,74 @@ export const MeetingDetailsPage: React.FC = () => {
     }
   };
 
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const handleDownloadPdf = async () => {
+    // TODO: Implement PDF download
+    toast.success("PDF download will be implemented soon");
+  };
+
   const isSuperAdmin = Boolean((user as any)?.isSuperAdmin);
+
+  const menuItems = [
+    {
+      key: 'download-docx',
+      label: (
+        <button
+          onClick={handlePreviewDownloadDocx}
+          disabled={downloading}
+          className="flex items-center gap-2 w-full text-left"
+        >
+          <FileDown className="w-4 h-4" />
+          Download DOCX
+        </button>
+      ),
+    },
+    {
+      key: 'download-pdf',
+      label: (
+        <button
+          onClick={handleDownloadPdf}
+          className="flex items-center gap-2 w-full text-left"
+        >
+          <FileDown className="w-4 h-4" />
+          Download PDF
+        </button>
+      ),
+    },
+    {
+      key: 'print',
+      label: (
+        <button
+          onClick={handlePrint}
+          className="flex items-center gap-2 w-full text-left"
+        >
+          <Printer className="w-4 h-4" />
+          Print
+        </button>
+      ),
+    },
+    {
+      type: 'divider',
+    },
+    ...(isSuperAdmin || myRole === "owner") ? [
+      {
+        key: 'delete',
+        label: (
+          <button
+            onClick={() => setIsDeleteModalOpen(true)}
+            className="flex items-center gap-2 w-full text-left text-rose-600"
+          >
+            <Trash2 className="w-4 h-4" />
+            Delete Meeting
+          </button>
+        ),
+      },
+    ] : [],
+  ].filter(Boolean);
+
   const groupUsers: User[] = React.useMemo(() => {
     const collected: User[] = [];
     for (const g of meeting?.groups || []) {
@@ -371,66 +441,50 @@ export const MeetingDetailsPage: React.FC = () => {
           {/* Odoo 18 Statusbar & Actions Row */}
           <div className="px-4 py-2 bg-[#FAF9F5]/50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              {(isSuperAdmin || myRole === "owner" || myRole === "admin") && (
-                <>
-                  {meeting.status === "scheduled" && (
-                    <button
-                      onClick={() => handleUpdateStatus("in-progress")}
-                      disabled={updatingStatus}
-                      className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-[4px] text-[13px] font-bold shadow-sm transition-all disabled:opacity-50"
-                    >
-                      Start Meeting
-                    </button>
-                  )}
-                  {meeting.status === "in-progress" && (
-                    <button
-                      onClick={() => handleUpdateStatus("completed")}
-                      disabled={updatingStatus}
-                      className="px-4 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-[4px] text-[13px] font-bold shadow-sm transition-all disabled:opacity-50"
-                    >
-                      Complete
-                    </button>
-                  )}
-                </>
-              )}
-              
-              <button
-                onClick={handlePreviewDownloadDocx}
-                disabled={downloading}
-                className="flex items-center gap-2 px-3 py-1.5 text-slate-700 dark:text-slate-200 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-medium hover:bg-[#FAF9F5] transition-all disabled:opacity-50"
-              >
-                <Download className="w-4 h-4" />
-                Download Report
-              </button>
-
               {(isSuperAdmin || myRole === "owner" || (myRole === "editor" && (meeting.attendees || []).some(a => a.id === user?.id))) && (
                 <button
                   onClick={() => navigate(`/meetings/${id}/edit`)}
-                  className="flex items-center gap-2 px-3 py-1.5 text-slate-700 dark:text-slate-200 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-medium hover:bg-[#FAF9F5] transition-all"
+                  className="flex items-center gap-2 px-3 py-1.5 text-white bg-[var(--color-primary)] border border-[var(--color-primary)] rounded-[4px] text-[13px] font-medium hover:opacity-90 transition-all"
                 >
                   <Edit className="w-4 h-4" />
                   Edit
                 </button>
               )}
+
+              <Dropdown menu={{ items: menuItems }} trigger={['click']}>
+                <button className="flex items-center gap-2 px-3 py-1.5 text-slate-700 dark:text-slate-200 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-medium hover:bg-[#FAF9F5] transition-all">
+                  <MoreVertical className="w-4 h-4" />
+                </button>
+              </Dropdown>
             </div>
 
+            {/* Smart Button for Task Count - Centered */}
+            <button
+              onClick={() => navigate(`/tasks?meetingId=${id}`)}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-300 bg-[var(--theme-surface)] dark:bg-slate-800 border-[var(--smart-button-border)] rounded-[4px] hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] transition-all"
+            >
+              <CheckSquare className="w-3.5 h-3.5" />
+              {visibleActionItems.length} Tasks
+            </button>
+
             <div className="flex items-center gap-3">
-              {(isSuperAdmin || myRole === "owner") && (
-                <button
-                  onClick={() => setIsDeleteModalOpen(true)}
-                  className="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 rounded transition-all"
-                  title="Delete Meeting"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              )}
               <div className="h-4 w-[1px] bg-slate-200 dark:bg-slate-800 mx-1" />
+              
+              {/* Clickable Status Indicators */}
               <div className="flex items-center">
                 {["scheduled", "in-progress", "completed"].map((s, i) => (
                   <React.Fragment key={s}>
-                    <span className={`text-[11px] font-bold uppercase tracking-tight px-2 ${meeting.status === s ? "text-[var(--color-primary)]" : "text-slate-300 dark:text-slate-700"}`}>
+                    <button
+                      onClick={() => (isSuperAdmin || myRole === "owner" || myRole === "admin") && handleUpdateStatus(s)}
+                      disabled={!(isSuperAdmin || myRole === "owner" || myRole === "admin") || updatingStatus}
+                      className={`text-[11px] font-bold uppercase tracking-tight px-2 transition-all ${
+                        meeting.status === s 
+                          ? "text-[var(--color-primary)] cursor-default" 
+                          : "text-slate-300 dark:text-slate-700 hover:text-slate-500 dark:hover:text-slate-500 cursor-pointer"
+                      } ${!(isSuperAdmin || myRole === "owner" || myRole === "admin") ? "cursor-not-allowed" : ""}`}
+                    >
                       {s.replace("-", " ")}
-                    </span>
+                    </button>
                     {i < 2 && <div className="w-4 h-[1px] bg-slate-200 dark:bg-slate-800" />}
                   </React.Fragment>
                 ))}
@@ -589,10 +643,14 @@ export const MeetingDetailsPage: React.FC = () => {
                 {expandedMainSections.actionItems ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
               </button>
               {expandedMainSections.actionItems && (
-                <div className="p-3 pt-0 border-t border-slate-100 dark:border-slate-800">
+                <div className="p-3 pt-0 border-t border-[var(--border-input)] dark:border-slate-800">
                   <div className="space-y-2">
                     {visibleActionItems.map((ai, idx) => (
-                      <div key={ai.id || idx} className="bg-slate-50 dark:bg-gray-900/30 border border-slate-200 dark:border-slate-700 rounded-md p-3">
+                      <button
+                        key={ai.id || idx}
+                        onClick={() => navigate(`/tasks/${ai.id}`)}
+                        className="w-full bg-[var(--sheet-section-bg)] dark:bg-gray-900/30 border border-slate-200 dark:border-slate-700 rounded-md p-3 text-left hover:border-[var(--color-primary)] transition-all cursor-pointer"
+                      >
                         <div className="flex justify-between items-start mb-2">
                           <span className="text-[9px] font-bold uppercase tracking-wider text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
                             {ai.priority}
@@ -623,7 +681,7 @@ export const MeetingDetailsPage: React.FC = () => {
                             {ai.deadline ? new Date(ai.deadline).toLocaleDateString() : 'No date'}
                           </div>
                         </div>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 </div>

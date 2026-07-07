@@ -5,16 +5,20 @@
 :root {
   --color-primary: #0d9488; /* teal-600 */
   --color-secondary: #023378; /* slate-400 */
-  --form-bg: #F0EEE6; /* f0eeef F0EEE6*/
-  --sheet-bg: #F6EEDE; /* #F6EEDE */
+  --form-bg: #F6EEDE; /* f0eeef F0EEE6*/
+  --sheet-bg: #F0EEE6; /* #F6EEDE */
+  --sheet-section-bg: #f7eeca; /* #F6EEDE */
   --text-label: #64748b; /* slate-500 */
-  --border-input: #cbd5e1; /* slate-300 - more defined */
+  --border-input: #dfe1cb; /* slate-300 - more defined */
   --sheet-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
   
   /* Theme Aliases for existing components */
   --theme-primary: var(--color-primary);
   --theme-background: var(--form-bg);
   --theme-surface: var(--sheet-bg);
+
+  /* Smart Button Style */
+  --smart-button-border: 1px solid var(--border-input);
 
   /* Font settings */
   --font-family: 'Inter', sans-serif;

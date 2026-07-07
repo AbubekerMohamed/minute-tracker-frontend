@@ -188,7 +188,10 @@ export const MeetingFormBase: React.FC<{
 
   React.useEffect(() => {
     if (defaultValues && Object.keys(defaultValues).length > 0) {
-      reset(defaultValues as Partial<MeetingFormInput>, { keepDefaultValues: false });
+      reset(defaultValues as Partial<MeetingFormInput>, { 
+        keepDefaultValues: false,
+        keepValues: false
+      });
     }
   }, [defaultValues, reset]);
 
@@ -798,7 +801,7 @@ export const MeetingFormBase: React.FC<{
     <Button
       type="text"
       onClick={() => navigate(`/tasks?meetingId=${(defaultValues as any)?.id}`)}
-      className="flex flex-col items-center justify-center min-w-[70px] h-10 px-2"
+      className="flex flex-col items-center justify-center min-w-[70px] h-10 px-2 border-[var(--smart-button-border)]"
     >
       <span className="text-[14px] font-bold text-slate-900 dark:text-white leading-none">{taskCount}</span>
       <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter mt-0.5">Tasks</span>
@@ -1160,6 +1163,7 @@ export const MeetingFormBase: React.FC<{
                       setValue={setValue}
                       isAdmin={isAdmin && mode === "edit"}
                       remove={removeDocument}
+                      append={appendDocument}
                     />
                   </div>
                 )}
