@@ -11,7 +11,7 @@ import {
 import { StatCard } from "../components/Dashboard/StatCard";
 import { TaskChart } from "../components/Dashboard/TaskChart";
 import { RecentActivity } from "../components/Dashboard/RecentActivity";
-import { ActionItem, Meeting } from "../types";
+import { ActionItem, Meeting, Group } from "../types";
 import AppLoader from "../components/Common/Loader";
 import { authFetch } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
@@ -22,27 +22,27 @@ export const Dashboard: React.FC = () => {
   const { user } = useAuth();
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
-  const [departmentsCount, setDepartmentsCount] = useState<number>(0);
+  const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const [aiRes, mtRes, deptRes] = await Promise.all([
+        const [aiRes, mtRes, grpRes] = await Promise.all([
           authFetch("/api/action-items"),
           authFetch("/api/meetings"),
-          authFetch("/api/departments/accessible"),
+          authFetch("/api/groups"),
         ]);
         const aiJson = aiRes.ok ? await aiRes.json().catch(() => []) : [];
         const mtJson = mtRes.ok ? await mtRes.json().catch(() => []) : [];
-        const deptJson = deptRes.ok ? await deptRes.json().catch(() => []) : [];
+        const grpJson = grpRes.ok ? await grpRes.json().catch(() => []) : [];
         setActionItems(Array.isArray(aiJson) ? aiJson : []);
         setMeetings(Array.isArray(mtJson) ? mtJson : []);
-        setDepartmentsCount(Array.isArray(deptJson) ? deptJson.length : 0);
+        setGroups(Array.isArray(grpJson) ? grpJson : []);
       } catch {
         setActionItems([]);
         setMeetings([]);
-        setDepartmentsCount(0);
+        setGroups([]);
       } finally {
         setLoading(false);
       }
@@ -74,6 +74,31 @@ export const Dashboard: React.FC = () => {
     }).length;
     return { total, completed, overdue, meetings: visibleMeetings.length };
   }, [visibleActionItems, visibleMeetings]);
+
+  const departmentalBreakdown = useMemo(() => {
+    return groups.map(group => {
+      const groupUserIds = (group.users || []).map((u: any) => u.id);
+      const groupActionItems = visibleActionItems.filter(ai =>
+        ai.assignees?.some(a => groupUserIds.includes(a.id))
+      );
+      
+      const openTasks = groupActionItems.filter(ai => ai.status !== "completed").length;
+      const totalTasks = groupActionItems.length;
+      const successRate = totalTasks > 0 
+        ? Math.round((groupActionItems.filter(ai => ai.status === "completed").length / totalTasks) * 100)
+        : 0;
+      
+      // Simple trend calculation: if success rate > 75% show up, else down
+      const trend = successRate >= 75 ? 'up' : 'down';
+      
+      return {
+        name: group.name || 'Unnamed Group',
+        tasks: openTasks,
+        rate: `${successRate}%`,
+        trend
+      };
+    });
+  }, [groups, visibleActionItems]);
 
   if (loading) return <AppLoader />;
 
@@ -151,30 +176,33 @@ export const Dashboard: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody className="text-[13px] divide-y divide-slate-100 dark:divide-slate-800">
-                    {[
-                      { name: 'Executive Board', tasks: 12, rate: '94%', trend: 'up' },
-                      { name: 'Finance & Accounts', tasks: 8, rate: '88%', trend: 'up' },
-                      { name: 'Human Resources', tasks: 15, rate: '76%', trend: 'down' },
-                      { name: 'Operations', tasks: 24, rate: '82%', trend: 'up' },
-                    ].map((row, i) => (
-                      <tr key={i} className="group hover:bg-[#FAF9F5] dark:hover:bg-slate-700/30 transition-colors">
-                        <td className="px-4 py-3 font-bold text-slate-700 dark:text-slate-300">{row.name}</td>
-                        <td className="px-4 py-3">{row.tasks}</td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-3">
-                            <div className="w-24 h-1.5 bg-[#F0EEE6] dark:bg-slate-700 rounded-full overflow-hidden">
-                              <div className="h-full bg-[var(--theme-primary)]" style={{ width: row.rate }}></div>
+                    {departmentalBreakdown.length > 0 ? (
+                      departmentalBreakdown.map((row, i) => (
+                        <tr key={i} className="group hover:bg-[#FAF9F5] dark:hover:bg-slate-700/30 transition-colors">
+                          <td className="px-4 py-3 font-bold text-slate-700 dark:text-slate-300">{row.name}</td>
+                          <td className="px-4 py-3">{row.tasks}</td>
+                          <td className="px-4 py-3">
+                            <div className="flex items-center gap-3">
+                              <div className="w-24 h-1.5 bg-[#F0EEE6] dark:bg-slate-700 rounded-full overflow-hidden">
+                                <div className="h-full bg-[var(--theme-primary)]" style={{ width: row.rate }}></div>
+                              </div>
+                              <span className="font-bold text-[11px] text-slate-600 dark:text-slate-400">{row.rate}</span>
                             </div>
-                            <span className="font-bold text-[11px] text-slate-600 dark:text-slate-400">{row.rate}</span>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className={row.trend === 'up' ? 'text-emerald-500' : 'text-rose-500'}>
-                            {row.trend === 'up' ? <TrendingUp className="h-4 w-4" /> : <TrendingUp className="h-4 w-4 rotate-180" />}
-                          </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            <span className={row.trend === 'up' ? 'text-emerald-500' : 'text-rose-500'}>
+                              {row.trend === 'up' ? <TrendingUp className="h-4 w-4" /> : <TrendingUp className="h-4 w-4 rotate-180" />}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="px-4 py-8 text-center text-slate-400">
+                          No groups available
                         </td>
                       </tr>
-                    ))}
+                    )}
                   </tbody>
                 </table>
               </div>
