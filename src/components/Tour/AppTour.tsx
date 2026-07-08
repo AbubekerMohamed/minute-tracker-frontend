@@ -1,58 +1,34 @@
-import React, { useCallback, useEffect } from "react";
-import Joyride, { CallBackProps, STATUS, EVENTS, ACTIONS } from "react-joyride";
+import React, { useCallback } from "react";
+import { Joyride, CallBackProps, STATUS, ACTIONS } from "react-joyride";
 import { useTour } from "../../contexts/TourContext";
 import { tourSteps } from "./tourSteps";
 
 const AppTour: React.FC = () => {
-  const {
-    tourEnabled,
-    tourRunning,
-    stopTour,
-    setTourEnabled,
-    stepIndex,
-    setStepIndex,
-  } = useTour();
-
-  // Restart the tour whenever it becomes enabled and isn't running yet
-  useEffect(() => {
-    // handled inside TourContext already; nothing extra needed here
-  }, [tourEnabled]);
+  const { tourRunning, stopTour, setTourEnabled, startTour } = useTour();
 
   const handleCallback = useCallback(
     (data: CallBackProps) => {
-      const { status, type, action, index } = data;
+      const { status, action } = data;
 
-      // Advance / retreat step index
-      if (type === EVENTS.STEP_AFTER || type === EVENTS.TARGET_NOT_FOUND) {
-        if (action === ACTIONS.PREV) {
-          setStepIndex(Math.max(0, index - 1));
-        } else {
-          setStepIndex(index + 1);
-        }
-      }
-
-      // Tour finished or skipped
       if (
         status === STATUS.FINISHED ||
         status === STATUS.SKIPPED ||
         action === ACTIONS.CLOSE
       ) {
         stopTour();
-        // If the user skipped / closed, disable so it doesn't auto-restart on next load
         if (status === STATUS.SKIPPED || action === ACTIONS.CLOSE) {
           setTourEnabled(false);
         }
       }
     },
-    [stopTour, setTourEnabled, setStepIndex],
+    [stopTour, setTourEnabled],
   );
-
-  if (!tourRunning) return null;
 
   return (
     <Joyride
+      // key forces a full remount / restart whenever the tour is re-enabled
+      key={tourRunning ? "running" : "stopped"}
       steps={tourSteps}
-      stepIndex={stepIndex}
       run={tourRunning}
       continuous
       showProgress
@@ -60,6 +36,7 @@ const AppTour: React.FC = () => {
       scrollToFirstStep
       disableScrolling={false}
       disableOverlayClose={false}
+      spotlightClicks={false}
       callback={handleCallback}
       styles={{
         options: {

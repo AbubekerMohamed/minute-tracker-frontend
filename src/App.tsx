@@ -155,9 +155,9 @@ const AppContent: React.FC = () => {
             <Route path="/departments" element={<DepartmentsPage />} />
             <Route path="/departments/:id" element={<DepartmentsPage />} />
             <Route path="/settings" element={<Settings />} />
-            <Route path="*" element={<NotFound />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/guidelines" element={<GuidelinesViewer />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
       </div>

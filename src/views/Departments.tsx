@@ -21,6 +21,7 @@ import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
 import PageLoader from "../components/Common/PageLoader";
 import { DepartmentForm, DepartmentFormInput } from "../components/Departments/DepartmentForm";
+import { User } from "../types";
 
 type Department = {
   id: string;
@@ -36,13 +37,29 @@ export default function Departments() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const [view, setView] = useState<ViewMode>("list");
+   const [view, setView] = useState<ViewMode>("list");
   const [departments, setDepartments] = useState<Department[]>([]);
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [currentDeptName, setCurrentDeptName] = useState<string | null>(null);
+  const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [searchChips, setSearchChips] = useState<string[]>([]);
+
+  useEffect(() => {
+    const fetchUsers = async () => {
+      try {
+        const res = await authFetch("/api/users");
+        if (res.ok) {
+          const data = await res.json();
+          setUsers(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        console.error("Failed to fetch users", err);
+      }
+    };
+    fetchUsers();
+  }, []);
 
   const isSuperAdmin = Boolean((user as any)?.isSuperAdmin);
 
@@ -235,7 +252,7 @@ export default function Departments() {
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="max-w-2xl w-full animate-in zoom-in-95 duration-200">
             <DepartmentForm
-              users={[]} // Form handles user loading
+              users={users}
               title={currentId ? "Create Child Department" : "Create Department"}
               submitButtonText={currentId ? "Create Child" : "Create"}
               onCancel={() => setShowForm(false)}
@@ -245,9 +262,17 @@ export default function Departments() {
                     ? `/api/departments/${currentId}/children`
                     : `/api/departments`;
 
+                  const initialMembers = (values.members || []).map((userId) => ({
+                    userId,
+                    role: values.role || "viewer",
+                  }));
+
                   const res = await authFetch(url, {
                     method: "POST",
-                    body: JSON.stringify({ name: values.name.trim() }),
+                    body: JSON.stringify({
+                      name: values.name.trim(),
+                      initialMembers,
+                    }),
                   });
 
                   if (!res.ok) throw new Error();

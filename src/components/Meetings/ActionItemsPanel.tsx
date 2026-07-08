@@ -1,6 +1,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react";
-import { Bot, ChevronDown, Trash2, AlertCircle, Clock, ArrowUpRight } from "lucide-react";
+import {
+  Bot,
+  ChevronDown,
+  ChevronUp,
+  Trash2,
+  AlertCircle,
+  Clock,
+  ArrowUpRight,
+} from "lucide-react";
 import { Input, Button, DatePicker, Select as AntSelect, Modal } from "antd";
 import dayjs from "dayjs";
 import {
@@ -105,15 +113,15 @@ const ActionItemsPanel: React.FC<Props> = ({
       ? startTimeRaw instanceof Date
         ? startTimeRaw
         : typeof startTimeRaw === "string"
-        ? new Date(startTimeRaw)
-        : undefined
+          ? new Date(startTimeRaw)
+          : undefined
       : undefined
   ) as Date | undefined;
 
   // helper to watch dynamic field paths without triggering react-hook-form overload typing issues
   const watchField = React.useCallback(
     (name: string) => (watch as unknown as (n: string) => unknown)(name),
-    [watch]
+    [watch],
   );
 
   // local UI state for suggestion request
@@ -122,7 +130,11 @@ const ActionItemsPanel: React.FC<Props> = ({
   const suggestAbortRef = React.useRef<AbortController | null>(null);
   // per-item expanded state map keyed by server id or index
   const [expandedMap, setExpandedMap] = React.useState<Record<string, boolean>>(
-    {}
+    {},
+  );
+  // per-item "show more" state — reveals action taken, remarks, attachments
+  const [showMoreMap, setShowMoreMap] = React.useState<Record<string, boolean>>(
+    {},
   );
 
   // Sync computed status (derived from progress & deadline) into form state for each action item
@@ -168,7 +180,7 @@ const ActionItemsPanel: React.FC<Props> = ({
               ? entries.filter(
                   ({ ai }) =>
                     Array.isArray((ai as any).assigneeIds) &&
-                    (ai as any).assigneeIds.includes(user.id)
+                    (ai as any).assigneeIds.includes(user.id),
                 )
               : entries;
 
@@ -204,11 +216,11 @@ const ActionItemsPanel: React.FC<Props> = ({
               (watchField(`actionItems.${idx}.priority`) as string) || "medium";
 
             const allowedAttendeeIdsSet = new Set<string>(
-              (watch("attendees") || []) as string[]
+              (watch("attendees") || []) as string[],
             );
             // include guest attendees with full parity for assignment
             (watch("alsoInAttendance") || ([] as string[])).forEach(
-              (id: string) => allowedAttendeeIdsSet.add(id)
+              (id: string) => allowedAttendeeIdsSet.add(id),
             );
             const selectedGroupIds = (watch("groupIds") || []) as string[];
             selectedGroupIds.forEach((gid) => {
@@ -239,7 +251,8 @@ const ActionItemsPanel: React.FC<Props> = ({
 
             const cardKey =
               (ai as unknown as { id?: string }).id || String(idx);
-            const expanded = expandedMap[cardKey] ?? true;
+            const expanded = expandedMap[cardKey] ?? false;
+            const showMore = showMoreMap[cardKey] ?? false;
 
             return (
               <div
@@ -254,10 +267,17 @@ const ActionItemsPanel: React.FC<Props> = ({
                     <div className="min-w-0 flex-1">
                       {expanded ? (
                         <Input
-                          value={(watchField(`actionItems.${idx}.description`) as string) || ""}
+                          value={
+                            (watchField(
+                              `actionItems.${idx}.description`,
+                            ) as string) || ""
+                          }
                           onChange={(e) => {
                             if (!canEditItem) return;
-                            setValue(`actionItems.${idx}.description` as any, e.target.value);
+                            setValue(
+                              `actionItems.${idx}.description` as any,
+                              e.target.value,
+                            );
                           }}
                           placeholder="What needs to be done?"
                           variant="borderless"
@@ -267,14 +287,16 @@ const ActionItemsPanel: React.FC<Props> = ({
                       ) : (
                         <div>
                           <h4 className="text-sm font-bold text-gray-900 dark:text-white truncate">
-                            {watch(`actionItems.${idx}.description`) || "Untitled Action Item"}
+                            {watch(`actionItems.${idx}.description`) ||
+                              "Untitled Action Item"}
                           </h4>
                           <p className="text-[9px] font-medium text-gray-500 truncate mt-0.5">
                             {(assigneeIds.length &&
                               users
                                 .filter((u) => assigneeIds.includes(u.id))
                                 .map((u) => u.name)
-                                .join(", ")) || "Unassigned"}
+                                .join(", ")) ||
+                              "Unassigned"}
                           </p>
                         </div>
                       )}
@@ -294,261 +316,380 @@ const ActionItemsPanel: React.FC<Props> = ({
                     </div>
                     <Button
                       type="text"
-                      icon={<ChevronDown size={16} className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`} />}
-                      onClick={() => setExpandedMap((s) => ({ ...s, [cardKey]: !expanded }))}
+                      icon={
+                        <ChevronDown
+                          size={16}
+                          className={`transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
+                        />
+                      }
+                      onClick={() =>
+                        setExpandedMap((s) => ({ ...s, [cardKey]: !expanded }))
+                      }
                     />
                   </div>
                 </div>
 
-                <div className={`transition-all duration-300 ${expanded ? "p-4 space-y-4" : "h-0 invisible overflow-hidden"}`}>
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <div className="space-y-4">
-                      <div>
-                        <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
-                          Primary Assignees
-                        </label>
-                        <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-lg ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm">
-                          <Select
-                            isMulti
-                            options={attendeeOptions}
-                            value={value}
-                            onChange={(selected) => {
-                              if (!isAdmin) return;
-                              const casted = selected as unknown as Array<{ value: string }>;
-                              (setValue as any)(`actionItems.${idx}.assigneeIds`, casted.map((s) => s.value));
-                            }}
-                            classNamePrefix="mt-select"
-                            isDisabled={!isAdmin}
-                            placeholder="Add people..."
-                            styles={{
-                              control: (base) => ({
-                                ...base,
-                                borderRadius: '0.5rem',
-                                padding: '2px',
-                                border: 'none',
-                                boxShadow: 'none',
-                                backgroundColor: 'transparent'
-                              })
-                            }}
-                          />
+                {/* PRIMARY DETAILS — visible whenever card is expanded */}
+                {expanded && (
+                  <div className="p-4 space-y-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      <div className="space-y-4">
+                        <div>
+                          <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
+                            Primary Assignees
+                          </label>
+                          <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-lg ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm">
+                            <Select
+                              isMulti
+                              options={attendeeOptions}
+                              value={value}
+                              onChange={(selected) => {
+                                if (!isAdmin) return;
+                                const casted = selected as unknown as Array<{
+                                  value: string;
+                                }>;
+                                (setValue as any)(
+                                  `actionItems.${idx}.assigneeIds`,
+                                  casted.map((s) => s.value),
+                                );
+                              }}
+                              classNamePrefix="mt-select"
+                              isDisabled={!isAdmin}
+                              placeholder="Add people..."
+                              styles={{
+                                control: (base) => ({
+                                  ...base,
+                                  borderRadius: "0.5rem",
+                                  padding: "2px",
+                                  border: "none",
+                                  boxShadow: "none",
+                                  backgroundColor: "transparent",
+                                }),
+                              }}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1 px-1">
+                              Deadline Date
+                            </label>
+                            <Controller
+                              control={control}
+                              name={`actionItems.${idx}.deadline` as any}
+                              render={({ field }) => (
+                                <DatePicker
+                                  value={
+                                    field.value ? dayjs(field.value) : null
+                                  }
+                                  onChange={(date) => {
+                                    if (!isAdmin) return;
+                                    field.onChange(date ? date.toDate() : null);
+                                  }}
+                                  disabled={!isAdmin}
+                                  className="w-full text-xs"
+                                  size="small"
+                                />
+                              )}
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1 px-1">
+                              Task Priority
+                            </label>
+                            <Controller
+                              control={control}
+                              name={`actionItems.${idx}.priority` as any}
+                              render={({ field }) => (
+                                <AntSelect
+                                  {...field}
+                                  disabled={!isAdmin}
+                                  className="w-full text-xs"
+                                  size="small"
+                                  options={[
+                                    { value: "low", label: "Low Priority" },
+                                    {
+                                      value: "medium",
+                                      label: "Medium Priority",
+                                    },
+                                    { value: "high", label: "High Priority" },
+                                    {
+                                      value: "critical",
+                                      label: "Critical Path",
+                                    },
+                                  ]}
+                                />
+                              )}
+                            />
+                          </div>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1 px-1">
-                            Deadline Date
-                          </label>
-                          <Controller
-                            control={control}
-                            name={`actionItems.${idx}.deadline` as any}
-                            render={({ field }) => (
-                              <DatePicker
-                                value={field.value ? dayjs(field.value) : null}
-                                onChange={(date) => {
-                                  if (!isAdmin) return;
-                                  field.onChange(date ? date.toDate() : null);
-                                }}
-                                disabled={!isAdmin}
-                                className="w-full text-xs"
-                                size="small"
-                              />
-                            )}
+                      <div className="flex flex-col">
+                        <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
+                          Execution Progress & Completion Status
+                        </label>
+                        <div className="flex-1 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl p-3 ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm space-y-3">
+                          <Slider
+                            min={0}
+                            max={1}
+                            step={0.01}
+                            value={progressValue}
+                            showPercent
+                            statusValue={statusValue}
+                            color={
+                              statusValue === "completed"
+                                ? "green"
+                                : statusValue === "overdue"
+                                  ? "red"
+                                  : statusValue === "in-progress"
+                                    ? "blue"
+                                    : "gray"
+                            }
+                            onChange={(v) => {
+                              if (!canEditOwn) return;
+                              (setValue as any)(
+                                `actionItems.${idx}.progress`,
+                                v,
+                              );
+                            }}
+                            disabled={!canEditOwn}
+                            className="h-8"
                           />
+                          <div className="flex items-center justify-between pt-1 border-t border-gray-50 dark:border-gray-700/50">
+                            <div className="flex items-center gap-1.5">
+                              <div
+                                className={`w-1.5 h-1.5 rounded-full ${
+                                  statusValue === "completed"
+                                    ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]"
+                                    : statusValue === "overdue"
+                                      ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]"
+                                      : statusValue === "in-progress"
+                                        ? "bg-blue-500 animate-pulse"
+                                        : "bg-gray-400"
+                                }`}
+                              />
+                              <span className="text-[10px] font-black uppercase tracking-wider text-gray-600 dark:text-gray-400">
+                                {statusValue}
+                              </span>
+                            </div>
+                            <span className="text-sm font-black text-gray-900 dark:text-white tabular-nums">
+                              {Math.round(progressValue * 100)}%
+                            </span>
+                          </div>
                         </div>
-                        <div>
-                          <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1 px-1">
-                            Task Priority
+                      </div>
+                    </div>
+
+                    {/* SHOW MORE / SHOW LESS TOGGLE */}
+                    <div className="flex justify-center pt-3 border-t border-gray-50 dark:border-gray-700/50">
+                      <Button
+                        type="text"
+                        onClick={() =>
+                          setShowMoreMap((s) => ({
+                            ...s,
+                            [cardKey]: !showMore,
+                          }))
+                        }
+                        className="text-xs font-semibold text-[var(--color-primary)] hover:text-[var(--color-primary)]/80 flex items-center gap-1"
+                        icon={
+                          showMore ? (
+                            <ChevronUp size={14} />
+                          ) : (
+                            <ChevronDown size={14} />
+                          )
+                        }
+                      >
+                        {showMore ? "Show Less" : "Show More"}
+                      </Button>
+                    </div>
+
+                    {/* SECONDARY DETAILS — only visible when showMore is true */}
+                    {showMore && (
+                      <>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-gray-50 dark:border-gray-700/50">
+                          <div>
+                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
+                              Actions Taken
+                            </label>
+                            <Controller
+                              control={control}
+                              name={`actionItems.${idx}.actionTaken` as any}
+                              defaultValue={""}
+                              render={({ field }) => (
+                                <div className="rounded-lg border border-gray-100 dark:border-gray-700 bg-[var(--theme-surface)] dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
+                                  <ReactQuill
+                                    value={field.value || ""}
+                                    onChange={(v: string) =>
+                                      canEditOwn && field.onChange(v)
+                                    }
+                                    modules={{
+                                      toolbar: canEditOwn
+                                        ? quillToolbar
+                                        : false,
+                                    }}
+                                    formats={quillFormats}
+                                    readOnly={!canEditOwn}
+                                    placeholder="Describe what has been accomplished..."
+                                    className="text-gray-900 dark:text-gray-100 min-h-[80px] [&_.ql-toolbar]:border-none [&_.ql-container]:border-none [&_.ql-editor]:min-h-[80px] [&_.ql-editor]:text-xs"
+                                  />
+                                </div>
+                              )}
+                            />
+                          </div>
+                          <div>
+                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
+                              Stakeholder Remarks
+                            </label>
+                            <Controller
+                              control={control}
+                              name={`actionItems.${idx}.remarks` as any}
+                              defaultValue={""}
+                              render={({ field }) => (
+                                <div className="rounded-lg border border-gray-100 dark:border-gray-700 bg-[var(--theme-surface)] dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
+                                  <ReactQuill
+                                    value={field.value || ""}
+                                    onChange={(v: string) =>
+                                      canEditOwn && field.onChange(v)
+                                    }
+                                    modules={{
+                                      toolbar: canEditOwn
+                                        ? quillToolbar
+                                        : false,
+                                    }}
+                                    formats={quillFormats}
+                                    readOnly={!canEditOwn}
+                                    placeholder="Any additional feedback or dependencies..."
+                                    className="text-gray-900 dark:text-gray-100 min-h-[80px] [&_.ql-toolbar]:border-none [&_.ql-container]:border-none [&_.ql-editor]:min-h-[80px] [&_.ql-editor]:text-xs"
+                                  />
+                                </div>
+                              )}
+                            />
+                          </div>
+                        </div>
+
+                        <div className="pt-3 border-t border-gray-50 dark:border-gray-700/50">
+                          <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
+                            Evidence & Attachments
                           </label>
                           <Controller
                             control={control}
-                            name={`actionItems.${idx}.priority` as any}
+                            name={`actionItems.${idx}.attachments` as any}
                             render={({ field }) => (
-                              <AntSelect
-                                {...field}
-                                disabled={!isAdmin}
-                                className="w-full text-xs"
-                                size="small"
-                                options={[
-                                  { value: "low", label: "Low Priority" },
-                                  { value: "medium", label: "Medium Priority" },
-                                  { value: "high", label: "High Priority" },
-                                  { value: "critical", label: "Critical Path" },
+                              <FileUpload
+                                files={field.value || []}
+                                onFilesChange={(fileIds) =>
+                                  canEditOwn && field.onChange(fileIds)
+                                }
+                                disabled={!canEditOwn}
+                                maxFiles={5}
+                                maxSizeInMB={10}
+                                acceptedTypes={[
+                                  "image/*",
+                                  "application/pdf",
+                                  "application/msword",
+                                  "text/plain",
+                                  "text/csv",
                                 ]}
                               />
                             )}
                           />
                         </div>
-                      </div>
-                    </div>
 
-                    <div className="flex flex-col">
-                      <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
-                        Execution Progress & Completion Status
-                      </label>
-                      <div className="flex-1 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl p-3 ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm space-y-3">
-                        <Slider
-                          min={0} max={1} step={0.01}
-                          value={progressValue}
-                          showPercent
-                          statusValue={statusValue}
-                          color={statusValue === "completed" ? "green" : statusValue === "overdue" ? "red" : statusValue === "in-progress" ? "blue" : "gray"}
-                          onChange={(v) => {
-                            if (!canEditOwn) return;
-                            (setValue as any)(`actionItems.${idx}.progress`, v);
-                          }}
-                          disabled={!canEditOwn}
-                          className="h-8"
-                        />
-                        <div className="flex items-center justify-between pt-1 border-t border-gray-50 dark:border-gray-700/50">
-                          <div className="flex items-center gap-1.5">
-                            <div className={`w-1.5 h-1.5 rounded-full ${
-                              statusValue === 'completed' ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : 
-                              statusValue === 'overdue' ? 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]' : 
-                              statusValue === 'in-progress' ? 'bg-blue-500 animate-pulse' : 'bg-gray-400'
-                            }`} />
-                            <span className="text-[10px] font-black uppercase tracking-wider text-gray-600 dark:text-gray-400">{statusValue}</span>
-                          </div>
-                          <span className="text-sm font-black text-gray-900 dark:text-white tabular-nums">
-                            {Math.round(progressValue * 100)}%
-                          </span>
+                        <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-3 mt-2 border-t border-gray-50 dark:border-gray-700/50">
+                          {canEditOwn && (
+                            <Button
+                              type="primary"
+                              icon={<ArrowUpRight className="w-3.5 h-3.5" />}
+                              onClick={async () => {
+                                const id =
+                                  (watchField(
+                                    `actionItems.${idx}.id`,
+                                  ) as string) || undefined;
+                                if (!id) {
+                                  toast.error(
+                                    "Please save the meeting first to persist this item",
+                                  );
+                                  return;
+                                }
+                                const payload: any = {
+                                  progress: Number(
+                                    watchField(`actionItems.${idx}.progress`),
+                                  ),
+                                  actionTaken: watchField(
+                                    `actionItems.${idx}.actionTaken`,
+                                  ),
+                                  remarks: watchField(
+                                    `actionItems.${idx}.remarks`,
+                                  ),
+                                  attachments: watchField(
+                                    `actionItems.${idx}.attachments`,
+                                  ),
+                                  status: statusValue,
+                                };
+                                const res = await authFetch(
+                                  `/api/action-items/${id}`,
+                                  {
+                                    method: "PUT",
+                                    headers: {
+                                      "Content-Type": "application/json",
+                                    },
+                                    body: JSON.stringify(payload),
+                                  },
+                                );
+                                if (res.ok) {
+                                  const updated = await res.json();
+                                  (setValue as any)(
+                                    `actionItems.${idx}.progress`,
+                                    updated.progress,
+                                  );
+                                  (setValue as any)(
+                                    `actionItems.${idx}.status`,
+                                    updated.status,
+                                  );
+                                  toast.success("Task updated successfully");
+                                } else {
+                                  toast.error("Failed to sync task changes");
+                                }
+                              }}
+                              className="w-full sm:w-auto text-xs animate-none"
+                              size="small"
+                            >
+                              Save Task Progress
+                            </Button>
+                          )}
+                          {isAdmin && (
+                            <Button
+                              type="text"
+                              danger
+                              icon={<Trash2 className="w-3.5 h-3.5" />}
+                              onClick={() => {
+                                Modal.confirm({
+                                  title: "Delete Task",
+                                  content:
+                                    "Are you sure you want to delete this task? This action cannot be undone.",
+                                  okText: "Delete",
+                                  okType: "danger",
+                                  cancelText: "Cancel",
+                                  onOk() {
+                                    remove(idx);
+                                  },
+                                });
+                              }}
+                              size="small"
+                              className="text-xs"
+                            >
+                              Delete Task
+                            </Button>
+                          )}
                         </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-gray-50 dark:border-gray-700/50">
-                    <div>
-                      <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
-                        Actions Taken
-                      </label>
-                      <Controller
-                        control={control}
-                        name={`actionItems.${idx}.actionTaken` as any}
-                        defaultValue={""}
-                        render={({ field }) => (
-                          <div className="rounded-lg border border-gray-100 dark:border-gray-700 bg-[var(--theme-surface)] dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
-                            <ReactQuill
-                              value={field.value || ""}
-                              onChange={(v: string) => canEditOwn && field.onChange(v)}
-                              modules={{ toolbar: canEditOwn ? quillToolbar : false }}
-                              formats={quillFormats}
-                              readOnly={!canEditOwn}
-                              placeholder="Describe what has been accomplished..."
-                              className="text-gray-900 dark:text-gray-100 min-h-[80px] [&_.ql-toolbar]:border-none [&_.ql-container]:border-none [&_.ql-editor]:min-h-[80px] [&_.ql-editor]:text-xs"
-                            />
-                          </div>
-                        )}
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
-                        Stakeholder Remarks
-                      </label>
-                      <Controller
-                        control={control}
-                        name={`actionItems.${idx}.remarks` as any}
-                        defaultValue={""}
-                        render={({ field }) => (
-                          <div className="rounded-lg border border-gray-100 dark:border-gray-700 bg-[var(--theme-surface)] dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
-                            <ReactQuill
-                              value={field.value || ""}
-                              onChange={(v: string) => canEditOwn && field.onChange(v)}
-                              modules={{ toolbar: canEditOwn ? quillToolbar : false }}
-                              formats={quillFormats}
-                              readOnly={!canEditOwn}
-                              placeholder="Any additional feedback or dependencies..."
-                              className="text-gray-900 dark:text-gray-100 min-h-[80px] [&_.ql-toolbar]:border-none [&_.ql-container]:border-none [&_.ql-editor]:min-h-[80px] [&_.ql-editor]:text-xs"
-                            />
-                          </div>
-                        )}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-gray-50 dark:border-gray-700/50">
-                    <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
-                      Evidence & Attachments
-                    </label>
-                    <Controller
-                      control={control}
-                      name={`actionItems.${idx}.attachments` as any}
-                      render={({ field }) => (
-                        <FileUpload
-                          files={field.value || []}
-                          onFilesChange={(fileIds) => canEditOwn && field.onChange(fileIds)}
-                          disabled={!canEditOwn}
-                          maxFiles={5}
-                          maxSizeInMB={10}
-                          acceptedTypes={["image/*", "application/pdf", "application/msword", "text/plain", "text/csv"]}
-                        />
-                      )}
-                    />
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-3 mt-2 border-t border-gray-50 dark:border-gray-700/50">
-                    {canEditOwn && (
-                      <Button
-                        type="primary"
-                        icon={<ArrowUpRight className="w-3.5 h-3.5" />}
-                        onClick={async () => {
-                          const id = (watchField(`actionItems.${idx}.id`) as string) || undefined;
-                          if (!id) { toast.error("Please save the meeting first to persist this item"); return; }
-                          const payload: any = {
-                            progress: Number(watchField(`actionItems.${idx}.progress`)),
-                            actionTaken: watchField(`actionItems.${idx}.actionTaken`),
-                            remarks: watchField(`actionItems.${idx}.remarks`),
-                            attachments: watchField(`actionItems.${idx}.attachments`),
-                            status: statusValue
-                          };
-                          const res = await authFetch(`/api/action-items/${id}`, {
-                            method: "PUT",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify(payload),
-                          });
-                          if (res.ok) {
-                            const updated = await res.json();
-                            (setValue as any)(`actionItems.${idx}.progress`, updated.progress);
-                            (setValue as any)(`actionItems.${idx}.status`, updated.status);
-                            toast.success("Task updated successfully");
-                          } else {
-                            toast.error("Failed to sync task changes");
-                          }
-                        }}
-                        className="w-full sm:w-auto text-xs animate-none"
-                        size="small"
-                      >
-                        Save Task Progress
-                      </Button>
-                    )}
-                    {isAdmin && (
-                      <Button
-                        type="text"
-                        danger
-                        icon={<Trash2 className="w-3.5 h-3.5" />}
-                        onClick={() => {
-                          Modal.confirm({
-                            title: "Delete Task",
-                            content: "Are you sure you want to delete this task? This action cannot be undone.",
-                            okText: "Delete",
-                            okType: "danger",
-                            cancelText: "Cancel",
-                            onOk() {
-                              remove(idx);
-                            },
-                          });
-                        }}
-                        size="small"
-                        className="text-xs"
-                      >
-                        Delete Task
-                      </Button>
+                      </>
                     )}
                   </div>
-                </div>
+                )}
               </div>
             );
-
           });
         })()}
       </div>
@@ -603,11 +744,11 @@ const ActionItemsPanel: React.FC<Props> = ({
                     startTime:
                       values.startTime instanceof Date
                         ? values.startTime.toISOString()
-                        : values.startTime ?? null,
+                        : (values.startTime ?? null),
                     endTime:
                       values.endTime instanceof Date
                         ? values.endTime.toISOString()
-                        : values.endTime ?? null,
+                        : (values.endTime ?? null),
                     venue: values.venue,
                     reference: values.reference,
                     summary: values.summary,
@@ -623,7 +764,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                   let suggestionCount = 0;
                   console.log(
                     "the payload is this",
-                    JSON.stringify(payload, null, 2)
+                    JSON.stringify(payload, null, 2),
                   );
                   await suggestActionItemsForMeeting(payload, {
                     signal: controller.signal,
@@ -672,13 +813,11 @@ const ActionItemsPanel: React.FC<Props> = ({
               loading={isSuggesting}
               className="min-w-[220px]"
             >
-              {isSuggesting ? (
-                showCancelSuggest
+              {isSuggesting
+                ? showCancelSuggest
                   ? "Please be patient..."
                   : "Generating suggestions..."
-              ) : (
-                "Suggest Action Items (AI)"
-              )}
+                : "Suggest Action Items (AI)"}
             </Button>
 
             {isSuggesting && showCancelSuggest && (
