@@ -31,6 +31,7 @@ import Profile from "./views/Profile";
 import DepartmentsPage from "./views/DepartmentsPage";
 import GuidelinesViewer from "./views/GuidelinesViewer";
 import { FontProvider } from "./contexts/FontContext";
+import AppTour from "./components/Tour/AppTour";
 
 const AppContent: React.FC = () => {
   const { user, isAuthenticated, loading } = useAuth();
@@ -86,8 +87,7 @@ const AppContent: React.FC = () => {
       return t("Edit Meeting");
     if (p.startsWith("/meetings")) return t("Meetings");
 
-    if (p.startsWith("/tasks"))
-      return t("Tasks");
+    if (p.startsWith("/tasks")) return t("Tasks");
     if (p.startsWith("/reports")) return t("Reports");
     if (p.startsWith("/users")) return t("Users");
     if (p.startsWith("/notifications")) return t("Notifications");
@@ -101,15 +101,13 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="h-screen flex bg-[var(--form-bg)] dark:bg-gray-800">
+      <AppTour />
       <div
         className={`flex-shrink-0 transition-all duration-300 ease-in-out ${
           sidebarOpen ? "md:w-52" : "md:w-16"
         }`}
       >
-        <Sidebar
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
-        />
+        <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       </div>
       <div className="flex-1 flex flex-col overflow-hidden">
         <Header

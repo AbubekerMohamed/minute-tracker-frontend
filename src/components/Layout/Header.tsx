@@ -45,8 +45,9 @@ export const Header: React.FC<HeaderProps> = ({
               title={sidebarOpen ? t("Close Sidebar") : t("Open Sidebar")}
             >
               <div
-                className={`transition-all duration-300 transform ${sidebarOpen ? "rotate-0" : "rotate-180"
-                  }`}
+                className={`transition-all duration-300 transform ${
+                  sidebarOpen ? "rotate-0" : "rotate-180"
+                }`}
               >
                 {sidebarOpen ? (
                   <PanelLeftClose className="h-5 w-5" />
@@ -79,6 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="p-2 text-gray-600 hover:bg-teal-50 rounded-lg transition-colors"
               title="View  Guidelines"
               aria-label="View  Guidelines"
+              data-tour="header-guidelines"
             >
               <FileText className="h-5 w-5" />
             </button>
@@ -88,6 +90,7 @@ export const Header: React.FC<HeaderProps> = ({
                   className="relative p-2 text-gray-400 hover:text-gray-600 transition-colors"
                   onDoubleClick={() => setOpenPane(true)}
                   title={t("Click to preview, double-click to open pane")}
+                  data-tour="header-notifications"
                 >
                   <Bell className="h-5 w-5" />
                   {unreadCount > 0 && (
