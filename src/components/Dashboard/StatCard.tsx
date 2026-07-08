@@ -21,8 +21,8 @@ export const StatCard: React.FC<StatCardProps> = ({
   onClick,
 }) => {
   return (
-    <div 
-      className={`bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 p-4 shadow-sm hover:shadow-md transition-all duration-200 group ${onClick ? 'cursor-pointer hover:border-[var(--color-primary)]' : ''}`}
+    <div
+      className={`bg-[var(--theme-surface)] dark:bg-slate-800 rounded-[6px] border border-slate-200 dark:border-slate-700 p-4 shadow-sm hover:shadow-md transition-all duration-200 group ${onClick ? "cursor-pointer hover:border-[var(--color-primary)]" : ""}`}
       onClick={onClick}
     >
       <div className="flex items-start justify-between">
@@ -35,8 +35,14 @@ export const StatCard: React.FC<StatCardProps> = ({
               {value}
             </span>
             {trend && (
-              <div className={`flex items-center text-[11px] font-bold ${trend.isUp ? 'text-emerald-500' : 'text-rose-500'}`}>
-                {trend.isUp ? <TrendingUp className="h-3 w-3 mr-0.5" /> : <TrendingDown className="h-3 w-3 mr-0.5" />}
+              <div
+                className={`flex items-center text-[11px] font-bold ${trend.isUp ? "text-emerald-500" : "text-rose-500"}`}
+              >
+                {trend.isUp ? (
+                  <TrendingUp className="h-3 w-3 mr-0.5" />
+                ) : (
+                  <TrendingDown className="h-3 w-3 mr-0.5" />
+                )}
                 {trend.value}%
               </div>
             )}

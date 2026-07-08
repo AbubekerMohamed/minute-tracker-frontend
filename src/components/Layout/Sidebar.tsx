@@ -12,6 +12,7 @@ import {
   LogOut,
   X as CloseIcon,
   MapPin,
+  Layers,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import Popup from "reactjs-popup";
@@ -68,6 +69,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
     icon: React.ComponentType<{ className?: string }>;
     tourId?: string;
   };
+
+  // FEAT-9: Role-based navigation — gate items by role
   const navigation: NavItem[] = [
     {
       id: "/dashboard",
@@ -88,10 +91,16 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
       icon: FileText,
       tourId: "nav-reports",
     },
+    // Departments: show to super admins and any member of at least one dept
     ...(isSuperAdmin || hasDeptMembership
       ? [{ id: "/departments", name: t("Departments"), icon: Building2 }]
       : []),
+    // Users: super admin only
     ...(isSuperAdmin ? [{ id: "/users", name: t("Users"), icon: Users }] : []),
+    // Groups: show to super admins and dept members (editors+ can manage groups)
+    ...(isSuperAdmin || hasDeptMembership
+      ? [{ id: "/groups", name: t("Groups"), icon: Layers }]
+      : []),
     {
       id: "/notifications",
       name: t("Notifications"),

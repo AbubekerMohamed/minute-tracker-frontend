@@ -1,7 +1,15 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { ActionItem } from "../types";
-import { User, Calendar, Edit3, Tag, Gauge, ListTodo, CalendarCheck } from "lucide-react";
+import {
+  User,
+  Calendar,
+  Edit3,
+  Tag,
+  Gauge,
+  ListTodo,
+  CalendarCheck,
+} from "lucide-react";
 import PageLoader from "../components/Common/PageLoader";
 import { authFetch } from "../services/api";
 import { format } from "date-fns";
@@ -10,19 +18,34 @@ import { ControlPanel } from "../components/Common/ControlPanel";
 import { UserAvatar } from "../components/Common/UserAvatar";
 import { getAvatarUrl } from "../services/appwrite";
 import { FormSheet } from "../components/Common/FormSheet";
-import { Input, Button, Select as AntSelect, Slider, Upload, InputNumber, Tag as AntdTag } from "antd";
+import {
+  Input,
+  Button,
+  Select as AntSelect,
+  Slider,
+  Upload,
+  InputNumber,
+  Tag as AntdTag,
+} from "antd";
+import { CommentsPanel } from "../components/ActionItems/CommentsPanel";
 
 const getStatusTag = (status: string) => {
   const statusConfig: Record<string, { color: string; label: string }> = {
     "not-started": { color: "default", label: "Not Started" },
     "in-progress": { color: "processing", label: "In Progress" },
-    "completed": { color: "success", label: "Completed" },
-    "overdue": { color: "error", label: "Overdue" },
+    completed: { color: "success", label: "Completed" },
+    overdue: { color: "error", label: "Overdue" },
   };
 
-  const config = statusConfig[status.toLowerCase()] || { color: "default", label: status };
+  const config = statusConfig[status.toLowerCase()] || {
+    color: "default",
+    label: status,
+  };
   return (
-    <AntdTag color={config.color} className="uppercase font-bold text-[10px] tracking-wider py-0.5 px-2">
+    <AntdTag
+      color={config.color}
+      className="uppercase font-bold text-[10px] tracking-wider py-0.5 px-2"
+    >
       {config.label}
     </AntdTag>
   );
@@ -72,7 +95,9 @@ export const ActionItemDetails: React.FC = () => {
       setFormValues({
         description: actionItem.description || "",
         priority: actionItem.priority || "medium",
-        deadline: actionItem.deadline ? new Date(actionItem.deadline).toISOString().slice(0, 16) : "",
+        deadline: actionItem.deadline
+          ? new Date(actionItem.deadline).toISOString().slice(0, 16)
+          : "",
         location: actionItem.location || "",
         progress: progressPercent,
         remarks: actionItem.remarks || "",
@@ -88,7 +113,7 @@ export const ActionItemDetails: React.FC = () => {
   const breadcrumbs = [
     { label: "Operations" },
     { label: "Tasks", href: "/tasks" },
-    { label: actionItem.description || "Task Details" }
+    { label: actionItem.description || "Task Details" },
   ];
 
   const leftActions = editing ? (
@@ -99,7 +124,7 @@ export const ActionItemDetails: React.FC = () => {
         form="action-item-form"
         disabled={loading}
         size="small"
-        style={{ backgroundColor: 'var(--color-primary)' }}
+        style={{ backgroundColor: "var(--color-primary)" }}
       >
         Save
       </Button>
@@ -114,10 +139,7 @@ export const ActionItemDetails: React.FC = () => {
       </Button>
     </>
   ) : (
-    <Button
-      onClick={() => setEditing(true)}
-      size="small"
-    >
+    <Button onClick={() => setEditing(true)} size="small">
       Edit
     </Button>
   );
@@ -130,14 +152,11 @@ export const ActionItemDetails: React.FC = () => {
 
   const handleUpdate = async (data: any) => {
     try {
-      const res = await authFetch(
-        `/api/action-items/${actionItem.id}`,
-        {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data),
-        }
-      );
+      const res = await authFetch(`/api/action-items/${actionItem.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
       if (res.ok) {
         const updated = await res.json();
         setActionItem(updated);
@@ -152,7 +171,9 @@ export const ActionItemDetails: React.FC = () => {
     }
   };
 
-  const currentStatus = editing ? getStatusFromProgress(formValues.progress) : getStatusFromProgress(progressPercent);
+  const currentStatus = editing
+    ? getStatusFromProgress(formValues.progress)
+    : getStatusFromProgress(progressPercent);
 
   const pipeline = [
     {
@@ -189,29 +210,35 @@ export const ActionItemDetails: React.FC = () => {
 
   return (
     <div className="h-screen flex flex-col bg-[var(--form-bg)] overflow-hidden">
-      <ControlPanel 
+      <ControlPanel
         title="Tasks"
         breadcrumbs={breadcrumbs}
         showViewToggle={false}
       />
 
-      <form id="action-item-form" onSubmit={(e) => {
-        e.preventDefault();
-        const computedStatus = getStatusFromProgress(formValues.progress);
-        handleUpdate({
-          description: formValues.description,
-          priority: formValues.priority,
-          deadline: formValues.deadline ? new Date(formValues.deadline).toISOString() : null,
-          location: formValues.location,
-          progress: formValues.progress / 100,
-          remarks: formValues.remarks,
-          actionTaken: formValues.actionTaken,
-          status: computedStatus,
-        });
-      }} className="flex-1 overflow-hidden flex flex-col">
-        <FormSheet 
-          title={null as any} 
-          actions={leftActions} 
+      <form
+        id="action-item-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const computedStatus = getStatusFromProgress(formValues.progress);
+          handleUpdate({
+            description: formValues.description,
+            priority: formValues.priority,
+            deadline: formValues.deadline
+              ? new Date(formValues.deadline).toISOString()
+              : null,
+            location: formValues.location,
+            progress: formValues.progress / 100,
+            remarks: formValues.remarks,
+            actionTaken: formValues.actionTaken,
+            status: computedStatus,
+          });
+        }}
+        className="flex-1 overflow-hidden flex flex-col"
+      >
+        <FormSheet
+          title={null as any}
+          actions={leftActions}
           pipeline={pipeline}
           smartButtons={smartButtons}
         >
@@ -221,27 +248,43 @@ export const ActionItemDetails: React.FC = () => {
               <div className="md:col-span-2 space-y-4">
                 {/* Task Description */}
                 <div className="bg-white dark:bg-slate-900/40 p-4 rounded-lg border border-slate-100 dark:border-slate-800 shadow-sm">
-                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 block">Task Description</label>
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 block">
+                    Task Description
+                  </label>
                   {editing ? (
                     <Input
                       value={formValues.description}
-                      onChange={(e) => setFormValues(prev => ({ ...prev, description: e.target.value }))}
+                      onChange={(e) =>
+                        setFormValues((prev) => ({
+                          ...prev,
+                          description: e.target.value,
+                        }))
+                      }
                       placeholder="e.g. Update documentation"
                       size="small"
                       className="text-xs w-full"
                     />
                   ) : (
-                    <span className="text-[14px] font-semibold text-slate-800 dark:text-slate-100 block">{actionItem.description}</span>
+                    <span className="text-[14px] font-semibold text-slate-800 dark:text-slate-100 block">
+                      {actionItem.description}
+                    </span>
                   )}
                 </div>
 
                 {/* Remarks */}
                 <div>
-                  <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Remarks</h4>
+                  <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                    Remarks
+                  </h4>
                   {editing ? (
                     <Input.TextArea
                       value={formValues.remarks}
-                      onChange={(e) => setFormValues(prev => ({ ...prev, remarks: e.target.value }))}
+                      onChange={(e) =>
+                        setFormValues((prev) => ({
+                          ...prev,
+                          remarks: e.target.value,
+                        }))
+                      }
                       placeholder="Add remarks..."
                       size="small"
                       className="text-xs w-full"
@@ -250,18 +293,27 @@ export const ActionItemDetails: React.FC = () => {
                   ) : (
                     <div
                       className="prose prose-xs dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-xs bg-white dark:bg-slate-900/40 p-4 rounded-lg border border-slate-100 dark:border-slate-800 shadow-sm"
-                      dangerouslySetInnerHTML={{ __html: actionItem.remarks || "<em>No remarks</em>" }}
+                      dangerouslySetInnerHTML={{
+                        __html: actionItem.remarks || "<em>No remarks</em>",
+                      }}
                     />
                   )}
                 </div>
 
                 {/* Action Taken */}
                 <div>
-                  <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Action Taken</h4>
+                  <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                    Action Taken
+                  </h4>
                   {editing ? (
                     <Input.TextArea
                       value={formValues.actionTaken}
-                      onChange={(e) => setFormValues(prev => ({ ...prev, actionTaken: e.target.value }))}
+                      onChange={(e) =>
+                        setFormValues((prev) => ({
+                          ...prev,
+                          actionTaken: e.target.value,
+                        }))
+                      }
                       placeholder="Describe actions taken..."
                       size="small"
                       className="text-xs w-full"
@@ -270,26 +322,30 @@ export const ActionItemDetails: React.FC = () => {
                   ) : (
                     <div
                       className="prose prose-xs dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-xs bg-white dark:bg-slate-900/40 p-4 rounded-lg border border-slate-100 dark:border-slate-800 shadow-sm"
-                      dangerouslySetInnerHTML={{ __html: actionItem.actionTaken || "<em>No action taken recorded</em>" }}
+                      dangerouslySetInnerHTML={{
+                        __html:
+                          actionItem.actionTaken ||
+                          "<em>No action taken recorded</em>",
+                      }}
                     />
                   )}
                 </div>
 
                 {/* Attachments */}
                 <div>
-                  <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Attachments</h4>
+                  <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                    Attachments
+                  </h4>
                   {editing ? (
-                    <Upload
-                      multiple
-                      listType="text"
-                    >
+                    <Upload multiple listType="text">
                       <Button size="small" icon={<span>📎</span>}>
                         Select Files
                       </Button>
                     </Upload>
                   ) : (
                     <div className="text-xs text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900/40 p-4 rounded-lg border border-slate-100 dark:border-slate-800 shadow-sm">
-                      {actionItem.attachments && actionItem.attachments.length > 0 ? (
+                      {actionItem.attachments &&
+                      actionItem.attachments.length > 0 ? (
                         <ul className="list-disc list-inside space-y-1">
                           {actionItem.attachments?.map((att, i) => (
                             <li key={i}>{att}</li>
@@ -305,14 +361,17 @@ export const ActionItemDetails: React.FC = () => {
 
               {/* Right Column: Metadata Sidebar (Priority, Deadline, Location, Progress, Assignees, Tags) */}
               <div className="space-y-4 bg-slate-50/50 dark:bg-slate-800/30 p-4 rounded-lg border border-slate-100 dark:border-slate-800/60 h-fit shadow-sm">
-
                 {/* Priority */}
                 <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">Priority</label>
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">
+                    Priority
+                  </label>
                   {editing ? (
                     <AntSelect
                       value={formValues.priority}
-                      onChange={(val) => setFormValues(prev => ({ ...prev, priority: val }))}
+                      onChange={(val) =>
+                        setFormValues((prev) => ({ ...prev, priority: val }))
+                      }
                       size="small"
                       className="text-xs w-full"
                       options={[
@@ -323,50 +382,74 @@ export const ActionItemDetails: React.FC = () => {
                       ]}
                     />
                   ) : (
-                    <span className="text-xs text-slate-700 dark:text-slate-300 py-1 block uppercase font-semibold">{actionItem.priority}</span>
+                    <span className="text-xs text-slate-700 dark:text-slate-300 py-1 block uppercase font-semibold">
+                      {actionItem.priority}
+                    </span>
                   )}
                 </div>
 
                 {/* Deadline */}
                 <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">Deadline</label>
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">
+                    Deadline
+                  </label>
                   {editing ? (
                     <Input
                       type="datetime-local"
                       value={formValues.deadline}
-                      onChange={(e) => setFormValues(prev => ({ ...prev, deadline: e.target.value }))}
+                      onChange={(e) =>
+                        setFormValues((prev) => ({
+                          ...prev,
+                          deadline: e.target.value,
+                        }))
+                      }
                       size="small"
                       className="text-xs w-full"
                     />
                   ) : (
-                    <span className="text-xs text-slate-700 dark:text-slate-300 py-1 block font-medium">{format(new Date(actionItem.deadline), "PPP")}</span>
+                    <span className="text-xs text-slate-700 dark:text-slate-300 py-1 block font-medium">
+                      {format(new Date(actionItem.deadline), "PPP")}
+                    </span>
                   )}
                 </div>
 
                 {/* Location */}
                 <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">Location</label>
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">
+                    Location
+                  </label>
                   {editing ? (
                     <Input
                       value={formValues.location}
-                      onChange={(e) => setFormValues(prev => ({ ...prev, location: e.target.value }))}
+                      onChange={(e) =>
+                        setFormValues((prev) => ({
+                          ...prev,
+                          location: e.target.value,
+                        }))
+                      }
                       placeholder="e.g. Office / Remote"
                       size="small"
                       className="text-xs w-full"
                     />
                   ) : (
-                    <span className="text-xs text-slate-700 dark:text-slate-300 py-1 block font-medium">{actionItem.location || "N/A"}</span>
+                    <span className="text-xs text-slate-700 dark:text-slate-300 py-1 block font-medium">
+                      {actionItem.location || "N/A"}
+                    </span>
                   )}
                 </div>
 
                 {/* Progress */}
                 <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">Progress</label>
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">
+                    Progress
+                  </label>
                   {editing ? (
                     <div className="flex items-center gap-3">
                       <Slider
                         value={formValues.progress}
-                        onChange={(val) => setFormValues(prev => ({ ...prev, progress: val }))}
+                        onChange={(val) =>
+                          setFormValues((prev) => ({ ...prev, progress: val }))
+                        }
                         min={0}
                         max={100}
                         className="flex-1"
@@ -374,7 +457,12 @@ export const ActionItemDetails: React.FC = () => {
                       />
                       <InputNumber
                         value={formValues.progress}
-                        onChange={(val) => setFormValues(prev => ({ ...prev, progress: val || 0 }))}
+                        onChange={(val) =>
+                          setFormValues((prev) => ({
+                            ...prev,
+                            progress: val || 0,
+                          }))
+                        }
                         min={0}
                         max={100}
                         size="small"
@@ -386,24 +474,39 @@ export const ActionItemDetails: React.FC = () => {
                       <div className="flex-1 bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
                         <div
                           className={`h-full transition-all duration-1000 ease-out ${
-                            actionItem.status === "completed" ? "bg-emerald-500" : "bg-[var(--color-primary)]"
+                            actionItem.status === "completed"
+                              ? "bg-emerald-500"
+                              : "bg-[var(--color-primary)]"
                           }`}
                           style={{ width: `${progressPercent}%` }}
                         ></div>
                       </div>
-                      <span className="text-[12px] text-slate-500 dark:text-slate-400 tabular-nums">{progressPercent}%</span>
+                      <span className="text-[12px] text-slate-500 dark:text-slate-400 tabular-nums">
+                        {progressPercent}%
+                      </span>
                     </div>
                   )}
                 </div>
 
                 {/* Assignees */}
                 <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 block">Assignees</label>
+                  <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 block">
+                    Assignees
+                  </label>
                   <div className="flex flex-wrap gap-1.5">
                     {actionItem.assignees?.map((a, i) => (
-                      <div key={i} className="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-2 py-0.5 rounded-full border border-slate-100 dark:border-slate-800 shadow-sm">
-                        <UserAvatar name={a.name} avatar={a.avatar ? getAvatarUrl(a.avatar) : undefined} size="sm" />
-                        <span className="text-[12px] text-slate-700 dark:text-slate-300">{a.name}</span>
+                      <div
+                        key={i}
+                        className="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-2 py-0.5 rounded-full border border-slate-100 dark:border-slate-800 shadow-sm"
+                      >
+                        <UserAvatar
+                          name={a.name}
+                          avatar={a.avatar ? getAvatarUrl(a.avatar) : undefined}
+                          size="sm"
+                        />
+                        <span className="text-[12px] text-slate-700 dark:text-slate-300">
+                          {a.name}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -412,10 +515,15 @@ export const ActionItemDetails: React.FC = () => {
                 {/* Tags */}
                 {actionItem.tags && actionItem.tags.length > 0 && (
                   <div>
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 block">Tags</label>
+                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5 block">
+                      Tags
+                    </label>
                     <div className="flex flex-wrap gap-1.5">
-                      {actionItem.tags?.map(t => (
-                        <span key={t.id} className="px-2 py-0.5 rounded-[3px] text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase border border-slate-200 dark:border-slate-700">
+                      {actionItem.tags?.map((t) => (
+                        <span
+                          key={t.id}
+                          className="px-2 py-0.5 rounded-[3px] text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase border border-slate-200 dark:border-slate-700"
+                        >
                           {t.name}
                         </span>
                       ))}
@@ -426,11 +534,31 @@ export const ActionItemDetails: React.FC = () => {
 
               {/* Footer metadata */}
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-4 text-[10px] text-slate-400 md:col-span-3">
-                 {actionItem.createdBy?.name && (
-                   <div>Created by: <span className="text-slate-600 dark:text-slate-300">{actionItem.createdBy.name}</span></div>
-                 )}
-                 <div>Created: <span className="text-slate-600 dark:text-slate-300">{format(new Date(actionItem.createdAt), "PPP")}</span></div>
-                 <div>Updated: <span className="text-slate-600 dark:text-slate-300">{format(new Date(actionItem.updatedAt), "PPP")}</span></div>
+                {actionItem.createdBy?.name && (
+                  <div>
+                    Created by:{" "}
+                    <span className="text-slate-600 dark:text-slate-300">
+                      {actionItem.createdBy.name}
+                    </span>
+                  </div>
+                )}
+                <div>
+                  Created:{" "}
+                  <span className="text-slate-600 dark:text-slate-300">
+                    {format(new Date(actionItem.createdAt), "PPP")}
+                  </span>
+                </div>
+                <div>
+                  Updated:{" "}
+                  <span className="text-slate-600 dark:text-slate-300">
+                    {format(new Date(actionItem.updatedAt), "PPP")}
+                  </span>
+                </div>
+              </div>
+
+              {/* FEAT-4: Comments / activity log */}
+              <div className="md:col-span-3 bg-white dark:bg-slate-900/40 p-4 rounded-lg border border-slate-100 dark:border-slate-800 shadow-sm">
+                <CommentsPanel actionItemId={actionItem.id} />
               </div>
             </div>
           </div>

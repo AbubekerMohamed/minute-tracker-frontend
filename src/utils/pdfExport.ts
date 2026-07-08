@@ -1,0 +1,151 @@
+/**
+ * FEAT-2: Meeting minutes PDF export (client-side via browser print)
+ * Builds a styled HTML document and triggers the browser's print dialog with PDF destination.
+ */
+export interface MeetingReportData {
+  id: string;
+  title: string;
+  reference: string;
+  startTime?: string | null;
+  endTime?: string | null;
+  venue?: string | null;
+  summary?: string | null;
+  attendees?: { name: string }[];
+  agendas?: {
+    title: string;
+    comments?: string | null;
+    discussion?: string | null;
+    responses?: string | null;
+    resolution?: string | null;
+  }[];
+  documents?: { title: string; description?: string | null }[];
+  actionItems?: {
+    description: string;
+    status: string;
+    priority: string;
+    deadline?: string | null;
+  }[];
+}
+
+export function exportMeetingToPDF(meeting: MeetingReportData): void {
+  const fmt = (d?: string | null) =>
+    d
+      ? new Date(d).toLocaleString("en-US", {
+          dateStyle: "long",
+          timeStyle: "short",
+        })
+      : "—";
+
+  const escHtml = (s?: string | null) =>
+    (s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
+  const attendeeRows = (meeting.attendees || [])
+    .map(
+      (a) => `<tr>
+        <td style="border:1px solid #ddd;padding:6px 10px">${escHtml(a.name)}</td>
+        <td style="border:1px solid #ddd;padding:6px 10px"></td>
+        <td style="border:1px solid #ddd;padding:6px 10px"></td>
+      </tr>`,
+    )
+    .join("");
+
+  const agendaBlocks = (meeting.agendas || [])
+    .map(
+      (ag) => `
+    <div style="margin-top:18px">
+      <h3 style="font-size:13pt;color:#1e3a5f;border-bottom:1px solid #ddd;padding-bottom:4px">${escHtml(ag.title)}</h3>
+      ${ag.comments ? `<p><strong>Comments:</strong> ${ag.comments}</p>` : ""}
+      ${ag.discussion ? `<p><strong>Discussion:</strong> ${ag.discussion}</p>` : ""}
+      ${ag.responses ? `<p><strong>Responses:</strong> ${ag.responses}</p>` : ""}
+      ${ag.resolution ? `<p><strong>Resolution:</strong> ${ag.resolution}</p>` : ""}
+    </div>`,
+    )
+    .join("");
+
+  const docList = (meeting.documents || [])
+    .map(
+      (d, i) =>
+        `<li><strong>${escHtml(d.title)}</strong>${d.description ? ` — ${escHtml(d.description)}` : ""}</li>`,
+    )
+    .join("");
+
+  const actionItemRows = (meeting.actionItems || [])
+    .map(
+      (ai) => `<tr>
+        <td style="border:1px solid #ddd;padding:5px 8px">${escHtml(ai.description)}</td>
+        <td style="border:1px solid #ddd;padding:5px 8px;text-align:center">${escHtml(ai.priority)}</td>
+        <td style="border:1px solid #ddd;padding:5px 8px;text-align:center">${escHtml(ai.deadline ? new Date(ai.deadline).toLocaleDateString() : "—")}</td>
+        <td style="border:1px solid #ddd;padding:5px 8px;text-align:center">${escHtml(ai.status)}</td>
+      </tr>`,
+    )
+    .join("");
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>${escHtml(meeting.title)}</title>
+  <style>
+    @page { size: A4; margin: 20mm 15mm; }
+    body { font-family: Arial, sans-serif; font-size: 11pt; color: #222; }
+    h1 { font-size: 16pt; color: #1e3a5f; margin-bottom: 2px; }
+    h2 { font-size: 13pt; color: #1e3a5f; margin-top: 16px; margin-bottom: 6px; border-bottom: 2px solid #1e3a5f; padding-bottom: 3px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th { background: #1e3a5f; color: #fff; padding: 6px 10px; text-align: left; font-size: 10pt; }
+    td { font-size: 10pt; }
+    .meta { color: #555; font-size: 10pt; margin-bottom: 4px; }
+    .summary { background: #f4f8ff; border-left: 4px solid #1e3a5f; padding: 8px 12px; margin: 10px 0; font-size: 10pt; }
+    ol, ul { margin: 6px 0 6px 20px; padding: 0; }
+    li { margin-bottom: 4px; font-size: 10pt; }
+    @media print { button { display: none; } }
+  </style>
+</head>
+<body>
+  <h1>${escHtml(meeting.title)}</h1>
+  <p class="meta"><strong>Reference:</strong> ${escHtml(meeting.reference)}</p>
+  <p class="meta"><strong>Date / Time:</strong> ${fmt(meeting.startTime)}${meeting.endTime ? ` — ${fmt(meeting.endTime)}` : ""}</p>
+  ${meeting.venue ? `<p class="meta"><strong>Venue:</strong> ${escHtml(meeting.venue)}</p>` : ""}
+
+  ${meeting.summary ? `<div class="summary">${escHtml(meeting.summary)}</div>` : ""}
+
+  <h2>Attendees</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Position</th><th>Signature</th></tr></thead>
+    <tbody>${attendeeRows}</tbody>
+  </table>
+
+  ${docList ? `<h2>Documents</h2><ol>${docList}</ol>` : ""}
+
+  ${agendaBlocks ? `<h2>Agenda</h2>${agendaBlocks}` : ""}
+
+  ${
+    actionItemRows
+      ? `
+  <h2>Action Items</h2>
+  <table>
+    <thead><tr><th>Description</th><th>Priority</th><th>Deadline</th><th>Status</th></tr></thead>
+    <tbody>${actionItemRows}</tbody>
+  </table>`
+      : ""
+  }
+
+  <p style="margin-top:30px;font-size:9pt;color:#aaa;text-align:center">Generated by MinuteTack — ${new Date().toLocaleString()}</p>
+</body>
+</html>`;
+
+  const win = window.open("", "_blank", "width=900,height=700");
+  if (!win) {
+    alert("Pop-up blocked. Please allow pop-ups for this site to export PDF.");
+    return;
+  }
+  win.document.write(html);
+  win.document.close();
+  win.focus();
+  // Small delay to allow styles to load before print dialog
+  setTimeout(() => {
+    win.print();
+  }, 400);
+}

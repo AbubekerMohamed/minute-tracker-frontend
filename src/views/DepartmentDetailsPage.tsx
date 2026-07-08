@@ -361,16 +361,25 @@ export default function DepartmentDetailsPage() {
           </span>
         </div>
 
-        {/* Delete */}
-        {(isSuperAdmin || myRole === "owner") && (
+        {/* Analytics + Delete */}
+        <div className="ml-auto flex items-center gap-2">
           <button
-            onClick={() => setShowDeleteModal(true)}
-            className="ml-auto p-1.5 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors"
-            title="Delete department"
+            onClick={() => navigate(`/departments/${dept.id}/analytics`)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[11px] font-bold text-[var(--color-primary)] border border-[var(--color-primary)]/30 hover:bg-[var(--color-primary)]/5 transition-colors"
+            title="View Analytics"
           >
-            <Trash2 className="h-4 w-4" />
+            <span>📊</span> Analytics
           </button>
-        )}
+          {(isSuperAdmin || myRole === "owner") && (
+            <button
+              onClick={() => setShowDeleteModal(true)}
+              className="p-1.5 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors"
+              title="Delete department"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="flex-1 p-4 max-w-4xl mx-auto w-full space-y-6">

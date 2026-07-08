@@ -6,8 +6,12 @@ import {
   Calendar,
   AlertTriangle,
   TrendingUp,
-  RefreshCw,
-  Download,
+  Building2,
+  Clock,
+  PlayCircle,
+  CheckCircle2,
+  XCircle,
+  CalendarClock,
 } from "lucide-react";
 import { StatCard } from "../components/Dashboard/StatCard";
 import { TaskChart } from "../components/Dashboard/TaskChart";
@@ -16,7 +20,6 @@ import { ActionItem, Meeting, Group } from "../types";
 import PageLoader from "../components/Common/PageLoader";
 import { authFetch } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
-import { ControlPanel } from "../components/Common/ControlPanel";
 
 export const Dashboard: React.FC = () => {
   const { t } = useTranslation();
@@ -25,22 +28,33 @@ export const Dashboard: React.FC = () => {
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
+  const [departments, setDepartments] = useState<
+    { id: string; name: string }[]
+  >([]);
+  const [selectedDeptId, setSelectedDeptId] = useState<string>("__ALL__");
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const [aiRes, mtRes, grpRes] = await Promise.all([
+        const [aiRes, mtRes, grpRes, deptRes] = await Promise.all([
           authFetch("/api/action-items"),
           authFetch("/api/meetings"),
           authFetch("/api/groups"),
+          authFetch("/api/departments/accessible"),
         ]);
         const aiJson = aiRes.ok ? await aiRes.json().catch(() => []) : [];
         const mtJson = mtRes.ok ? await mtRes.json().catch(() => []) : [];
         const grpJson = grpRes.ok ? await grpRes.json().catch(() => []) : [];
+        const deptJson = deptRes.ok ? await deptRes.json().catch(() => []) : [];
         setActionItems(Array.isArray(aiJson) ? aiJson : []);
         setMeetings(Array.isArray(mtJson) ? mtJson : []);
         setGroups(Array.isArray(grpJson) ? grpJson : []);
+        setDepartments(
+          Array.isArray(deptJson)
+            ? deptJson.map((d: any) => ({ id: d.id, name: d.name }))
+            : [],
+        );
       } catch {
         setActionItems([]);
         setMeetings([]);
@@ -54,6 +68,7 @@ export const Dashboard: React.FC = () => {
 
   const isSuperAdmin = Boolean((user as any)?.isSuperAdmin);
 
+  // Scope data to what the current user can see
   const visibleActionItems = useMemo(
     () =>
       isSuperAdmin
@@ -72,24 +87,56 @@ export const Dashboard: React.FC = () => {
     [meetings, isSuperAdmin, user?.id],
   );
 
+  // FEAT-3: Department filter — depends on visibleActionItems / visibleMeetings, so declared after them
+  const filteredByDept = useMemo(() => {
+    if (selectedDeptId === "__ALL__")
+      return { actionItems: visibleActionItems, meetings: visibleMeetings };
+    const deptMeetingIds = new Set(
+      visibleMeetings
+        .filter(
+          (m) =>
+            (m.departmentId || (m.department as any)?.id) === selectedDeptId,
+        )
+        .map((m) => m.id),
+    );
+    return {
+      actionItems: visibleActionItems.filter((ai) =>
+        deptMeetingIds.has(ai.meetingId),
+      ),
+      meetings: visibleMeetings.filter((m) => deptMeetingIds.has(m.id)),
+    };
+  }, [selectedDeptId, visibleActionItems, visibleMeetings]);
+
   const stats = useMemo(() => {
-    const total = visibleActionItems.length;
-    const completed = visibleActionItems.filter(
-      (i) => i.status === "completed",
-    ).length;
-    const overdue = visibleActionItems.filter((i) => {
+    const source = filteredByDept.actionItems;
+    const total = source.length;
+    const completed = source.filter((i) => i.status === "completed").length;
+    const overdue = source.filter((i) => {
       const isOverdueByStatus = i.status === "overdue";
       const isOverdueByDeadline =
         new Date(i.deadline) < new Date() && i.status !== "completed";
       return isOverdueByStatus || isOverdueByDeadline;
     }).length;
-    return { total, completed, overdue, meetings: visibleMeetings.length };
-  }, [visibleActionItems, visibleMeetings]);
+    const notStarted = source.filter((i) => i.status === "not-started").length;
+    const inProgress = source.filter((i) => i.status === "in-progress").length;
+
+    // Meeting status breakdown
+    const mtSource = filteredByDept.meetings;
+    const meetingStats = {
+      total: mtSource.length,
+      scheduled: mtSource.filter((m) => m.status === "scheduled").length,
+      inProgress: mtSource.filter((m) => m.status === "in-progress").length,
+      completed: mtSource.filter((m) => m.status === "completed").length,
+      cancelled: mtSource.filter((m) => m.status === "cancelled").length,
+    };
+
+    return { total, completed, overdue, notStarted, inProgress, meetingStats };
+  }, [filteredByDept]);
 
   const departmentalBreakdown = useMemo(() => {
     return groups.map((group) => {
       const groupUserIds = (group.users || []).map((u: any) => u.id);
-      const groupActionItems = visibleActionItems.filter((ai) =>
+      const groupActionItems = filteredByDept.actionItems.filter((ai) =>
         ai.assignees?.some((a) => groupUserIds.includes(a.id)),
       );
 
@@ -107,7 +154,6 @@ export const Dashboard: React.FC = () => {
             )
           : 0;
 
-      // Simple trend calculation: if success rate > 75% show up, else down
       const trend = successRate >= 75 ? "up" : "down";
 
       return {
@@ -117,24 +163,72 @@ export const Dashboard: React.FC = () => {
         trend,
       };
     });
-  }, [groups, visibleActionItems]);
+  }, [groups, filteredByDept]);
 
   if (loading) return <PageLoader />;
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--theme-background)] font-sans text-[14px]">
       <main className="p-6 space-y-6 max-w-7xl mx-auto w-full">
-        {/* KPI Stat Row */}
+        {/* FEAT-3: Department filter */}
+        {departments.length > 0 && (
+          <div className="flex items-center gap-3">
+            <Building2 className="h-4 w-4 text-slate-400 flex-shrink-0" />
+            <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              Filter by Department:
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <button
+                onClick={() => setSelectedDeptId("__ALL__")}
+                className={`px-3 py-1 rounded-[4px] text-[11px] font-bold transition-colors ${
+                  selectedDeptId === "__ALL__"
+                    ? "bg-[var(--color-primary)] text-white"
+                    : "bg-[#F0EEE6] dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-[#E8E6DD]"
+                }`}
+              >
+                All
+              </button>
+              {departments.map((d) => (
+                <button
+                  key={d.id}
+                  onClick={() => setSelectedDeptId(d.id)}
+                  className={`px-3 py-1 rounded-[4px] text-[11px] font-bold transition-colors ${
+                    selectedDeptId === d.id
+                      ? "bg-[var(--color-primary)] text-white"
+                      : "bg-[#F0EEE6] dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-[#E8E6DD]"
+                  }`}
+                >
+                  {d.name}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {/* KPI Stat Row — task cards */}
         <div
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
+          className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"
           data-tour="dashboard-kpi"
         >
           <StatCard
-            title="All tasks"
+            title="All Tasks"
             value={stats.total.toString()}
             icon={CheckSquare}
             trend={{ value: 12, isUp: true }}
             onClick={() => navigate("/tasks")}
+          />
+          <StatCard
+            title="Not Started"
+            value={stats.notStarted.toString()}
+            icon={Clock}
+            trend={{ value: 0, isUp: false }}
+            onClick={() => navigate("/tasks?filter=Not+Started")}
+          />
+          <StatCard
+            title="In Progress"
+            value={stats.inProgress.toString()}
+            icon={PlayCircle}
+            trend={{ value: 0, isUp: true }}
+            onClick={() => navigate("/tasks?filter=In+Progress")}
           />
           <StatCard
             title="Completed"
@@ -150,12 +244,110 @@ export const Dashboard: React.FC = () => {
             trend={{ value: 5, isUp: false }}
             onClick={() => navigate("/tasks?filter=Overdue")}
           />
-          <StatCard
-            title="Meetings"
-            value={stats.meetings.toString()}
-            icon={Calendar}
-            trend={{ value: 2, isUp: true }}
-          />
+        </div>
+
+        {/* Meetings status card — wide, primary-bordered */}
+        <div
+          className="rounded-[6px] border-2 border-[var(--color-primary)] bg-[var(--theme-surface)] dark:bg-slate-800 shadow-sm overflow-hidden"
+          data-tour="dashboard-meetings"
+        >
+          {/* Header */}
+          <div className="flex items-center justify-between px-5 py-3 bg-[var(--color-primary)]/5 dark:bg-[var(--color-primary)]/10 border-b border-[var(--color-primary)]/20">
+            <div className="flex items-center gap-2">
+              <CalendarClock className="h-4 w-4 text-[var(--color-primary)]" />
+              <h3 className="text-[12px] font-black text-slate-700 dark:text-white uppercase tracking-widest">
+                Meetings Overview
+              </h3>
+            </div>
+            <button
+              onClick={() => navigate("/meetings")}
+              className="text-[11px] font-black text-[var(--color-primary)] uppercase tracking-wider hover:underline"
+            >
+              View All
+            </button>
+          </div>
+
+          {/* Status columns */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-slate-100 dark:divide-slate-700">
+            {/* Scheduled */}
+            <button
+              onClick={() => navigate("/meetings")}
+              className="flex flex-col items-center gap-2 px-4 py-5 hover:bg-blue-50/60 dark:hover:bg-blue-900/10 transition-colors group"
+            >
+              <div className="p-2.5 rounded-[6px] bg-blue-50 dark:bg-blue-900/30 group-hover:scale-110 transition-transform">
+                <Calendar className="h-5 w-5 text-blue-500" />
+              </div>
+              <span className="text-[26px] font-black text-slate-800 dark:text-white leading-none">
+                {stats.meetingStats.scheduled}
+              </span>
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                Scheduled
+              </span>
+              {/* thin accent bar */}
+              <div className="w-8 h-0.5 rounded-full bg-blue-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+            </button>
+
+            {/* In Progress */}
+            <button
+              onClick={() => navigate("/meetings")}
+              className="flex flex-col items-center gap-2 px-4 py-5 hover:bg-amber-50/60 dark:hover:bg-amber-900/10 transition-colors group"
+            >
+              <div className="p-2.5 rounded-[6px] bg-amber-50 dark:bg-amber-900/30 group-hover:scale-110 transition-transform">
+                <PlayCircle className="h-5 w-5 text-amber-500" />
+              </div>
+              <span className="text-[26px] font-black text-slate-800 dark:text-white leading-none">
+                {stats.meetingStats.inProgress}
+              </span>
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                In Progress
+              </span>
+              <div className="w-8 h-0.5 rounded-full bg-amber-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+            </button>
+
+            {/* Completed */}
+            <button
+              onClick={() => navigate("/meetings")}
+              className="flex flex-col items-center gap-2 px-4 py-5 hover:bg-emerald-50/60 dark:hover:bg-emerald-900/10 transition-colors group"
+            >
+              <div className="p-2.5 rounded-[6px] bg-emerald-50 dark:bg-emerald-900/30 group-hover:scale-110 transition-transform">
+                <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+              </div>
+              <span className="text-[26px] font-black text-slate-800 dark:text-white leading-none">
+                {stats.meetingStats.completed}
+              </span>
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                Completed
+              </span>
+              <div className="w-8 h-0.5 rounded-full bg-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+            </button>
+
+            {/* Cancelled */}
+            <button
+              onClick={() => navigate("/meetings")}
+              className="flex flex-col items-center gap-2 px-4 py-5 hover:bg-rose-50/60 dark:hover:bg-rose-900/10 transition-colors group"
+            >
+              <div className="p-2.5 rounded-[6px] bg-rose-50 dark:bg-rose-900/30 group-hover:scale-110 transition-transform">
+                <XCircle className="h-5 w-5 text-rose-400" />
+              </div>
+              <span className="text-[26px] font-black text-slate-800 dark:text-white leading-none">
+                {stats.meetingStats.cancelled}
+              </span>
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                Cancelled
+              </span>
+              <div className="w-8 h-0.5 rounded-full bg-rose-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+            </button>
+          </div>
+
+          {/* Total bar */}
+          <div className="px-5 py-2.5 border-t border-[var(--color-primary)]/10 bg-[var(--color-primary)]/5 dark:bg-[var(--color-primary)]/10 flex items-center justify-between">
+            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              Total Meetings
+            </span>
+            <span className="text-[13px] font-black text-[var(--color-primary)]">
+              {stats.meetingStats.total}
+            </span>
+          </div>
         </div>
 
         {/* Main Grid */}
@@ -186,7 +378,7 @@ export const Dashboard: React.FC = () => {
                 </div>
               </div>
               <div className="h-[320px]">
-                <TaskChart actionItems={visibleActionItems} />
+                <TaskChart actionItems={filteredByDept.actionItems} />
               </div>
             </div>
 

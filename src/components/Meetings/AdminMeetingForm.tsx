@@ -1,7 +1,12 @@
 import Select, { MultiValue } from "react-select";
 import React from "react";
 import { User, Group } from "../../types";
-import { useForm, useFieldArray, SubmitHandler, Controller } from "react-hook-form";
+import {
+  useForm,
+  useFieldArray,
+  SubmitHandler,
+  Controller,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { adminMeetingSchema } from "../../types/schemas/zod.schema";
 import { useAuth } from "../../hooks/useAuth";
@@ -9,13 +14,11 @@ import { z } from "zod";
 import { authFetch } from "../../services/api";
 import { filterAssignableUsers } from "../../utils/userFilter";
 import { NotificationModal } from "./NotificationModal";
+import { MeetingTemplateModal } from "./MeetingTemplateModal";
 import { FormSheet } from "../Common/FormSheet";
 import { Input, Button, Select as AntSelect, DatePicker } from "antd";
 import dayjs from "dayjs";
-import {
-  FormGrid,
-  FormField,
-} from "../Common/FormFields";
+import { FormGrid, FormField } from "../Common/FormFields";
 import { ControlPanel } from "../Common/ControlPanel";
 
 export type AdminMeetingFormInput = z.infer<typeof adminMeetingSchema>;
@@ -41,7 +44,7 @@ export const AdminMeetingForm: React.FC<{
 }) => {
   const { user } = useAuth();
   const isSuperAdmin = Boolean(
-    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin,
   );
 
   const [adminDepartments, setAdminDepartments] = React.useState<
@@ -51,6 +54,7 @@ export const AdminMeetingForm: React.FC<{
   const [accessCheckLoading, setAccessCheckLoading] = React.useState(true);
   const [showNotificationModal, setShowNotificationModal] =
     React.useState(false);
+  const [showTemplateModal, setShowTemplateModal] = React.useState(false);
   const [pendingFormData, setPendingFormData] =
     React.useState<AdminMeetingFormInput | null>(null);
 
@@ -207,7 +211,7 @@ export const AdminMeetingForm: React.FC<{
       }
       try {
         const res = await authFetch(
-          `/api/departments/${encodeURIComponent(departmentIdWatched)}/members`
+          `/api/departments/${encodeURIComponent(departmentIdWatched)}/members`,
         );
         if (!mounted) return;
         if (!res.ok) {
@@ -309,7 +313,9 @@ export const AdminMeetingForm: React.FC<{
     return (
       <div className="text-center py-12">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--color-primary)] mx-auto"></div>
-        <p className="mt-4 text-gray-500 font-medium">Checking permissions...</p>
+        <p className="mt-4 text-gray-500 font-medium">
+          Checking permissions...
+        </p>
       </div>
     );
   }
@@ -317,9 +323,12 @@ export const AdminMeetingForm: React.FC<{
   if (!hasAdminAccess) {
     return (
       <div className="text-center py-12">
-        <p className="text-red-500 font-bold">Access denied. Owner privileges required.</p>
+        <p className="text-red-500 font-bold">
+          Access denied. Owner privileges required.
+        </p>
         <p className="text-gray-500 mt-2">
-          You need to be the owner of at least one department (or be a super admin) to create meetings.
+          You need to be the owner of at least one department (or be a super
+          admin) to create meetings.
         </p>
       </div>
     );
@@ -335,9 +344,7 @@ export const AdminMeetingForm: React.FC<{
       >
         {submitButtonText}
       </Button>
-      <Button onClick={onCancel}>
-        Discard
-      </Button>
+      <Button onClick={onCancel}>Discard</Button>
     </div>
   );
 
@@ -345,13 +352,17 @@ export const AdminMeetingForm: React.FC<{
     control: (base: any, state: any) => ({
       ...base,
       border: "none",
-      borderBottom: state.isFocused ? "1px solid var(--color-primary)" : "1px solid transparent",
+      borderBottom: state.isFocused
+        ? "1px solid var(--color-primary)"
+        : "1px solid transparent",
       borderRadius: 0,
       boxShadow: "none",
       backgroundColor: "transparent",
       minHeight: "32px",
       "&:hover": {
-        borderBottom: state.isFocused ? "1px solid var(--color-primary)" : "1px solid var(--border-input)",
+        borderBottom: state.isFocused
+          ? "1px solid var(--color-primary)"
+          : "1px solid var(--border-input)",
       },
     }),
     valueContainer: (base: any) => ({
@@ -367,258 +378,359 @@ export const AdminMeetingForm: React.FC<{
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)]">
-      <ControlPanel 
+      <ControlPanel
         title={title}
         breadcrumbs={breadcrumbs}
         showViewToggle={false}
         leftActions={controlPanelActions}
       />
 
-      <form id="admin-meeting-form" onSubmit={handleSubmit(wrappedSubmit)} className="flex-1 overflow-y-auto p-2 sm:p-4">
+      <form
+        id="admin-meeting-form"
+        onSubmit={handleSubmit(wrappedSubmit)}
+        className="flex-1 overflow-y-auto p-2 sm:p-4"
+      >
         <FormSheet title={null as any} actions={null as any}>
           <div className="space-y-6 p-4 sm:p-8">
-          <section>
-            <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
-              Basic Information
-            </h3>
-            <FormGrid>
-              <FormField label="Meeting Title" error={errors.title?.message}>
-                <Input
-                  {...zRegister("title")}
-                  placeholder="e.g. Weekly Strategy Sync"
-                  className="text-lg font-medium"
-                />
-              </FormField>
-              <FormField label="Reference" error={errors.reference?.message}>
-                <Input
-                  {...zRegister("reference")}
-                  placeholder="e.g. MTG-2024-001"
-                />
-              </FormField>
-              <FormField label="Venue" error={errors.venue?.message}>
-                <Input
-                  {...zRegister("venue")}
-                  placeholder="e.g. Conference Room A"
-                />
-              </FormField>
-              <FormField label="Department" error={errors.departmentId?.message}>
-                <Controller
-                  control={control}
-                  name="departmentId"
-                  render={({ field }) => (
-                    <AntSelect
-                      {...field}
-                      placeholder="Select department"
-                      options={[
-                        { value: "", label: "Select department" },
-                        ...adminDepartments.map((d) => ({ value: d.id, label: d.name }))
-                      ]}
-                    />
-                  )}
-                />
-              </FormField>
-              <FormField label="Start Date & Time" error={readErrorMessage(errors.startTime)}>
-                <Controller
-                  control={control}
-                  name="startTime"
-                  render={({ field }) => (
-                    <DatePicker
-                      showTime
-                      format="YYYY-MM-DD HH:mm"
-                      value={field.value ? dayjs(field.value) : null}
-                      onChange={(date) => {
-                        const newDate = date ? date.toDate() : null;
-                        field.onChange(newDate);
-                        if (newDate) {
-                          const currentEndTime = getValues("endTime");
-                          const end = currentEndTime ? new Date(currentEndTime) : new Date(newDate);
-                          if (!currentEndTime) end.setHours(end.getHours() + 1);
-                          end.setFullYear(newDate.getFullYear(), newDate.getMonth(), newDate.getDate());
-                          setValue("endTime", end, { shouldValidate: true, shouldDirty: true });
-                        }
-                      }}
-                    />
-                  )}
-                />
-              </FormField>
-              <FormField label="Duration">
-                <AntSelect
-                  value={(() => {
-                    const s = watch("startTime");
-                    const e = watch("endTime");
-                    if (!s || !e) return "custom";
-                    const diff = Math.round((new Date(e).getTime() - new Date(s).getTime()) / 60000);
-                    const predefined = [15, 30, 45, 60, 90, 120, 180, 240, 300, 480];
-                    return predefined.includes(diff) ? diff.toString() : "custom";
-                  })()}
-                  onChange={(value) => {
-                    const mins = parseInt(value as string, 10);
-                    if (isNaN(mins)) return;
-                    const startVal = getValues("startTime");
-                    if (!startVal) return;
-                    const end = new Date(new Date(startVal).getTime() + mins * 60000);
-                    setValue("endTime", end, { shouldValidate: true, shouldDirty: true });
-                  }}
-                  options={[
-                    { value: "custom", label: "Custom", disabled: true },
-                    { value: "15", label: "15 minutes" },
-                    { value: "30", label: "30 minutes" },
-                    { value: "45", label: "45 minutes" },
-                    { value: "60", label: "1 hour" },
-                    { value: "90", label: "1.5 hours" },
-                    { value: "120", label: "2 hours" },
-                    { value: "180", label: "3 hours" },
-                    { value: "240", label: "4 hours" },
-                    { value: "300", label: "5 hours" },
-                    { value: "480", label: "8 hours" },
-                  ]}
-                />
-              </FormField>
-              <FormField label="End Time" error={readErrorMessage(errors.endTime)}>
-                <Controller
-                  control={control}
-                  name="endTime"
-                  render={({ field }) => (
-                    <DatePicker.TimePicker
-                      format="HH:mm"
-                      value={field.value ? dayjs(field.value) : null}
-                      onChange={(time) => {
-                        if (!time) {
-                          field.onChange(null);
-                          return;
-                        }
-                        const baseDateVal = getValues("startTime");
-                        const baseDate = baseDateVal ? new Date(baseDateVal) : new Date();
-                        baseDate.setHours(time.hour(), time.minute(), 0, 0);
-                        field.onChange(baseDate);
-                      }}
-                    />
-                  )}
-                />
-              </FormField>
-            </FormGrid>
-            <div className="mt-8">
-              <FormField label="Meeting Summary" error={errors.summary?.message}>
-                <Input.TextArea
-                  {...zRegister("summary")}
-                  placeholder="Brief overview of the meeting purpose..."
-                  autoSize={{ minRows: 4, maxRows: 8 }}
-                />
-              </FormField>
-            </div>
-          </section>
+            <section>
+              <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
+                Basic Information
+              </h3>
+              <FormGrid>
+                <FormField label="Meeting Title" error={errors.title?.message}>
+                  <Input
+                    {...zRegister("title")}
+                    placeholder="e.g. Weekly Strategy Sync"
+                    className="text-lg font-medium"
+                  />
+                </FormField>
+                <FormField label="Reference" error={errors.reference?.message}>
+                  <Input
+                    {...zRegister("reference")}
+                    placeholder="e.g. MTG-2024-001"
+                  />
+                </FormField>
+                <FormField label="Venue" error={errors.venue?.message}>
+                  <Input
+                    {...zRegister("venue")}
+                    placeholder="e.g. Conference Room A"
+                  />
+                </FormField>
+                <FormField
+                  label="Department"
+                  error={errors.departmentId?.message}
+                >
+                  <Controller
+                    control={control}
+                    name="departmentId"
+                    render={({ field }) => (
+                      <AntSelect
+                        {...field}
+                        placeholder="Select department"
+                        options={[
+                          { value: "", label: "Select department" },
+                          ...adminDepartments.map((d) => ({
+                            value: d.id,
+                            label: d.name,
+                          })),
+                        ]}
+                      />
+                    )}
+                  />
+                </FormField>
+                <FormField
+                  label="Start Date & Time"
+                  error={readErrorMessage(errors.startTime)}
+                >
+                  <Controller
+                    control={control}
+                    name="startTime"
+                    render={({ field }) => (
+                      <DatePicker
+                        showTime
+                        format="YYYY-MM-DD HH:mm"
+                        value={field.value ? dayjs(field.value) : null}
+                        onChange={(date) => {
+                          const newDate = date ? date.toDate() : null;
+                          field.onChange(newDate);
+                          if (newDate) {
+                            const currentEndTime = getValues("endTime");
+                            const end = currentEndTime
+                              ? new Date(currentEndTime)
+                              : new Date(newDate);
+                            if (!currentEndTime)
+                              end.setHours(end.getHours() + 1);
+                            end.setFullYear(
+                              newDate.getFullYear(),
+                              newDate.getMonth(),
+                              newDate.getDate(),
+                            );
+                            setValue("endTime", end, {
+                              shouldValidate: true,
+                              shouldDirty: true,
+                            });
+                          }
+                        }}
+                      />
+                    )}
+                  />
+                </FormField>
+                <FormField label="Duration">
+                  <AntSelect
+                    value={(() => {
+                      const s = watch("startTime");
+                      const e = watch("endTime");
+                      if (!s || !e) return "custom";
+                      const diff = Math.round(
+                        (new Date(e).getTime() - new Date(s).getTime()) / 60000,
+                      );
+                      const predefined = [
+                        15, 30, 45, 60, 90, 120, 180, 240, 300, 480,
+                      ];
+                      return predefined.includes(diff)
+                        ? diff.toString()
+                        : "custom";
+                    })()}
+                    onChange={(value) => {
+                      const mins = parseInt(value as string, 10);
+                      if (isNaN(mins)) return;
+                      const startVal = getValues("startTime");
+                      if (!startVal) return;
+                      const end = new Date(
+                        new Date(startVal).getTime() + mins * 60000,
+                      );
+                      setValue("endTime", end, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
+                    }}
+                    options={[
+                      { value: "custom", label: "Custom", disabled: true },
+                      { value: "15", label: "15 minutes" },
+                      { value: "30", label: "30 minutes" },
+                      { value: "45", label: "45 minutes" },
+                      { value: "60", label: "1 hour" },
+                      { value: "90", label: "1.5 hours" },
+                      { value: "120", label: "2 hours" },
+                      { value: "180", label: "3 hours" },
+                      { value: "240", label: "4 hours" },
+                      { value: "300", label: "5 hours" },
+                      { value: "480", label: "8 hours" },
+                    ]}
+                  />
+                </FormField>
+                <FormField
+                  label="End Time"
+                  error={readErrorMessage(errors.endTime)}
+                >
+                  <Controller
+                    control={control}
+                    name="endTime"
+                    render={({ field }) => (
+                      <DatePicker.TimePicker
+                        format="HH:mm"
+                        value={field.value ? dayjs(field.value) : null}
+                        onChange={(time) => {
+                          if (!time) {
+                            field.onChange(null);
+                            return;
+                          }
+                          const baseDateVal = getValues("startTime");
+                          const baseDate = baseDateVal
+                            ? new Date(baseDateVal)
+                            : new Date();
+                          baseDate.setHours(time.hour(), time.minute(), 0, 0);
+                          field.onChange(baseDate);
+                        }}
+                      />
+                    )}
+                  />
+                </FormField>
+              </FormGrid>
+              <div className="mt-8">
+                <FormField
+                  label="Meeting Summary"
+                  error={errors.summary?.message}
+                >
+                  <Input.TextArea
+                    {...zRegister("summary")}
+                    placeholder="Brief overview of the meeting purpose..."
+                    autoSize={{ minRows: 4, maxRows: 8 }}
+                  />
+                </FormField>
+              </div>
+            </section>
 
-          <section>
-            <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
-              Participants & Guests
-            </h3>
-            <FormGrid>
-              <FormField label="Internal Attendees" labelClassName="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2">
-                <Select
-                  isMulti
-                  options={allUsers.map((u) => ({
-                    value: u.id,
-                    label: `${u.name} (${u.email})`,
-                  }))}
-                  value={allUsers
-                    .filter((u) => (watch("attendees") || []).includes(u.id))
-                    .map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }))}
-                  onChange={(selected: any) => {
-                    setValue("attendees", selected.map((s: any) => s.value));
-                  }}
-                  styles={reactSelectStyles}
-                  placeholder="Select team members..."
-                />
-              </FormField>
-              <FormField label="Guest Attendees">
-                <Select
-                  isMulti
-                  options={allSystemUsers.map((u) => ({
-                    value: u.id,
-                    label: `${u.name} (${u.email})`,
-                  }))}
-                  value={allSystemUsers
-                    .filter((u) => (watch("alsoInAttendance") || []).includes(u.id))
-                    .map((u) => ({ value: u.id, label: `${u.name} (${u.email})` }))}
-                  onChange={(selected: any) => {
-                    setValue("alsoInAttendance", selected.map((s: any) => s.value));
-                  }}
-                  styles={reactSelectStyles}
-                  placeholder="Select guest users..."
-                />
-              </FormField>
-              <FormField label="Member Groups">
-                <Select
-                  isMulti
-                  options={allGroups.map((g) => ({ value: g.id, label: g.name }))}
-                  value={allGroups
-                    .filter((g) => (watch("groupIds") || []).includes(g.id))
-                    .map((g) => ({ value: g.id, label: g.name }))}
-                  onChange={(selected: any) => {
-                    setValue("groupIds", selected.map((s: any) => s.value));
-                  }}
-                  styles={reactSelectStyles}
-                  placeholder="Select user groups..."
-                />
-              </FormField>
-            </FormGrid>
-          </section>
+            <section>
+              <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
+                Participants & Guests
+              </h3>
+              <FormGrid>
+                <FormField
+                  label="Internal Attendees"
+                  labelClassName="text-[11px] font-semibold text-slate-400 uppercase tracking-widest mb-2"
+                >
+                  <Select
+                    isMulti
+                    options={allUsers.map((u) => ({
+                      value: u.id,
+                      label: `${u.name} (${u.email})`,
+                    }))}
+                    value={allUsers
+                      .filter((u) => (watch("attendees") || []).includes(u.id))
+                      .map((u) => ({
+                        value: u.id,
+                        label: `${u.name} (${u.email})`,
+                      }))}
+                    onChange={(selected: any) => {
+                      setValue(
+                        "attendees",
+                        selected.map((s: any) => s.value),
+                      );
+                    }}
+                    styles={reactSelectStyles}
+                    placeholder="Select team members..."
+                  />
+                </FormField>
+                <FormField label="Guest Attendees">
+                  <Select
+                    isMulti
+                    options={allSystemUsers.map((u) => ({
+                      value: u.id,
+                      label: `${u.name} (${u.email})`,
+                    }))}
+                    value={allSystemUsers
+                      .filter((u) =>
+                        (watch("alsoInAttendance") || []).includes(u.id),
+                      )
+                      .map((u) => ({
+                        value: u.id,
+                        label: `${u.name} (${u.email})`,
+                      }))}
+                    onChange={(selected: any) => {
+                      setValue(
+                        "alsoInAttendance",
+                        selected.map((s: any) => s.value),
+                      );
+                    }}
+                    styles={reactSelectStyles}
+                    placeholder="Select guest users..."
+                  />
+                </FormField>
+                <FormField label="Member Groups">
+                  <Select
+                    isMulti
+                    options={allGroups.map((g) => ({
+                      value: g.id,
+                      label: g.name,
+                    }))}
+                    value={allGroups
+                      .filter((g) => (watch("groupIds") || []).includes(g.id))
+                      .map((g) => ({ value: g.id, label: g.name }))}
+                    onChange={(selected: any) => {
+                      setValue(
+                        "groupIds",
+                        selected.map((s: any) => s.value),
+                      );
+                    }}
+                    styles={reactSelectStyles}
+                    placeholder="Select user groups..."
+                  />
+                </FormField>
+              </FormGrid>
+            </section>
 
-          <section>
-            <div className="flex items-center justify-between mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
-              <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">Agendas</h3>
-            </div>
-            <div className="space-y-4">
-              {agendaFields.map((field, index) => (
-                <div key={field.id} className="flex gap-4 items-end">
-                  <div className="flex-1">
-                    <Input
-                      {...zRegister(`agendas.${index}.title`)}
-                      placeholder={`Agenda #${index + 1}`}
-                    />
+            <section>
+              <div className="flex items-center justify-between mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">
+                  Agendas
+                </h3>
+                {/* FEAT-5: Template picker button */}
+                <button
+                  type="button"
+                  onClick={() => setShowTemplateModal(true)}
+                  className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-bold text-[var(--color-primary)] border border-[var(--color-primary)]/30 rounded-[4px] hover:bg-[var(--color-primary)]/5 transition-colors"
+                >
+                  <span>📋</span> Use Template
+                </button>
+              </div>
+              <div className="space-y-4">
+                {agendaFields.map((field, index) => (
+                  <div key={field.id} className="flex gap-4 items-end">
+                    <div className="flex-1">
+                      <Input
+                        {...zRegister(`agendas.${index}.title`)}
+                        placeholder={`Agenda #${index + 1}`}
+                      />
+                    </div>
+                    <Button
+                      type="text"
+                      danger
+                      onClick={() => removeAgenda(index)}
+                    >
+                      Remove
+                    </Button>
                   </div>
-                  <Button
-                    type="text"
-                    danger
-                    onClick={() => removeAgenda(index)}
-                  >
-                    Remove
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </section>
+                ))}
+              </div>
+              <Button
+                type="dashed"
+                onClick={() => appendAgenda({ title: "" })}
+                block
+                className="mt-3"
+              >
+                + Add Agenda Item
+              </Button>
+            </section>
 
-          <section>
-            <div className="flex items-center justify-between mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
-              <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">Documents</h3>
-            </div>
-            <div className="space-y-6">
-              {documentFields.map((field, index) => (
-                <div key={field.id} className="flex gap-4 items-start p-4 bg-[#FAF9F5] dark:bg-gray-900/50 rounded-lg">
-                  <div className="flex-1 space-y-4">
-                    <Input
-                      {...zRegister(`documents.${index}.title`)}
-                      placeholder="Document title"
-                    />
-                    <Input
-                      {...zRegister(`documents.${index}.description`)}
-                      placeholder="Short description (optional)"
-                    />
-                  </div>
-                  <Button
-                    type="text"
-                    danger
-                    onClick={() => removeDocument(index)}
+            {/* FEAT-5: Template modal */}
+            <MeetingTemplateModal
+              isOpen={showTemplateModal}
+              onClose={() => setShowTemplateModal(false)}
+              onApply={(agendas) => {
+                // Replace current agenda fields with template agendas
+                setValue(
+                  "agendas",
+                  agendas.map((a) => ({ title: a.title })),
+                );
+              }}
+            />
+
+            <section>
+              <div className="flex items-center justify-between mb-6 border-b border-slate-100 dark:border-slate-800 pb-2">
+                <h3 className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">
+                  Documents
+                </h3>
+              </div>
+              <div className="space-y-6">
+                {documentFields.map((field, index) => (
+                  <div
+                    key={field.id}
+                    className="flex gap-4 items-start p-4 bg-[#FAF9F5] dark:bg-gray-900/50 rounded-lg"
                   >
-                    Remove
-                  </Button>
-                </div>
-              ))}
-            </div>
-          </section>
-        </div>
-      </FormSheet>
+                    <div className="flex-1 space-y-4">
+                      <Input
+                        {...zRegister(`documents.${index}.title`)}
+                        placeholder="Document title"
+                      />
+                      <Input
+                        {...zRegister(`documents.${index}.description`)}
+                        placeholder="Short description (optional)"
+                      />
+                    </div>
+                    <Button
+                      type="text"
+                      danger
+                      onClick={() => removeDocument(index)}
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        </FormSheet>
         <NotificationModal
           isOpen={showNotificationModal}
           onClose={handleNotificationCancel}

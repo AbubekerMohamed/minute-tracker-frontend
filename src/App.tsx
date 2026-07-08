@@ -30,9 +30,11 @@ import { useTranslation } from "react-i18next";
 import Profile from "./views/Profile";
 import DepartmentsPage from "./views/DepartmentsPage";
 import DepartmentDetailsPage from "./views/DepartmentDetailsPage";
+import DepartmentAnalytics from "./views/DepartmentAnalytics";
 import GuidelinesViewer from "./views/GuidelinesViewer";
 import { FontProvider } from "./contexts/FontContext";
 import AppTour from "./components/Tour/AppTour";
+import { OfflineBanner } from "./components/Common/OfflineBanner";
 
 const AppContent: React.FC = () => {
   const { user, isAuthenticated, loading } = useAuth();
@@ -103,6 +105,7 @@ const AppContent: React.FC = () => {
   return (
     <div className="h-screen flex bg-[var(--form-bg)] dark:bg-gray-800">
       <AppTour />
+      <OfflineBanner />
       <div
         className={`flex-shrink-0 transition-all duration-300 ease-in-out ${
           sidebarOpen ? "md:w-52" : "md:w-16"
@@ -158,6 +161,10 @@ const AppContent: React.FC = () => {
             <Route
               path="/departments/:id/details"
               element={<DepartmentDetailsPage />}
+            />
+            <Route
+              path="/departments/:id/analytics"
+              element={<DepartmentAnalytics />}
             />
             <Route path="/settings" element={<Settings />} />
             <Route path="/profile" element={<Profile />} />

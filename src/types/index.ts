@@ -150,3 +150,32 @@ export interface AuditLog {
   /** Raw string stored in DB — parse as JSON if structured data is needed */
   details: string;
 }
+
+// FEAT-4: Action item comment
+export interface ActionItemComment {
+  id: string;
+  actionItemId: string;
+  content: string;
+  author: { id: string; name: string; avatar?: string };
+  createdAt: string;
+  updatedAt: string;
+}
+
+// FEAT-5: Meeting template
+export interface MeetingTemplate {
+  id: string;
+  name: string;
+  description?: string;
+  agendas: {
+    title: string;
+    comments?: string;
+    discussion?: string;
+    responses?: string;
+    resolution?: string;
+  }[];
+  isPublic: boolean;
+  createdBy: { id: string; name: string };
+  departmentId?: string;
+  createdAt: string;
+  updatedAt: string;
+}

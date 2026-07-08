@@ -4,7 +4,8 @@ import react from "@vitejs/plugin-react";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", "");
   const target = env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
-  const cspHeader = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.appwrite.io ws: wss:;";
+  const cspHeader =
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.appwrite.io ws: wss: http://localhost:4000;";
 
   return {
     plugins: [react()],
@@ -24,8 +25,9 @@ export default defineConfig(({ mode }) => {
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "X-XSS-Protection": "1; mode=block",
-        "Server": "", // Overwrites the default 'Vite' header
-        "Access-Control-Allow-Origin": env.VITE_FRONTEND_URL || "http://localhost:5173",
+        Server: "", // Overwrites the default 'Vite' header
+        "Access-Control-Allow-Origin":
+          env.VITE_FRONTEND_URL || "http://localhost:5173",
       },
       cors: {
         origin: [env.VITE_FRONTEND_URL || "http://localhost:5173"],
@@ -51,15 +53,20 @@ export default defineConfig(({ mode }) => {
         "X-Content-Type-Options": "nosniff",
         "Referrer-Policy": "strict-origin-when-cross-origin",
         "X-XSS-Protection": "1; mode=block",
-        "Server": "", // Hides the default 'Vite/x.x.x' header
-        "Access-Control-Allow-Origin": env.VITE_FRONTEND_URL || "http://localhost:5173",
+        Server: "", // Hides the default 'Vite/x.x.x' header
+        "Access-Control-Allow-Origin":
+          env.VITE_FRONTEND_URL || "http://localhost:5173",
       },
       cors: {
         origin: [env.VITE_FRONTEND_URL || "http://localhost:5173"],
         credentials: false,
         methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
       },
-      allowedHosts: [env.VITE_FRONTEND_URL ? env.VITE_FRONTEND_URL.replace(/^https?:\/\//, "").split(":")[0] : "localhost"],
+      allowedHosts: [
+        env.VITE_FRONTEND_URL
+          ? env.VITE_FRONTEND_URL.replace(/^https?:\/\//, "").split(":")[0]
+          : "localhost",
+      ],
     },
   };
 });
