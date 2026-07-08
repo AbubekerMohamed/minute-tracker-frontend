@@ -7,7 +7,7 @@ import {
   MoreVertical,
   Calendar as CalendarIcon,
   Users,
-  MessageSquare
+  MessageSquare,
 } from "lucide-react";
 
 import { ControlPanel, ViewMode } from "../components/Common/ControlPanel";
@@ -20,7 +20,10 @@ import { Meeting, ActionItem, Group } from "../types";
 import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
 import PageLoader from "../components/Common/PageLoader";
-import { AdminMeetingForm, AdminMeetingFormInput } from "../components/Meetings/AdminMeetingForm";
+import {
+  AdminMeetingForm,
+  AdminMeetingFormInput,
+} from "../components/Meetings/AdminMeetingForm";
 import { getMeetingStatusColor } from "../utils/extensionFuns";
 import { UserAvatar } from "../components/Common/UserAvatar";
 import { getAvatarUrl } from "../services/appwrite";
@@ -38,7 +41,9 @@ export const Meetings: React.FC = () => {
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [groups, setGroups] = useState<Group[]>([]);
   const [departments, setDepartments] = useState<DepartmentLite[]>([]);
-  const [selectedDepartmentId, setSelectedDepartmentId] = useState<string | null>(null);
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<
+    string | null
+  >(null);
   const [loading, setLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -52,7 +57,7 @@ export const Meetings: React.FC = () => {
       try {
         const [deptRes, groupsRes] = await Promise.all([
           authFetch("/api/departments/accessible"),
-          authFetch("/api/groups")
+          authFetch("/api/groups"),
         ]);
 
         const deptsData = deptRes.ok ? await deptRes.json() : [];
@@ -60,7 +65,7 @@ export const Meetings: React.FC = () => {
 
         const withAll = [
           { id: ALL_DEPTS, name: t("All") as string },
-          ...deptsData.map((d: any) => ({ id: d.id, name: d.name }))
+          ...deptsData.map((d: any) => ({ id: d.id, name: d.name })),
         ];
         setDepartments(withAll);
         if (withAll.length > 0) setSelectedDepartmentId(withAll[0].id);
@@ -76,9 +81,10 @@ export const Meetings: React.FC = () => {
   useEffect(() => {
     if (!selectedDepartmentId) return;
     setLoading(true);
-    const url = selectedDepartmentId === ALL_DEPTS
-      ? "/api/meetings"
-      : `/api/meetings?departmentId=${encodeURIComponent(selectedDepartmentId)}`;
+    const url =
+      selectedDepartmentId === ALL_DEPTS
+        ? "/api/meetings"
+        : `/api/meetings?departmentId=${encodeURIComponent(selectedDepartmentId)}`;
 
     authFetch(url)
       .then(async (res) => (res.ok ? await res.json() : []))
@@ -88,9 +94,9 @@ export const Meetings: React.FC = () => {
 
   // Filter meetings based on search chips
   const filteredMeetings = useMemo(() => {
-    return meetings.filter(m => {
+    return meetings.filter((m) => {
       if (searchChips.length === 0) return true;
-      return searchChips.every(chip => {
+      return searchChips.every((chip) => {
         const lowerChip = chip.toLowerCase();
 
         // Predefined Filters
@@ -116,11 +122,11 @@ export const Meetings: React.FC = () => {
       const res = await authFetch(`/api/meetings/${itemId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: toCol })
+        body: JSON.stringify({ status: toCol }),
       });
       if (res.ok) {
         const updated = await res.json();
-        setMeetings(prev => prev.map(m => m.id === itemId ? updated : m));
+        setMeetings((prev) => prev.map((m) => (m.id === itemId ? updated : m)));
         toast.success(`Meeting moved to ${toCol}`);
       }
     } catch {
@@ -132,17 +138,22 @@ export const Meetings: React.FC = () => {
 
   // 1. List View Columns
   const listColumns: Column<Meeting>[] = [
-    { header: "Reference", key: "reference", className: "font-bold text-[var(--color-primary)]" },
+    {
+      header: "Reference",
+      key: "reference",
+      className: "font-bold text-[var(--color-primary)]",
+    },
     { header: "Meeting Title", key: "title" },
     {
       header: "Start Time",
       key: "startTime",
-      render: (m) => m.startTime ? new Date(m.startTime).toLocaleString() : "-"
+      render: (m) =>
+        m.startTime ? new Date(m.startTime).toLocaleString() : "-",
     },
     {
       header: "Department",
       key: "department",
-      render: (m) => m.department?.name || "-"
+      render: (m) => m.department?.name || "-",
     },
     {
       header: "Attendees",
@@ -159,7 +170,7 @@ export const Meetings: React.FC = () => {
             />
           ))}
         </div>
-      )
+      ),
     },
     {
       header: "Status",
@@ -168,21 +179,33 @@ export const Meetings: React.FC = () => {
         const typeMap: Record<string, any> = {
           scheduled: "primary",
           completed: "success",
-          cancelled: "danger"
+          cancelled: "danger",
         };
-        return <StatusPill label={m.status || "draft"} type={typeMap[m.status || ""] || "neutral"} />;
-      }
-    }
+        return (
+          <StatusPill
+            label={m.status || "draft"}
+            type={typeMap[m.status || ""] || "neutral"}
+          />
+        );
+      },
+    },
   ];
 
   // 2. Kanban Board Columns
   const kanbanColumns = useMemo(() => {
-    const groupByChip = searchChips.find(c => c.toLowerCase().startsWith("group by:"));
-    const groupBy = groupByChip ? groupByChip.split(":")[1].trim().toLowerCase() : "status";
+    const groupByChip = searchChips.find((c) =>
+      c.toLowerCase().startsWith("group by:"),
+    );
+    const groupBy = groupByChip
+      ? groupByChip.split(":")[1].trim().toLowerCase()
+      : "status";
 
     if (groupBy === "department") {
-      const deptMap: Record<string, { id: string; title: string; items: Meeting[] }> = {};
-      filteredMeetings.forEach(m => {
+      const deptMap: Record<
+        string,
+        { id: string; title: string; items: Meeting[] }
+      > = {};
+      filteredMeetings.forEach((m) => {
         const did = m.department?.id || "no-dept";
         const dname = m.department?.name || "No Department";
         if (!deptMap[did]) deptMap[did] = { id: did, title: dname, items: [] };
@@ -192,19 +215,26 @@ export const Meetings: React.FC = () => {
     }
 
     if (groupBy === "created by") {
-      const creatorMap: Record<string, { id: string; title: string; items: Meeting[] }> = {};
-      filteredMeetings.forEach(m => {
+      const creatorMap: Record<
+        string,
+        { id: string; title: string; items: Meeting[] }
+      > = {};
+      filteredMeetings.forEach((m) => {
         const uid = m.createdBy?.id || "unknown";
         const uname = m.createdBy?.name || "Unknown Creator";
-        if (!creatorMap[uid]) creatorMap[uid] = { id: uid, title: uname, items: [] };
+        if (!creatorMap[uid])
+          creatorMap[uid] = { id: uid, title: uname, items: [] };
         creatorMap[uid].items.push(m);
       });
       return Object.values(creatorMap);
     }
 
     if (groupBy === "venue") {
-      const venueMap: Record<string, { id: string; title: string; items: Meeting[] }> = {};
-      filteredMeetings.forEach(m => {
+      const venueMap: Record<
+        string,
+        { id: string; title: string; items: Meeting[] }
+      > = {};
+      filteredMeetings.forEach((m) => {
         const v = m.venue || "No Venue";
         if (!venueMap[v]) venueMap[v] = { id: v, title: v, items: [] };
         venueMap[v].items.push(m);
@@ -213,10 +243,10 @@ export const Meetings: React.FC = () => {
     }
 
     const stages = ["scheduled", "in-progress", "completed", "cancelled"];
-    return stages.map(s => ({
+    return stages.map((s) => ({
       id: s,
       title: s.charAt(0).toUpperCase() + s.slice(1).replace("-", " "),
-      items: filteredMeetings.filter(m => m.status === s)
+      items: filteredMeetings.filter((m) => m.status === s),
     }));
   }, [filteredMeetings, searchChips]);
 
@@ -224,8 +254,8 @@ export const Meetings: React.FC = () => {
   const [selectedMeetingIds, setSelectedMeetingIds] = useState<string[]>([]);
 
   const handleSelect = (id: string) => {
-    setSelectedMeetingIds(prev =>
-      prev.includes(id) ? prev.filter(mid => mid !== id) : [...prev, id]
+    setSelectedMeetingIds((prev) =>
+      prev.includes(id) ? prev.filter((mid) => mid !== id) : [...prev, id],
     );
   };
 
@@ -233,16 +263,27 @@ export const Meetings: React.FC = () => {
     if (selectedMeetingIds.length === filteredMeetings.length) {
       setSelectedMeetingIds([]);
     } else {
-      setSelectedMeetingIds(filteredMeetings.map(m => m.id));
+      setSelectedMeetingIds(filteredMeetings.map((m) => m.id));
     }
   };
 
   const handleBulkDelete = async () => {
-    if (!window.confirm(`Are you sure you want to delete ${selectedMeetingIds.length} meetings?`)) return;
+    if (
+      !window.confirm(
+        `Are you sure you want to delete ${selectedMeetingIds.length} meetings?`,
+      )
+    )
+      return;
     setLoading(true);
     try {
-      await Promise.all(selectedMeetingIds.map(id => authFetch(`/api/meetings/${id}`, { method: "DELETE" })));
-      setMeetings(prev => prev.filter(m => !selectedMeetingIds.includes(m.id)));
+      await Promise.all(
+        selectedMeetingIds.map((id) =>
+          authFetch(`/api/meetings/${id}`, { method: "DELETE" }),
+        ),
+      );
+      setMeetings((prev) =>
+        prev.filter((m) => !selectedMeetingIds.includes(m.id)),
+      );
       setSelectedMeetingIds([]);
       toast.success("Meetings deleted successfully");
     } catch {
@@ -253,11 +294,15 @@ export const Meetings: React.FC = () => {
   };
 
   const handleBulkExport = () => {
-    const selected = filteredMeetings.filter(m => selectedMeetingIds.includes(m.id));
+    const selected = filteredMeetings.filter((m) =>
+      selectedMeetingIds.includes(m.id),
+    );
     const csv = [
       ["Reference", "Title", "Date", "Status"],
-      ...selected.map(m => [m.reference, m.title, m.startTime, m.status])
-    ].map(row => row.join(",")).join("\n");
+      ...selected.map((m) => [m.reference, m.title, m.startTime, m.status]),
+    ]
+      .map((row) => row.join(","))
+      .join("\n");
 
     const blob = new Blob([csv], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
@@ -272,17 +317,27 @@ export const Meetings: React.FC = () => {
   const getActivityData = (m: Meeting): Activity[] => {
     // Mocking activities for demonstration based on meeting properties
     return [
-      { id: `${m.id}-e`, type: "email", dueDate: "2024-05-01", status: m.status === "completed" ? "completed" : "planned" },
-      { id: `${m.id}-m`, type: "meeting", dueDate: m.startTime || "", status: "today" }
+      {
+        id: `${m.id}-e`,
+        type: "email",
+        dueDate: "2024-05-01",
+        status: m.status === "completed" ? "completed" : "planned",
+      },
+      {
+        id: `${m.id}-m`,
+        type: "meeting",
+        dueDate: m.startTime || "",
+        status: "today",
+      },
     ];
   };
 
   // 4. Calendar Events
-  const calendarEvents: CalendarEvent[] = filteredMeetings.map(m => ({
+  const calendarEvents: CalendarEvent[] = filteredMeetings.map((m) => ({
     id: m.id,
     title: m.title || "Untitled",
     start: m.startTime ? new Date(m.startTime) : new Date(),
-    color: m.status === "completed" ? "#10b981" : "var(--color-primary)"
+    color: m.status === "completed" ? "#10b981" : "var(--color-primary)",
   }));
 
   const handleSaveMeeting = async (data: AdminMeetingFormInput) => {
@@ -314,7 +369,7 @@ export const Meetings: React.FC = () => {
         breadcrumbs={[
           { label: "Operations" },
           { label: "Meetings", href: "/meetings" },
-          { label: "New" }
+          { label: "New" },
         ]}
         groups={groups}
         onSave={handleSaveMeeting}
@@ -334,7 +389,12 @@ export const Meetings: React.FC = () => {
         onViewChange={setView}
         onSearch={setSearchChips}
         placeholder="Search meetings..."
-        availableFilters={["My Meetings", "Scheduled", "In Progress", "Completed"]}
+        availableFilters={[
+          "My Meetings",
+          "Scheduled",
+          "In Progress",
+          "Completed",
+        ]}
         availableGroupBy={["Status", "Department", "Created By", "Venue"]}
       />
 
@@ -348,13 +408,17 @@ export const Meetings: React.FC = () => {
               className="px-3 py-1.5 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-[4px] text-[13px] font-bold text-slate-700 dark:text-slate-300 outline-none focus:border-[var(--color-primary)] transition-all shadow-sm"
             >
               {departments.map((d) => (
-                <option key={d.id} value={d.id}>{d.name}</option>
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
               ))}
             </select>
 
             {selectedMeetingIds.length > 0 && view === "list" && (
               <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-200">
-                <span className="text-[12px] font-bold text-slate-500 mr-2">{selectedMeetingIds.length} selected</span>
+                <span className="text-[12px] font-bold text-slate-500 mr-2">
+                  {selectedMeetingIds.length} selected
+                </span>
                 <button
                   onClick={handleBulkExport}
                   className="px-3 py-1.5 bg-[#F0EEE6] dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[12px] font-bold hover:bg-[#E8E6DD] transition-colors"
@@ -374,6 +438,7 @@ export const Meetings: React.FC = () => {
           <button
             onClick={() => setShowAddForm(true)}
             className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-black hover:opacity-90 shadow-md shadow-[var(--color-primary)]/20 transition-all active:scale-95"
+            data-tour="meetings-new-btn"
           >
             <Plus className="h-4 w-4 stroke-[3px]" />
             NEW MEETING
@@ -385,7 +450,9 @@ export const Meetings: React.FC = () => {
           {filteredMeetings.length === 0 ? (
             <EmptyState
               title={t("No Meetings Found")}
-              description={t("There are no meetings matching your search or filters. Create a new meeting to get started.")}
+              description={t(
+                "There are no meetings matching your search or filters. Create a new meeting to get started.",
+              )}
               icon={CalendarIcon}
               actionLabel={t("New Meeting")}
               onAction={() => setShowAddForm(true)}
@@ -409,16 +476,33 @@ export const Meetings: React.FC = () => {
                   columns={kanbanColumns}
                   onMove={handleMove}
                   renderCard={(m) => (
-                    <div onClick={() => navigate(`/meetings/${m.id}`)} className="cursor-pointer">
+                    <div
+                      onClick={() => navigate(`/meetings/${m.id}`)}
+                      className="cursor-pointer"
+                    >
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black text-[var(--color-primary)] uppercase tracking-tighter">{m.reference}</span>
-                        <button className="text-slate-300 hover:text-slate-500"><MoreVertical className="h-4 w-4" /></button>
+                        <span className="text-[10px] font-black text-[var(--color-primary)] uppercase tracking-tighter">
+                          {m.reference}
+                        </span>
+                        <button className="text-slate-300 hover:text-slate-500">
+                          <MoreVertical className="h-4 w-4" />
+                        </button>
                       </div>
-                      <h4 className="text-[13px] font-bold text-slate-800 dark:text-white leading-tight mb-1">{m.title}</h4>
-                      <p className="text-[11px] text-slate-400 font-bold uppercase tracking-tight mb-2">{m.startTime ? new Date(m.startTime).toLocaleDateString() : "-"}</p>
+                      <h4 className="text-[13px] font-bold text-slate-800 dark:text-white leading-tight mb-1">
+                        {m.title}
+                      </h4>
+                      <p className="text-[11px] text-slate-400 font-bold uppercase tracking-tight mb-2">
+                        {m.startTime
+                          ? new Date(m.startTime).toLocaleDateString()
+                          : "-"}
+                      </p>
                       <KanbanCardFooter
                         userName={m.createdBy?.name}
-                        avatarUrl={m.createdBy?.avatar ? getAvatarUrl(m.createdBy.avatar) : undefined}
+                        avatarUrl={
+                          m.createdBy?.avatar
+                            ? getAvatarUrl(m.createdBy.avatar)
+                            : undefined
+                        }
                       />
                     </div>
                   )}
@@ -435,8 +519,12 @@ export const Meetings: React.FC = () => {
                         <CalendarIcon className="h-4 w-4 text-[var(--color-primary)]" />
                       </div>
                       <div className="flex flex-col">
-                        <span className="text-[14px] text-slate-900 dark:text-white leading-none mb-1">{m.title}</span>
-                        <span className="text-[11px] text-slate-400 font-bold uppercase tracking-tight">{m.reference}</span>
+                        <span className="text-[14px] text-slate-900 dark:text-white leading-none mb-1">
+                          {m.title}
+                        </span>
+                        <span className="text-[11px] text-slate-400 font-bold uppercase tracking-tight">
+                          {m.reference}
+                        </span>
                       </div>
                     </div>
                   )}

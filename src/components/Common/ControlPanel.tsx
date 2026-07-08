@@ -13,10 +13,17 @@ import {
   Activity as ActivityIcon,
   BarChart3,
   Map as MapIcon,
-  Trello
+  Trello,
 } from "lucide-react";
 
-export type ViewMode = "list" | "kanban" | "calendar" | "activity" | "gantt" | "pivot" | "map";
+export type ViewMode =
+  | "list"
+  | "kanban"
+  | "calendar"
+  | "activity"
+  | "gantt"
+  | "pivot"
+  | "map";
 
 interface ControlPanelProps {
   title?: string;
@@ -74,27 +81,39 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
       {/* Left: Breadcrumbs & Left Actions */}
       <div className="flex-1 basis-0 flex items-center gap-3 justify-start min-w-0">
         {breadcrumbs.length > 0 && (
-          <div className="flex items-center gap-1.5 text-[10px] font-medium min-w-0" style={{ fontSize: '10px' }}>
+          <div
+            className="flex items-center gap-1.5 text-[10px] font-medium min-w-0"
+            style={{ fontSize: "10px" }}
+          >
             {breadcrumbs.map((bc, i) => (
               <React.Fragment key={i}>
                 <span
                   onClick={() => bc.href && navigate(bc.href)}
                   className={`transition-colors ${
-                    i === breadcrumbs.length - 1 
-                      ? "text-slate-800 dark:text-white truncate max-w-[150px] sm:max-w-[240px]" 
+                    i === breadcrumbs.length - 1
+                      ? "text-slate-800 dark:text-white truncate max-w-[150px] sm:max-w-[240px]"
                       : "text-slate-400 hover:text-[var(--color-primary)] cursor-pointer flex-shrink-0"
                   }`}
-                  style={{ fontSize: '10px' }}
+                  style={{ fontSize: "10px" }}
                 >
                   {bc.label}
                 </span>
-                {i < breadcrumbs.length - 1 && <span className="text-slate-300 dark:text-slate-700 flex-shrink-0" style={{ fontSize: '10px' }}>/</span>}
+                {i < breadcrumbs.length - 1 && (
+                  <span
+                    className="text-slate-300 dark:text-slate-700 flex-shrink-0"
+                    style={{ fontSize: "10px" }}
+                  >
+                    /
+                  </span>
+                )}
               </React.Fragment>
             ))}
           </div>
         )}
         {leftActions && (
-          <div className={`flex items-center gap-2 ${breadcrumbs.length > 0 ? "border-l border-slate-200 dark:border-slate-700 pl-3" : ""}`}>
+          <div
+            className={`flex items-center gap-2 ${breadcrumbs.length > 0 ? "border-l border-slate-200 dark:border-slate-700 pl-3" : ""}`}
+          >
             {leftActions}
           </div>
         )}
@@ -103,7 +122,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
       {/* Center: Search */}
       <div className="flex-[2] flex justify-center max-w-2xl w-full">
         {onSearch && (
-          <div className="relative w-full group">
+          <div className="relative w-full group" data-tour="control-search">
             <div className="flex flex-wrap items-center gap-1.5 pl-5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-[4px] focus-within:border-[var(--color-primary)] focus-within:ring-1 focus-within:ring-[var(--color-primary)]/20 transition-all min-h-[36px]">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-[var(--color-primary)]" />
 
@@ -136,9 +155,11 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             {isSearchFocused && (
               <div className="absolute top-full left-0 right-0 mt-1 bg-[var(--theme-surface)] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-xl rounded-[4px] p-2 flex justify-between z-50 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="flex-1 px-2 border-r border-slate-100 dark:border-slate-700">
-                  <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1"><Filter className="h-3.5 w-3.5" /> Filters</h3>
+                  <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1">
+                    <Filter className="h-3.5 w-3.5" /> Filters
+                  </h3>
                   <div className="space-y-1">
-                    {availableFilters.map(f => (
+                    {availableFilters.map((f) => (
                       <div
                         key={f}
                         className="text-[13px] text-slate-600 dark:text-slate-400 py-1 px-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 rounded transition-colors"
@@ -156,9 +177,11 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                   </div>
                 </div>
                 <div className="flex-1 px-2 border-r border-slate-100 dark:border-slate-700">
-                  <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1"><Users className="h-3.5 w-3.5" /> Group By</h3>
+                  <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1">
+                    <Users className="h-3.5 w-3.5" /> Group By
+                  </h3>
                   <div className="space-y-1">
-                    {availableGroupBy.map(g => (
+                    {availableGroupBy.map((g) => (
                       <div
                         key={g}
                         className="text-[13px] text-slate-600 dark:text-slate-400 py-1 px-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 rounded transition-colors"
@@ -177,7 +200,9 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                   </div>
                 </div>
                 <div className="flex-1 px-2">
-                  <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1"><Star className="h-3.5 w-3.5" /> Favorites</h3>
+                  <h3 className="text-[12px] font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-1">
+                    <Star className="h-3.5 w-3.5" /> Favorites
+                  </h3>
                   <div className="space-y-1">
                     <div
                       className="text-[13px] text-slate-600 dark:text-slate-400 py-1 px-2 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700 rounded transition-colors font-bold text-[var(--color-primary)]"
@@ -200,13 +225,14 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
       {/* Right Section: View Toggles & Right Actions */}
       <div className="flex-1 basis-0 flex items-center justify-end gap-3 min-w-0">
         {rightActions && (
-          <div className="flex items-center gap-2">
-            {rightActions}
-          </div>
+          <div className="flex items-center gap-2">{rightActions}</div>
         )}
 
         {showViewToggle && activeView && onViewChange && (
-          <div className="flex #F0EEE6 dark:bg-slate-700 p-0.5 rounded-[6px] shadow-inner ml-1">
+          <div
+            className="flex #F0EEE6 dark:bg-slate-700 p-0.5 rounded-[6px] shadow-inner ml-1"
+            data-tour="control-views"
+          >
             <ViewButton
               active={activeView === "list"}
               onClick={() => onViewChange("list")}
@@ -256,7 +282,10 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   );
 };
 
-const Dropdown: React.FC<{ label: string; icon: any }> = ({ label, icon: Icon }) => (
+const Dropdown: React.FC<{ label: string; icon: any }> = ({
+  label,
+  icon: Icon,
+}) => (
   <button className="flex items-center gap-1.5 px-2.5 py-1.5 text-slate-600 dark:text-slate-300 hover:#F0EEE6 dark:hover:bg-slate-700 rounded-[4px] text-[13px] font-semibold transition-colors">
     <Icon className="h-4 w-4" />
     {label}
@@ -264,19 +293,20 @@ const Dropdown: React.FC<{ label: string; icon: any }> = ({ label, icon: Icon })
   </button>
 );
 
-const ViewButton: React.FC<{ active: boolean; onClick: () => void; icon: any; title: string }> = ({
-  active,
-  onClick,
-  icon: Icon,
-  title
-}) => (
+const ViewButton: React.FC<{
+  active: boolean;
+  onClick: () => void;
+  icon: any;
+  title: string;
+}> = ({ active, onClick, icon: Icon, title }) => (
   <button
     onClick={onClick}
     title={title}
-    className={`p-1.5 rounded-[4px] transition-all duration-200 ${active
-      ? "bg-gray-300 dark:bg-slate-600 text-[var(--color-primary)] shadow-sm"
-      : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
-      }`}
+    className={`p-1.5 rounded-[4px] transition-all duration-200 ${
+      active
+        ? "bg-gray-300 dark:bg-slate-600 text-[var(--color-primary)] shadow-sm"
+        : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+    }`}
   >
     <Icon className="h-4 w-4" />
   </button>

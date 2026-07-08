@@ -12,8 +12,6 @@ interface TourContextType {
   tourRunning: boolean;
   startTour: () => void;
   stopTour: () => void;
-  stepIndex: number;
-  setStepIndex: (index: number) => void;
 }
 
 const TourContext = createContext<TourContextType | undefined>(undefined);
@@ -24,25 +22,28 @@ export const TourProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const [tourEnabled, setTourEnabledState] = useState<boolean>(() => {
-    const saved = localStorage.getItem(TOUR_ENABLED_KEY);
-    return saved !== null ? JSON.parse(saved) : false;
+    try {
+      const saved = localStorage.getItem(TOUR_ENABLED_KEY);
+      return saved !== null ? JSON.parse(saved) : false;
+    } catch {
+      return false;
+    }
   });
+
   const [tourRunning, setTourRunning] = useState<boolean>(false);
-  const [stepIndex, setStepIndex] = useState<number>(0);
 
   const setTourEnabled = useCallback((enabled: boolean) => {
     setTourEnabledState(enabled);
-    localStorage.setItem(TOUR_ENABLED_KEY, JSON.stringify(enabled));
-    if (enabled) {
-      setStepIndex(0);
-      setTourRunning(true);
-    } else {
-      setTourRunning(false);
+    try {
+      localStorage.setItem(TOUR_ENABLED_KEY, JSON.stringify(enabled));
+    } catch {
+      // ignore storage errors
     }
+    // Start or stop immediately when toggled
+    setTourRunning(enabled);
   }, []);
 
   const startTour = useCallback(() => {
-    setStepIndex(0);
     setTourRunning(true);
   }, []);
 
@@ -58,8 +59,6 @@ export const TourProvider: React.FC<{ children: ReactNode }> = ({
         tourRunning,
         startTour,
         stopTour,
-        stepIndex,
-        setStepIndex,
       }}
     >
       {children}
