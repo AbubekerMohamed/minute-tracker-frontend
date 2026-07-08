@@ -147,5 +147,6 @@ export interface AuditLog {
   entityId: string;
   userId: string;
   timestamp: string;
-  changes: Record<string, unknown>;
+  /** Raw string stored in DB — parse as JSON if structured data is needed */
+  details: string;
 }

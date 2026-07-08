@@ -29,6 +29,7 @@ import AppLoader from "./components/Common/Loader";
 import { useTranslation } from "react-i18next";
 import Profile from "./views/Profile";
 import DepartmentsPage from "./views/DepartmentsPage";
+import DepartmentDetailsPage from "./views/DepartmentDetailsPage";
 import GuidelinesViewer from "./views/GuidelinesViewer";
 import { FontProvider } from "./contexts/FontContext";
 import AppTour from "./components/Tour/AppTour";
@@ -154,6 +155,10 @@ const AppContent: React.FC = () => {
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/departments" element={<DepartmentsPage />} />
             <Route path="/departments/:id" element={<DepartmentsPage />} />
+            <Route
+              path="/departments/:id/details"
+              element={<DepartmentDetailsPage />}
+            />
             <Route path="/settings" element={<Settings />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/guidelines" element={<GuidelinesViewer />} />
