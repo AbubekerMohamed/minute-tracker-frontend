@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { formatDistanceToNow } from "date-fns";
 import {
   Bell,
@@ -23,6 +24,7 @@ import PageLoader from "../components/Common/PageLoader";
 import { EmptyState } from "../components/Common/EmptyState";
 
 export const Notifications = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
   const {
@@ -84,7 +86,7 @@ export const Notifications = () => {
 
   const listColumns: Column<Notification>[] = [
     {
-      header: "Notification",
+      header: t("Notification"),
       key: "title",
       render: (n) => (
         <div className="flex items-start gap-3">
@@ -99,12 +101,12 @@ export const Notifications = () => {
       )
     },
     {
-      header: "Type",
+      header: t("Type"),
       key: "type",
       render: (n) => <StatusPill label={n.type.replace("-", " ")} type="neutral" />
     },
     {
-      header: "Received",
+      header: t("Received"),
       key: "createdAt",
       render: (n) => (
         <div className="flex items-center gap-1.5 text-slate-400 text-[12px] font-medium">
@@ -114,16 +116,16 @@ export const Notifications = () => {
       )
     },
     {
-      header: "Status",
+      header: t("Status"),
       key: "read",
-      render: (n) => <StatusPill label={n.read ? "Read" : "Unread"} type={n.read ? "neutral" : "success"} />
+      render: (n) => <StatusPill label={n.read ? t("Read") : t("Unread")} type={n.read ? "neutral" : "success"} />
     }
   ];
 
   const kanbanColumns = useMemo(() => {
     return [
-      { id: "unread", title: "Unread", items: filteredNotifications.filter(n => !n.read) },
-      { id: "read", title: "Read", items: filteredNotifications.filter(n => n.read) }
+      { id: "unread", title: t("Unread"), items: filteredNotifications.filter(n => !n.read) },
+      { id: "read", title: t("Read"), items: filteredNotifications.filter(n => n.read) }
     ];
   }, [filteredNotifications]);
 
@@ -132,23 +134,23 @@ export const Notifications = () => {
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">
       <ControlPanel
-        title="Notifications"
-        breadcrumbs={[{ label: "User" }, { label: "Notifications" }]}
+        title={t("Notifications")}
+        breadcrumbs={[{ label: t("User") }, { label: t("Notifications") }]}
         activeView={view}
         onViewChange={setView}
         onSearch={setSearchChips}
-        placeholder="Search notifications..."
+        placeholder={t("Search notifications...")}
       />
 
       <div className="p-2 overflow-hidden flex-1 flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-4">
             <div className="flex bg-[#F0EEE6] dark:bg-slate-700 p-0.5 rounded-[4px]">
-              <button className="px-3 py-1 bg-[var(--theme-surface)] dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">All</button>
-              <button className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500">Mentions</button>
+              <button className="px-3 py-1 bg-[var(--theme-surface)] dark:bg-slate-600 rounded-[3px] text-[11px] font-bold uppercase tracking-tight text-[var(--color-primary)] shadow-sm">{t("All")}</button>
+              <button className="px-3 py-1 text-[11px] font-bold uppercase tracking-tight text-slate-500">{t("Mentions")}</button>
             </div>
             <div className="text-[12px] font-bold text-slate-400 uppercase tracking-tighter">
-              {unreadNotifications.length} UNREAD
+              {unreadNotifications.length} {t("Unread")}
             </div>
           </div>
 
@@ -158,7 +160,7 @@ export const Notifications = () => {
               className="flex items-center gap-2 px-4 py-1.5 border border-teal-200 dark:border-teal-800 text-teal-600 dark:text-teal-400 rounded-[4px] text-[12px] font-black hover:bg-teal-50 transition-all"
             >
               <CheckCheck className="h-4 w-4 stroke-[3px]" />
-              MARK ALL AS READ
+              {t("Mark all as read")}
             </button>
           )}
         </div>
@@ -166,8 +168,8 @@ export const Notifications = () => {
         <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
           {filteredNotifications.length === 0 ? (
             <EmptyState
-              title="No Notifications"
-              description="You don't have any notifications at the moment."
+              title={t("No Notifications")}
+              description={t("You don't have any notifications at the moment.")}
               icon={Bell}
             />
           ) : (

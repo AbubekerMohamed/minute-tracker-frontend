@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Globe, Moon, Sun, User, ChevronRight, Type } from "lucide-react";
+import { Globe, Moon, Sun, User, ChevronRight } from "lucide-react";
 import { Button, Select, Switch } from "antd";
 import { FormSheet } from "../components/Common/FormSheet";
 import {
@@ -52,12 +52,12 @@ export const Settings: React.FC = () => {
       type="primary"
       onClick={() => navigate(-1)}
     >
-      Done
+      {t("Done")}
     </Button>
   );
 
   return (
-    <FormSheet title="Settings" actions={actions}>
+    <FormSheet title={t("Settings")} actions={actions}>
       <div className="max-w-3xl mx-auto py-8">
         {/* ── Appearance ── */}
         <section className="mb-8">
@@ -65,12 +65,12 @@ export const Settings: React.FC = () => {
             <div className="p-2 rounded-lg bg-[var(--color-primary)]/10">
               {darkMode ? <Moon className="h-5 w-5 text-[var(--color-primary)]" /> : <Sun className="h-5 w-5 text-[var(--color-primary)]" />}
             </div>
-            <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Appearance</h2>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-white">{t("Appearance")}</h2>
           </div>
 
           <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-100 dark:border-slate-800">
             <FormGrid>
-              <FormField label="Appearance Mode">
+              <FormField label={t("Appearance Mode")}>
                 <div className="flex items-center gap-3">
                   <Switch
                     checked={darkMode}
@@ -113,12 +113,12 @@ export const Settings: React.FC = () => {
             <div className="p-2 rounded-lg bg-[var(--color-primary)]/10">
               <Globe className="h-5 w-5 text-[var(--color-primary)]" />
             </div>
-            <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Localisation</h2>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-white">{t("Localisation")}</h2>
           </div>
 
           <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-100 dark:border-slate-800">
             <FormGrid>
-              <FormField label="Application Language">
+              <FormField label={t("Application Language")}>
                 <Select
                   value={language}
                   onChange={(value) => setLanguage(value)}
@@ -138,7 +138,7 @@ export const Settings: React.FC = () => {
             <div className="p-2 rounded-lg bg-[var(--color-primary)]/10">
               <User className="h-5 w-5 text-[var(--color-primary)]" />
             </div>
-            <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Account & Profile</h2>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-white">{t("Account & Profile")}</h2>
           </div>
 
           <div
@@ -147,10 +147,10 @@ export const Settings: React.FC = () => {
           >
             <div>
               <p className="text-[15px] font-semibold text-slate-800 dark:text-white">
-                Profile Information
+                {t("Profile Information")}
               </p>
               <p className="text-[13px] text-slate-500 dark:text-slate-400 mt-1">
-                Update your personal details, avatar, and password.
+                {t("Update your personal details, avatar, and password.")}
               </p>
             </div>
             <ChevronRight className="h-5 w-5 text-slate-300 dark:text-slate-600 group-hover:text-[var(--color-primary)] transition-colors" />

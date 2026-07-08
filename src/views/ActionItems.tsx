@@ -180,9 +180,9 @@ export const ActionItems: React.FC = () => {
   // --- View Mappings ---
 
   const listColumns: Column<ActionItem>[] = [
-    { header: "Task", key: "description", className: "font-bold" },
+    { header: t("Task"), key: "description", className: "font-bold" },
     {
-      header: "Assignees",
+      header: t("Assignees"),
       key: "assignees",
       render: (it) => (
         <div className="flex items-center gap-1">
@@ -199,7 +199,7 @@ export const ActionItems: React.FC = () => {
       ),
     },
     {
-      header: "Priority",
+      header: t("Priority"),
       key: "priority",
       render: (it) => (
         <div className="flex items-center gap-0.5">
@@ -219,7 +219,7 @@ export const ActionItems: React.FC = () => {
       ),
     },
     {
-      header: "Tags",
+      header: t("Tags"),
       key: "tags",
       render: (it) => (
         <div className="flex flex-wrap gap-1">
@@ -236,13 +236,13 @@ export const ActionItems: React.FC = () => {
       ),
     },
     {
-      header: "Deadline",
+      header: t("Deadline"),
       key: "deadline",
       render: (it) =>
         it.deadline ? new Date(it.deadline).toLocaleDateString() : "-",
     },
     {
-      header: "Status",
+      header: t("Status"),
       key: "status",
       render: (it) => {
         const typeMap: Record<string, any> = {
@@ -273,7 +273,7 @@ export const ActionItems: React.FC = () => {
       const priorities = ["low", "medium", "high", "critical"];
       return priorities.map((p) => ({
         id: p,
-        title: p.charAt(0).toUpperCase() + p.slice(1) + " Priority",
+        title: t("{{priority}} Priority", { priority: p.charAt(0).toUpperCase() + p.slice(1) }),
         items: filteredItems.filter((it) => it.priority === p),
       }));
     }
@@ -286,7 +286,7 @@ export const ActionItems: React.FC = () => {
       filteredItems.forEach((it) => {
         const m = (it as any).meeting;
         const mid = m?.id || "unassociated";
-        const mtitle = m?.title || "No Meeting";
+        const mtitle = m?.title || t("No Meeting");
         if (!meetingsMap[mid]) {
           meetingsMap[mid] = { id: mid, title: mtitle, items: [] };
         }
@@ -304,7 +304,7 @@ export const ActionItems: React.FC = () => {
         if (!it.assignees || it.assignees.length === 0) {
           const id = "unassigned";
           if (!assigneeMap[id])
-            assigneeMap[id] = { id, title: "Unassigned", items: [] };
+            assigneeMap[id] = { id, title: t("Unassigned"), items: [] };
           assigneeMap[id].items.push(it);
         } else {
           it.assignees.forEach((a) => {
@@ -327,11 +327,11 @@ export const ActionItems: React.FC = () => {
       nextWeek.setDate(now.getDate() + 7);
 
       const buckets = [
-        { id: "overdue", title: "Overdue", items: [] as ActionItem[] },
-        { id: "today", title: "Today", items: [] as ActionItem[] },
-        { id: "this-week", title: "Next 7 Days", items: [] as ActionItem[] },
-        { id: "future", title: "Future", items: [] as ActionItem[] },
-        { id: "no-deadline", title: "No Deadline", items: [] as ActionItem[] },
+        { id: "overdue", title: t("Overdue"), items: [] as ActionItem[] },
+        { id: "today", title: t("Today"), items: [] as ActionItem[] },
+        { id: "this-week", title: t("Next 7 Days"), items: [] as ActionItem[] },
+        { id: "future", title: t("Future"), items: [] as ActionItem[] },
+        { id: "no-deadline", title: t("No Deadline"), items: [] as ActionItem[] },
       ];
 
       filteredItems.forEach((it) => {
@@ -360,7 +360,7 @@ export const ActionItems: React.FC = () => {
 
   const calendarEvents: CalendarEvent[] = filteredItems.map((it) => ({
     id: it.id,
-    title: it.description || "Untitled",
+    title: it.description || t("Untitled"),
     start: it.deadline ? new Date(it.deadline) : new Date(),
     color:
       it.priority === "critical"

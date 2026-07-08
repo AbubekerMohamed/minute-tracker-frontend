@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
 import { uploadFile, getFileViewUrl, getAvatarUrl } from "../services/appwrite";
@@ -19,6 +20,7 @@ import {
 } from "lucide-react";
 
 const Profile: React.FC = () => {
+  const { t } = useTranslation();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = React.useState("");
@@ -61,9 +63,9 @@ const Profile: React.FC = () => {
       const uploaded = await uploadFile(file);
       setAvatarFileId(uploaded.id);
       setAvatarPreviewUrl(getFileViewUrl(uploaded.id));
-      toast.success("Avatar uploaded");
+      toast.success(t("Avatar uploaded"));
     } catch {
-      toast.error("Failed to upload avatar");
+      toast.error(t("Failed to upload avatar"));
     } finally {
       setIsUploading(false);
       e.target.value = "";
@@ -80,10 +82,10 @@ const Profile: React.FC = () => {
         body: JSON.stringify({ name, avatar: avatarFileId }),
       });
       if (!res.ok) throw new Error();
-      toast.success("Profile updated successfully!");
+      toast.success(t("Profile updated successfully!"));
       setTimeout(() => location.reload(), 1000);
     } catch {
-      toast.error("Failed to update profile");
+      toast.error(t("Failed to update profile"));
     } finally {
       setBusy(false);
     }
@@ -93,17 +95,17 @@ const Profile: React.FC = () => {
     if (!user) return;
     // Client-side validation
     const errors: { old?: string; new?: string; confirm?: string } = {};
-    if (!oldPassword) errors.old = "Current password is required.";
-    if (!newPassword) errors.new = "New password is required.";
+    if (!oldPassword) errors.old = t("Current password is required.");
+    if (!newPassword) errors.new = t("New password is required.");
     else if (newPassword.length < 8)
-      errors.new = "Password must be at least 8 characters.";
+      errors.new = t("Password must be at least 8 characters.");
     else if (!/[A-Z]/.test(newPassword))
-      errors.new = "Must contain at least one uppercase letter.";
+      errors.new = t("Must contain at least one uppercase letter.");
     else if (!/[0-9]/.test(newPassword))
-      errors.new = "Must contain at least one number.";
-    if (!confirmPassword) errors.confirm = "Please confirm your new password.";
+      errors.new = t("Must contain at least one number.");
+    if (!confirmPassword) errors.confirm = t("Please confirm your new password.");
     else if (newPassword !== confirmPassword)
-      errors.confirm = "Passwords do not match.";
+      errors.confirm = t("Passwords do not match.");
     setPwdErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
@@ -115,14 +117,14 @@ const Profile: React.FC = () => {
         body: JSON.stringify({ oldPassword, newPassword }),
       });
       if (!res.ok) throw new Error();
-      toast.success("Password changed successfully");
+      toast.success(t("Password changed successfully"));
       setOldPassword("");
       setNewPassword("");
       setConfirmPassword("");
       setPwdErrors({});
       setShowChangePassword(false);
     } catch {
-      toast.error("Failed to change password");
+      toast.error(t("Failed to change password"));
     } finally {
       setChangingPwd(false);
     }
@@ -144,18 +146,18 @@ const Profile: React.FC = () => {
         disabled={busy}
         loading={busy}
       >
-        Save Changes
+        {t("Save Changes")}
       </Button>
       <Button
         onClick={() => navigate(-1)}
       >
-        Discard
+        {t("Discard")}
       </Button>
     </div>
   );
 
   return (
-    <FormSheet title="User Profile" actions={actions}>
+    <FormSheet title={t("User Profile")} actions={actions}>
       <div className="max-w-5xl mx-auto py-10">
         {/* Profile Header Card */}
         <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 rounded-2xl border border-slate-100 dark:border-slate-800 p-8 mb-8">
@@ -196,8 +198,8 @@ const Profile: React.FC = () => {
               </h1>
               <p className="text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-widest mb-3">
                 {(user as any)?.isSuperAdmin
-                  ? "System Administrator"
-                  : "Department Member"}
+                  ? t("System Administrator")
+                  : t("Department Member")}
               </p>
               <p className="text-sm text-slate-600 dark:text-slate-400">
                 {user?.email}
@@ -214,17 +216,17 @@ const Profile: React.FC = () => {
               <div className="p-2 rounded-lg bg-[var(--color-primary)]/10">
                 <UserIcon className="h-5 w-5 text-[var(--color-primary)]" />
               </div>
-              <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Account Information</h2>
+              <h2 className="text-lg font-semibold text-slate-800 dark:text-white">{t("Account Information")}</h2>
             </div>
             <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-100 dark:border-slate-800">
               <FormGrid>
-                <FormField label="Full Name">
+                <FormField label={t("Full Name")}>
                   <div className="relative">
                     <UserIcon className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
                     <Input
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      placeholder="Enter your name"
+                      placeholder={t("Enter your name")}
                       className="pl-7"
                     />
                   </div>
@@ -240,13 +242,13 @@ const Profile: React.FC = () => {
                 <div className="p-2 rounded-lg bg-[var(--color-primary)]/10">
                   <ShieldCheck className="h-5 w-5 text-[var(--color-primary)]" />
                 </div>
-                <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Security & Access</h2>
+                <h2 className="text-lg font-semibold text-slate-800 dark:text-white">{t("Security & Access")}</h2>
               </div>
               <Switch
                 checked={showChangePassword}
                 onChange={setShowChangePassword}
-                checkedChildren="Collapse"
-                unCheckedChildren="Change Password"
+                checkedChildren={t("Collapse")}
+                unCheckedChildren={t("Change Password")}
               />
             </div>
 
@@ -254,7 +256,7 @@ const Profile: React.FC = () => {
               <div className="space-y-6 animate-in slide-in-from-top-4 duration-500">
                 <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-100 dark:border-slate-800">
                   <FormGrid>
-                    <FormField label="Current Password">
+                    <FormField label={t("Current Password")}>
                       <div className="space-y-1">
                         <Input.Password
                           value={oldPassword}
@@ -273,7 +275,7 @@ const Profile: React.FC = () => {
                       </div>
                     </FormField>
                     <div />
-                    <FormField label="New Password">
+                    <FormField label={t("New Password")}>
                       <div className="space-y-1">
                         <Input.Password
                           value={newPassword}
@@ -291,7 +293,7 @@ const Profile: React.FC = () => {
                         )}
                       </div>
                     </FormField>
-                    <FormField label="Confirm New Password">
+                    <FormField label={t("Confirm New Password")}>
                       <div className="space-y-1">
                         <Input.Password
                           value={confirmPassword}
@@ -320,7 +322,7 @@ const Profile: React.FC = () => {
                       disabled={changingPwd}
                       loading={changingPwd}
                     >
-                      Update Password
+                      {t("Update Password")}
                     </Button>
                   </div>
                 </div>

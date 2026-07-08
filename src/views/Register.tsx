@@ -218,10 +218,10 @@ export default function Register() {
             {resending ? (
               <>
                 <RefreshCw className="animate-spin mr-2 h-4 w-4" />
-                {t("Resending...")}
+                {t("Loading...")}
               </>
             ) : (
-              t("Resend Code")
+              t("Send Reset Link")
             )}
           </button>
         </form>
@@ -239,7 +239,7 @@ export default function Register() {
         <h2 className="text-xl font-semibold mb-2">
           {t("Register")}
           <span className="text-xl font-normal"> {t("to")} </span>
-          <span className="text-teal-600 font-normal">Task Tracker</span>
+          <span className="text-teal-600 font-normal">{t("Task Tracker")}</span>
         </h2>
         {error && (
           <div className="text-red-500 mb-2 dark:text-red-500">{t(error)}</div>

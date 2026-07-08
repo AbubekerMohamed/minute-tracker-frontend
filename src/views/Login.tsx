@@ -172,7 +172,7 @@ export const Login: React.FC = () => {
         <h2 className="text-xl font-semibold dark:text-gray-50 mb-2">
           {t("Login")}
           <span className="font-normal"> {t("to")} </span>
-          <span className="text-teal-600 font-normal">Task Tracker</span>
+          <span className="text-teal-600 font-normal">{t("Task Tracker")}</span>
         </h2>
         {/* {error && <div className="text-red-500 mb-2">{error}</div>} */}
         <label htmlFor="email" className=" pb-1 dark:text-gray-300">
@@ -224,14 +224,14 @@ export const Login: React.FC = () => {
         {showVerification && (
           <div className="mt-4 border-t pt-4">
             <label htmlFor="code" className="pb-1 block dark:text-gray-300">
-              {t("Enter verification code")}
+              {t("Enter the 6-digit code sent to")}
             </label>
             <div className="flex items-center justify-between mb-1">
               <span className="text-sm text-gray-600 dark:text-gray-300">
                 {isResendDisabled ? (
-                  <span>Code expires in: {formatCountdown()}</span>
+                  <span>{t("Code expires in")}: {formatCountdown()}</span>
                 ) : (
-                  <span>Code expired</span>
+                  <span>{t("Code expired")}</span>
                 )}
               </span>
             </div>
@@ -249,7 +249,7 @@ export const Login: React.FC = () => {
                 onClick={handleVerify}
                 type="button"
               >
-                {t("Verify and Sign In")}
+                {t("Verify")}
               </button>
               <button
                 className={`w-full flex items-center justify-center py-2 font-semibold rounded ${
@@ -264,10 +264,10 @@ export const Login: React.FC = () => {
                 {resending ? (
                   <>
                     <RefreshCw className="animate-spin mr-2 h-4 w-4" />
-                    {t("Resending...")}
+                    {t("Loading...")}
                   </>
                 ) : (
-                  t("Resend Code")
+                  t("Send Reset Link")
                 )}
               </button>
             </div>

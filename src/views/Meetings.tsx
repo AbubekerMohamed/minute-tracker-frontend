@@ -71,7 +71,7 @@ export const Meetings: React.FC = () => {
         if (withAll.length > 0) setSelectedDepartmentId(withAll[0].id);
         setGroups(Array.isArray(groupsData) ? groupsData : []);
       } catch (err) {
-        toast.error("Failed to load initial data");
+        toast.error(t("Failed to load initial data"));
       }
     };
     fetchBaseData();
@@ -127,10 +127,10 @@ export const Meetings: React.FC = () => {
       if (res.ok) {
         const updated = await res.json();
         setMeetings((prev) => prev.map((m) => (m.id === itemId ? updated : m)));
-        toast.success(`Meeting moved to ${toCol}`);
+        toast.success(t("Meeting moved to {{status}}", { status: toCol }));
       }
     } catch {
-      toast.error("Failed to move meeting");
+      toast.error(t("Failed to move meeting"));
     }
   };
 
@@ -139,24 +139,24 @@ export const Meetings: React.FC = () => {
   // 1. List View Columns
   const listColumns: Column<Meeting>[] = [
     {
-      header: "Reference",
+      header: t("Reference"),
       key: "reference",
       className: "font-bold text-[var(--color-primary)]",
     },
-    { header: "Meeting Title", key: "title" },
+    { header: t("Meeting Title"), key: "title" },
     {
-      header: "Start Time",
+      header: t("Start Time"),
       key: "startTime",
       render: (m) =>
         m.startTime ? new Date(m.startTime).toLocaleString() : "-",
     },
     {
-      header: "Department",
+      header: t("Department"),
       key: "department",
       render: (m) => m.department?.name || "-",
     },
     {
-      header: "Attendees",
+      header: t("Attendees"),
       key: "attendees",
       render: (m) => (
         <div className="flex items-center gap-1">
@@ -173,7 +173,7 @@ export const Meetings: React.FC = () => {
       ),
     },
     {
-      header: "Status",
+      header: t("Status"),
       key: "status",
       render: (m) => {
         const typeMap: Record<string, any> = {

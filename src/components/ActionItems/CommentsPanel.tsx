@@ -30,6 +30,7 @@ export const CommentsPanel: React.FC<CommentsPanelProps> = ({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!actionItemId) return;
@@ -41,14 +42,13 @@ export const CommentsPanel: React.FC<CommentsPanelProps> = ({
       .finally(() => setLoading(false));
   }, [actionItemId]);
 
-  // Scroll to bottom on new comments
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [comments.length]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newComment.trim()) return;
+  // ── Submit new comment — no form, pure button handler ──────────────────────
+  const handleSubmit = async () => {
+    if (!newComment.trim() || submitting) return;
     setSubmitting(true);
     try {
       const res = await authFetch(
@@ -63,6 +63,7 @@ export const CommentsPanel: React.FC<CommentsPanelProps> = ({
         const created = await res.json();
         setComments((prev) => [...prev, created]);
         setNewComment("");
+        inputRef.current?.focus();
       } else {
         toast.error("Failed to post comment");
       }
@@ -101,9 +102,7 @@ export const CommentsPanel: React.FC<CommentsPanelProps> = ({
     try {
       const res = await authFetch(
         `/api/action-items/${actionItemId}/comments/${id}`,
-        {
-          method: "DELETE",
-        },
+        { method: "DELETE" },
       );
       if (res.ok || res.status === 204) {
         setComments((prev) => prev.filter((c) => c.id !== id));
@@ -176,12 +175,14 @@ export const CommentsPanel: React.FC<CommentsPanelProps> = ({
                       autoFocus
                     />
                     <button
+                      type="button"
                       onClick={() => handleEdit(c.id)}
                       className="p-1 text-emerald-500 hover:text-emerald-600"
                     >
                       <Check className="h-3.5 w-3.5" />
                     </button>
                     <button
+                      type="button"
                       onClick={() => setEditingId(null)}
                       className="p-1 text-slate-400 hover:text-slate-600"
                     >
@@ -195,12 +196,12 @@ export const CommentsPanel: React.FC<CommentsPanelProps> = ({
                 )}
               </div>
 
-              {/* Actions — only show for author or superAdmin */}
               {(c.author.id === user?.id || isSuperAdmin) &&
                 editingId !== c.id && (
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
                     {c.author.id === user?.id && (
                       <button
+                        type="button"
                         onClick={() => {
                           setEditingId(c.id);
                           setEditContent(c.content);
@@ -211,6 +212,7 @@ export const CommentsPanel: React.FC<CommentsPanelProps> = ({
                       </button>
                     )}
                     <button
+                      type="button"
                       onClick={() => handleDelete(c.id)}
                       className="p-1 text-slate-300 hover:text-rose-500 rounded"
                     >
@@ -224,11 +226,8 @@ export const CommentsPanel: React.FC<CommentsPanelProps> = ({
         <div ref={bottomRef} />
       </div>
 
-      {/* New comment input */}
-      <form
-        onSubmit={handleSubmit}
-        className="mt-3 flex gap-2 pt-3 border-t border-slate-100 dark:border-slate-800"
-      >
+      {/* ── New comment input — DIV not form, avoids nested <form> bug ───────── */}
+      <div className="mt-3 flex gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
         <UserAvatar
           name={user?.name}
           avatar={
@@ -241,6 +240,7 @@ export const CommentsPanel: React.FC<CommentsPanelProps> = ({
         />
         <div className="flex-1 flex items-center gap-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-[6px] px-2.5 py-1.5 focus-within:border-[var(--color-primary)] transition-colors">
           <input
+            ref={inputRef}
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             placeholder="Add a comment or update..."
@@ -248,19 +248,21 @@ export const CommentsPanel: React.FC<CommentsPanelProps> = ({
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
-                handleSubmit(e as any);
+                e.stopPropagation();
+                handleSubmit();
               }
             }}
           />
           <button
-            type="submit"
+            type="button"
             disabled={submitting || !newComment.trim()}
+            onClick={handleSubmit}
             className="p-1 text-[var(--color-primary)] hover:text-[var(--color-primary)]/80 disabled:opacity-40 transition-opacity"
           >
             <Send className="h-3.5 w-3.5" />
           </button>
         </div>
-      </form>
+      </div>
     </div>
   );
 };

@@ -11,7 +11,6 @@ import {
   Settings,
   LogOut,
   X as CloseIcon,
-  MapPin,
   Layers,
 } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
@@ -123,7 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
           className={`w-full transition-all duration-300 overflow-hidden flex flex-col items-start ${isOpen ? "max-h-20 opacity-100 mt-1" : "max-h-0 opacity-0 m-0"}`}
         >
           <h1 className="font-semibold text-gray-900 dark:text-white pl-2 whitespace-nowrap">
-            Task Tracker
+            {t("Task Tracker")}
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-300 pl-2 whitespace-nowrap">
             {t("Meeting Management")}
@@ -184,7 +183,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen = true, onClose }) => {
                   {user?.name}
                 </p>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 capitalize">
-                  {isSuperAdmin ? "Admin" : "User"}
+                  {isSuperAdmin ? t("Admin") : t("User")}
                 </p>
               </div>
             </div>
