@@ -97,7 +97,7 @@ export const ActionItems: React.FC = () => {
     fetchBase();
   }, [t, user?.id]);
 
-  // Handle filter from URL query parameter
+  // Handle filter from URL query parameter.
   useEffect(() => {
     const filterParam = queryParams.get("filter");
     if (filterParam) {

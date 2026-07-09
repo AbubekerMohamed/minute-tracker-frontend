@@ -21,8 +21,12 @@ export const TaskChart: React.FC<TaskChartProps> = ({ actionItems }) => {
       value: actionItems.length,
     },
     {
-      name: "Pending",
-      value: actionItems.filter((item) => item.status === "not-started" || item.status === "in-progress").length,
+      name: "Not Started",
+      value: actionItems.filter((item) => item.status === "not-started").length,
+    },
+    {
+      name: "In Progress",
+      value: actionItems.filter((item) => item.status === "in-progress").length,
     },
     {
       name: "Completed",
@@ -41,9 +45,10 @@ export const TaskChart: React.FC<TaskChartProps> = ({ actionItems }) => {
 
   const colors = [
     "var(--theme-primary)",
-    "var(--theme-secondary)",
-    "#10b981", // emerald-500
-    "#f43f5e", // rose-500
+    "#94a3b8", // slate-400 for Not Started
+    "#f59e0b", // amber-500 for In Progress
+    "#10b981", // emerald-500 for Completed
+    "#f43f5e", // rose-500 for Overdue
   ];
 
   return (
@@ -53,28 +58,28 @@ export const TaskChart: React.FC<TaskChartProps> = ({ actionItems }) => {
         margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
         barSize={40}
       >
-        <XAxis 
-          dataKey="name" 
-          axisLine={false} 
-          tickLine={false} 
+        <XAxis
+          dataKey="name"
+          axisLine={false}
+          tickLine={false}
           tick={{ fill: "#64748b", fontSize: 11, fontWeight: 600 }}
           dy={10}
         />
-        <YAxis 
-          axisLine={false} 
-          tickLine={false} 
+        <YAxis
+          axisLine={false}
+          tickLine={false}
           tick={{ fill: "#64748b", fontSize: 11, fontWeight: 600 }}
         />
-        <Tooltip 
+        <Tooltip
           cursor={{ fill: "rgba(0,0,0,0.02)" }}
-          contentStyle={{ 
-            borderRadius: "6px", 
-            border: "1px solid var(--border-input, #e2e8f0)", 
+          contentStyle={{
+            borderRadius: "6px",
+            border: "1px solid var(--border-input, #e2e8f0)",
             backgroundColor: "var(--theme-surface, #ffffff)",
             boxShadow: "0 10px 15px -3px rgb(0 0 0 / 0.1)",
             fontSize: "12px",
             fontWeight: "bold",
-            color: "var(--text-main, #0f172a)"
+            color: "var(--text-main, #0f172a)",
           }}
         />
         <Bar dataKey="value" radius={[4, 4, 0, 0]}>

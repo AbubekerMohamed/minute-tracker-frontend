@@ -258,17 +258,35 @@ export const Dashboard: React.FC = () => {
                 <h3 className="font-bold text-slate-800 dark:text-white uppercase text-[12px] tracking-widest">
                   {t("Task Performance Analysis")}
                 </h3>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <div className="flex items-center gap-1.5">
                     <div className="w-2.5 h-2.5 rounded-full bg-[var(--theme-primary)]"></div>
+                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      {t("Total")}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 ml-3">
+                    <div className="w-2.5 h-2.5 rounded-full bg-slate-400"></div>
+                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      {t("Not Started")}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 ml-3">
+                    <div className="w-2.5 h-2.5 rounded-full bg-amber-500"></div>
+                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                      {t("In Progress")}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 ml-3">
+                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
                     <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                       {t("Completed")}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 ml-3">
-                    <div className="w-2.5 h-2.5 rounded-full bg-[var(--theme-secondary)]"></div>
+                    <div className="w-2.5 h-2.5 rounded-full bg-rose-500"></div>
                     <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                      {t("Pending")}
+                      {t("Overdue")}
                     </span>
                   </div>
                 </div>
