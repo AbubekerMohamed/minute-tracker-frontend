@@ -5,7 +5,7 @@ import { api } from "../services/api";
 import { Group, User } from "../types";
 import PageLoader from "../components/Common/PageLoader";
 import toast from "react-hot-toast";
-import { Input, Button } from "antd";
+import { Input, Button, Select as AntSelect } from "antd";
 import { FormSheet } from "../components/Common/FormSheet";
 import { FormGrid, FormField } from "../components/Common/FormFields";
 import { getAvatarUrl } from "../services/appwrite";
@@ -142,20 +142,30 @@ export default function GroupEdit() {
             />
           </FormField>
           <FormField label="Group Type" labelClassName="text-[12px] font-bold text-slate-400 uppercase tracking-widest">
-            <Input
-              value={group.type}
-              onChange={(e) => setGroup({ ...group, type: e.target.value })}
-              placeholder="e.g. management"
+            <AntSelect
+              value={group.type || undefined}
+              onChange={(value) => setGroup({ ...group, type: value })}
+              placeholder="Select group type"
+              className="w-full"
+              options={[
+                { value: "general", label: "General" },
+                { value: "admin", label: "Admin" },
+                { value: "management", label: "Management" },
+                { value: "department", label: "Department" },
+                { value: "project", label: "Project" },
+                { value: "committee", label: "Committee" },
+              ]}
             />
           </FormField>
         </FormGrid>
 
         <div className="mt-6">
           <FormField label="Description" labelClassName="text-[12px] font-bold text-slate-400 uppercase tracking-widest" stacked={true}>
-            <Input
+            <Input.TextArea
               value={group.description || ""}
               onChange={(e) => setGroup({ ...group, description: e.target.value })}
-              placeholder="Brief description of the group"
+              placeholder="Brief description of the group's purpose and responsibilities"
+              rows={4}
             />
           </FormField>
         </div>

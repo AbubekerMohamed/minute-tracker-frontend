@@ -15,7 +15,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { meetingSchema } from "../../types/schemas/zod.schema";
 import { deleteDocumentFile } from "../../services/appwrite";
 import { useAuth } from "../../hooks/useAuth";
-import { authFetch } from "../../services/api";
+import { authFetch, getAttendance } from "../../services/api";
 import { getAvatarUrl } from "../../services/appwrite";
 import useDeptRole from "../../hooks/useDeptRole";
 import { ControlPanel } from "../Common/ControlPanel";
@@ -314,7 +314,7 @@ export const MeetingFormBase: React.FC<{
     if (!meetingId || (meetingStatus !== "in-progress" && meetingStatus !== "completed")) return;
     (async () => {
       try {
-        const res = await (await import("../../services/api")).getAttendance(meetingId);
+        const res = await getAttendance(meetingId);
         if (cancelled) return;
         if (Array.isArray(res)) {
           const map: Record<string, any> = {};
@@ -514,6 +514,24 @@ export const MeetingFormBase: React.FC<{
               )}
             />
           </div>
+          {watch("startTime") && watch("endTime") && (() => {
+            const start = new Date(watch("startTime"));
+            const end = new Date(watch("endTime"));
+            end.setFullYear(start.getFullYear(), start.getMonth(), start.getDate());
+            const diffMs = end.getTime() - start.getTime();
+            const diffMins = Math.round(diffMs / 60000);
+            const hours = Math.floor(diffMins / 60);
+            const mins = diffMins % 60;
+            if (diffMins > 0) {
+              return (
+                <div className="mt-2 text-[11px] text-slate-500 flex items-center gap-1">
+                  <Clock className="w-3 h-3" />
+                  <span>Duration: {hours > 0 ? `${hours}h ` : ""}{mins > 0 ? `${mins}m` : ""}</span>
+                </div>
+              );
+            }
+            return null;
+          })()}
         </div>
         <FormField label="Status">
           <MinimalSelect
@@ -725,18 +743,67 @@ export const MeetingFormBase: React.FC<{
           onClick={() => setActiveTab(activeTab === 'attendance' ? 'details' : 'attendance')}
           className="w-full flex items-center justify-between py-2 border-b border-slate-200 dark:border-slate-700"
         >
-          <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-            Attendance
-          </h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              Attendance
+            </h3>
+            {(() => {
+              const selectedUserIds = new Set<string>((watch("attendees") || []) as string[]);
+              (watch("alsoInAttendance") || []).forEach((uid: string) => selectedUserIds.add(uid));
+              const combinedUsers = users.filter((u) => selectedUserIds.has(u.id));
+              const presentCount = combinedUsers.filter(u => attendanceByUser[u.id]?.status === "present").length;
+              const totalCount = combinedUsers.length;
+              return totalCount > 0 ? (
+                <span className="text-[10px] font-medium text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+                  {presentCount}/{totalCount} Present
+                </span>
+              ) : null;
+            })()}
+          </div>
         </button>
         {activeTab === 'attendance' && (
           <div className="py-2">
+            {/* Attendance Statistics */}
+            {(() => {
+              const selectedUserIds = new Set<string>((watch("attendees") || []) as string[]);
+              (watch("alsoInAttendance") || []).forEach((uid: string) => selectedUserIds.add(uid));
+              const combinedUsers = users.filter((u) => selectedUserIds.has(u.id));
+              const stats = {
+                present: combinedUsers.filter(u => attendanceByUser[u.id]?.status === "present").length,
+                absent: combinedUsers.filter(u => attendanceByUser[u.id]?.status === "absent").length,
+                late: combinedUsers.filter(u => attendanceByUser[u.id]?.status === "late").length,
+                excused: combinedUsers.filter(u => attendanceByUser[u.id]?.status === "excused").length,
+                total: combinedUsers.length,
+              };
+              return stats.total > 0 ? (
+                <div className="grid grid-cols-4 gap-2 mb-3">
+                  <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded p-2 text-center border border-emerald-100 dark:border-emerald-800">
+                    <div className="text-[16px] font-bold text-emerald-600 dark:text-emerald-400">{stats.present}</div>
+                    <div className="text-[9px] font-medium text-emerald-600/70 dark:text-emerald-400/70 uppercase">Present</div>
+                  </div>
+                  <div className="bg-rose-50 dark:bg-rose-900/20 rounded p-2 text-center border border-rose-100 dark:border-rose-800">
+                    <div className="text-[16px] font-bold text-rose-600 dark:text-rose-400">{stats.absent}</div>
+                    <div className="text-[9px] font-medium text-rose-600/70 dark:text-rose-400/70 uppercase">Absent</div>
+                  </div>
+                  <div className="bg-amber-50 dark:bg-amber-900/20 rounded p-2 text-center border border-amber-100 dark:border-amber-800">
+                    <div className="text-[16px] font-bold text-amber-600 dark:text-amber-400">{stats.late}</div>
+                    <div className="text-[9px] font-medium text-amber-600/70 dark:text-amber-400/70 uppercase">Late</div>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-slate-800/50 rounded p-2 text-center border border-slate-200 dark:border-slate-700">
+                    <div className="text-[16px] font-bold text-slate-600 dark:text-slate-400">{stats.excused}</div>
+                    <div className="text-[9px] font-medium text-slate-600/70 dark:text-slate-400/70 uppercase">Excused</div>
+                  </div>
+                </div>
+              ) : null;
+            })()}
+
             <div className="border border-slate-200 dark:border-slate-700 rounded-md overflow-hidden bg-[var(--theme-surface)] dark:bg-slate-900">
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-700 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                     <th className="px-2 py-1 w-1/2">Attendee</th>
                     <th className="px-2 py-1">Status</th>
+                    <th className="px-2 py-1 w-24">Check-in</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -746,34 +813,41 @@ export const MeetingFormBase: React.FC<{
                     const combinedUsers = users.filter((u) => selectedUserIds.has(u.id));
                     const meetingIdForToggle = (watch("id" as any) as string) || (getValues("id" as any) as string) || "";
                     const statusForToggle = (watch("status") as string) || (getValues("status") as string) || "";
-                    
-                    return combinedUsers.map((u) => (
-                      <tr key={u.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
-                        <td className="px-2 py-1">
-                          <div className="flex items-center gap-1.5">
-                            <div className="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 text-[8px] font-black text-slate-600 dark:text-slate-300 flex items-center justify-center">
-                              {u.name ? u.name.split(" ").map((n) => n[0]).join("").substring(0, 2).toUpperCase() : "?"}
+
+                    return combinedUsers.map((u) => {
+                      const attendance = attendanceByUser[u.id];
+                      const checkInTime = attendance?.checkedInAt ? new Date(attendance.checkedInAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '-';
+                      return (
+                        <tr key={u.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors">
+                          <td className="px-2 py-1">
+                            <div className="flex items-center gap-1.5">
+                              <div className="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 text-[8px] font-black text-slate-600 dark:text-slate-300 flex items-center justify-center">
+                                {u.name ? u.name.split(" ").map((n) => n[0]).join("").substring(0, 2).toUpperCase() : "?"}
+                              </div>
+                              <span className="text-[10px] font-medium text-slate-700 dark:text-slate-200">{u.name}</span>
                             </div>
-                            <span className="text-[10px] font-medium text-slate-700 dark:text-slate-200">{u.name}</span>
-                          </div>
-                        </td>
-                        <td className="px-2 py-1">
-                          <AttendanceToggleRow
-                            user={u}
-                            initialStatus={attendanceByUser[u.id]?.status}
-                            meetingId={meetingIdForToggle}
-                            canToggle={statusForToggle === "in-progress"}
-                            onStatusChange={(newStatus) => {
-                              setAttendanceByUser((prev) => ({
-                                ...prev,
-                                [u.id]: { ...prev[u.id], status: newStatus },
-                              }));
-                            }}
-                            compact
-                          />
-                        </td>
-                      </tr>
-                    ));
+                          </td>
+                          <td className="px-2 py-1">
+                            <AttendanceToggleRow
+                              user={u}
+                              initialStatus={attendance?.status}
+                              meetingId={meetingIdForToggle}
+                              canToggle={statusForToggle === "in-progress"}
+                              onStatusChange={(newStatus) => {
+                                setAttendanceByUser((prev) => ({
+                                  ...prev,
+                                  [u.id]: { ...prev[u.id], status: newStatus },
+                                }));
+                              }}
+                              compact
+                            />
+                          </td>
+                          <td className="px-2 py-1 text-[10px] text-slate-500 font-mono">
+                            {checkInTime}
+                          </td>
+                        </tr>
+                      );
+                    });
                   })()}
                 </tbody>
               </table>

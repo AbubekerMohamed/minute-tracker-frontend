@@ -11,21 +11,23 @@ import toast from "react-hot-toast";
 
 const AdminCreateMeeting: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   // Users are fetched by the form as needed (department-based and all-system lists)
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
 
-  // Redirect if not super-admin (department admin checks require department context)
+  const isSuperAdmin = Boolean(
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin,
+  );
+
+  // Redirect non-super-admins only once auth has resolved
   useEffect(() => {
-    const isSuperAdmin = Boolean(
-      (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
-    );
+    if (authLoading) return;
     if (user && !isSuperAdmin) {
-      navigate("/dashboard");
+      navigate("/dashboard", { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, isSuperAdmin, authLoading, navigate]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -59,7 +61,8 @@ const AdminCreateMeeting: React.FC = () => {
           // ensure arrays exist
           attendees: Array.isArray(data.attendees) ? data.attendees : [],
           alsoInAttendance: Array.isArray(
-            (data as unknown as { alsoInAttendance: string[] }).alsoInAttendance
+            (data as unknown as { alsoInAttendance: string[] })
+              .alsoInAttendance,
           )
             ? (data as unknown as { alsoInAttendance: string[] })
                 .alsoInAttendance
@@ -74,7 +77,7 @@ const AdminCreateMeeting: React.FC = () => {
         const errorData = await response.json();
         // console.error("Error creating meeting:", errorData);
         toast.error(
-          `Error creating meeting: ${errorData.message || "Unknown error"}`
+          `Error creating meeting: ${errorData.message || "Unknown error"}`,
         );
       }
     } catch {
@@ -88,17 +91,21 @@ const AdminCreateMeeting: React.FC = () => {
     navigate("/meetings");
   };
 
-  const isSuperAdmin = Boolean(
-    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
-  );
-  if (!user || !isSuperAdmin) {
+  // Wait for auth to resolve before deciding what to render
+  if (authLoading || !user) {
     return (
-      <div className="container mx-auto px-4 py-8 bg-[var(--theme-surface)] dark:bg-gray-800">
+      <div className="flex items-center justify-center h-screen bg-[var(--form-bg)]">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
+      </div>
+    );
+  }
+
+  if (!isSuperAdmin) {
+    return (
+      <div className="flex items-center justify-center h-screen bg-[var(--form-bg)]">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-red-600 mb-4">
-            Access Denied
-          </h1>
-          <p className="text-gray-600">
+          <h1 className="text-xl font-bold text-red-600 mb-3">Access Denied</h1>
+          <p className="text-sm text-gray-500">
             You need admin privileges to access this page.
           </p>
         </div>
@@ -108,37 +115,28 @@ const AdminCreateMeeting: React.FC = () => {
 
   if (dataLoading) {
     return (
-      <div className="container mx-auto px-4 py-8 bg-[var(--theme-surface)] dark:bg-gray-800">
+      <div className="flex items-center justify-center h-screen bg-[var(--form-bg)]">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-teal-600 mx-auto"></div>
+          <p className="mt-3 text-sm text-gray-500">Loading...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto px-4 py-8 bg-[var(--theme-surface)] dark:bg-gray-800">
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-300 mb-2">
-            Create Meeting Appointment
-          </h1>
-          <p className="text-gray-600 dark:text-gray-300">
-            Create a new meeting appointment for attendees. This will send
-            notifications to all selected attendees.
-          </p>
-        </div>
-
-        <AdminMeetingForm
-          groups={groups as Group[]}
-          onSave={handleSave}
-          onCancel={handleCancel}
-          loading={loading}
-          submitButtonText="Create Meeting"
-        />
-      </div>
-    </div>
+    <AdminMeetingForm
+      groups={groups as Group[]}
+      onSave={handleSave}
+      onCancel={handleCancel}
+      loading={loading}
+      submitButtonText="Create Meeting"
+      title="Create Meeting"
+      breadcrumbs={[
+        { label: "Meetings", href: "/meetings" },
+        { label: "New Meeting" },
+      ]}
+    />
   );
 };
 

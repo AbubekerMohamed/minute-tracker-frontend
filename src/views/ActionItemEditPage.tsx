@@ -18,7 +18,6 @@ type FormShape = {
     deadline: Date | string | null;
     priority: "low" | "medium" | "high" | "critical";
     progress: number;
-    remarks?: string;
     actionTaken?: string;
     status?: string;
     attachments?: string[];
@@ -38,7 +37,7 @@ const ActionItemEditPage: React.FC = () => {
   const [item, setItem] = useState<ActionItem | null>(null);
 
   const isSuperAdmin = Boolean(
-    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin
+    (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin,
   );
   // Without department context we only know about super-admin status here.
   const isAdmin = isSuperAdmin;
@@ -83,7 +82,6 @@ const ActionItemEditPage: React.FC = () => {
                 (it.priority as "low" | "medium" | "high" | "critical") ||
                 "medium",
               progress: typeof it.progress === "number" ? it.progress : 0,
-              remarks: it.remarks || "",
               actionTaken: it.actionTaken || "",
               status: it.status || "not-started",
               attachments: Array.isArray(it.attachments) ? it.attachments : [],
@@ -104,7 +102,7 @@ const ActionItemEditPage: React.FC = () => {
     () => ({
       date: item?.deadline ? new Date(item.deadline) : new Date(),
     }),
-    [item]
+    [item],
   );
 
   if (loading) return <PageLoader />;
@@ -112,11 +110,11 @@ const ActionItemEditPage: React.FC = () => {
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)]">
-      <ControlPanel 
+      <ControlPanel
         title={item.description}
         breadcrumbs={[
           { label: "Tasks", href: "/tasks" },
-          { label: "Edit Task" }
+          { label: "Edit Task" },
         ]}
       />
 
@@ -135,29 +133,28 @@ const ActionItemEditPage: React.FC = () => {
             </button>
           </div>
           <div className="p-4 sm:p-6">
-
-          <ActionItemsPanel
-            fields={fields}
-            watch={watch}
-            control={control}
-            setValue={setValue}
-            getValues={getValues}
-            append={append}
-            remove={remove}
-            users={users}
-            groups={groups}
-            isAdmin={!!isAdmin}
-            isEditor={!!isEditor}
-            user={user || null}
-            mergedDefaults={mergedDefaults as unknown as MeetingFormInput}
-            zRegister={
-              zRegister as unknown as import("react-hook-form").UseFormRegister<FormShape>
-            }
-            isEditMode={true}
-          />
+            <ActionItemsPanel
+              fields={fields}
+              watch={watch}
+              control={control}
+              setValue={setValue}
+              getValues={getValues}
+              append={append}
+              remove={remove}
+              users={users}
+              groups={groups}
+              isAdmin={!!isAdmin}
+              isEditor={!!isEditor}
+              user={user || null}
+              mergedDefaults={mergedDefaults as unknown as MeetingFormInput}
+              zRegister={
+                zRegister as unknown as import("react-hook-form").UseFormRegister<FormShape>
+              }
+              isEditMode={true}
+            />
+          </div>
         </div>
       </div>
-    </div>
     </div>
   );
 };

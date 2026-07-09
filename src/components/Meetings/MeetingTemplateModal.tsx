@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { X, BookTemplate, Plus, Trash2, ChevronRight } from "lucide-react";
+import { X, BookTemplate, Plus, Trash2, ChevronRight, Building2 } from "lucide-react";
 import { authFetch } from "../../services/api";
 import { toast } from "react-hot-toast";
 import { useAuth } from "../../hooks/useAuth";
+import { Select as AntSelect } from "antd";
 
 export interface MeetingTemplate {
   id: string;
@@ -41,14 +42,26 @@ export const MeetingTemplateModal: React.FC<MeetingTemplateModalProps> = ({
   const [newAgendas, setNewAgendas] = useState<string[]>([""]);
   const [isPublic, setIsPublic] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [departments, setDepartments] = useState<{ id: string; name: string }[]>([]);
+  const [selectedDepartmentId, setSelectedDepartmentId] = useState<string | undefined>();
 
   useEffect(() => {
     if (!isOpen) return;
     setLoading(true);
-    authFetch("/api/meeting-templates")
-      .then((r) => (r.ok ? r.json() : []))
-      .then((d) => setTemplates(Array.isArray(d) ? d : []))
-      .catch(() => setTemplates([]))
+    Promise.all([
+      authFetch("/api/meeting-templates"),
+      authFetch("/api/departments"),
+    ])
+      .then(async ([tmplRes, deptRes]) => {
+        const templatesData = tmplRes.ok ? await tmplRes.json() : [];
+        const departmentsData = deptRes.ok ? await deptRes.json() : [];
+        setTemplates(Array.isArray(templatesData) ? templatesData : []);
+        setDepartments(Array.isArray(departmentsData) ? departmentsData : []);
+      })
+      .catch(() => {
+        setTemplates([]);
+        setDepartments([]);
+      })
       .finally(() => setLoading(false));
   }, [isOpen]);
 
@@ -89,6 +102,7 @@ export const MeetingTemplateModal: React.FC<MeetingTemplateModalProps> = ({
           description: newDesc,
           agendas: validAgendas,
           isPublic,
+          departmentId: selectedDepartmentId,
         }),
       });
       if (res.ok) {
@@ -100,6 +114,7 @@ export const MeetingTemplateModal: React.FC<MeetingTemplateModalProps> = ({
         setNewDesc("");
         setNewAgendas([""]);
         setIsPublic(false);
+        setSelectedDepartmentId(undefined);
       } else {
         toast.error("Failed to save template");
       }
@@ -238,6 +253,22 @@ export const MeetingTemplateModal: React.FC<MeetingTemplateModalProps> = ({
                   className="w-full border border-slate-200 dark:border-slate-600 rounded-[4px] px-3 py-2 text-[13px] bg-white dark:bg-slate-900 outline-none focus:border-[var(--color-primary)] transition-colors"
                 />
               </div>
+              {departments.length > 0 && (
+                <div>
+                  <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1 flex items-center gap-1.5">
+                    <Building2 className="h-3 w-3" />
+                    Department
+                  </label>
+                  <AntSelect
+                    value={selectedDepartmentId}
+                    onChange={setSelectedDepartmentId}
+                    placeholder="Select department (optional)"
+                    className="w-full"
+                    allowClear
+                    options={departments.map(d => ({ value: d.id, label: d.name }))}
+                  />
+                </div>
+              )}
               <div>
                 <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2">
                   Agenda Items *

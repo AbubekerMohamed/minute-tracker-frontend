@@ -6,8 +6,6 @@ import {
   Plus,
   MoreVertical,
   Calendar as CalendarIcon,
-  Users,
-  MessageSquare,
 } from "lucide-react";
 
 import { ControlPanel, ViewMode } from "../components/Common/ControlPanel";
@@ -16,15 +14,10 @@ import { KanbanView, KanbanCardFooter } from "../components/Common/KanbanView";
 import { ActivityView, Activity } from "../components/Common/ActivityView";
 import { CalendarView, CalendarEvent } from "../components/Common/CalendarView";
 
-import { Meeting, ActionItem, Group } from "../types";
+import { Meeting } from "../types";
 import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
 import PageLoader from "../components/Common/PageLoader";
-import {
-  AdminMeetingForm,
-  AdminMeetingFormInput,
-} from "../components/Meetings/AdminMeetingForm";
-import { getMeetingStatusColor } from "../utils/extensionFuns";
 import { UserAvatar } from "../components/Common/UserAvatar";
 import { getAvatarUrl } from "../services/appwrite";
 import { EmptyState } from "../components/Common/EmptyState";
@@ -39,29 +32,20 @@ export const Meetings: React.FC = () => {
 
   const [view, setView] = useState<ViewMode>("kanban");
   const [meetings, setMeetings] = useState<Meeting[]>([]);
-  const [groups, setGroups] = useState<Group[]>([]);
   const [departments, setDepartments] = useState<DepartmentLite[]>([]);
   const [selectedDepartmentId, setSelectedDepartmentId] = useState<
     string | null
   >(null);
   const [loading, setLoading] = useState(true);
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [creating, setCreating] = useState(false);
   const [searchChips, setSearchChips] = useState<string[]>([]);
-
-  const isSuperAdmin = Boolean((user as any)?.isSuperAdmin);
 
   // Initial data load
   useEffect(() => {
     const fetchBaseData = async () => {
       try {
-        const [deptRes, groupsRes] = await Promise.all([
-          authFetch("/api/departments/accessible"),
-          authFetch("/api/groups"),
-        ]);
+        const deptRes = await authFetch("/api/departments/accessible");
 
         const deptsData = deptRes.ok ? await deptRes.json() : [];
-        const groupsData = groupsRes.ok ? await groupsRes.json() : [];
 
         const withAll = [
           { id: ALL_DEPTS, name: t("All") as string },
@@ -69,7 +53,6 @@ export const Meetings: React.FC = () => {
         ];
         setDepartments(withAll);
         if (withAll.length > 0) setSelectedDepartmentId(withAll[0].id);
-        setGroups(Array.isArray(groupsData) ? groupsData : []);
       } catch (err) {
         toast.error(t("Failed to load initial data"));
       }
@@ -117,7 +100,7 @@ export const Meetings: React.FC = () => {
     });
   }, [meetings, searchChips]);
 
-  const handleMove = async (itemId: string, fromCol: string, toCol: string) => {
+  const handleMove = async (itemId: string, _fromCol: string, toCol: string) => {
     try {
       const res = await authFetch(`/api/meetings/${itemId}`, {
         method: "PUT",
@@ -340,45 +323,7 @@ export const Meetings: React.FC = () => {
     color: m.status === "completed" ? "#10b981" : "var(--color-primary)",
   }));
 
-  const handleSaveMeeting = async (data: AdminMeetingFormInput) => {
-    setCreating(true);
-    try {
-      const res = await authFetch("/api/meetings/admin", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      if (!res.ok) throw new Error("Failed to create meeting");
-      const newMeeting = await res.json();
-      setMeetings([newMeeting, ...meetings]);
-      setShowAddForm(false);
-      toast.success("Meeting created!");
-    } catch {
-      toast.error("Error creating meeting");
-    } finally {
-      setCreating(false);
-    }
-  };
-
   if (loading) return <PageLoader />;
-
-  if (showAddForm) {
-    return (
-      <AdminMeetingForm
-        title="New Meeting Appointment"
-        breadcrumbs={[
-          { label: "Operations" },
-          { label: "Meetings", href: "/meetings" },
-          { label: "New" },
-        ]}
-        groups={groups}
-        onSave={handleSaveMeeting}
-        onCancel={() => setShowAddForm(false)}
-        loading={creating}
-        submitButtonText="Create Meeting"
-      />
-    );
-  }
 
   return (
     <div className="flex flex-col min-h-screen bg-[var(--form-bg)] m-0 p-0 overflow-hidden">
@@ -436,7 +381,7 @@ export const Meetings: React.FC = () => {
           </div>
 
           <button
-            onClick={() => setShowAddForm(true)}
+            onClick={() => navigate("/meetings/new")}
             className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-black hover:opacity-90 shadow-md shadow-[var(--color-primary)]/20 transition-all active:scale-95"
             data-tour="meetings-new-btn"
           >
@@ -455,7 +400,7 @@ export const Meetings: React.FC = () => {
               )}
               icon={CalendarIcon}
               actionLabel={t("New Meeting")}
-              onAction={() => setShowAddForm(true)}
+              onAction={() => navigate("/meetings/new")}
               actionIcon={Plus}
             />
           ) : (

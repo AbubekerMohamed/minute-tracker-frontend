@@ -5,13 +5,14 @@
 :root {
   --color-primary: #0d9488; /* teal-600 */
   --color-secondary: #023378; /* slate-400 */
-  --form-bg: #F6EEDE; /* f0eeef F0EEE6*/
-  --sheet-bg: #F0EEE6; /* #F6EEDE */
+  --form-bg: #f6eede; /* f0eeef F0EEE6*/
+  --sheet-bg: #f0eee6; /* #F6EEDE */
   --sheet-section-bg: #f7eeca; /* #F6EEDE */
   --text-label: #64748b; /* slate-500 */
   --border-input: #dfe1cb; /* slate-300 - more defined */
-  --sheet-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-  
+  --sheet-shadow:
+    0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+
   /* Theme Aliases for existing components */
   --theme-primary: var(--color-primary);
   --theme-background: var(--form-bg);
@@ -21,7 +22,7 @@
   --smart-button-border: 1px solid var(--border-input);
 
   /* Font settings */
-  --font-family: 'Inter', sans-serif;
+  --font-family: "Inter", sans-serif;
   --font-size-base: 16px;
   --font-size-sm: 14px;
   --font-size-lg: 18px;
@@ -37,7 +38,8 @@
   --sheet-bg: #1e293b; /* slate-800 */
   --text-label: #94a3b8; /* slate-400 */
   --border-input: #334155; /* slate-700 */
-  --sheet-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+  --sheet-shadow:
+    0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
 
   /* Theme Aliases for existing components */
   --theme-primary: var(--color-primary);
@@ -46,35 +48,35 @@
 }
 
 @font-face {
-  font-family: 'Inter';
+  font-family: "Inter";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/Inter_18pt-Regular.ttf') format('truetype');
+  src: url("/fonts/Inter_18pt-Regular.ttf") format("truetype");
 }
 
 @font-face {
-  font-family: 'Inter';
+  font-family: "Inter";
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('/fonts/Inter_18pt-Medium.ttf') format('truetype');
+  src: url("/fonts/Inter_18pt-Medium.ttf") format("truetype");
 }
 
 @font-face {
-  font-family: 'Inter';
+  font-family: "Inter";
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('/fonts/Inter_18pt-SemiBold.ttf') format('truetype');
+  src: url("/fonts/Inter_18pt-SemiBold.ttf") format("truetype");
 }
 
 @font-face {
-  font-family: 'Inter';
+  font-family: "Inter";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('/fonts/Inter_18pt-Bold.ttf') format('truetype');
+  src: url("/fonts/Inter_18pt-Bold.ttf") format("truetype");
 }
 
 *,

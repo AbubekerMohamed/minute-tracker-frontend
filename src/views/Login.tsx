@@ -96,7 +96,7 @@ export const Login: React.FC = () => {
           setCountdown(3600); // Reset countdown to 1 hour
           setIsResendDisabled(true);
           toast.success(
-            "Verification code sent to your email. Please enter it below."
+            "Verification code sent to your email. Please enter it below.",
           );
           return;
         }
@@ -229,7 +229,9 @@ export const Login: React.FC = () => {
             <div className="flex items-center justify-between mb-1">
               <span className="text-sm text-gray-600 dark:text-gray-300">
                 {isResendDisabled ? (
-                  <span>{t("Code expires in")}: {formatCountdown()}</span>
+                  <span>
+                    {t("Code expires in")}: {formatCountdown()}
+                  </span>
                 ) : (
                   <span>{t("Code expired")}</span>
                 )}
@@ -275,7 +277,7 @@ export const Login: React.FC = () => {
         )}
       </form>
       <div className="mt-4 text-center">
-        <span className="text-gray-600">{t("Don't have an account?")} </span>
+        <span className="text-gray-300">{t("Don't have an account?")} </span>
         <Link
           to="/register"
           className="text-white dark:text-white hover:underline font-semibold"

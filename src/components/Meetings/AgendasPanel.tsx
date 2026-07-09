@@ -8,7 +8,7 @@ import {
   UseFormSetValue,
   FieldArrayWithId,
 } from "react-hook-form";
-import ReactQuill from "react-quill";
+import ReactQuill from "react-quill-new";
 import { Controller } from "react-hook-form";
 import { MeetingFormInput } from "./MeetingFormBase";
 import { Path } from "react-hook-form";
@@ -38,14 +38,22 @@ const AgendasPanel: React.FC<Props> = ({
   const quillModules = {
     toolbar: isAdmin
       ? [
-        ["bold", "italic", "underline", "strike"],
-        [{ list: "ordered" }, { list: "bullet" }],
-        ["link"],
-      ]
+          ["bold", "italic", "underline", "strike"],
+          [{ list: "ordered" }, { list: "bullet" }],
+          ["link"],
+        ]
       : false,
   };
 
-  const quillFormats = ["bold", "italic", "underline", "strike", "list", "bullet", "link"];
+  const quillFormats = [
+    "bold",
+    "italic",
+    "underline",
+    "strike",
+    "list",
+    "bullet",
+    "link",
+  ];
 
   return (
     <div className="border border-slate-200 dark:border-slate-700 rounded-[4px] overflow-hidden bg-[var(--theme-surface)] dark:bg-slate-900">
@@ -66,11 +74,21 @@ const AgendasPanel: React.FC<Props> = ({
             return (
               <React.Fragment key={key}>
                 <tr
-                  className={`group hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer ${isExpanded ? 'bg-slate-50/80 dark:bg-slate-800/80' : ''}`}
+                  className={`group hover:bg-slate-50/50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer ${isExpanded ? "bg-slate-50/80 dark:bg-slate-800/80" : ""}`}
                   onClick={() => setExpandedIdx(isExpanded ? null : i)}
                 >
                   <td className="px-4 py-3">
-                    {isExpanded ? <ChevronDown size={14} className="text-slate-600 dark:text-slate-300" /> : <ChevronRight size={14} className="text-slate-600 dark:text-slate-300" />}
+                    {isExpanded ? (
+                      <ChevronDown
+                        size={14}
+                        className="text-slate-600 dark:text-slate-300"
+                      />
+                    ) : (
+                      <ChevronRight
+                        size={14}
+                        className="text-slate-600 dark:text-slate-300"
+                      />
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     {isAdmin ? (
@@ -78,14 +96,19 @@ const AgendasPanel: React.FC<Props> = ({
                         value={title}
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) =>
-                          setValue(`agendas.${i}.title` as Path<MeetingFormInput>, e.target.value)
+                          setValue(
+                            `agendas.${i}.title` as Path<MeetingFormInput>,
+                            e.target.value,
+                          )
                         }
                         placeholder="New Agenda Item..."
                         variant="borderless"
                         className="text-[16px] font-semibold"
                       />
                     ) : (
-                      <span className="text-[13px] font-medium text-slate-700 dark:text-slate-200">{title || "Untitled Agenda Item"}</span>
+                      <span className="text-[13px] font-medium text-slate-700 dark:text-slate-200">
+                        {title || "Untitled Agenda Item"}
+                      </span>
                     )}
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -93,7 +116,10 @@ const AgendasPanel: React.FC<Props> = ({
                       <Button
                         type="text"
                         icon={<Trash2 size={14} />}
-                        onClick={(e) => { e.stopPropagation(); remove(i); }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          remove(i);
+                        }}
                         danger
                       />
                     )}
@@ -101,15 +127,20 @@ const AgendasPanel: React.FC<Props> = ({
                 </tr>
                 {isExpanded && (
                   <tr>
-                    <td colSpan={3} className="p-1 bg-slate-50/30 dark:bg-slate-900/30">
+                    <td
+                      colSpan={3}
+                      className="p-1 bg-slate-50/30 dark:bg-slate-900/30"
+                    >
                       <div className="space-y-2">
                         {/* Toggle Button */}
                         <button
                           type="button"
-                          onClick={() => setShowMore(prev => ({ ...prev, [i]: !prev[i] }))}
+                          onClick={() =>
+                            setShowMore((prev) => ({ ...prev, [i]: !prev[i] }))
+                          }
                           className="text-[11px] font-medium text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 transition-colors"
                         >
-                          {showMore[i] ? 'Show Less' : 'Show More'}
+                          {showMore[i] ? "Show Less" : "Show More"}
                         </button>
 
                         {showMore[i] ? (
@@ -188,20 +219,24 @@ const AgendaField: React.FC<{
   isResolution?: boolean;
 }> = ({ label, name, control, isAdmin, modules, formats, isResolution }) => (
   <div className="flex flex-col gap-2">
-    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{label}</label>
+    <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+      {label}
+    </label>
     <Controller
       control={control}
       name={name as any}
       defaultValue=""
       render={({ field }) => (
-        <div className={`rounded-[4px] border ${isResolution ? 'border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/10' : 'border-slate-200 dark:border-slate-700 bg-[var(--theme-surface)] dark:bg-slate-900'} overflow-hidden shadow-sm`}>
+        <div
+          className={`rounded-[4px] border ${isResolution ? "border-emerald-100 dark:border-emerald-900/30 bg-emerald-50/10" : "border-slate-200 dark:border-slate-700 bg-[var(--theme-surface)] dark:bg-slate-900"} overflow-hidden shadow-sm`}
+        >
           <ReactQuill
             value={field.value || ""}
             onChange={(v: string) => isAdmin && field.onChange(v)}
             modules={modules}
             formats={formats}
             readOnly={!isAdmin}
-            className={`text-[13px] ${isResolution ? 'font-bold text-slate-800 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300'} min-h-[100px] [&_.ql-toolbar]:bg-slate-50/50 dark:[&_.ql-toolbar]:bg-slate-800/50 [&_.ql-toolbar]:border-0 [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-slate-100 dark:[&_.ql-toolbar]:border-slate-800 [&_.ql-container]:border-none [&_.ql-editor]:min-h-[100px]`}
+            className={`text-[13px] ${isResolution ? "font-bold text-slate-800 dark:text-slate-100" : "text-slate-600 dark:text-slate-300"} min-h-[100px] [&_.ql-toolbar]:bg-slate-50/50 dark:[&_.ql-toolbar]:bg-slate-800/50 [&_.ql-toolbar]:border-0 [&_.ql-toolbar]:border-b [&_.ql-toolbar]:border-slate-100 dark:[&_.ql-toolbar]:border-slate-800 [&_.ql-container]:border-none [&_.ql-editor]:min-h-[100px]`}
           />
         </div>
       )}

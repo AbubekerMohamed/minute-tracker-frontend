@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 // Quill CSS for ReactQuill
-import "react-quill/dist/quill.snow.css";
+import "react-quill-new/dist/quill.snow.css";
 import { AuthProvider } from "./hooks/useAuth";
 import Router from "./Router";
 import { Toaster } from "react-hot-toast";

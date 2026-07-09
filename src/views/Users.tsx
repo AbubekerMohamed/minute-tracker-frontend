@@ -86,6 +86,8 @@ export const Users: React.FC = () => {
             name={u.name}
             avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined}
             size="sm"
+            verified={u.verified}
+            isSuperAdmin={u.isSuperAdmin}
           />
           <div className="flex flex-col">
             <span className="font-bold text-slate-800 dark:text-white">{u.name}</span>
@@ -268,6 +270,8 @@ export const Users: React.FC = () => {
                       name={u.name}
                       avatar={u.avatar ? getAvatarUrl(u.avatar) : undefined}
                       size="md"
+                      verified={u.verified}
+                      isSuperAdmin={u.isSuperAdmin}
                     />
                     <div className="flex flex-col flex-1 min-w-0">
                       <h4 className="text-[14px] font-bold text-slate-800 dark:text-white truncate">{u.name}</h4>

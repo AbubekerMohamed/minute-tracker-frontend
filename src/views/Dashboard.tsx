@@ -34,6 +34,8 @@ export const Dashboard: React.FC = () => {
   const [selectedDeptId, setSelectedDeptId] = useState<string>("__ALL__");
   const [loading, setLoading] = useState(true);
 
+  const isSuperAdmin = Boolean((user as any)?.isSuperAdmin);
+
   useEffect(() => {
     const fetchAll = async () => {
       try {
@@ -65,8 +67,6 @@ export const Dashboard: React.FC = () => {
     };
     fetchAll();
   }, []);
-
-  const isSuperAdmin = Boolean((user as any)?.isSuperAdmin);
 
   // Scope data to what the current user can see
   const visibleActionItems = useMemo(
@@ -292,9 +292,15 @@ export const Dashboard: React.FC = () => {
                 <table className="w-full text-left border-collapse">
                   <thead className="bg-[var(--theme-surface)] dark:bg-slate-800 text-slate-400 dark:text-slate-500 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
                     <tr>
-                      <th className="px-4 py-3 font-semibold">{t("Department")}</th>
-                      <th className="px-4 py-3 font-semibold">{t("Open Tasks")}</th>
-                      <th className="px-4 py-3 font-semibold">{t("Success Rate")}</th>
+                      <th className="px-4 py-3 font-semibold">
+                        {t("Department")}
+                      </th>
+                      <th className="px-4 py-3 font-semibold">
+                        {t("Open Tasks")}
+                      </th>
+                      <th className="px-4 py-3 font-semibold">
+                        {t("Success Rate")}
+                      </th>
                       <th className="px-4 py-3 font-semibold">{t("Trend")}</th>
                     </tr>
                   </thead>

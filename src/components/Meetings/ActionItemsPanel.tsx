@@ -21,8 +21,8 @@ import {
   Control,
 } from "react-hook-form";
 import Select from "react-select";
-import ReactQuill from "react-quill";
-import "react-quill/dist/quill.snow.css";
+import ReactQuill from "react-quill-new";
+import "react-quill-new/dist/quill.snow.css";
 import { Chip } from "../Common/Chip";
 import { Slider } from "../Common/Slider";
 import { FileUpload } from "../Common/FileUpload";
@@ -72,7 +72,7 @@ const ActionItemsPanel: React.FC<Props> = ({
 }) => {
   // console.log("This is the isAdmin:", isAdmin);
   // console.log("This is the isEditor:", isEditor);
-  // Rich text editor configuration for action taken and remarks
+  // Rich text editor configuration for action taken
   // Use the same controls as Agendas, but show the toolbar only when the
   // current user can edit these fields (i.e., assigned to the item)
   const quillToolbar = [
@@ -132,7 +132,7 @@ const ActionItemsPanel: React.FC<Props> = ({
   const [expandedMap, setExpandedMap] = React.useState<Record<string, boolean>>(
     {},
   );
-  // per-item "show more" state — reveals action taken, remarks, attachments
+  // per-item "show more" state — reveals action taken and attachments
   const [showMoreMap, setShowMoreMap] = React.useState<Record<string, boolean>>(
     {},
   );
@@ -240,7 +240,7 @@ const ActionItemsPanel: React.FC<Props> = ({
             );
             // can edit this specific item: admins can edit all; editors only if assigned
             const canEditItem = isAdmin || (isEditor && userAssigned);
-            // only the assigned user (regardless of role) can edit progress, actionTaken and remarks
+            // only the assigned user (regardless of role) can edit progress and actionTaken
             const canEditOwn = !!userAssigned;
             const attendeeOptions = users
               .filter((u) => allowedAttendeeIdsSet.has(u.id))
@@ -538,35 +538,6 @@ const ActionItemsPanel: React.FC<Props> = ({
                               )}
                             />
                           </div>
-                          <div>
-                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
-                              Stakeholder Remarks
-                            </label>
-                            <Controller
-                              control={control}
-                              name={`actionItems.${idx}.remarks` as any}
-                              defaultValue={""}
-                              render={({ field }) => (
-                                <div className="rounded-lg border border-gray-100 dark:border-gray-700 bg-[var(--theme-surface)] dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
-                                  <ReactQuill
-                                    value={field.value || ""}
-                                    onChange={(v: string) =>
-                                      canEditOwn && field.onChange(v)
-                                    }
-                                    modules={{
-                                      toolbar: canEditOwn
-                                        ? quillToolbar
-                                        : false,
-                                    }}
-                                    formats={quillFormats}
-                                    readOnly={!canEditOwn}
-                                    placeholder="Any additional feedback or dependencies..."
-                                    className="text-gray-900 dark:text-gray-100 min-h-[80px] [&_.ql-toolbar]:border-none [&_.ql-container]:border-none [&_.ql-editor]:min-h-[80px] [&_.ql-editor]:text-xs"
-                                  />
-                                </div>
-                              )}
-                            />
-                          </div>
                         </div>
 
                         <div className="pt-3 border-t border-gray-50 dark:border-gray-700/50">
@@ -619,9 +590,6 @@ const ActionItemsPanel: React.FC<Props> = ({
                                   ),
                                   actionTaken: watchField(
                                     `actionItems.${idx}.actionTaken`,
-                                  ),
-                                  remarks: watchField(
-                                    `actionItems.${idx}.remarks`,
                                   ),
                                   attachments: watchField(
                                     `actionItems.${idx}.attachments`,
@@ -705,7 +673,6 @@ const ActionItemsPanel: React.FC<Props> = ({
                 deadline: dateValue ?? mergedDefaults.startTime ?? new Date(),
                 priority: "medium",
                 progress: 0,
-                remarks: "",
                 actionTaken: "",
                 attachments: [],
                 status: "not-started",
@@ -778,7 +745,6 @@ const ActionItemsPanel: React.FC<Props> = ({
                           : new Date(),
                         priority: s.priority,
                         progress: 0,
-                        remarks: "",
                         actionTaken: "",
                         attachments: [],
                         status: "not-started",

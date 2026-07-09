@@ -30,7 +30,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
     (() => {
       try {
         const u = JSON.parse(
-          atob((localStorage.getItem("token") || "").split(".")[1] || "")
+          atob((localStorage.getItem("token") || "").split(".")[1] || ""),
         );
         return Boolean(u.isSuperAdmin);
       } catch {
@@ -90,7 +90,6 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
           priority: item.priority,
           status: item.status,
           progress: item.progress ?? 0,
-          remarks: item.remarks || "",
           actionTaken: item.actionTaken || "",
           attachments: item.attachments || [],
           deadline:
@@ -159,8 +158,11 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
       breadcrumbs={[
         { label: "Operations" },
         { label: "Meetings", href: "/meetings" },
-        { label: meeting.reference || "Meeting", href: `/meetings/${meeting.id}` },
-        ...(initialMode === "edit" ? [{ label: "Edit" }] : [])
+        {
+          label: meeting.reference || "Meeting",
+          href: `/meetings/${meeting.id}`,
+        },
+        ...(initialMode === "edit" ? [{ label: "Edit" }] : []),
       ]}
       users={users}
       onSave={handleUpdate}
@@ -176,9 +178,7 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
               startTime: meeting.startTime
                 ? new Date(meeting.startTime)
                 : undefined,
-              endTime: meeting.endTime
-                ? new Date(meeting.endTime)
-                : undefined,
+              endTime: meeting.endTime ? new Date(meeting.endTime) : undefined,
               venue: meeting.venue,
               reference: meeting.reference,
               summary: meeting.summary,
@@ -196,7 +196,6 @@ export const MeetingDetails: React.FC<MeetingDetailsProps> = ({
                   deadline: ai.deadline ? new Date(ai.deadline) : new Date(),
                   priority: ai.priority || "medium",
                   progress: ai.progress ?? 0,
-                  remarks: ai.remarks || "",
                   actionTaken: ai.actionTaken || "",
                   attachments: ai.attachments || [],
                   status: ai.status || "not-started",

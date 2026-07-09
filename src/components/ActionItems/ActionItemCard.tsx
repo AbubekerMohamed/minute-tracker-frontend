@@ -1,11 +1,8 @@
 import React from "react";
-import { User, Calendar, AlertTriangle, Clock } from "lucide-react";
+import { User, Calendar, AlertTriangle, Clock, MapPin } from "lucide-react";
 import { ActionItem } from "../../types";
 import { format, isAfter } from "date-fns";
-import {
-  getProgressColor,
-  getStatusColor,
-} from "../../utils/extensionFuns";
+import { getProgressColor, getStatusColor } from "../../utils/extensionFuns";
 
 interface ActionItemCardProps {
   actionItem: ActionItem;
@@ -28,7 +25,7 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
     isAfter(new Date(actionItem.deadline), new Date()) &&
     isAfter(
       new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
-      new Date(actionItem.deadline)
+      new Date(actionItem.deadline),
     );
 
   return (
@@ -47,8 +44,7 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
               {(() => {
                 const names = (actionItem.assignees || []).map((a) => a.name);
                 const shown = names.slice(0, 2).join(", ");
-                const extra =
-                  names.length > 2 ? `, +${names.length - 2}` : "";
+                const extra = names.length > 2 ? `, +${names.length - 2}` : "";
                 return (
                   <span className="truncate" title={names.join(", ")}>
                     {shown}
@@ -67,6 +63,14 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
                 {format(new Date(actionItem.deadline), "MMM d, yyyy")}
               </span>
             </div>
+            {actionItem.location && (
+              <div className="flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                <span className="truncate" title={actionItem.location}>
+                  {actionItem.location}
+                </span>
+              </div>
+            )}
           </div>
         </div>
         <div className="flex flex-col items-end space-y-1.5 ml-3">
@@ -75,7 +79,10 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
               <span
                 key={p}
                 className={`text-[12px] ${
-                  i <= ["low", "medium", "high", "critical"].indexOf(actionItem.priority)
+                  i <=
+                  ["low", "medium", "high", "critical"].indexOf(
+                    actionItem.priority,
+                  )
                     ? "text-yellow-400"
                     : "text-gray-200 dark:text-gray-700"
                 }`}
@@ -86,7 +93,7 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
           </div>
           <span
             className={`px-2 py-0.5 rounded-[3px] text-[10px] font-medium capitalize ${getStatusColor(
-              actionItem.status
+              actionItem.status,
             )}`}
           >
             {actionItem.status.replace("-", " ")}
@@ -96,7 +103,7 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
 
       {actionItem.tags && actionItem.tags.length > 0 && (
         <div className="flex flex-wrap gap-1 mb-2">
-          {actionItem.tags.map(tag => (
+          {actionItem.tags.map((tag) => (
             <span
               key={tag.id}
               className="px-1.5 py-0.5 rounded-[2px] text-[9px] font-semibold text-white uppercase"
@@ -130,24 +137,12 @@ export const ActionItemCard: React.FC<ActionItemCardProps> = ({
           <div
             className={`h-1.5 rounded-full transition-all duration-300 ${getProgressColor(
               progressPercent,
-              actionItem.status
+              actionItem.status,
             )}`}
             style={{ width: `${progressPercent}%` }}
           ></div>
         </div>
       </div>
-
-      {actionItem.remarks && (
-        <div className="bg-slate-50 dark:bg-slate-900 rounded-[3px] p-2 border border-slate-100 dark:border-slate-700 mt-1">
-          <div className="text-[11px] text-slate-600 dark:text-slate-400">
-            <span className="text-slate-400">Latest: </span>
-            <div
-              className="prose prose-xs max-w-none line-clamp-2 inline"
-              dangerouslySetInnerHTML={{ __html: actionItem.remarks }}
-            />
-          </div>
-        </div>
-      )}
 
       {actionItem.isRolledOver && (
         <div className="mt-2 inline-flex items-center px-2 py-0.5 rounded-[3px] text-[10px] font-medium bg-orange-50 text-orange-600 border border-orange-100 dark:bg-orange-900/30 dark:text-orange-400">

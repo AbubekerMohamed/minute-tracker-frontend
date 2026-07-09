@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Globe, Moon, Sun, User, ChevronRight } from "lucide-react";
+import { Globe, Moon, Sun, User, ChevronRight, Tag as TagIcon } from "lucide-react";
 import { Button, Select, Switch } from "antd";
 import { FormSheet } from "../components/Common/FormSheet";
 import {
@@ -9,6 +9,7 @@ import {
   FormField,
 } from "../components/Common/FormFields";
 import { useFont } from "../contexts/FontContext";
+import { TagManager } from "../components/Settings/TagManager";
 
 export const Settings: React.FC = () => {
   const navigate = useNavigate();
@@ -133,7 +134,7 @@ export const Settings: React.FC = () => {
         </section>
 
         {/* ── Account & Profile ── */}
-        <section>
+        <section className="mb-8">
           <div className="flex items-center gap-3 mb-4">
             <div className="p-2 rounded-lg bg-[var(--color-primary)]/10">
               <User className="h-5 w-5 text-[var(--color-primary)]" />
@@ -154,6 +155,20 @@ export const Settings: React.FC = () => {
               </p>
             </div>
             <ChevronRight className="h-5 w-5 text-slate-300 dark:text-slate-600 group-hover:text-[var(--color-primary)] transition-colors" />
+          </div>
+        </section>
+
+        {/* ── Tag Management ── */}
+        <section>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="p-2 rounded-lg bg-[var(--color-primary)]/10">
+              <TagIcon className="h-5 w-5 text-[var(--color-primary)]" />
+            </div>
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-white">Tag Management</h2>
+          </div>
+
+          <div className="bg-[#FAF9F5]/50 dark:bg-slate-900/50 p-6 rounded-xl border border-slate-100 dark:border-slate-800">
+            <TagManager />
           </div>
         </section>
       </div>

@@ -9,8 +9,8 @@ RUN update-ca-certificates
 # Tell Node.js/Prisma to use the extra CA certificate
 ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/Fortinet_CA_SSL.crt
 
-COPY package*.json ./
-RUN rm -f package-lock.json && npm install
+COPY package.json ./
+RUN npm install
 COPY . .
 RUN npm run build
 EXPOSE 5173

@@ -21,7 +21,7 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({
       breadcrumbs={[
         { label: "Operations" },
         { label: "Meetings", href: "/meetings" },
-        { label: "New" }
+        { label: "New" },
       ]}
       users={users}
       onSave={onSave}
@@ -44,7 +44,6 @@ export const MeetingForm: React.FC<MeetingFormProps> = ({
             priority: "medium",
             progress: 0,
             status: "not-started",
-            remarks: "",
             actionTaken: "",
             attachments: [],
           },

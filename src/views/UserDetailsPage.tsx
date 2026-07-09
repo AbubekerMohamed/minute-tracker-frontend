@@ -112,6 +112,8 @@ const UserDetailsPage: React.FC = () => {
                 name={user.name}
                 avatar={user.avatar ? getAvatarUrl(user.avatar) : undefined}
                 size="lg"
+                verified={user.verified}
+                isSuperAdmin={user.isSuperAdmin}
               />
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-2">

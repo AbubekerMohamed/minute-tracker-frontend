@@ -47,7 +47,6 @@ export interface ActionItem {
   priority: "low" | "medium" | "high" | "critical";
   status: "not-started" | "in-progress" | "completed" | "overdue";
   progress: number;
-  remarks?: string;
   actionTaken?: string;
   attachments?: string[]; // Array of Appwrite file IDs
   createdBy: User;
@@ -62,7 +61,6 @@ export interface ActionItem {
   subtasks?: ActionItem[];
   startDate?: string;
   duration?: number;
-  location?: string;
   tags?: Tag[];
   dependencies?: TaskDependency[];
   dependedOnBy?: TaskDependency[];

@@ -18,7 +18,6 @@ const addTaskSchema = z.object({
   priority: z.enum(["low", "medium", "high", "critical"]),
   deadline: z.string().min(1, "Deadline is required"),
   location: z.string().optional(),
-  remarks: z.string().optional(),
 });
 
 type AddTaskFormInput = z.infer<typeof addTaskSchema>;
@@ -79,23 +78,24 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
       const meeting = userMeetings.find((m) => m.id === watchedMeetingId);
       if (meeting) {
         setSelectedMeeting(meeting);
-        
+
         // Extract unique users from attendees, alsoInAttendance, and groups
         const usersMap = new Map<string, User>();
-        
-        meeting.attendees.forEach(u => usersMap.set(u.id, u));
-        meeting.alsoInAttendance?.forEach(u => usersMap.set(u.id, u));
-        
+
+        meeting.attendees.forEach((u) => usersMap.set(u.id, u));
+        meeting.alsoInAttendance?.forEach((u) => usersMap.set(u.id, u));
+
         // Add users from groups
         if (meeting.groupIds || meeting.groups) {
-          const mGroupIds = meeting.groupIds || meeting.groups?.map(g => g.id) || [];
-          allGroups.forEach(g => {
+          const mGroupIds =
+            meeting.groupIds || meeting.groups?.map((g) => g.id) || [];
+          allGroups.forEach((g) => {
             if (mGroupIds.includes(g.id) && g.users) {
-              g.users.forEach(u => usersMap.set(u.id, u));
+              g.users.forEach((u) => usersMap.set(u.id, u));
             }
           });
         }
-        
+
         setAvailableAssignees(Array.from(usersMap.values()));
         setValue("assigneeIds", []); // Reset assignees when meeting changes
       }
@@ -107,9 +107,11 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
 
   const onSubmit = async (data: AddTaskFormInput) => {
     if (selectedMeeting && data.deadline) {
-      const meetingStart = new Date(selectedMeeting.startTime || selectedMeeting.createdAt);
+      const meetingStart = new Date(
+        selectedMeeting.startTime || selectedMeeting.createdAt,
+      );
       const deadline = new Date(data.deadline);
-      
+
       if (deadline < meetingStart) {
         toast.error("Deadline must be after the meeting start date");
         return;
@@ -163,7 +165,10 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
         </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="p-6 space-y-6">
-          <FormField label="Associated Meeting" error={errors.meetingId?.message}>
+          <FormField
+            label="Associated Meeting"
+            error={errors.meetingId?.message}
+          >
             <Controller
               name="meetingId"
               control={control}
@@ -173,10 +178,14 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
                     value: m.id,
                     label: `${m.title} (${new Date(m.startTime || m.createdAt).toLocaleDateString()})`,
                   }))}
-                  value={userMeetings.find(m => m.id === field.value) ? {
-                    value: field.value,
-                    label: `${userMeetings.find(m => m.id === field.value)?.title} (${new Date(userMeetings.find(m => m.id === field.value)?.startTime || userMeetings.find(m => m.id === field.value)?.createdAt || "").toLocaleDateString()})`
-                  } : null}
+                  value={
+                    userMeetings.find((m) => m.id === field.value)
+                      ? {
+                          value: field.value,
+                          label: `${userMeetings.find((m) => m.id === field.value)?.title} (${new Date(userMeetings.find((m) => m.id === field.value)?.startTime || userMeetings.find((m) => m.id === field.value)?.createdAt || "").toLocaleDateString()})`,
+                        }
+                      : null
+                  }
                   onChange={(val) => field.onChange(val?.value)}
                   className="react-select-container flex-1"
                   classNamePrefix="react-select"
@@ -187,7 +196,10 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
             />
           </FormField>
 
-          <FormField label="Task Description" error={errors.description?.message}>
+          <FormField
+            label="Task Description"
+            error={errors.description?.message}
+          >
             <Input
               {...register("description")}
               placeholder="What needs to be done?"
@@ -210,10 +222,16 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
                     value={availableAssignees
                       .filter((u) => field.value?.includes(u.id))
                       .map((u) => ({ value: u.id, label: u.name }))}
-                    onChange={(vals) => field.onChange(vals.map((v) => v.value))}
+                    onChange={(vals) =>
+                      field.onChange(vals.map((v) => v.value))
+                    }
                     className="react-select-container flex-1"
                     classNamePrefix="react-select"
-                    placeholder={watchedMeetingId ? "Select assignees..." : "Select meeting first"}
+                    placeholder={
+                      watchedMeetingId
+                        ? "Select assignees..."
+                        : "Select meeting first"
+                    }
                     isDisabled={!watchedMeetingId}
                   />
                 )}
@@ -249,11 +267,15 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
                     showTime
                     format="YYYY-MM-DD HH:mm"
                     value={field.value ? dayjs(field.value) : null}
-                    onChange={(date) => field.onChange(date ? date.toISOString() : null)}
+                    onChange={(date) =>
+                      field.onChange(date ? date.toISOString() : null)
+                    }
                     disabledDate={(current) => {
                       if (!selectedMeeting) return false;
-                      const meetingStart = dayjs(selectedMeeting.startTime || selectedMeeting.createdAt);
-                      return current && current.isBefore(meetingStart, 'day');
+                      const meetingStart = dayjs(
+                        selectedMeeting.startTime || selectedMeeting.createdAt,
+                      );
+                      return current && current.isBefore(meetingStart, "day");
                     }}
                     className="w-full"
                   />
@@ -262,26 +284,12 @@ export const AddTaskModal: React.FC<AddTaskModalProps> = ({
             </FormField>
 
             <FormField label="Location" error={errors.location?.message}>
-              <Input
-                {...register("location")}
-                placeholder="Where?"
-              />
+              <Input {...register("location")} placeholder="Where?" />
             </FormField>
           </FormGrid>
 
-          <FormField label="Remarks" error={errors.remarks?.message}>
-            <Input.TextArea
-              {...register("remarks")}
-              placeholder="Any additional notes..."
-              autoSize={{ minRows: 2, maxRows: 4 }}
-            />
-          </FormField>
-
           <div className="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3">
-            <Button
-              type="default"
-              onClick={onClose}
-            >
+            <Button type="default" onClick={onClose}>
               Cancel
             </Button>
             <Button

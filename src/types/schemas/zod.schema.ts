@@ -14,13 +14,12 @@ export const actionItemSchema = z.object({
         : undefined,
     z.date({
       message: "Must be a valid date",
-    })
+    }),
   ),
 
   priority: z.enum(["low", "medium", "high", "critical"]),
   status: z.enum(["not-started", "in-progress", "completed", "overdue"]),
   progress: z.number().min(0).max(100),
-  remarks: z.string().optional(),
   actionTaken: z.string().optional(),
   attachments: z.array(z.string()).optional(),
   // optional flag for suggested items from external automation
@@ -35,14 +34,14 @@ export const meetingSchema = z
         typeof arg === "string" || arg instanceof Date
           ? new Date(arg)
           : undefined,
-      z.date().optional()
+      z.date().optional(),
     ),
     endTime: z.preprocess(
       (arg) =>
         typeof arg === "string" || arg instanceof Date
           ? new Date(arg)
           : undefined,
-      z.date().optional()
+      z.date().optional(),
     ),
     venue: z.string().optional(),
     reference: z.string().min(1, { message: "Reference is required" }),
@@ -62,7 +61,7 @@ export const meetingSchema = z
           discussion: z.string().optional(),
           responses: z.string().optional(),
           resolution: z.string().optional(),
-        })
+        }),
       )
       .optional(),
     documents: z
@@ -72,7 +71,7 @@ export const meetingSchema = z
           title: z.string().min(1, { message: "Document title is required" }),
           description: z.string().optional(),
           attachments: z.array(z.string()).optional(),
-        })
+        }),
       )
       .optional(),
     // Action item notification fields (optional)
@@ -89,7 +88,7 @@ export const meetingSchema = z
     {
       message: "End time must be later than start time",
       path: ["endTime"],
-    }
+    },
   )
   .refine(
     (data) => {
@@ -103,7 +102,7 @@ export const meetingSchema = z
     {
       message: "Either individual attendees or groups must be selected",
       path: ["attendees"],
-    }
+    },
   );
 
 // Admin meeting creation schema with simplified requirements
@@ -117,7 +116,7 @@ export const adminMeetingSchema = z
           : undefined,
       z.date({
         message: "Start time is required",
-      })
+      }),
     ),
     endTime: z.preprocess(
       (arg) =>
@@ -126,7 +125,7 @@ export const adminMeetingSchema = z
           : undefined,
       z.date({
         message: "End time is required",
-      })
+      }),
     ),
     venue: z.string().min(1, { message: "Venue is required" }),
     reference: z.string().min(1, { message: "Reference is required" }),
@@ -139,7 +138,7 @@ export const adminMeetingSchema = z
       .array(
         z.object({
           title: z.string().min(1, { message: "Agenda title is required" }),
-        })
+        }),
       )
       .optional(),
     documents: z
@@ -148,7 +147,7 @@ export const adminMeetingSchema = z
           title: z.string().min(1, { message: "Document title is required" }),
           description: z.string().optional(),
           attachments: z.array(z.string()).optional(),
-        })
+        }),
       )
       .optional(),
     // Notification fields (optional)
@@ -167,7 +166,7 @@ export const adminMeetingSchema = z
     {
       message: "End time must be later than start time",
       path: ["endTime"],
-    }
+    },
   )
   .refine(
     (data) => {
@@ -181,5 +180,5 @@ export const adminMeetingSchema = z
     {
       message: "Either individual attendees or groups must be selected",
       path: ["attendees"],
-    }
+    },
   );

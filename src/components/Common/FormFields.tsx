@@ -1,7 +1,12 @@
 import React from "react";
 
-export const FormGrid: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = "" }) => (
-  <div className={`grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-2 ${className}`}>
+export const FormGrid: React.FC<{
+  children: React.ReactNode;
+  className?: string;
+}> = ({ children, className = "" }) => (
+  <div
+    className={`grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-2 ${className}`}
+  >
     {children}
   </div>
 );
@@ -13,19 +18,28 @@ export const FormField: React.FC<{
   className?: string;
   labelClassName?: string;
   stacked?: boolean;
-}> = ({ label, children, error, className = "", labelClassName = "", stacked = false }) => (
+}> = ({
+  label,
+  children,
+  error,
+  className = "",
+  labelClassName = "",
+  stacked = false,
+}) => (
   <div className={`flex flex-col mb-1 ${className}`}>
-    <div className={`flex ${stacked ? 'flex-col' : 'flex-col md:flex-row md:items-center'} min-h-[32px]`}>
-      <label className={`text-[13px] font-medium text-slate-700 dark:text-slate-300 ${stacked ? 'mb-2' : 'md:w-1/3 shrink-0 mb-1 md:mb-0'} ${labelClassName}`}>
+    <div
+      className={`flex ${stacked ? "flex-col" : "flex-col md:flex-row md:items-center"} min-h-[32px]`}
+    >
+      <label
+        className={`text-[13px] font-medium text-slate-700 dark:text-slate-300 ${stacked ? "mb-2" : "md:w-1/3 shrink-0 mb-1 md:mb-0"} ${labelClassName}`}
+      >
         {label}
       </label>
-      <div className="flex-1 w-full relative flex items-center">
-        {children}
-      </div>
+      <div className="flex-1 w-full relative flex items-center">{children}</div>
     </div>
     {error && (
       <div className="flex">
-        <div className={`${stacked ? 'hidden' : 'md:w-1/3 hidden md:block'}`} />
+        <div className={`${stacked ? "hidden" : "md:w-1/3 hidden md:block"}`} />
         <p className="text-red-500 text-[11px] mt-0.5 flex-1">{error}</p>
       </div>
     )}
@@ -43,7 +57,9 @@ const inputClasses = `
 export const MinimalInput = React.forwardRef<
   HTMLInputElement,
   React.InputHTMLAttributes<HTMLInputElement>
->(({ className = "", ...props }, ref) => <input ref={ref} className={`${inputClasses} ${className}`} {...props} />);
+>(({ className = "", ...props }, ref) => (
+  <input ref={ref} className={`${inputClasses} ${className}`} {...props} />
+));
 
 export const MinimalSelect = React.forwardRef<
   HTMLSelectElement,
@@ -58,7 +74,11 @@ export const MinimalTextArea = React.forwardRef<
   HTMLTextAreaElement,
   React.TextareaHTMLAttributes<HTMLTextAreaElement>
 >(({ className = "", ...props }, ref) => (
-  <textarea ref={ref} className={`${inputClasses} min-h-[80px] resize-none ${className}`} {...props} />
+  <textarea
+    ref={ref}
+    className={`${inputClasses} min-h-[80px] resize-none ${className}`}
+    {...props}
+  />
 ));
 
 export const MinimalToggle: React.FC<{
@@ -67,7 +87,10 @@ export const MinimalToggle: React.FC<{
   onChange: (checked: boolean) => void;
   disabled?: boolean;
 }> = ({ label, checked, onChange, disabled }) => (
-  <div className="flex items-center space-x-3 cursor-pointer group" onClick={() => !disabled && onChange(!checked)}>
+  <div
+    className="flex items-center space-x-3 cursor-pointer group"
+    onClick={() => !disabled && onChange(!checked)}
+  >
     <div
       className={`w-10 h-5 rounded-full transition-colors relative ${
         checked ? "bg-[var(--color-primary)]" : "bg-gray-300 dark:bg-gray-700"
@@ -79,6 +102,8 @@ export const MinimalToggle: React.FC<{
         }`}
       />
     </div>
-    {label && <span className="text-sm text-gray-700 dark:text-gray-300">{label}</span>}
+    {label && (
+      <span className="text-sm text-gray-700 dark:text-gray-300">{label}</span>
+    )}
   </div>
 );

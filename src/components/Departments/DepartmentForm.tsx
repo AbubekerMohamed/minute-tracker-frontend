@@ -5,6 +5,7 @@ import { Input, Button, Select as AntSelect } from "antd";
 import { Trash2, UserPlus, Users, Building2, Loader2 } from "lucide-react";
 import { FormGrid, FormField } from "../Common/FormFields";
 import { UserAvatar } from "../Common/UserAvatar";
+import { authFetch } from "../../services/api";
 
 type DepartmentMemberRole = "admin" | "editor" | "viewer";
 
@@ -86,10 +87,7 @@ export const DepartmentForm: React.FC<{
   useEffect(() => {
     if (!isEditMode || !departmentId) return;
     setMembersLoading(true);
-    import("../../services/api")
-      .then(({ authFetch }) =>
-        authFetch(`/api/departments/${departmentId}/members`),
-      )
+    authFetch(`/api/departments/${departmentId}/members`)
       .then((r) => (r.ok ? r.json() : []))
       .then((data: ExistingMember[]) => {
         setExistingMembers(data);
