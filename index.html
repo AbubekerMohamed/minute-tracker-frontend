@@ -9,12 +9,6 @@
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Task Tracker - Follow up and track your tasks</title>
-    <!-- FEAT-10: PWA manifest -->
-    <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#0d9488" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="MinuteTack" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -43,18 +37,19 @@
     </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <!-- FEAT-10: Service Worker registration -->
+
+    <!-- Unregister active service workers to clean up cached assets -->
     <script>
       if ("serviceWorker" in navigator) {
-        window.addEventListener("load", function () {
-          navigator.serviceWorker
-            .register("/sw.js")
-            .then(function (reg) {
-              console.log("[SW] Registered:", reg.scope);
-            })
-            .catch(function (err) {
-              console.warn("[SW] Registration failed:", err);
+        navigator.serviceWorker.getRegistrations().then(function (registrations) {
+          for (let registration of registrations) {
+            registration.unregister().then(function (success) {
+              if (success) {
+                console.log("[SW] Unregistered existing service worker.");
+                window.location.reload();
+              }
             });
+          }
         });
       }
     </script>

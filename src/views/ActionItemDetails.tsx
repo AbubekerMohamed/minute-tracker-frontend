@@ -194,7 +194,7 @@ export const ActionItemDetails: React.FC = () => {
                   <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1 block">Priority</label>
                   {editing ? (
                     <AntSelect value={formValues.priority} onChange={(val) => setFormValues((p) => ({ ...p, priority: val }))} size="small" className="text-xs w-full"
-                      options={[{value:"low",label:"Low"},{value:"medium",label:"Medium"},{value:"high",label:"High"},{value:"critical",label:"Critical"}]} />
+                      options={[{ value: "low", label: "Low" }, { value: "medium", label: "Medium" }, { value: "high", label: "High" }, { value: "critical", label: "Critical" }]} />
                   ) : (
                     <span className="text-xs text-slate-700 dark:text-slate-300 py-1 block uppercase font-semibold">{actionItem.priority}</span>
                   )}
@@ -258,18 +258,18 @@ export const ActionItemDetails: React.FC = () => {
                 )}
               </div>
 
-              {/* Footer metadata */}
-              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-4 text-[10px] text-slate-400 md:col-span-3">
-                {actionItem.createdBy?.name && <div>Created by: <span className="text-slate-600 dark:text-slate-300">{actionItem.createdBy.name}</span></div>}
-                <div>Created: <span className="text-slate-600 dark:text-slate-300">{format(new Date(actionItem.createdAt), "PPP")}</span></div>
-                <div>Updated: <span className="text-slate-600 dark:text-slate-300">{format(new Date(actionItem.updatedAt), "PPP")}</span></div>
-              </div>
+
 
               {/* Comments / activity log */}
               <div className="md:col-span-3 bg-white dark:bg-slate-900/40 p-4 rounded-lg border border-slate-100 dark:border-slate-800 shadow-sm">
                 <CommentsPanel actionItemId={actionItem.id} />
               </div>
-
+              {/* Footer metadata */}
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2 text-[8px] text-slate-400 md:col-span-3">
+                {actionItem.createdBy?.name && <div>Created by: <span className="text-slate-600 dark:text-slate-300">{actionItem.createdBy.name}</span></div>}
+                <div>Created: <span className="text-slate-600 dark:text-slate-300">{format(new Date(actionItem.createdAt), "PPP")}</span></div>
+                <div>Updated: <span className="text-slate-600 dark:text-slate-300">{format(new Date(actionItem.updatedAt), "PPP")}</span></div>
+              </div>
             </div>
           </div>
         </FormSheet>

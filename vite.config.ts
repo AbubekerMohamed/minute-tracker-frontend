@@ -10,10 +10,16 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     resolve: {
+      alias: {
+        "react-is": mode === "production"
+          ? "react-is/cjs/react-is.production.min.js"
+          : "react-is/cjs/react-is.development.js",
+      },
       dedupe: ["react", "react-dom"],
     },
     optimizeDeps: {
-      exclude: ["antd", "lucide-react"],
+      include: ["react-is"],
+      exclude: ["lucide-react"],
     },
     server: {
       host: true,
