@@ -248,9 +248,12 @@
   "View All": "View All",
   "Department": "Department",
   "Open Tasks": "Open Tasks",
+  "Meetings": "Meetings",
   "Success Rate": "Success Rate",
   "Trend": "Trend",
   "No groups available": "No groups available",
+  "No departments available": "No departments available",
+  "Meetings": "Meetings",
   "Meetings Overview": "Meetings Overview",
   "Filter by Department:": "Filter by Department:",
   "All": "All",
@@ -318,5 +321,11 @@
   "Current Password": "Current Password",
   "New Password": "New Password",
   "Confirm New Password": "Confirm New Password",
-  "Update Password": "Update Password"
+  "Update Password": "Update Password",
+  "Overview": "Overview",
+  "Analytics": "Analytics",
+  "Manage": "Manage",
+  "Task Distribution": "Task Distribution",
+  "Completion Rate": "Completion Rate",
+  "Task Summary": "Task Summary"
 }

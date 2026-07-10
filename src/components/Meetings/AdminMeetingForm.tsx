@@ -15,9 +15,9 @@ import { authFetch } from "../../services/api";
 import { filterAssignableUsers } from "../../utils/userFilter";
 import { NotificationModal } from "./NotificationModal";
 import { MeetingTemplateModal } from "./MeetingTemplateModal";
-import { Input, Button, Select as AntSelect, DatePicker } from "antd";
+import { Button, Select as AntSelect, DatePicker } from "antd";
 import dayjs from "dayjs";
-import { FormField } from "../Common/FormFields";
+import { FormField, MinimalInput, MinimalTextArea } from "../Common/FormFields";
 import { ControlPanel } from "../Common/ControlPanel";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
@@ -413,23 +413,22 @@ export const AdminMeetingForm: React.FC<{
                     label="Meeting Title"
                     error={errors.title?.message}
                   >
-                    <Input
+                    <MinimalInput
                       {...zRegister("title")}
                       placeholder="e.g. Weekly Strategy Sync"
-                      className="text-lg font-medium"
                     />
                   </FormField>
                   <FormField
                     label="Reference"
                     error={errors.reference?.message}
                   >
-                    <Input
+                    <MinimalInput
                       {...zRegister("reference")}
                       placeholder="e.g. MTG-2024-001"
                     />
                   </FormField>
                   <FormField label="Venue" error={errors.venue?.message}>
-                    <Input
+                    <MinimalInput
                       {...zRegister("venue")}
                       placeholder="e.g. Conference Room A"
                     />
@@ -578,10 +577,10 @@ export const AdminMeetingForm: React.FC<{
                     error={errors.summary?.message}
                     stacked
                   >
-                    <Input.TextArea
+                    <MinimalTextArea
                       {...zRegister("summary")}
                       placeholder="Brief overview of the meeting purpose..."
-                      autoSize={{ minRows: 2, maxRows: 6 }}
+                      rows={3}
                     />
                   </FormField>
                 </div>
@@ -705,7 +704,7 @@ export const AdminMeetingForm: React.FC<{
                             {index + 1}.
                           </span>
                           <div className="flex-1">
-                            <Input
+                            <MinimalInput
                               {...zRegister(`agendas.${index}.title`)}
                               placeholder={`Agenda item ${index + 1}`}
                             />
@@ -788,11 +787,11 @@ export const AdminMeetingForm: React.FC<{
                           className="flex gap-3 items-start p-3 bg-[#FAF9F5] dark:bg-gray-900/50 rounded-md"
                         >
                           <div className="flex-1 space-y-2">
-                            <Input
+                            <MinimalInput
                               {...zRegister(`documents.${index}.title`)}
                               placeholder="Document title"
                             />
-                            <Input
+                            <MinimalInput
                               {...zRegister(`documents.${index}.description`)}
                               placeholder="Short description (optional)"
                             />

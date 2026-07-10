@@ -358,15 +358,13 @@ export default function Departments() {
             )}
           </div>
 
-          {(isSuperAdmin || currentId) && (
-            <button
-              onClick={openCreateForm}
-              className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-black hover:opacity-90 shadow-md shadow-[var(--color-primary)]/20 transition-all active:scale-95"
-            >
-              <Plus className="h-4 w-4 stroke-[3px]" />
-              {currentId ? "ADD CHILD" : "NEW DEPARTMENT"}
-            </button>
-          )}
+          <button
+            onClick={openCreateForm}
+            className="flex items-center gap-2 px-4 py-1.5 bg-[var(--color-primary)] text-white rounded-[4px] text-[13px] font-black hover:opacity-90 shadow-md shadow-[var(--color-primary)]/20 transition-all active:scale-95"
+          >
+            <Plus className="h-4 w-4 stroke-[3px]" />
+            {currentId ? "ADD CHILD" : "NEW DEPARTMENT"}
+          </button>
         </div>
 
         {/* Views */}

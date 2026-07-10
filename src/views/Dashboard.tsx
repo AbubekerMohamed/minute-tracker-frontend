@@ -16,7 +16,7 @@ import {
 import { StatCard } from "../components/Dashboard/StatCard";
 import { TaskChart } from "../components/Dashboard/TaskChart";
 import { RecentActivity } from "../components/Dashboard/RecentActivity";
-import { ActionItem, Meeting, Group } from "../types";
+import { ActionItem, Meeting } from "../types";
 import PageLoader from "../components/Common/PageLoader";
 import { authFetch } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
@@ -27,7 +27,6 @@ export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
-  const [groups, setGroups] = useState<Group[]>([]);
   const [departments, setDepartments] = useState<
     { id: string; name: string }[]
   >([]);
@@ -39,19 +38,16 @@ export const Dashboard: React.FC = () => {
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const [aiRes, mtRes, grpRes, deptRes] = await Promise.all([
+        const [aiRes, mtRes, deptRes] = await Promise.all([
           authFetch("/api/action-items"),
           authFetch("/api/meetings"),
-          authFetch("/api/groups"),
           authFetch("/api/departments/accessible"),
         ]);
         const aiJson = aiRes.ok ? await aiRes.json().catch(() => []) : [];
         const mtJson = mtRes.ok ? await mtRes.json().catch(() => []) : [];
-        const grpJson = grpRes.ok ? await grpRes.json().catch(() => []) : [];
         const deptJson = deptRes.ok ? await deptRes.json().catch(() => []) : [];
         setActionItems(Array.isArray(aiJson) ? aiJson : []);
         setMeetings(Array.isArray(mtJson) ? mtJson : []);
-        setGroups(Array.isArray(grpJson) ? grpJson : []);
         setDepartments(
           Array.isArray(deptJson)
             ? deptJson.map((d: any) => ({ id: d.id, name: d.name }))
@@ -60,7 +56,6 @@ export const Dashboard: React.FC = () => {
       } catch {
         setActionItems([]);
         setMeetings([]);
-        setGroups([]);
       } finally {
         setLoading(false);
       }
@@ -134,36 +129,42 @@ export const Dashboard: React.FC = () => {
   }, [filteredByDept]);
 
   const departmentalBreakdown = useMemo(() => {
-    return groups.map((group) => {
-      const groupUserIds = (group.users || []).map((u: any) => u.id);
-      const groupActionItems = filteredByDept.actionItems.filter((ai) =>
-        ai.assignees?.some((a) => groupUserIds.includes(a.id)),
+    return departments.map((dept) => {
+      // Get all meetings for this department
+      const deptMeetings = visibleMeetings.filter(
+        (m) => (m.departmentId || (m.department as any)?.id) === dept.id,
+      );
+      const deptMeetingIds = new Set(deptMeetings.map((m) => m.id));
+
+      // Get all action items from those meetings
+      const deptActionItems = visibleActionItems.filter((ai) =>
+        deptMeetingIds.has(ai.meetingId),
       );
 
-      const openTasks = groupActionItems.filter(
+      const openTasks = deptActionItems.filter(
         (ai) => ai.status !== "completed",
       ).length;
-      const totalTasks = groupActionItems.length;
+      const totalTasks = deptActionItems.length;
+      const completedTasks = deptActionItems.filter(
+        (ai) => ai.status === "completed",
+      ).length;
       const successRate =
-        totalTasks > 0
-          ? Math.round(
-              (groupActionItems.filter((ai) => ai.status === "completed")
-                .length /
-                totalTasks) *
-                100,
-            )
-          : 0;
+        totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
       const trend = successRate >= 75 ? "up" : "down";
 
       return {
-        name: group.name || "Unnamed Group",
+        id: dept.id,
+        name: dept.name,
         tasks: openTasks,
+        totalTasks,
+        completedTasks,
+        meetingsCount: deptMeetings.length,
         rate: `${successRate}%`,
         trend,
       };
     });
-  }, [groups, filteredByDept]);
+  }, [departments, visibleMeetings, visibleActionItems]);
 
   if (loading) return <PageLoader />;
 
@@ -302,7 +303,10 @@ export const Dashboard: React.FC = () => {
                 <h3 className="font-bold text-slate-800 dark:text-white uppercase text-[12px] tracking-widest">
                   {t("Departmental Breakdown")}
                 </h3>
-                <button className="text-[11px] font-black text-[var(--theme-primary)] uppercase tracking-wider hover:underline">
+                <button
+                  onClick={() => navigate("/departments")}
+                  className="text-[11px] font-black text-[var(--theme-primary)] uppercase tracking-wider hover:underline"
+                >
                   {t("View All")}
                 </button>
               </div>
@@ -317,6 +321,9 @@ export const Dashboard: React.FC = () => {
                         {t("Open Tasks")}
                       </th>
                       <th className="px-4 py-3 font-semibold">
+                        {t("Meetings")}
+                      </th>
+                      <th className="px-4 py-3 font-semibold">
                         {t("Success Rate")}
                       </th>
                       <th className="px-4 py-3 font-semibold">{t("Trend")}</th>
@@ -324,15 +331,21 @@ export const Dashboard: React.FC = () => {
                   </thead>
                   <tbody className="text-[13px] divide-y divide-slate-100 dark:divide-slate-800">
                     {departmentalBreakdown.length > 0 ? (
-                      departmentalBreakdown.map((row, i) => (
+                      departmentalBreakdown.map((row) => (
                         <tr
-                          key={i}
-                          className="group hover:bg-[#FAF9F5] dark:hover:bg-slate-700/30 transition-colors"
+                          key={row.id}
+                          onClick={() =>
+                            navigate(`/departments/${row.id}/overview`)
+                          }
+                          className="group hover:bg-[#FAF9F5] dark:hover:bg-slate-700/30 transition-colors cursor-pointer"
                         >
                           <td className="px-4 py-3 font-bold text-slate-700 dark:text-slate-300">
                             {row.name}
                           </td>
                           <td className="px-4 py-3">{row.tasks}</td>
+                          <td className="px-4 py-3 text-slate-500">
+                            {row.meetingsCount}
+                          </td>
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-3">
                               <div className="w-24 h-1.5 bg-[#F0EEE6] dark:bg-slate-700 rounded-full overflow-hidden">
@@ -366,10 +379,10 @@ export const Dashboard: React.FC = () => {
                     ) : (
                       <tr>
                         <td
-                          colSpan={4}
+                          colSpan={5}
                           className="px-4 py-8 text-center text-slate-400"
                         >
-                          {t("No groups available")}
+                          {t("No departments available")}
                         </td>
                       </tr>
                     )}

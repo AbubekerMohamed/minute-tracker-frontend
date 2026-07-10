@@ -32,7 +32,10 @@ import Profile from "./views/Profile";
 import DepartmentsPage from "./views/DepartmentsPage";
 import DepartmentDetailsPage from "./views/DepartmentDetailsPage";
 import DepartmentAnalytics from "./views/DepartmentAnalytics";
+import DepartmentOverview from "./views/DepartmentOverview";
 import GuidelinesViewer from "./views/GuidelinesViewer";
+import AuditLogs from "./views/AuditLogs";
+import ActivityDetail from "./views/ActivityDetail";
 import { FontProvider } from "./contexts/FontContext";
 import AppTour from "./components/Tour/AppTour";
 import { OfflineBanner } from "./components/Common/OfflineBanner";
@@ -100,6 +103,7 @@ const AppContent: React.FC = () => {
     if (p.startsWith("/departments")) return "Departments";
     if (p.startsWith("/profile")) return t("Profile");
     if (p.startsWith("/guidelines")) return "Guidelines";
+    if (p.startsWith("/activities")) return "Activity Log";
     return t("-");
   };
 
@@ -168,9 +172,15 @@ const AppContent: React.FC = () => {
               path="/departments/:id/analytics"
               element={<DepartmentAnalytics />}
             />
+            <Route
+              path="/departments/:id/overview"
+              element={<DepartmentOverview />}
+            />
             <Route path="/settings" element={<Settings />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/guidelines" element={<GuidelinesViewer />} />
+            <Route path="/activities" element={<AuditLogs />} />
+            <Route path="/activities/:id" element={<ActivityDetail />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>

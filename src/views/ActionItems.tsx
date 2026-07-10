@@ -138,6 +138,8 @@ export const ActionItems: React.FC = () => {
           if (lowerChip === "high priority")
             return it.priority === "high" || it.priority === "critical";
           if (lowerChip === "completed") return it.status === "completed";
+          if (lowerChip === "not started") return it.status === "not-started";
+          if (lowerChip === "in progress") return it.status === "in-progress";
 
           // Group By prefix (UI only for now)
           if (lowerChip.startsWith("group by:")) return true;
@@ -273,7 +275,9 @@ export const ActionItems: React.FC = () => {
       const priorities = ["low", "medium", "high", "critical"];
       return priorities.map((p) => ({
         id: p,
-        title: t("{{priority}} Priority", { priority: p.charAt(0).toUpperCase() + p.slice(1) }),
+        title: t("{{priority}} Priority", {
+          priority: p.charAt(0).toUpperCase() + p.slice(1),
+        }),
         items: filteredItems.filter((it) => it.priority === p),
       }));
     }
@@ -331,7 +335,11 @@ export const ActionItems: React.FC = () => {
         { id: "today", title: t("Today"), items: [] as ActionItem[] },
         { id: "this-week", title: t("Next 7 Days"), items: [] as ActionItem[] },
         { id: "future", title: t("Future"), items: [] as ActionItem[] },
-        { id: "no-deadline", title: t("No Deadline"), items: [] as ActionItem[] },
+        {
+          id: "no-deadline",
+          title: t("No Deadline"),
+          items: [] as ActionItem[],
+        },
       ];
 
       filteredItems.forEach((it) => {

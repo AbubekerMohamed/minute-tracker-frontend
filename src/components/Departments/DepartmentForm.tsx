@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from "react";
 import Select, { MultiValue } from "react-select";
-import { useForm } from "react-hook-form";
-import { Input, Button, Select as AntSelect } from "antd";
+import { useForm, Controller } from "react-hook-form";
+import { Button, Input, Select as AntSelect } from "antd";
 import { Trash2, UserPlus, Users, Building2, Loader2 } from "lucide-react";
-import { FormGrid, FormField } from "../Common/FormFields";
 import { UserAvatar } from "../Common/UserAvatar";
 import { authFetch } from "../../services/api";
 
@@ -55,16 +54,21 @@ export const DepartmentForm: React.FC<{
   defaultValues,
   title = "Create Department",
 }) => {
-  const { register, handleSubmit, setValue, watch } =
-    useForm<DepartmentFormInput>({
-      defaultValues: {
-        name: defaultValues?.name ?? "",
-        members: [],
-        role: "viewer",
-        memberEdits: [],
-        newMembers: [],
-      },
-    });
+  const {
+    handleSubmit,
+    setValue,
+    watch,
+    control,
+    formState: { errors },
+  } = useForm<DepartmentFormInput>({
+    defaultValues: {
+      name: defaultValues?.name ?? "",
+      members: [],
+      role: "viewer",
+      memberEdits: [],
+      newMembers: [],
+    },
+  });
 
   // ── Edit-mode: load existing members ──────────────────────────────────────
   const [existingMembers, setExistingMembers] = useState<ExistingMember[]>([]);
@@ -177,11 +181,25 @@ export const DepartmentForm: React.FC<{
           <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
             Department Name <span className="text-rose-500">*</span>
           </label>
-          <Input
-            placeholder="e.g. Finance"
-            size="large"
-            {...register("name", { required: true })}
+          <Controller
+            name="name"
+            control={control}
+            rules={{ required: "Department name is required" }}
+            render={({ field }) => (
+              <Input
+                {...field}
+                placeholder="e.g. Finance"
+                autoFocus
+                status={errors.name ? "error" : ""}
+                className="w-full text-[14px]"
+              />
+            )}
           />
+          {errors.name && (
+            <p className="text-rose-500 text-[11px] mt-1 font-medium">
+              {errors.name.message}
+            </p>
+          )}
         </div>
 
         {/* ── CREATE MODE: members picker ──────────────────────────────────── */}

@@ -317,5 +317,13 @@
   "Current Password": "የአሁኑ የይለፍ ቃል",
   "New Password": "አዲስ የይለፍ ቃል",
   "Confirm New Password": "አዲስ የይለፍ ቃል ያረጋግጡ",
-  "Update Password": "የይለፍ ቃል አዘምን"
+  "Update Password": "የይለፍ ቃል አዘምን",
+  "No departments available": "ምንም ክፍሎች የሉም",
+  "Meetings": "ስብሰባዎች",
+  "Overview": "አጠቃላይ እይታ",
+  "Analytics": "ትንታኔ",
+  "Manage": "አቆጣጠሩ",
+  "Task Distribution": "የስራ ስርጭት",
+  "Completion Rate": "የጨረሻ መጠን",
+  "Task Summary": "የስራ ማጠቃለያ"
 }

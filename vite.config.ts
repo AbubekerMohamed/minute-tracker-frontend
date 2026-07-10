@@ -9,8 +9,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    resolve: {
+      dedupe: ["react", "react-dom"],
+    },
     optimizeDeps: {
-      exclude: ["lucide-react"],
+      exclude: ["antd", "lucide-react"],
     },
     server: {
       host: true,

@@ -170,7 +170,7 @@ const ActionItemsPanel: React.FC<Props> = ({
 
   return (
     <div className="bg-[var(--theme-surface)] dark:bg-gray-800 dark:text-gray-300">
-      <div className="grid gap-3 grid-cols-1 lg:grid-cols-2">
+      <div className="grid gap-3 grid-cols-1 md:grid-cols-2">
         {(() => {
           // preserve original indices so RHF watch/setValue paths work
           const entries = fields.map((ai, idx) => ({ ai, idx }));
@@ -332,152 +332,95 @@ const ActionItemsPanel: React.FC<Props> = ({
                 {/* PRIMARY DETAILS — visible whenever card is expanded */}
                 {expanded && (
                   <div className="p-4 space-y-4">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                      <div className="space-y-4">
-                        <div>
-                          <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
-                            Primary Assignees
-                          </label>
-                          <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-lg ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm">
-                            <Select
-                              isMulti
-                              options={attendeeOptions}
-                              value={value}
-                              onChange={(selected) => {
-                                if (!isAdmin) return;
-                                const casted = selected as unknown as Array<{
-                                  value: string;
-                                }>;
-                                (setValue as any)(
-                                  `actionItems.${idx}.assigneeIds`,
-                                  casted.map((s) => s.value),
-                                );
-                              }}
-                              classNamePrefix="mt-select"
-                              isDisabled={!isAdmin}
-                              placeholder="Add people..."
-                              styles={{
-                                control: (base) => ({
-                                  ...base,
-                                  borderRadius: "0.5rem",
-                                  padding: "2px",
-                                  border: "none",
-                                  boxShadow: "none",
-                                  backgroundColor: "transparent",
-                                }),
-                              }}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-3">
-                          <div>
-                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1 px-1">
-                              Deadline Date
-                            </label>
-                            <Controller
-                              control={control}
-                              name={`actionItems.${idx}.deadline` as any}
-                              render={({ field }) => (
-                                <DatePicker
-                                  value={
-                                    field.value ? dayjs(field.value) : null
-                                  }
-                                  onChange={(date) => {
-                                    if (!isAdmin) return;
-                                    field.onChange(date ? date.toDate() : null);
-                                  }}
-                                  disabled={!isAdmin}
-                                  className="w-full text-xs"
-                                  size="small"
-                                />
-                              )}
-                            />
-                          </div>
-                          <div>
-                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1 px-1">
-                              Task Priority
-                            </label>
-                            <Controller
-                              control={control}
-                              name={`actionItems.${idx}.priority` as any}
-                              render={({ field }) => (
-                                <AntSelect
-                                  {...field}
-                                  disabled={!isAdmin}
-                                  className="w-full text-xs"
-                                  size="small"
-                                  options={[
-                                    { value: "low", label: "Low Priority" },
-                                    {
-                                      value: "medium",
-                                      label: "Medium Priority",
-                                    },
-                                    { value: "high", label: "High Priority" },
-                                    {
-                                      value: "critical",
-                                      label: "Critical Path",
-                                    },
-                                  ]}
-                                />
-                              )}
-                            />
-                          </div>
+                    <div className="space-y-4">
+                      <div>
+                        <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
+                          Primary Assignees
+                        </label>
+                        <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-lg ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm">
+                          <Select
+                            isMulti
+                            options={attendeeOptions}
+                            value={value}
+                            onChange={(selected) => {
+                              if (!isAdmin) return;
+                              const casted = selected as unknown as Array<{
+                                value: string;
+                              }>;
+                              (setValue as any)(
+                                `actionItems.${idx}.assigneeIds`,
+                                casted.map((s) => s.value),
+                              );
+                            }}
+                            classNamePrefix="mt-select"
+                            isDisabled={!isAdmin}
+                            placeholder="Add people..."
+                            styles={{
+                              control: (base) => ({
+                                ...base,
+                                borderRadius: "0.5rem",
+                                padding: "2px",
+                                border: "none",
+                                boxShadow: "none",
+                                backgroundColor: "transparent",
+                              }),
+                            }}
+                          />
                         </div>
                       </div>
 
-                      <div className="flex flex-col">
-                        <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
-                          Execution Progress & Completion Status
-                        </label>
-                        <div className="flex-1 bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl p-3 ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm space-y-3">
-                          <Slider
-                            min={0}
-                            max={1}
-                            step={0.01}
-                            value={progressValue}
-                            showPercent
-                            statusValue={statusValue}
-                            color={
-                              statusValue === "completed"
-                                ? "green"
-                                : statusValue === "overdue"
-                                  ? "red"
-                                  : statusValue === "in-progress"
-                                    ? "blue"
-                                    : "gray"
-                            }
-                            onChange={(v) => {
-                              if (!canEditOwn) return;
-                              (setValue as any)(
-                                `actionItems.${idx}.progress`,
-                                v,
-                              );
-                            }}
-                            disabled={!canEditOwn}
-                            className="h-8"
-                          />
-                          <div className="flex items-center justify-between pt-1 border-t border-gray-50 dark:border-gray-700/50">
-                            <div className="flex items-center gap-1.5">
-                              <div
-                                className={`w-1.5 h-1.5 rounded-full ${
-                                  statusValue === "completed"
-                                    ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]"
-                                    : statusValue === "overdue"
-                                      ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]"
-                                      : statusValue === "in-progress"
-                                        ? "bg-blue-500 animate-pulse"
-                                        : "bg-gray-400"
-                                }`}
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1 px-1">
+                            Deadline Date
+                          </label>
+                          <Controller
+                            control={control}
+                            name={`actionItems.${idx}.deadline` as any}
+                            render={({ field }) => (
+                              <DatePicker
+                                value={
+                                  field.value ? dayjs(field.value) : null
+                                }
+                                onChange={(date) => {
+                                  if (!isAdmin) return;
+                                  field.onChange(date ? date.toDate() : null);
+                                }}
+                                disabled={!isAdmin}
+                                className="w-full text-xs"
+                                size="small"
                               />
-                              <span className="text-[10px] font-black uppercase tracking-wider text-gray-600 dark:text-gray-400">
-                                {statusValue}
-                              </span>
-                            </div>
-                            <span className="text-sm font-black text-gray-900 dark:text-white tabular-nums">
-                              {Math.round(progressValue * 100)}%
-                            </span>
-                          </div>
+                            )}
+                          />
+                        </div>
+                        <div>
+                          <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1 px-1">
+                            Task Priority
+                          </label>
+                          <Controller
+                            control={control}
+                            name={`actionItems.${idx}.priority` as any}
+                            render={({ field }) => (
+                              <AntSelect
+                                {...field}
+                                disabled={!isAdmin}
+                                className="w-full text-xs"
+                                size="small"
+                                options={[
+                                  { value: "low", label: "Low Priority" },
+                                  {
+                                    value: "medium",
+                                    label: "Medium Priority",
+                                  },
+                                  { value: "high", label: "High Priority" },
+                                  {
+                                    value: "critical",
+                                    label: "Critical Path",
+                                  },
+                                ]}
+                              />
+                            )}
+                          />
                         </div>
                       </div>
                     </div>
@@ -508,35 +451,85 @@ const ActionItemsPanel: React.FC<Props> = ({
                     {/* SECONDARY DETAILS — only visible when showMore is true */}
                     {showMore && (
                       <>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-gray-50 dark:border-gray-700/50">
-                          <div>
-                            <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
-                              Actions Taken
-                            </label>
-                            <Controller
-                              control={control}
-                              name={`actionItems.${idx}.actionTaken` as any}
-                              defaultValue={""}
-                              render={({ field }) => (
-                                <div className="rounded-lg border border-gray-100 dark:border-gray-700 bg-[var(--theme-surface)] dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
-                                  <ReactQuill
-                                    value={field.value || ""}
-                                    onChange={(v: string) =>
-                                      canEditOwn && field.onChange(v)
-                                    }
-                                    modules={{
-                                      toolbar: canEditOwn
-                                        ? quillToolbar
-                                        : false,
-                                    }}
-                                    formats={quillFormats}
-                                    readOnly={!canEditOwn}
-                                    placeholder="Describe what has been accomplished..."
-                                    className="text-gray-900 dark:text-gray-100 min-h-[80px] [&_.ql-toolbar]:border-none [&_.ql-container]:border-none [&_.ql-editor]:min-h-[80px] [&_.ql-editor]:text-xs"
-                                  />
-                                </div>
-                              )}
+                        <div className="pt-3 border-t border-gray-50 dark:border-gray-700/50">
+                          <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
+                            Actions Taken
+                          </label>
+                          <Controller
+                            control={control}
+                            name={`actionItems.${idx}.actionTaken` as any}
+                            defaultValue={""}
+                            render={({ field }) => (
+                              <div className="rounded-lg border border-gray-100 dark:border-gray-700 bg-[var(--theme-surface)] dark:bg-gray-800 overflow-hidden shadow-sm ring-1 ring-gray-50 dark:ring-gray-900">
+                                <ReactQuill
+                                  value={field.value || ""}
+                                  onChange={(v: string) =>
+                                    canEditOwn && field.onChange(v)
+                                  }
+                                  modules={{
+                                    toolbar: canEditOwn
+                                      ? quillToolbar
+                                      : false,
+                                  }}
+                                  formats={quillFormats}
+                                  readOnly={!canEditOwn}
+                                  placeholder="Describe what has been accomplished..."
+                                  className="text-gray-900 dark:text-gray-100 min-h-[80px] [&_.ql-toolbar]:border-none [&_.ql-container]:border-none [&_.ql-editor]:min-h-[80px] [&_.ql-editor]:text-xs"
+                                />
+                              </div>
+                            )}
+                          />
+                        </div>
+
+                        <div className="pt-3 border-t border-gray-50 dark:border-gray-700/50">
+                          <label className="text-[9px] font-black text-gray-400 uppercase tracking-widest block mb-1.5 px-1">
+                            Execution Progress & Completion Status
+                          </label>
+                          <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-xl p-3 ring-1 ring-gray-100 dark:ring-gray-700/50 shadow-sm space-y-3">
+                            <Slider
+                              min={0}
+                              max={1}
+                              step={0.01}
+                              value={progressValue}
+                              showPercent={false}
+                              statusValue={statusValue}
+                              color={
+                                statusValue === "completed"
+                                  ? "green"
+                                  : statusValue === "overdue"
+                                    ? "red"
+                                    : statusValue === "in-progress"
+                                      ? "blue"
+                                      : "gray"
+                              }
+                              onChange={(v) => {
+                                if (!canEditOwn) return;
+                                (setValue as any)(
+                                  `actionItems.${idx}.progress`,
+                                  v,
+                                );
+                              }}
+                              disabled={!canEditOwn}
+                              className="h-8"
                             />
+                            <div className="flex items-center justify-between pt-1 border-t border-gray-50 dark:border-gray-700/50">
+                              <div className="flex items-center gap-1.5">
+                                <div
+                                  className={`w-1.5 h-1.5 rounded-full ${
+                                    statusValue === "completed"
+                                      ? "bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]"
+                                      : statusValue === "overdue"
+                                        ? "bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.4)]"
+                                        : statusValue === "in-progress"
+                                          ? "bg-blue-500 animate-pulse"
+                                          : "bg-gray-400"
+                                  }`}
+                                />
+                                <span className="text-[10px] font-black uppercase tracking-wider text-gray-600 dark:text-gray-400">
+                                  {statusValue} {Math.round(progressValue * 100)}%
+                                </span>
+                              </div>
+                            </div>
                           </div>
                         </div>
 
