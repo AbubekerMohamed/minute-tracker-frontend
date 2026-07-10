@@ -15,6 +15,8 @@ import { ActionItemDetails } from "./views/ActionItemDetails";
 import ActionItemEditPage from "./views/ActionItemEditPage";
 import UserEditPage from "./views/UserEditPage";
 import UserDetailsPage from "./views/UserDetailsPage";
+import UserOverview from "./views/UserOverview";
+import UserAnalytics from "./views/UserAnalytics";
 import { Settings } from "./views/Settings";
 import { Notifications } from "./views/Notifications";
 import GroupsList from "./views/GroupsList";
@@ -132,6 +134,8 @@ const AppContent: React.FC = () => {
             <Route path="/tasks/:id" element={<ActionItemDetails />} />
             <Route path="/tasks/:id/edit" element={<ActionItemEditPage />} />
             <Route path="/users/:id" element={<UserDetailsPage />} />
+            <Route path="/users/:id/overview" element={<UserOverview />} />
+            <Route path="/users/:id/analytics" element={<UserAnalytics />} />
             <Route path="/users/:id/edit" element={<UserEditPage />} />
             <Route
               path="/"

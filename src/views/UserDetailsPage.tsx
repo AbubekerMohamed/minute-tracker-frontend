@@ -1,7 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { User, Group } from "../types";
-import { Edit, Mail, Shield, Users, Key, Trash2 } from "lucide-react";
+import {
+  Edit,
+  Mail,
+  Shield,
+  Users,
+  Key,
+  Trash2,
+  BarChart3,
+  LayoutDashboard,
+} from "lucide-react";
 import PageLoader from "../components/Common/PageLoader";
 import { api } from "../services/api";
 import { toast } from "react-hot-toast";
@@ -58,7 +67,9 @@ const UserDetailsPage: React.FC = () => {
     }
   };
 
-  const userGroups = groups.filter(g => g.users?.some((u: any) => u.id === user?.id));
+  const userGroups = groups.filter((g) =>
+    g.users?.some((u: any) => u.id === user?.id),
+  );
 
   if (loading) return <PageLoader />;
   if (!user) return <div className="p-8">User not found</div>;
@@ -66,7 +77,7 @@ const UserDetailsPage: React.FC = () => {
   const breadcrumbs = [
     { label: "Organization", href: "/users" },
     { label: "Users", href: "/users" },
-    { label: user.name || "User Details" }
+    { label: user.name || "User Details" },
   ];
 
   return (
@@ -79,7 +90,6 @@ const UserDetailsPage: React.FC = () => {
 
       <div className="flex-1 p-2 overflow-y-auto">
         <div className="max-w-4xl mx-auto bg-[var(--sheet-bg)] border border-slate-200 dark:border-slate-700 rounded-[6px] shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-          
           {/* Header Actions */}
           <div className="px-4 py-2 bg-[#FAF9F5]/50 dark:bg-slate-900/50 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
@@ -89,6 +99,20 @@ const UserDetailsPage: React.FC = () => {
               >
                 <Edit className="w-4 h-4" />
                 Edit
+              </button>
+              <button
+                onClick={() => navigate(`/users/${id}/overview`)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[13px] font-medium text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600 hover:bg-slate-50 dark:hover:bg-slate-700 transition-all"
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                Overview
+              </button>
+              <button
+                onClick={() => navigate(`/users/${id}/analytics`)}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[13px] font-medium text-[var(--color-primary)] border border-[var(--color-primary)]/30 hover:bg-[var(--color-primary)]/5 transition-all"
+              >
+                <BarChart3 className="w-4 h-4" />
+                Analytics
               </button>
             </div>
 
@@ -131,9 +155,9 @@ const UserDetailsPage: React.FC = () => {
                   <Mail className="w-4 h-4" />
                   <span className="text-sm">{user.email}</span>
                 </div>
-                <StatusPill 
-                  label={user.verified ? "Verified" : "Unverified"} 
-                  type={user.verified ? "success" : "neutral"} 
+                <StatusPill
+                  label={user.verified ? "Verified" : "Unverified"}
+                  type={user.verified ? "success" : "neutral"}
                 />
               </div>
             </div>
@@ -160,7 +184,9 @@ const UserDetailsPage: React.FC = () => {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-sm text-slate-400 italic">No groups assigned</p>
+                  <p className="text-sm text-slate-400 italic">
+                    No groups assigned
+                  </p>
                 )}
               </div>
 
@@ -174,14 +200,20 @@ const UserDetailsPage: React.FC = () => {
                 </div>
                 <div className="space-y-2">
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-slate-600 dark:text-slate-400">User ID</span>
-                    <span className="text-sm font-mono text-slate-500">{user.id.slice(0, 8)}...</span>
+                    <span className="text-sm text-slate-600 dark:text-slate-400">
+                      User ID
+                    </span>
+                    <span className="text-sm font-mono text-slate-500">
+                      {user.id.slice(0, 8)}...
+                    </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-sm text-slate-600 dark:text-slate-400">Status</span>
-                    <StatusPill 
-                      label={user.verified ? "Active" : "Pending"} 
-                      type={user.verified ? "success" : "neutral"} 
+                    <span className="text-sm text-slate-600 dark:text-slate-400">
+                      Status
+                    </span>
+                    <StatusPill
+                      label={user.verified ? "Active" : "Pending"}
+                      type={user.verified ? "success" : "neutral"}
                     />
                   </div>
                 </div>
@@ -201,9 +233,7 @@ const UserDetailsPage: React.FC = () => {
                   <Edit className="w-4 h-4" />
                   Edit Profile
                 </button>
-                <button
-                  className="flex items-center gap-2 px-4 py-2 bg-[#F0EEE6] dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[13px] font-bold hover:bg-[#E8E6DD] transition-all"
-                >
+                <button className="flex items-center gap-2 px-4 py-2 bg-[#F0EEE6] dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-[4px] text-[13px] font-bold hover:bg-[#E8E6DD] transition-all">
                   <Key className="w-4 h-4" />
                   Reset Password
                 </button>
@@ -221,7 +251,8 @@ const UserDetailsPage: React.FC = () => {
               Delete User
             </h3>
             <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
-              Are you sure you want to delete {user.name}? This action cannot be undone.
+              Are you sure you want to delete {user.name}? This action cannot be
+              undone.
             </p>
             <div className="flex items-center justify-end gap-3">
               <button
