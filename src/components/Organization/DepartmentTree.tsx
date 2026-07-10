@@ -1,92 +1,105 @@
 import React, { useState } from "react";
-import { ChevronRight, ChevronDown, Building2, Users } from "lucide-react";
+import {
+  ChevronRight,
+  ChevronDown,
+  Building2,
+  Users,
+  Pencil,
+  Settings,
+} from "lucide-react";
 
-interface Department {
+export interface DepartmentNode {
   id: string;
   name: string;
   parentId?: string | null;
-  path: string;
-  depth: number;
-  children?: Department[];
+  path?: string;
+  depth?: number;
+  createdAt?: string;
+  children?: DepartmentNode[];
   memberships?: { user: { name: string; id: string } }[];
+  _count?: { memberships: number; children: number };
 }
 
 interface DepartmentTreeProps {
-  departments: Department[];
-  onDepartmentClick?: (department: Department) => void;
+  departments: DepartmentNode[];
+  onDepartmentClick?: (department: DepartmentNode) => void;
+  onEditClick?: (department: DepartmentNode, e: React.MouseEvent) => void;
+  onManageClick?: (department: DepartmentNode, e: React.MouseEvent) => void;
   className?: string;
+  /** If true, all nodes start expanded */
+  defaultExpanded?: boolean;
+}
+
+/** Build a nested tree from a flat array using parentId links */
+function buildTree(flatDepartments: DepartmentNode[]): DepartmentNode[] {
+  const map = new Map<string, DepartmentNode>();
+  const roots: DepartmentNode[] = [];
+
+  flatDepartments.forEach((dept) => {
+    map.set(dept.id, { ...dept, children: [] });
+  });
+
+  flatDepartments.forEach((dept) => {
+    const node = map.get(dept.id)!;
+    if (dept.parentId && map.has(dept.parentId)) {
+      const parent = map.get(dept.parentId)!;
+      parent.children!.push(node);
+    } else {
+      roots.push(node);
+    }
+  });
+
+  return roots;
 }
 
 export const DepartmentTree: React.FC<DepartmentTreeProps> = ({
   departments,
   onDepartmentClick,
+  onEditClick,
+  onManageClick,
   className = "",
+  defaultExpanded = false,
 }) => {
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
-
-  // Build tree structure from flat list
-  const buildTree = (flatDepartments: Department[]): Department[] => {
-    const map = new Map<string, Department>();
-    const roots: Department[] = [];
-
-    // First pass: create map
-    flatDepartments.forEach(dept => {
-      map.set(dept.id, { ...dept, children: [] });
-    });
-
-    // Second pass: build hierarchy
-    flatDepartments.forEach(dept => {
-      const node = map.get(dept.id)!;
-      if (dept.parentId && map.has(dept.parentId)) {
-        const parent = map.get(dept.parentId)!;
-        parent.children!.push(node);
-      } else {
-        roots.push(node);
-      }
-    });
-
-    return roots;
-  };
-
   const treeData = buildTree(departments);
 
-  const toggleExpand = (id: string) => {
-    setExpandedIds(prev => {
+  /** Collect all ids for default-expanded state */
+  const allIds = departments.map((d) => d.id);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(
+    defaultExpanded ? new Set(allIds) : new Set(),
+  );
+
+  const toggleExpand = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setExpandedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
+      next.has(id) ? next.delete(id) : next.add(id);
       return next;
     });
   };
 
-  const renderNode = (node: Department, level: number = 0): React.ReactNode => {
-    const hasChildren = node.children && node.children.length > 0;
+  const renderNode = (
+    node: DepartmentNode,
+    level: number = 0,
+  ): React.ReactNode => {
+    const hasChildren =
+      (node.children && node.children.length > 0) ||
+      (node._count?.children ?? 0) > 0;
     const isExpanded = expandedIds.has(node.id);
-    const memberCount = node.memberships?.length || 0;
+    const memberCount =
+      node._count?.memberships ?? node.memberships?.length ?? 0;
 
     return (
       <div key={node.id} className="select-none">
         <div
-          className={`flex items-center gap-2 py-2 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer transition-colors ${
-            level > 0 ? "ml-4" : ""
-          }`}
-          onClick={() => {
-            if (hasChildren) {
-              toggleExpand(node.id);
-            }
-            onDepartmentClick?.(node);
-          }}
+          className={`group flex items-center gap-1.5 py-2 px-3 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/50 cursor-pointer transition-colors`}
+          style={{ paddingLeft: `${level * 20 + 12}px` }}
+          onClick={() => onDepartmentClick?.(node)}
         >
+          {/* Expand / collapse toggle */}
           {hasChildren ? (
             <button
-              className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition-colors"
-              onClick={(e) => {
-                e.stopPropagation();
-                toggleExpand(node.id);
-              }}
+              className="p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition-colors shrink-0"
+              onClick={(e) => toggleExpand(node.id, e)}
             >
               {isExpanded ? (
                 <ChevronDown className="w-4 h-4 text-slate-400" />
@@ -95,39 +108,69 @@ export const DepartmentTree: React.FC<DepartmentTreeProps> = ({
               )}
             </button>
           ) : (
-            <div className="w-5" />
+            <div className="w-5 shrink-0" />
           )}
 
-          <div className="p-1.5 bg-blue-50 dark:bg-blue-900/30 rounded-md">
+          {/* Icon */}
+          <div className="p-1.5 bg-blue-50 dark:bg-blue-900/30 rounded-md shrink-0">
             <Building2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
           </div>
 
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">
-                {node.name}
+          {/* Name + member count */}
+          <div className="flex-1 min-w-0 flex items-center gap-2">
+            <span className="text-sm font-medium text-slate-700 dark:text-slate-200 truncate">
+              {node.name}
+            </span>
+            {memberCount > 0 && (
+              <div className="flex items-center gap-1 text-xs text-slate-400 shrink-0">
+                <Users className="w-3 h-3" />
+                <span>{memberCount}</span>
+              </div>
+            )}
+            {hasChildren && (
+              <span className="text-xs text-slate-400 font-medium shrink-0">
+                {node.children?.length ?? node._count?.children} sub
               </span>
-              {memberCount > 0 && (
-                <div className="flex items-center gap-1 text-xs text-slate-400">
-                  <Users className="w-3 h-3" />
-                  <span>{memberCount}</span>
-                </div>
-              )}
-            </div>
+            )}
           </div>
 
-          {hasChildren && (
-            <span className="text-xs text-slate-400 font-medium">
-              {node.children!.length}
-            </span>
+          {/* Action buttons — visible on hover */}
+          {(onEditClick || onManageClick) && (
+            <div
+              className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {onEditClick && (
+                <button
+                  onClick={(e) => onEditClick(node, e)}
+                  className="p-1.5 rounded text-slate-400 hover:text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10 transition-colors"
+                  title="Edit department"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </button>
+              )}
+              {onManageClick && (
+                <button
+                  onClick={(e) => onManageClick(node, e)}
+                  className="p-1.5 rounded text-slate-400 hover:text-teal-600 hover:bg-teal-50 transition-colors"
+                  title="Manage members"
+                >
+                  <Settings className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           )}
         </div>
 
-        {hasChildren && isExpanded && (
-          <div className="mt-1">
-            {node.children!.map(child => renderNode(child, level + 1))}
-          </div>
-        )}
+        {/* Children */}
+        {hasChildren &&
+          isExpanded &&
+          node.children &&
+          node.children.length > 0 && (
+            <div>
+              {node.children.map((child) => renderNode(child, level + 1))}
+            </div>
+          )}
       </div>
     );
   };
@@ -142,8 +185,8 @@ export const DepartmentTree: React.FC<DepartmentTreeProps> = ({
   }
 
   return (
-    <div className={`space-y-1 ${className}`}>
-      {treeData.map(node => renderNode(node))}
+    <div className={`space-y-0.5 ${className}`}>
+      {treeData.map((node) => renderNode(node, 0))}
     </div>
   );
 };

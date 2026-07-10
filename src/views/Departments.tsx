@@ -16,6 +16,10 @@ import { ListView, Column } from "../components/Common/ListView";
 import { KanbanView, KanbanCardFooter } from "../components/Common/KanbanView";
 import { ActivityView } from "../components/Common/ActivityView";
 import { CalendarView } from "../components/Common/CalendarView";
+import {
+  DepartmentTree,
+  DepartmentNode,
+} from "../components/Organization/DepartmentTree";
 
 import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
@@ -31,6 +35,7 @@ type Department = {
   name: string;
   parentId?: string;
   parentName?: string;
+  depth?: number;
   /** Prisma _count — relation name is `memberships`, not `members` */
   _count?: { memberships: number; children: number };
   createdAt?: string;
@@ -75,6 +80,10 @@ export default function Departments() {
   const fetchDepartments = useCallback(async () => {
     setLoading(true);
     try {
+      // When drilled into a specific department, fetch its direct children for
+      // kanban/calendar/activity views.  For the top-level tree view we always
+      // fetch all accessible departments (which now include parentId) so we can
+      // render the full hierarchy without extra round-trips.
       const url = currentId
         ? `/api/departments/${currentId}/children`
         : `/api/departments/accessible`;
@@ -369,7 +378,32 @@ export default function Departments() {
 
         {/* Views */}
         <div className="flex-1 min-h-0 animate-in fade-in slide-in-from-bottom-4 duration-500">
-          {view === "list" && (
+          {view === "list" && !currentId && (
+            /* ── Top-level: hierarchical tree view ─────────────────────── */
+            <div className="h-full overflow-y-auto">
+              {filteredDepts.length === 0 ? (
+                <div className="flex flex-col items-center justify-center h-48 text-slate-400 gap-2">
+                  <Building2 className="w-10 h-10 opacity-40" />
+                  <p className="text-sm">No departments yet</p>
+                </div>
+              ) : (
+                <DepartmentTree
+                  departments={filteredDepts as DepartmentNode[]}
+                  onDepartmentClick={(d) => setCurrentId(d.id)}
+                  onEditClick={(d, e) => openEditForm(d as Department, e)}
+                  onManageClick={(d, e) => {
+                    e.stopPropagation();
+                    navigate(`/departments/${d.id}/details`);
+                  }}
+                  defaultExpanded={true}
+                  className="py-2"
+                />
+              )}
+            </div>
+          )}
+
+          {view === "list" && currentId && (
+            /* ── Drilled into a department: flat child list ─────────────── */
             <ListView
               data={filteredDepts}
               columns={listColumns}

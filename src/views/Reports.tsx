@@ -14,6 +14,7 @@ import {
   BarChart3,
   FileText,
   Search,
+  Mail,
 } from "lucide-react";
 import { format } from "date-fns";
 import { User, ActionItem, Meeting } from "../types";
@@ -406,7 +407,8 @@ export const Reports: React.FC = () => {
                   return (
                     <div
                       key={i}
-                      className="px-5 py-4 flex items-center justify-between hover:bg-[#FAF9F5] dark:hover:bg-slate-700/30 transition-colors"
+                      onClick={() => navigate(`/meetings/${meeting.id}`)}
+                      className="px-5 py-4 flex items-center justify-between hover:bg-[#FAF9F5] dark:hover:bg-slate-700/30 transition-colors cursor-pointer group"
                     >
                       <div className="flex-1 min-w-0 mr-4">
                         <div className="flex items-center gap-2 mb-1">
@@ -442,7 +444,8 @@ export const Reports: React.FC = () => {
                           {/* DOCX */}
                           <button
                             title="Download DOCX"
-                            onClick={async () => {
+                            onClick={async (e) => {
+                              e.stopPropagation();
                               try {
                                 toast.loading(t("Preparing report..."), {
                                   id: "dl",
@@ -471,7 +474,8 @@ export const Reports: React.FC = () => {
                           {/* FEAT-2: PDF export */}
                           <button
                             title="Export PDF"
-                            onClick={() =>
+                            onClick={(e) => {
+                              e.stopPropagation();
                               exportMeetingToPDF({
                                 id: meeting.id,
                                 title: meeting.title,
@@ -484,8 +488,8 @@ export const Reports: React.FC = () => {
                                 agendas: (meeting as any).agendas,
                                 documents: (meeting as any).documents,
                                 actionItems: meeting.actionItems,
-                              })
-                            }
+                              });
+                            }}
                             className="p-2 hover:bg-blue-50 dark:hover:bg-blue-900/20 text-blue-500 rounded-[4px] transition-colors border border-blue-100 dark:border-blue-800"
                           >
                             <FileText className="h-4 w-4" />
@@ -545,41 +549,23 @@ export const Reports: React.FC = () => {
               </div>
             </div>
 
-            <div className="bg-[var(--color-primary)] rounded-[6px] p-5 text-white shadow-lg shadow-[var(--color-primary)]/20 relative overflow-hidden group">
-              <BarChart3 className="absolute -right-4 -bottom-4 h-24 w-24 text-white/10 group-hover:scale-110 transition-transform" />
-              <h3 className="text-[16px] font-black mb-1 relative z-10">
-                Export Executive Digest
-              </h3>
-              <p className="text-[12px] text-white/80 mb-4 relative z-10 leading-relaxed">
-                Generate a comprehensive performance overview of all departments
-                in PDF format.
-              </p>
-              <button
-                onClick={() => {
-                  // Build a combined digest across all filtered meetings
-                  const digestMeeting = {
-                    id: "digest",
-                    title: "Executive Performance Digest",
-                    reference: `DIGEST-${new Date().toISOString().slice(0, 10)}`,
-                    startTime: new Date().toISOString(),
-                    summary: `Performance overview for ${selectedOwnedDeptId ? ownedDepartments.find((d) => d.id === selectedOwnedDeptId)?.name || "selected department" : "all departments"}.`,
-                    attendees: [],
-                    agendas: [],
-                    documents: [],
-                    actionItems: filteredOwnedDeptActionItems.map((ai) => ({
-                      description: ai.description,
-                      status: ai.status,
-                      priority: ai.priority,
-                      deadline: ai.deadline,
-                    })),
-                  };
-                  exportMeetingToPDF(digestMeeting);
-                }}
-                className="w-full bg-[var(--theme-surface)] text-[var(--color-primary)] py-2 rounded-[4px] text-[13px] font-black shadow-xl hover:translate-y-[-1px] active:translate-y-0 transition-all relative z-10"
+            {(isSuperAdmin || ownedDepartmentIds.length > 0) && (
+              <div
+                onClick={() => navigate("/digest-emails")}
+                className="bg-[var(--color-primary)] rounded-[6px] p-5 text-white shadow-lg shadow-[var(--color-primary)]/20 relative overflow-hidden group cursor-pointer"
               >
-                GENERATE PDF
-              </button>
-            </div>
+                <Mail className="absolute -right-4 -bottom-4 h-24 w-24 text-white/10 group-hover:scale-110 transition-transform" />
+                <h3 className="text-[16px] font-black mb-1 relative z-10">
+                  Configure Digest Emails
+                </h3>
+                <p className="text-[12px] text-white/80 mb-4 relative z-10 leading-relaxed">
+                  Set up automated KPI digest emails for your departments.
+                </p>
+                <div className="w-full bg-[var(--theme-surface)] text-[var(--color-primary)] py-2 rounded-[4px] text-[13px] font-black text-center relative z-10">
+                  MANAGE DIGESTS
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

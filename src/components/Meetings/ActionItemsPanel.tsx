@@ -379,9 +379,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                             name={`actionItems.${idx}.deadline` as any}
                             render={({ field }) => (
                               <DatePicker
-                                value={
-                                  field.value ? dayjs(field.value) : null
-                                }
+                                value={field.value ? dayjs(field.value) : null}
                                 onChange={(date) => {
                                   if (!isAdmin) return;
                                   field.onChange(date ? date.toDate() : null);
@@ -467,9 +465,7 @@ const ActionItemsPanel: React.FC<Props> = ({
                                     canEditOwn && field.onChange(v)
                                   }
                                   modules={{
-                                    toolbar: canEditOwn
-                                      ? quillToolbar
-                                      : false,
+                                    toolbar: canEditOwn ? quillToolbar : false,
                                   }}
                                   formats={quillFormats}
                                   readOnly={!canEditOwn}
@@ -526,7 +522,8 @@ const ActionItemsPanel: React.FC<Props> = ({
                                   }`}
                                 />
                                 <span className="text-[10px] font-black uppercase tracking-wider text-gray-600 dark:text-gray-400">
-                                  {statusValue} {Math.round(progressValue * 100)}%
+                                  {statusValue}{" "}
+                                  {Math.round(progressValue * 100)}%
                                 </span>
                               </div>
                             </div>
@@ -565,7 +562,9 @@ const ActionItemsPanel: React.FC<Props> = ({
                           {canEditOwn && (
                             <Button
                               type="primary"
-                              icon={<ArrowUpRight className="w-3.5 h-3.5" />}
+                              icon={
+                                <ArrowUpRight className="w-3.5 h-3.5 text-white" />
+                              }
                               onClick={async () => {
                                 const id =
                                   (watchField(
@@ -614,8 +613,8 @@ const ActionItemsPanel: React.FC<Props> = ({
                                   toast.error("Failed to sync task changes");
                                 }
                               }}
-                              className="w-full sm:w-auto text-xs animate-none"
                               size="small"
+                              className="w-full sm:w-auto text-xs animate-none text-white"
                             >
                               Save Task Progress
                             </Button>
@@ -680,7 +679,7 @@ const ActionItemsPanel: React.FC<Props> = ({
           <div className="inline-flex items-center">
             <Button
               type="primary"
-              icon={<Bot size={18} />}
+              icon={<Bot size={18} className="text-white" />}
               onClick={async () => {
                 if (isSuggesting) return;
                 setIsSuggesting(true);
@@ -770,7 +769,7 @@ const ActionItemsPanel: React.FC<Props> = ({
               }}
               disabled={isSuggesting}
               loading={isSuggesting}
-              className="min-w-[220px]"
+              className="min-w-[220px] text-white"
             >
               {isSuggesting
                 ? showCancelSuggest

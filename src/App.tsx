@@ -18,6 +18,7 @@ import UserDetailsPage from "./views/UserDetailsPage";
 import UserOverview from "./views/UserOverview";
 import UserAnalytics from "./views/UserAnalytics";
 import { Settings } from "./views/Settings";
+import DigestEmailsPage from "./views/DigestEmailsPage";
 import { Notifications } from "./views/Notifications";
 import GroupsList from "./views/GroupsList";
 import GroupEdit from "./views/GroupEdit";
@@ -106,6 +107,7 @@ const AppContent: React.FC = () => {
     if (p.startsWith("/profile")) return t("Profile");
     if (p.startsWith("/guidelines")) return "Guidelines";
     if (p.startsWith("/activities")) return "Activity Log";
+    if (p.startsWith("/digest-emails")) return "Digest Emails";
     return t("-");
   };
 
@@ -181,6 +183,7 @@ const AppContent: React.FC = () => {
               element={<DepartmentOverview />}
             />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/digest-emails" element={<DigestEmailsPage />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/guidelines" element={<GuidelinesViewer />} />
             <Route path="/activities" element={<AuditLogs />} />
