@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import {
   Download,
@@ -30,6 +31,7 @@ import { exportMeetingToPDF } from "../utils/pdfExport";
 export const Reports: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [users, setUsers] = useState<User[]>([]);
@@ -326,7 +328,10 @@ export const Reports: React.FC = () => {
                     {userWorkload.map((item, i) => (
                       <tr
                         key={i}
-                        className="group hover:bg-[#FAF9F5] dark:hover:bg-slate-700/30 transition-colors"
+                        onClick={() =>
+                          navigate(`/users/${item.user.id}/analytics`)
+                        }
+                        className="group hover:bg-[#FAF9F5] dark:hover:bg-slate-700/30 transition-colors cursor-pointer"
                       >
                         <td className="px-5 py-3 border-b border-slate-100 dark:border-slate-700">
                           <div className="flex items-center gap-3">
@@ -339,7 +344,7 @@ export const Reports: React.FC = () => {
                               }
                               size="xs"
                             />
-                            <span className="font-bold text-slate-700 dark:text-slate-300">
+                            <span className="font-bold text-slate-700 dark:text-slate-300 group-hover:text-[var(--color-primary)] transition-colors">
                               {item.user.name}
                             </span>
                           </div>
