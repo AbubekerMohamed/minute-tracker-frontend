@@ -10,6 +10,7 @@ import {
   getDocumentFileViewUrl,
   getDocumentFilesMetadata,
 } from "../../services/appwrite";
+import { UploadLoader } from "../Common/UploadLoader";
 import {
   UseFormWatch,
   UseFormSetValue,
@@ -43,29 +44,6 @@ const DocumentsPanel: React.FC<Props> = ({
   const [uploading, setUploading] = React.useState(false);
   const [uploadProgress, setUploadProgress] = React.useState(0);
 
-  const UploadOverlay = () => {
-    if (!uploading) return null;
-    return (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center">
-        <div className="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-2xl flex flex-col items-center gap-4 min-w-[300px]">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600"></div>
-          <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-            Uploading files...
-          </p>
-          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-            <div
-              className="bg-teal-600 h-2 rounded-full transition-all duration-300"
-              style={{ width: `${uploadProgress}%` }}
-            ></div>
-          </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400">
-            {uploadProgress}% complete
-          </p>
-        </div>
-      </div>
-    );
-  };
-
   // Prefetch metadata for all currently listed attachments to display original filenames
   React.useEffect(() => {
     (async () => {
@@ -89,7 +67,7 @@ const DocumentsPanel: React.FC<Props> = ({
 
   return (
     <>
-      <UploadOverlay />
+      {uploading && <UploadLoader progress={uploadProgress} message="Uploading files..." />}
       <div className="space-y-2">
         <div className="grid grid-cols-1 gap-2">
           {(fields || []).map((doc, i) => {
@@ -156,7 +134,17 @@ const DocumentsPanel: React.FC<Props> = ({
                               onClick={async () => {
                                 try {
                                   const downloadUrl = getDocumentFileDownloadUrl(fid);
-                                  window.open(downloadUrl, "_blank");
+                                  const resp = await authFetch(downloadUrl);
+                                  if (!resp.ok) throw new Error("Download failed");
+                                  const blob = await resp.blob();
+                                  const url = window.URL.createObjectURL(blob);
+                                  const link = document.createElement("a");
+                                  link.href = url;
+                                  link.download = fileNameById[fid] || `file-${fid}`;
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
+                                  window.URL.revokeObjectURL(url);
                                 } catch {
                                   toast.error("Failed to download");
                                 }

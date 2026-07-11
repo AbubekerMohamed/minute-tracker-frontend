@@ -13,11 +13,10 @@ import {
 import { toast } from "react-hot-toast";
 import {
   Camera,
-  Lock,
-  Mail,
   User as UserIcon,
   ShieldCheck,
 } from "lucide-react";
+import { UploadLoader } from "../components/Common/UploadLoader";
 
 const Profile: React.FC = () => {
   const { t } = useTranslation();
@@ -184,11 +183,7 @@ const Profile: React.FC = () => {
                   className="hidden"
                 />
               </label>
-              {isUploading && (
-                <div className="absolute inset-0 bg-[var(--theme-surface)]/60 dark:bg-slate-900/60 backdrop-blur-[2px] flex items-center justify-center rounded-2xl">
-                  <div className="animate-spin rounded-full h-6 w-6 border-t-2 border-[var(--color-primary)]"></div>
-                </div>
-              )}
+              {isUploading && <UploadLoader message="Uploading avatar..." />}
             </div>
             
             {/* User Info */}

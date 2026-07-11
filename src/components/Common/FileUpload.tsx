@@ -10,6 +10,7 @@ import {
 import { getFilesMetadata } from "../../services/appwrite";
 import toast from "react-hot-toast";
 import { authFetch } from "../../services/api";
+import { UploadLoader } from "./UploadLoader";
 
 interface FileUploadProps {
   files: string[]; // Array of Appwrite file IDs
@@ -133,42 +134,35 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   };
 
   return (
-    <div className="space-y-3">
-      {/* Upload Area */}
-      <div
-        className={`bg-[#FAF9F5] dark:bg-gray-800 border-2 border-dashed rounded-md h-8 w-full flex items-center px-3 transition-colors ${
-          disabled || uploading
-            ? "border-gray-300 bg-[#F0EEE6] dark:bg-gray-700 cursor-not-allowed"
-            : "border-teal-300 bg-teal-50 hover:bg-teal-100 cursor-pointer"
-        }`}
-        onClick={() => !disabled && !uploading && fileInputRef.current?.click()}
-      >
-        <input
-          ref={fileInputRef}
-          type="file"
-          multiple
-          accept={acceptedTypes.join(",")}
-          onChange={handleFileSelect}
-          disabled={disabled || uploading}
-          className="hidden"
-        />
+    <>
+      {uploading && <UploadLoader message="Uploading files..." />}
+      <div className="space-y-3">
+        {/* Upload Area */}
+        <div
+          className={`bg-[#FAF9F5] dark:bg-gray-800 border-2 border-dashed rounded-md h-8 w-full flex items-center px-3 transition-colors ${
+            disabled || uploading
+              ? "border-gray-300 bg-[#F0EEE6] dark:bg-gray-700 cursor-not-allowed"
+              : "border-teal-300 bg-teal-50 hover:bg-teal-100 cursor-pointer"
+          }`}
+          onClick={() => !disabled && !uploading && fileInputRef.current?.click()}
+        >
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            accept={acceptedTypes.join(",")}
+            onChange={handleFileSelect}
+            disabled={disabled || uploading}
+            className="hidden"
+          />
 
-        {uploading ? (
-          <div className="flex items-center gap-2">
-            <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-teal-600"></div>
-            <p className="text-[10px] text-gray-600 dark:text-gray-300">
-              Uploading...
-            </p>
-          </div>
-        ) : (
           <div className="flex items-center gap-2">
             <Upload className="h-3 w-3 text-teal-600" />
             <p className="text-[10px] text-gray-600 dark:text-gray-300">
               Click to upload or drag and drop
             </p>
           </div>
-        )}
-      </div>
+        </div>
 
       {/* File List */}
       {files.length > 0 && (
@@ -231,5 +225,6 @@ export const FileUpload: React.FC<FileUploadProps> = ({
         </div>
       )}
     </div>
+    </>
   );
 };
