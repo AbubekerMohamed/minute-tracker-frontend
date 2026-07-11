@@ -39,10 +39,12 @@ export async function suggestActionItemsForMeeting(
     signal?: AbortSignal;
     timeoutMs?: number;
     onItem?: (item: SuggestedActionItem) => void; // 👈 callback for each item
-  }
+  },
 ): Promise<SuggestedActionItem[]> {
   const token = localStorage.getItem("token");
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
   console.log("Calling the backend n8n proxy");
@@ -91,6 +93,10 @@ export async function suggestActionItemsForMeeting(
           !parsed.description ||
           !String(parsed.description).trim()
         ) {
+          // Surface backend errors (e.g. 503 busy) sent as SSE data frames
+          if ((parsed as any)?.error) {
+            throw new Error((parsed as any).error as string);
+          }
           continue;
         }
         collected.push(parsed);

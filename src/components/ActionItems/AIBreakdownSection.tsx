@@ -49,10 +49,17 @@ export const AIBreakdownSection: React.FC<AIBreakdownSectionProps> = ({
       );
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        toast.error(
-          (err as { message?: string }).message ||
-            "Failed to generate breakdown",
-        );
+        const message = (err as { message?: string }).message;
+        if (res.status === 503) {
+          toast.error(
+            message ||
+              "AI service is currently busy. Please try again in a moment.",
+          );
+        } else if (res.status === 504) {
+          toast.error(message || "AI request timed out. Please try again.");
+        } else {
+          toast.error(message || "Failed to generate breakdown");
+        }
         return;
       }
       const updated = (await res.json()) as ActionItem;

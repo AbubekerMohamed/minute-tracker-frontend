@@ -754,6 +754,13 @@ const ActionItemsPanel: React.FC<Props> = ({
                 } catch (err) {
                   if ((err as any)?.name === "CanceledError") {
                     toast("Suggestion request cancelled");
+                  } else if (
+                    (err as any)?.message?.toLowerCase().includes("busy") ||
+                    (err as any)?.status === 503
+                  ) {
+                    toast.error(
+                      "AI service is currently busy. Please try again in a moment.",
+                    );
                   } else {
                     toast.error("Failed to fetch suggestions");
                   }
