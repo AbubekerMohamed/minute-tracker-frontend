@@ -48,6 +48,7 @@ export interface ActionItem {
   status: "not-started" | "in-progress" | "completed" | "overdue";
   progress: number;
   actionTaken?: string;
+  location?: string;
   attachments?: string[]; // Array of Appwrite file IDs
   createdBy: User;
   createdAt: string;
@@ -72,6 +73,10 @@ export interface ActionItem {
   breakdownGenerationCount?: number;
   breakdownGeneratedAt?: string | null;
   breakdownGeneratedBy?: string | null;
+
+  // Overdue tracking
+  overdueDays?: number; // Days past deadline while still incomplete (incremented daily)
+  completedLateDays?: number; // Set once when completed after deadline
 }
 
 export interface Tag {

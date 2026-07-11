@@ -1,8 +1,6 @@
 import React from "react";
 import { Bell, FileText, Plus, PanelLeftClose, PanelLeft } from "lucide-react";
-import { NotificationList } from "../Notifications/NotificationList";
-import Popup from "reactjs-popup";
-import "reactjs-popup/dist/index.css";
+import { Badge } from "antd";
 import { useAuth } from "../../hooks/useAuth";
 import { useNotifications } from "../../hooks/useNotifications";
 import NotificationPane from "../Notifications/NotificationPane";
@@ -62,7 +60,7 @@ export const Header: React.FC<HeaderProps> = ({
           </h1>
         </div>
 
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center space-x-2">
           {onNewAction && (
             <button
               onClick={onNewAction}
@@ -73,55 +71,52 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          <div className="relative">
-            {/* Guidelines Icon */}
-            <button
-              onClick={openGuidelines}
-              className="p-2 text-gray-600 hover:bg-teal-50 rounded-lg transition-colors"
-              title="View  Guidelines"
-              aria-label="View  Guidelines"
-              data-tour="header-guidelines"
-            >
-              <FileText className="h-5 w-5" />
-            </button>
-            <Popup
-              trigger={
-                <button
-                  className="relative p-2 text-gray-400 hover:text-gray-600 transition-colors"
-                  onDoubleClick={() => setOpenPane(true)}
-                  title={t("Click to preview, double-click to open pane")}
-                  data-tour="header-notifications"
-                >
-                  <Bell className="h-5 w-5" />
-                  {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-4 w-4 flex items-center justify-center">
-                      {unreadCount}
-                    </span>
-                  )}
-                </button>
-              }
-              position="bottom right"
-              on="click"
-              closeOnDocumentClick
-              arrow={false}
-              contentStyle={{
-                padding: 0,
-                borderRadius: 8,
-                width: 350,
-                maxHeight: 400,
-                overflowY: "auto",
+          {/* Guidelines */}
+          <button
+            onClick={openGuidelines}
+            className="p-2 text-gray-600 hover:bg-teal-50 dark:text-gray-300 dark:hover:bg-teal-900/30 rounded-lg transition-colors"
+            title="View Guidelines"
+            aria-label="View Guidelines"
+            data-tour="header-guidelines"
+          >
+            <FileText className="h-5 w-5" />
+          </button>
+
+          {/* Notifications */}
+          <button
+            onClick={() => setOpenPane(true)}
+            className="p-2 text-slate-600 dark:text-slate-300 hover:bg-teal-50 dark:hover:bg-teal-900/30 rounded-lg transition-colors"
+            title={t("Notifications")}
+            data-tour="header-notifications"
+            aria-label="Notifications"
+          >
+            <Badge
+              count={unreadCount}
+              size="small"
+              overflowCount={99}
+              styles={{
+                indicator: {
+                  backgroundColor: "#ef4444",
+                  color: "#ffffff",
+                  fontWeight: 700,
+                  fontSize: 10,
+                  minWidth: 16,
+                  height: 16,
+                  lineHeight: "16px",
+                  padding: "0 4px",
+                  boxShadow: "0 0 0 1.5px #fff",
+                },
               }}
             >
-              <div className="bg-[var(--theme-surface)] dark:bg-gray-800 rounded-lg shadow-lg p-2">
-                <NotificationList userId={user?.id || ""} />
-              </div>
-            </Popup>
-            <NotificationPane
-              isOpen={openPane}
-              onClose={() => setOpenPane(false)}
-              userId={user?.id || ""}
-            />
-          </div>
+              <Bell className="h-5 w-5" />
+            </Badge>
+          </button>
+
+          <NotificationPane
+            isOpen={openPane}
+            onClose={() => setOpenPane(false)}
+            userId={user?.id || ""}
+          />
         </div>
       </div>
     </header>
