@@ -169,7 +169,9 @@ export const AdminMeetingForm: React.FC<{
             return;
           }
           const admins = (data as MembershipResp[])
-            .filter((m) => m.role === "owner" && m.department)
+            .filter(
+              (m) => (m.role === "owner" || m.role === "admin") && m.department,
+            )
             .map((m) => m.department as { id: string; name: string });
           setAdminDepartments(admins);
           setHasAdminAccess(admins.length > 0);

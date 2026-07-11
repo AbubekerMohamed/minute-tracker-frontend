@@ -9,6 +9,12 @@ import { authFetch } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
 import toast from "react-hot-toast";
 
+type MembershipResp = {
+  departmentId: string;
+  role: "owner" | "admin" | "editor" | "viewer";
+  department: { id: string; name: string } | null;
+};
+
 const AdminCreateMeeting: React.FC = () => {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
@@ -16,17 +22,38 @@ const AdminCreateMeeting: React.FC = () => {
   const [groups, setGroups] = useState<Group[]>([]);
   const [loading, setLoading] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
+  const [hasAccess, setHasAccess] = useState<boolean | null>(null);
 
   const isSuperAdmin = Boolean(
     (user as unknown as { isSuperAdmin?: boolean })?.isSuperAdmin,
   );
 
-  // Redirect non-super-admins only once auth has resolved
+  // Check access: super admins always have access; department owners/admins also have access
   useEffect(() => {
-    if (authLoading) return;
-    if (user && !isSuperAdmin) {
-      navigate("/dashboard", { replace: true });
+    if (authLoading || !user) return;
+    if (isSuperAdmin) {
+      setHasAccess(true);
+      return;
     }
+    // Check if the user is an owner or admin of at least one department
+    authFetch("/api/departments/me/memberships")
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data: unknown) => {
+        if (!Array.isArray(data)) {
+          setHasAccess(false);
+          return;
+        }
+        const canCreate = (data as MembershipResp[]).some(
+          (m) => m.role === "owner" || m.role === "admin",
+        );
+        if (!canCreate) {
+          navigate("/dashboard", { replace: true });
+        }
+        setHasAccess(canCreate);
+      })
+      .catch(() => {
+        navigate("/dashboard", { replace: true });
+      });
   }, [user, isSuperAdmin, authLoading, navigate]);
 
   useEffect(() => {
@@ -51,7 +78,9 @@ const AdminCreateMeeting: React.FC = () => {
   const handleSave = async (data: AdminMeetingFormInput) => {
     setLoading(true);
     try {
-      const response = await authFetch("/api/meetings/admin", {
+      // Super admins use the admin endpoint; dept owners/admins use the standard endpoint
+      const endpoint = isSuperAdmin ? "/api/meetings/admin" : "/api/meetings";
+      const response = await authFetch(endpoint, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -92,7 +121,7 @@ const AdminCreateMeeting: React.FC = () => {
   };
 
   // Wait for auth to resolve before deciding what to render
-  if (authLoading || !user) {
+  if (authLoading || !user || hasAccess === null) {
     return (
       <div className="flex items-center justify-center h-screen bg-[var(--form-bg)]">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600" />
@@ -100,13 +129,13 @@ const AdminCreateMeeting: React.FC = () => {
     );
   }
 
-  if (!isSuperAdmin) {
+  if (!hasAccess) {
     return (
       <div className="flex items-center justify-center h-screen bg-[var(--form-bg)]">
         <div className="text-center">
           <h1 className="text-xl font-bold text-red-600 mb-3">Access Denied</h1>
           <p className="text-sm text-gray-500">
-            You need admin privileges to access this page.
+            You need to be an owner or admin of a department to create meetings.
           </p>
         </div>
       </div>
