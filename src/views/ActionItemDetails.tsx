@@ -20,6 +20,7 @@ import {
 } from "antd";
 import { CommentsPanel } from "../components/ActionItems/CommentsPanel";
 import { DependencyGraph } from "../components/ActionItems/DependencyGraph";
+import { AIBreakdownSection } from "../components/ActionItems/AIBreakdownSection";
 import { useAuth } from "../hooks/useAuth";
 import useDeptRole from "../hooks/useDeptRole";
 import ReactQuill from "react-quill-new";
@@ -52,6 +53,7 @@ export const ActionItemDetails: React.FC = () => {
   const [actionItem, setActionItem] = useState<ActionItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
+  const [aiLimitedAccessEnabled, setAiLimitedAccessEnabled] = useState(false);
 
   const { user } = useAuth();
   const { getMyRole } = useDeptRole();
@@ -97,6 +99,17 @@ export const ActionItemDetails: React.FC = () => {
     const e = searchParams.get("edit");
     setEditing(e === "1" || e === "true");
   }, [searchParams]);
+
+  // Fetch global AI settings (non-fatal — defaults to false / unrestricted)
+  useEffect(() => {
+    authFetch("/api/settings")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data)
+          setAiLimitedAccessEnabled(data.aiLimitedAccessEnabled ?? false);
+      })
+      .catch(() => {});
+  }, []);
 
   const progressRaw = Number(actionItem?.progress ?? 0);
   let progressPercent =
@@ -161,6 +174,10 @@ export const ActionItemDetails: React.FC = () => {
     } catch {
       toast.error("Failed to update task");
     }
+  };
+
+  const handleBreakdownUpdate = (updated: ActionItem) => {
+    setActionItem(updated);
   };
 
   const currentStatus = editing
@@ -284,6 +301,16 @@ export const ActionItemDetails: React.FC = () => {
                     </span>
                   )}
                 </div>
+
+                {/* AI Task Breakdown — visible to assignees only */}
+                {isAssignee && (
+                  <AIBreakdownSection
+                    actionItem={actionItem}
+                    isAssignee={isAssignee}
+                    aiLimitedAccessEnabled={aiLimitedAccessEnabled}
+                    onBreakdownUpdate={handleBreakdownUpdate}
+                  />
+                )}
 
                 <div>
                   <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">

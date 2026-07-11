@@ -66,6 +66,12 @@ export interface ActionItem {
   dependedOnBy?: TaskDependency[];
   recurringConfigId?: string;
   recurringConfig?: RecurringTaskConfig;
+
+  // AI Task Breakdown
+  breakdownMarkdown?: string | null;
+  breakdownGenerationCount?: number;
+  breakdownGeneratedAt?: string | null;
+  breakdownGeneratedBy?: string | null;
 }
 
 export interface Tag {
@@ -136,6 +142,13 @@ export interface Notification {
   userId: string;
   read: boolean;
   createdAt: string;
+}
+
+export interface AppSettings {
+  id: string; // Always "global"
+  aiLimitedAccessEnabled: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface AuditLog {
