@@ -1,4 +1,4 @@
-import Select, { MultiValue } from "react-select";
+import Select from "react-select";
 import React from "react";
 import { User, Group } from "../../types";
 import {
@@ -15,9 +15,9 @@ import { authFetch } from "../../services/api";
 import { filterAssignableUsers } from "../../utils/userFilter";
 import { NotificationModal } from "./NotificationModal";
 import { MeetingTemplateModal } from "./MeetingTemplateModal";
-import { Button, Select as AntSelect, DatePicker } from "antd";
+import { AvailabilityConflictModal } from "./AvailabilityConflictModal";
+import { Button, DatePicker } from "antd";
 import dayjs from "dayjs";
-import { FormField, MinimalInput, MinimalTextArea } from "../Common/FormFields";
 import { ControlPanel } from "../Common/ControlPanel";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
@@ -57,6 +57,12 @@ export const AdminMeetingForm: React.FC<{
   const [showTemplateModal, setShowTemplateModal] = React.useState(false);
   const [pendingFormData, setPendingFormData] =
     React.useState<AdminMeetingFormInput | null>(null);
+  const [showConflictModal, setShowConflictModal] = React.useState(false);
+  const [conflictData, setConflictData] = React.useState<any>(null);
+  const [pendingAttendees, setPendingAttendees] = React.useState<{
+    field: "attendees" | "alsoInAttendance" | "groupIds";
+    value: string[];
+  } | null>(null);
 
   const {
     control,
@@ -98,6 +104,23 @@ export const AdminMeetingForm: React.FC<{
   } = useFieldArray({ control, name: "documents" });
 
   const [localGroups, setLocalGroups] = React.useState<Group[]>([]);
+
+  // Track if meeting time is set to enable/disable attendee fields
+  const startTime = watch("startTime");
+  const endTime = watch("endTime");
+  const isTimeSet = startTime && endTime && startTime instanceof Date && endTime instanceof Date;
+
+  // Clear attendees when time changes to force re-check of availability
+  React.useEffect(() => {
+    if (isTimeSet) {
+      // Time is set, attendees can be selected
+    } else {
+      // Time is not set, clear attendees
+      setValue("attendees", []);
+      setValue("alsoInAttendance", []);
+      setValue("groupIds", []);
+    }
+  }, [isTimeSet, setValue]);
 
   React.useEffect(() => {
     let mounted = true;
@@ -301,6 +324,92 @@ export const AdminMeetingForm: React.FC<{
     setPendingFormData(null);
   };
 
+  const checkAvailability = async (userIds: string[]) => {
+    if (!startTime || !endTime) return null;
+    if (!(startTime instanceof Date) || !(endTime instanceof Date)) return null;
+    
+    try {
+      const res = await authFetch("/api/meetings/check-availability", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          userIds,
+          startTime: (startTime as Date).toISOString(),
+          endTime: (endTime as Date).toISOString(),
+        }),
+      });
+      
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.conflicts || [];
+    } catch (err) {
+      console.error("Availability check failed:", err);
+      return null;
+    }
+  };
+
+  const handleConflictConfirm = () => {
+    if (!pendingAttendees) return;
+    
+    setValue(pendingAttendees.field, pendingAttendees.value);
+    setShowConflictModal(false);
+    setConflictData(null);
+    setPendingAttendees(null);
+  };
+
+  const handleConflictCancel = () => {
+    setShowConflictModal(false);
+    setConflictData(null);
+    setPendingAttendees(null);
+  };
+
+  const handleAttendeeChange = async (
+    field: "attendees" | "alsoInAttendance" | "groupIds",
+    selectedIds: string[]
+  ) => {
+    if (!isTimeSet) {
+      // Don't allow selection without time set
+      return;
+    }
+
+    // For groups, we need to fetch group members first
+    let userIdsToCheck = selectedIds;
+    if (field === "groupIds") {
+      const groupMembers = new Set<string>();
+      await Promise.all(
+        selectedIds.map(async (groupId) => {
+          try {
+            const res = await authFetch(`/api/groups/${groupId}`);
+            if (res.ok) {
+              const group: Group = await res.json();
+              if (group.users && Array.isArray(group.users)) {
+                group.users.forEach((user) => groupMembers.add(user.id));
+              }
+            }
+          } catch (err) {
+            console.error(`Error fetching group ${groupId}:`, err);
+          }
+        })
+      );
+      userIdsToCheck = Array.from(groupMembers);
+    }
+
+    if (userIdsToCheck.length === 0) {
+      setValue(field, selectedIds);
+      return;
+    }
+
+    const conflicts = await checkAvailability(userIdsToCheck);
+    
+    if (conflicts && conflicts.length > 0) {
+      setConflictData(conflicts);
+      setPendingAttendees({ field, value: selectedIds });
+      setShowConflictModal(true);
+    } else {
+      setValue(field, selectedIds);
+    }
+  };
+
   const readErrorMessage = (err: unknown) => {
     if (!err) return "";
     if (typeof err === "string") return err;
@@ -358,6 +467,12 @@ export const AdminMeetingForm: React.FC<{
     </div>
   );
 
+  const inputCls =
+    "w-full bg-[#FAF9F5] dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 rounded-[4px] text-[13px] outline-none focus:border-[var(--color-primary)]";
+  const labelCls =
+    "block text-[11px] font-bold text-slate-500 uppercase tracking-tight mb-1";
+  const errorCls = "text-[11px] text-rose-500 mt-1";
+
   const reactSelectStyles = {
     control: (base: any, state: any) => ({
       ...base,
@@ -411,65 +526,73 @@ export const AdminMeetingForm: React.FC<{
                 </h3>
                 {/* 2-col grid — row 1: Title | Reference, row 2: Venue | Dept, row 3: Start | Duration, row 4: End Time (left) */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-1">
-                  <FormField
-                    label="Meeting Title"
-                    error={errors.title?.message}
-                  >
-                    <MinimalInput
+                  <div>
+                    <label className={labelCls}>Meeting Title *</label>
+                    <input
+                      className={inputCls}
                       {...zRegister("title")}
                       placeholder="e.g. Weekly Strategy Sync"
                     />
-                  </FormField>
-                  <FormField
-                    label="Reference"
-                    error={errors.reference?.message}
-                  >
-                    <MinimalInput
+                    {errors.title?.message && (
+                      <p className={errorCls}>{errors.title.message}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className={labelCls}>Reference</label>
+                    <input
+                      className={inputCls}
                       {...zRegister("reference")}
                       placeholder="e.g. MTG-2024-001"
                     />
-                  </FormField>
-                  <FormField label="Venue" error={errors.venue?.message}>
-                    <MinimalInput
+                    {errors.reference?.message && (
+                      <p className={errorCls}>{errors.reference.message}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className={labelCls}>Venue</label>
+                    <input
+                      className={inputCls}
                       {...zRegister("venue")}
                       placeholder="e.g. Conference Room A"
                     />
-                  </FormField>
-                  <FormField
-                    label="Department"
-                    error={errors.departmentId?.message}
-                  >
+                    {errors.venue?.message && (
+                      <p className={errorCls}>{errors.venue.message}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className={labelCls}>Department *</label>
                     <Controller
                       control={control}
                       name="departmentId"
                       render={({ field }) => (
-                        <AntSelect
+                        <select
+                          className={inputCls}
                           {...field}
-                          style={{ width: "100%" }}
-                          placeholder="Select department"
-                          options={[
-                            { value: "", label: "Select department" },
-                            ...adminDepartments.map((d) => ({
-                              value: d.id,
-                              label: d.name,
-                            })),
-                          ]}
-                        />
+                        >
+                          <option value="">Select department</option>
+                          {adminDepartments.map((d) => (
+                            <option key={d.id} value={d.id}>
+                              {d.name}
+                            </option>
+                          ))}
+                        </select>
                       )}
                     />
-                  </FormField>
-                  <FormField
-                    label="Start Date & Time"
-                    error={readErrorMessage(errors.startTime)}
-                  >
+                    {errors.departmentId?.message && (
+                      <p className={errorCls}>{errors.departmentId.message}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className={labelCls}>Start Date & Time *</label>
                     <Controller
                       control={control}
                       name="startTime"
                       render={({ field }) => (
                         <DatePicker
                           showTime
-                          format="YYYY-MM-DD HH:mm"
+                          format="YYYY-MM-DD hh:mm A"
                           style={{ width: "100%" }}
+                          className="ant-picker-styled"
                           value={field.value ? dayjs(field.value) : null}
                           onChange={(date) => {
                             const newDate = date ? date.toDate() : null;
@@ -495,10 +618,14 @@ export const AdminMeetingForm: React.FC<{
                         />
                       )}
                     />
-                  </FormField>
-                  <FormField label="Duration">
-                    <AntSelect
-                      style={{ width: "100%" }}
+                    {errors.startTime && (
+                      <p className={errorCls}>{readErrorMessage(errors.startTime)}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className={labelCls}>Duration</label>
+                    <select
+                      className={inputCls}
                       value={(() => {
                         const s = watch("startTime");
                         const e = watch("endTime");
@@ -514,8 +641,8 @@ export const AdminMeetingForm: React.FC<{
                           ? diff.toString()
                           : "custom";
                       })()}
-                      onChange={(value) => {
-                        const mins = parseInt(value as string, 10);
+                      onChange={(e) => {
+                        const mins = parseInt(e.target.value, 10);
                         if (isNaN(mins)) return;
                         const startVal = getValues("startTime");
                         if (!startVal) return;
@@ -527,32 +654,32 @@ export const AdminMeetingForm: React.FC<{
                           shouldDirty: true,
                         });
                       }}
-                      options={[
-                        { value: "custom", label: "Custom", disabled: true },
-                        { value: "15", label: "15 minutes" },
-                        { value: "30", label: "30 minutes" },
-                        { value: "45", label: "45 minutes" },
-                        { value: "60", label: "1 hour" },
-                        { value: "90", label: "1.5 hours" },
-                        { value: "120", label: "2 hours" },
-                        { value: "180", label: "3 hours" },
-                        { value: "240", label: "4 hours" },
-                        { value: "300", label: "5 hours" },
-                        { value: "480", label: "8 hours" },
-                      ]}
-                    />
-                  </FormField>
-                  <FormField
-                    label="End Time"
-                    error={readErrorMessage(errors.endTime)}
-                  >
+                    >
+                      <option value="custom" disabled>
+                        Custom
+                      </option>
+                      <option value="15">15 minutes</option>
+                      <option value="30">30 minutes</option>
+                      <option value="45">45 minutes</option>
+                      <option value="60">1 hour</option>
+                      <option value="90">1.5 hours</option>
+                      <option value="120">2 hours</option>
+                      <option value="180">3 hours</option>
+                      <option value="240">4 hours</option>
+                      <option value="300">5 hours</option>
+                      <option value="480">8 hours</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelCls}>End Time *</label>
                     <Controller
                       control={control}
                       name="endTime"
                       render={({ field }) => (
                         <DatePicker.TimePicker
-                          format="HH:mm"
+                          format="hh:mm A"
                           style={{ width: "100%" }}
+                          className="ant-picker-styled"
                           value={field.value ? dayjs(field.value) : null}
                           onChange={(time) => {
                             if (!time) {
@@ -569,22 +696,24 @@ export const AdminMeetingForm: React.FC<{
                         />
                       )}
                     />
-                  </FormField>
+                    {errors.endTime && (
+                      <p className={errorCls}>{readErrorMessage(errors.endTime)}</p>
+                    )}
+                  </div>
                 </div>
 
                 {/* Meeting Summary — label stacked above the textarea */}
                 <div className="mt-2">
-                  <FormField
-                    label="Meeting Summary"
-                    error={errors.summary?.message}
-                    stacked
-                  >
-                    <MinimalTextArea
-                      {...zRegister("summary")}
-                      placeholder="Brief overview of the meeting purpose..."
-                      rows={3}
-                    />
-                  </FormField>
+                  <label className={labelCls}>Meeting Summary</label>
+                  <textarea
+                    className={inputCls}
+                    {...zRegister("summary")}
+                    placeholder="Brief overview of the meeting purpose..."
+                    rows={3}
+                  />
+                  {errors.summary?.message && (
+                    <p className={errorCls}>{errors.summary.message}</p>
+                  )}
                 </div>
               </section>
 
@@ -595,9 +724,11 @@ export const AdminMeetingForm: React.FC<{
                 </h3>
                 {/* 3-col grid on md+ so all three participant selects align side-by-side */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-1">
-                  <FormField label="Internal Attendees">
+                  <div>
+                    <label className={labelCls}>Internal Attendees</label>
                     <Select
                       isMulti
+                      isDisabled={!isTimeSet}
                       options={allUsers.map((u) => ({
                         value: u.id,
                         label: `${u.name} (${u.email})`,
@@ -611,18 +742,20 @@ export const AdminMeetingForm: React.FC<{
                           label: `${u.name} (${u.email})`,
                         }))}
                       onChange={(selected: any) => {
-                        setValue(
+                        handleAttendeeChange(
                           "attendees",
                           selected.map((s: any) => s.value),
                         );
                       }}
                       styles={reactSelectStyles}
-                      placeholder="Select team members..."
+                      placeholder={!isTimeSet ? "Set meeting time first" : "Select team members..."}
                     />
-                  </FormField>
-                  <FormField label="Guest Attendees">
+                  </div>
+                  <div>
+                    <label className={labelCls}>Guest Attendees</label>
                     <Select
                       isMulti
+                      isDisabled={!isTimeSet}
                       options={allSystemUsers.map((u) => ({
                         value: u.id,
                         label: `${u.name} (${u.email})`,
@@ -636,18 +769,20 @@ export const AdminMeetingForm: React.FC<{
                           label: `${u.name} (${u.email})`,
                         }))}
                       onChange={(selected: any) => {
-                        setValue(
+                        handleAttendeeChange(
                           "alsoInAttendance",
                           selected.map((s: any) => s.value),
                         );
                       }}
                       styles={reactSelectStyles}
-                      placeholder="Select guest users..."
+                      placeholder={!isTimeSet ? "Set meeting time first" : "Select guest users..."}
                     />
-                  </FormField>
-                  <FormField label="Member Groups">
+                  </div>
+                  <div>
+                    <label className={labelCls}>Member Groups</label>
                     <Select
                       isMulti
+                      isDisabled={!isTimeSet}
                       options={allGroups.map((g) => ({
                         value: g.id,
                         label: g.name,
@@ -656,15 +791,15 @@ export const AdminMeetingForm: React.FC<{
                         .filter((g) => (watch("groupIds") || []).includes(g.id))
                         .map((g) => ({ value: g.id, label: g.name }))}
                       onChange={(selected: any) => {
-                        setValue(
+                        handleAttendeeChange(
                           "groupIds",
                           selected.map((s: any) => s.value),
                         );
                       }}
                       styles={reactSelectStyles}
-                      placeholder="Select user groups..."
+                      placeholder={!isTimeSet ? "Set meeting time first" : "Select user groups..."}
                     />
-                  </FormField>
+                  </div>
                 </div>
               </section>
 
@@ -706,7 +841,8 @@ export const AdminMeetingForm: React.FC<{
                             {index + 1}.
                           </span>
                           <div className="flex-1">
-                            <MinimalInput
+                            <input
+                              className={inputCls}
                               {...zRegister(`agendas.${index}.title`)}
                               placeholder={`Agenda item ${index + 1}`}
                             />
@@ -789,11 +925,13 @@ export const AdminMeetingForm: React.FC<{
                           className="flex gap-3 items-start p-3 bg-[#FAF9F5] dark:bg-gray-900/50 rounded-md"
                         >
                           <div className="flex-1 space-y-2">
-                            <MinimalInput
+                            <input
+                              className={inputCls}
                               {...zRegister(`documents.${index}.title`)}
                               placeholder="Document title"
                             />
-                            <MinimalInput
+                            <input
+                              className={inputCls}
                               {...zRegister(`documents.${index}.description`)}
                               placeholder="Short description (optional)"
                             />
@@ -840,19 +978,28 @@ export const AdminMeetingForm: React.FC<{
           {/* end sheet card */}
         </div>
         {/* end max-w-5xl */}
-
-        <NotificationModal
-          isOpen={showNotificationModal}
-          onClose={handleNotificationCancel}
-          onConfirm={handleNotificationConfirm}
-          attendees={watch("attendees") || []}
-          guestAttendees={watch("alsoInAttendance") || []}
-          groupIds={watch("groupIds") || []}
-          allUsers={allUsers}
-          allGuestUsers={allSystemUsers}
-          groups={allGroups}
-        />
       </form>
+
+      {/* Availability Conflict Modal */}
+      <AvailabilityConflictModal
+        isOpen={showConflictModal}
+        onClose={handleConflictCancel}
+        onConfirm={handleConflictConfirm}
+        conflicts={conflictData}
+      />
+
+      {/* Notification Modal */}
+      <NotificationModal
+        isOpen={showNotificationModal}
+        onClose={handleNotificationCancel}
+        onConfirm={handleNotificationConfirm}
+        attendees={watch("attendees") || []}
+        guestAttendees={watch("alsoInAttendance") || []}
+        groupIds={watch("groupIds") || []}
+        allUsers={allUsers}
+        allGuestUsers={allSystemUsers}
+        groups={allGroups}
+      />
     </div>
   );
 };
