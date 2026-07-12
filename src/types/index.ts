@@ -74,6 +74,24 @@ export interface ActionItem {
   breakdownGeneratedAt?: string | null;
   breakdownGeneratedBy?: string | null;
 
+  // AI Prioritization
+  urgencyScore?: number;
+  impactScore?: number;
+  aiPriority?: string;
+  priorityReasoning?: string | null;
+  aiPriorityApproved?: boolean;
+  aiPriorityApprovedBy?: string;
+  aiPriorityApprovedAt?: string;
+
+  // AI Readiness/Risk Checker
+  readinessScore?: number;
+  clarityScore?: number;
+  auditabilityScore?: number;
+  estimationAccuracy?: number;
+
+  // Comments
+  comments?: ActionItemComment[];
+
   // Overdue tracking
   overdueDays?: number; // Days past deadline while still incomplete (incremented daily)
   completedLateDays?: number; // Set once when completed after deadline
