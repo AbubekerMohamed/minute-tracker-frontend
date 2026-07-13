@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Clock, MoreVertical, Plus } from "lucide-react";
+import { MoreVertical, Plus } from "lucide-react";
 import { UserAvatar } from "./UserAvatar";
 
 export interface KanbanColumn<T> {
@@ -206,16 +206,40 @@ export const KanbanView = <T extends { id: string }>({
 export const KanbanCardFooter: React.FC<{
   avatarUrl?: string;
   userName?: string;
-}> = ({ avatarUrl, userName }) => (
-  <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-50 dark:border-slate-700/50">
-    <button className="p-1 text-slate-400 hover:text-[var(--color-primary)] transition-colors">
-      <Clock className="h-4 w-4" />
-    </button>
-    <UserAvatar
-      name={userName}
-      avatar={avatarUrl}
-      size="xs"
-      className="ring-2 ring-white dark:ring-slate-800"
-    />
-  </div>
-);
+  attendees?: Array<{ name?: string; avatar?: string }>;
+}> = ({ avatarUrl, userName, attendees = [] }) => {
+  const displayAttendees = attendees.slice(0, 3);
+  const remainingCount = Math.max(0, attendees.length - 3);
+
+  return (
+    <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-50 dark:border-slate-700/50">
+      <div className="flex items-center">
+        {displayAttendees.length > 0 ? (
+          <>
+            {displayAttendees.map((attendee, index) => (
+              <UserAvatar
+                key={index}
+                name={attendee.name}
+                avatar={attendee.avatar}
+                size="xs"
+                className={`!border-0 ${index > 0 ? "-ml-2" : ""}`}
+              />
+            ))}
+            {remainingCount > 0 && (
+              <span className="ml-2 text-[10px] font-bold text-slate-500">
+                +{remainingCount}
+              </span>
+            )}
+          </>
+        ) : (
+          <UserAvatar
+            name={userName}
+            avatar={avatarUrl}
+            size="xs"
+            className="!border-0"
+          />
+        )}
+      </div>
+    </div>
+  );
+};

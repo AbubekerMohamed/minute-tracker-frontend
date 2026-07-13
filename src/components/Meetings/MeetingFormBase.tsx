@@ -448,23 +448,13 @@ export const MeetingFormBase: React.FC<{
               control={control}
               name="startTime"
               render={({ field }) => (
-                <MinimalInput
-                  type="datetime-local"
-                  {...field}
-                  value={
-                    field.value instanceof Date
-                      ? new Date(
-                          field.value.getTime() -
-                            field.value.getTimezoneOffset() * 60000
-                        )
-                          .toISOString()
-                          .slice(0, 16)
-                      : ""
-                  }
-                  onChange={(e) => {
-                    const newDate = e.target.value
-                      ? new Date(e.target.value)
-                      : null;
+                <DatePicker
+                  showTime
+                  format="YYYY-MM-DD hh:mm A"
+                  style={{ width: "100%" }}
+                  value={field.value ? dayjs(field.value) : null}
+                  onChange={(date) => {
+                    const newDate = date ? date.toDate() : null;
                     field.onChange(newDate);
                     if (newDate) {
                       const currentEnd = getValues("endTime");
@@ -484,7 +474,6 @@ export const MeetingFormBase: React.FC<{
                     }
                   }}
                   disabled={!isAdmin}
-                  className="flex-1"
                 />
               )}
             />
@@ -493,23 +482,23 @@ export const MeetingFormBase: React.FC<{
               control={control}
               name="endTime"
               render={({ field }) => (
-                <MinimalInput
-                  type="time"
-                  value={
-                    field.value instanceof Date
-                      ? field.value.toTimeString().slice(0, 5)
-                      : ""
-                  }
-                  onChange={(e) => {
-                    const [h, m] = e.target.value.split(":");
-                    const base = getValues("startTime")
-                      ? new Date(getValues("startTime")!)
+                <DatePicker.TimePicker
+                  format="hh:mm A"
+                  style={{ width: "100%" }}
+                  value={field.value ? dayjs(field.value) : null}
+                  onChange={(time) => {
+                    if (!time) {
+                      field.onChange(null);
+                      return;
+                    }
+                    const baseDateVal = getValues("startTime");
+                    const baseDate = baseDateVal
+                      ? new Date(baseDateVal)
                       : new Date();
-                    base.setHours(parseInt(h, 10), parseInt(m, 10), 0, 0);
-                    field.onChange(base);
+                    baseDate.setHours(time.hour(), time.minute(), 0, 0);
+                    field.onChange(baseDate);
                   }}
                   disabled={!isAdmin}
-                  className="w-32"
                 />
               )}
             />

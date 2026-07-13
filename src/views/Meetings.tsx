@@ -438,37 +438,93 @@ export const Meetings: React.FC = () => {
                 <KanbanView
                   columns={kanbanColumns}
                   onMove={handleMove}
-                  renderCard={(m) => (
-                    <div
-                      onClick={() => navigate(`/meetings/${m.id}`)}
-                      className="cursor-pointer"
-                    >
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-black text-[var(--color-primary)] uppercase tracking-tighter">
-                          {m.reference}
-                        </span>
-                        <button className="text-slate-300 hover:text-slate-500">
-                          <MoreVertical className="h-4 w-4" />
-                        </button>
+                  renderCard={(m) => {
+                    // Calculate duration
+                    let duration = "";
+                    if (m.startTime && m.endTime) {
+                      const start = new Date(m.startTime);
+                      const end = new Date(m.endTime);
+                      const diffMs = end.getTime() - start.getTime();
+                      const diffMins = Math.round(diffMs / 60000);
+                      const hours = Math.floor(diffMins / 60);
+                      const mins = diffMins % 60;
+                      if (diffMins > 0) {
+                        duration = hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+                      }
+                    }
+
+                    // Format date with time
+                    const formattedDateTime = m.startTime
+                      ? new Date(m.startTime).toLocaleString([], {
+                          month: 'short',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })
+                      : "-";
+
+                    return (
+                      <div
+                        onClick={() => navigate(`/meetings/${m.id}`)}
+                        className="cursor-pointer"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          {/* Left column: ID and Title */}
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-[10px] font-black text-[var(--color-primary)] uppercase tracking-tighter">
+                                {m.reference}
+                              </span>
+                              <button className="text-slate-300 hover:text-slate-500">
+                                <MoreVertical className="h-4 w-4" />
+                              </button>
+                            </div>
+                            <h4 className="text-[13px] font-bold text-slate-800 dark:text-white leading-tight mb-1">
+                              {m.title}
+                            </h4>
+                          </div>
+
+                          {/* Right column: Date, Duration, Tasks */}
+                          <div className="flex flex-col items-end gap-1">
+                            <p className="text-[11px] text-slate-400 font-bold uppercase tracking-tight text-right">
+                              {formattedDateTime}
+                            </p>
+                            {duration && (
+                              <span className="text-[10px] font-semibold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-1.5 py-0.5 rounded">
+                                {duration}
+                              </span>
+                            )}
+                            {m.actionItems && m.actionItems.length > 0 ? (
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-tight">
+                                  Tasks:
+                                </span>
+                                <span className="text-[10px] font-bold text-[var(--color-primary)] bg-[var(--color-primary)]/10 px-1.5 py-0.5 rounded-full">
+                                  {m.actionItems.length}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-[10px] font-medium text-slate-400 italic">
+                                No tasks yet
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <KanbanCardFooter
+                          userName={m.createdBy?.name}
+                          avatarUrl={
+                            m.createdBy?.avatar
+                              ? getAvatarUrl(m.createdBy.avatar)
+                              : undefined
+                          }
+                          attendees={m.attendees?.map((a) => ({
+                            name: a.name,
+                            avatar: a.avatar ? getAvatarUrl(a.avatar) : undefined
+                          }))}
+                        />
                       </div>
-                      <h4 className="text-[13px] font-bold text-slate-800 dark:text-white leading-tight mb-1">
-                        {m.title}
-                      </h4>
-                      <p className="text-[11px] text-slate-400 font-bold uppercase tracking-tight mb-2">
-                        {m.startTime
-                          ? new Date(m.startTime).toLocaleDateString()
-                          : "-"}
-                      </p>
-                      <KanbanCardFooter
-                        userName={m.createdBy?.name}
-                        avatarUrl={
-                          m.createdBy?.avatar
-                            ? getAvatarUrl(m.createdBy.avatar)
-                            : undefined
-                        }
-                      />
-                    </div>
-                  )}
+                    );
+                  }}
                 />
               )}
 
