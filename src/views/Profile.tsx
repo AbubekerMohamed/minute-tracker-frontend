@@ -96,12 +96,8 @@ const Profile: React.FC = () => {
     const errors: { old?: string; new?: string; confirm?: string } = {};
     if (!oldPassword) errors.old = t("Current password is required.");
     if (!newPassword) errors.new = t("New password is required.");
-    else if (newPassword.length < 8)
-      errors.new = t("Password must be at least 8 characters.");
-    else if (!/[A-Z]/.test(newPassword))
-      errors.new = t("Must contain at least one uppercase letter.");
-    else if (!/[0-9]/.test(newPassword))
-      errors.new = t("Must contain at least one number.");
+    else if (newPassword.length < 6)
+      errors.new = t("Password must be at least 6 characters.");
     if (!confirmPassword) errors.confirm = t("Please confirm your new password.");
     else if (newPassword !== confirmPassword)
       errors.confirm = t("Passwords do not match.");
