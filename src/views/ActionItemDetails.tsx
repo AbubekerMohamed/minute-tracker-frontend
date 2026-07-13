@@ -331,7 +331,7 @@ export const ActionItemDetails: React.FC = () => {
                     </div>
                   ) : (
                     <div
-                      className="prose prose-xs dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-xs bg-white dark:bg-slate-900/40 p-4 rounded-lg border border-slate-100 dark:border-slate-800 shadow-sm"
+                      className="prose prose-xs dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 text-xs bg-white dark:bg-slate-900/40 p-4 rounded-lg border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden"
                       dangerouslySetInnerHTML={{
                         __html:
                           actionItem.actionTaken ||
