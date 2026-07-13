@@ -8,6 +8,7 @@ import {
   AlertTriangle,
   User as UserIcon,
   Filter as FilterIcon,
+  Users,
 } from "lucide-react";
 
 import { ListLayout } from "../components/Common/ListLayout";
@@ -33,6 +34,7 @@ import { useAuth } from "../hooks/useAuth";
 import { authFetch } from "../services/api";
 import PageLoader from "../components/Common/PageLoader";
 import { getPriorityColor, getStatusColor } from "../utils/extensionFuns";
+import { useViewMode } from "../contexts/ViewModeContext";
 
 type DepartmentLite = { id: string; name: string };
 const ALL_DEPTS = "__ALL__";
@@ -57,13 +59,17 @@ export const ActionItems: React.FC = () => {
   const [isAddTaskModalOpen, setIsAddTaskModalOpen] = useState(false);
 
   const isSuperAdmin = Boolean((user as any)?.isSuperAdmin);
+  const { viewMode } = useViewMode();
 
   useEffect(() => {
     const fetchBase = async () => {
       try {
+        const vmParam = viewMode === "member" ? "&viewMode=member" : "";
         const [deptRes, aiRes, meetingsRes] = await Promise.all([
           authFetch("/api/departments/accessible"),
-          authFetch("/api/action-items"),
+          authFetch(
+            `/api/action-items${vmParam ? `?${vmParam.slice(1)}` : ""}`,
+          ),
           authFetch("/api/meetings"),
         ]);
 
@@ -95,7 +101,7 @@ export const ActionItems: React.FC = () => {
       }
     };
     fetchBase();
-  }, [t, user?.id]);
+  }, [t, user?.id, viewMode]);
 
   // Handle filter from URL query parameter.
   useEffect(() => {
@@ -106,11 +112,14 @@ export const ActionItems: React.FC = () => {
   }, [location.search]);
 
   const filteredItems = useMemo(() => {
-    let items = isSuperAdmin
-      ? actionItems
-      : actionItems.filter((it) =>
-          it.assignees?.some((a) => a.id === user?.id),
-        );
+    // In member mode the backend already scoped to pure-attendee meetings/tasks.
+    // In all mode, non-superAdmins see only tasks assigned to them (or admin-dept tasks).
+    let items =
+      isSuperAdmin || viewMode === "member"
+        ? actionItems
+        : actionItems.filter((it) =>
+            it.assignees?.some((a) => a.id === user?.id),
+          );
 
     if (selectedDepartmentId && selectedDepartmentId !== ALL_DEPTS) {
       items = items.filter(
@@ -481,6 +490,13 @@ export const ActionItems: React.FC = () => {
                 </option>
               ))}
             </select>
+
+            {viewMode === "member" && (
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[var(--color-primary)]/10 text-[var(--color-primary)] text-[11px] font-black uppercase tracking-wider border border-[var(--color-primary)]/20">
+                <Users className="h-3 w-3" />
+                {t("As Member")}
+              </span>
+            )}
 
             {userMeetings.length > 0 && (
               <button

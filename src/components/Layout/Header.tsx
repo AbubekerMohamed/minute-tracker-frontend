@@ -6,6 +6,7 @@ import { useNotifications } from "../../hooks/useNotifications";
 import NotificationPane from "../Notifications/NotificationPane";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { useViewMode } from "../../contexts/ViewModeContext";
 
 interface HeaderProps {
   title: string;
@@ -25,8 +26,12 @@ export const Header: React.FC<HeaderProps> = ({
   const { unreadNotifications } = useNotifications(user?.id || "");
   const unreadCount = unreadNotifications.length;
   const [openPane, setOpenPane] = React.useState(false);
+  const { viewMode, setViewMode } = useViewMode();
 
   const navigate = useNavigate();
+  const isSuperAdmin = Boolean(
+    (user as { isSuperAdmin?: boolean } | null)?.isSuperAdmin,
+  );
 
   const openGuidelines = () => {
     navigate("/guidelines");
@@ -69,6 +74,35 @@ export const Header: React.FC<HeaderProps> = ({
               <Plus className="h-4 w-4" />
               <span>{t("New")}</span>
             </button>
+          )}
+
+          {/* View Mode Toggle — hidden for superAdmins */}
+          {!isSuperAdmin && (
+            <div
+              className="flex items-center bg-slate-100 dark:bg-slate-700 rounded-[6px] p-0.5 gap-0.5"
+              title="Toggle view scope"
+            >
+              <button
+                onClick={() => setViewMode("all")}
+                className={`px-2.5 py-1 rounded-[4px] text-[11px] font-black uppercase tracking-wider transition-all duration-200 ${
+                  viewMode === "all"
+                    ? "bg-white dark:bg-slate-600 text-slate-800 dark:text-white shadow-sm"
+                    : "text-slate-400 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                }`}
+              >
+                {t("All")}
+              </button>
+              <button
+                onClick={() => setViewMode("member")}
+                className={`px-2.5 py-1 rounded-[4px] text-[11px] font-black uppercase tracking-wider transition-all duration-200 ${
+                  viewMode === "member"
+                    ? "bg-[var(--color-primary)] text-white shadow-sm"
+                    : "text-slate-400 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                }`}
+              >
+                {t("As Member")}
+              </button>
+            </div>
           )}
 
           {/* Guidelines */}

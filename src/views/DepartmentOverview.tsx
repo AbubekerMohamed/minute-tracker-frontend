@@ -28,6 +28,8 @@ import {
 import { authFetch } from "../services/api";
 import { ActionItem, Meeting } from "../types";
 import PageLoader from "../components/Common/PageLoader";
+import { useViewMode } from "../contexts/ViewModeContext";
+import { Users } from "lucide-react";
 
 const STATUS_COLORS: Record<string, string> = {
   "not-started": "#94a3b8",
@@ -87,6 +89,7 @@ const DepartmentOverview: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { viewMode } = useViewMode();
 
   const [deptName, setDeptName] = useState<string>("");
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
@@ -96,10 +99,11 @@ const DepartmentOverview: React.FC = () => {
   useEffect(() => {
     if (!id) return;
     setLoading(true);
+    const vmParam = viewMode === "member" ? "?viewMode=member" : "";
     Promise.all([
       authFetch(`/api/departments/${id}`),
-      authFetch("/api/action-items"),
-      authFetch("/api/meetings"),
+      authFetch(`/api/action-items${vmParam}`),
+      authFetch(`/api/meetings${vmParam}`),
     ])
       .then(async ([dRes, aiRes, mtRes]) => {
         const dJson = dRes.ok ? await dRes.json().catch(() => null) : null;
@@ -111,7 +115,7 @@ const DepartmentOverview: React.FC = () => {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, [id]);
+  }, [id, viewMode]);
 
   // Filter to this department's meetings
   const deptMeetings = useMemo(
@@ -212,6 +216,12 @@ const DepartmentOverview: React.FC = () => {
         <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider ml-1">
           — {t("Overview")}
         </span>
+        {viewMode === "member" && (
+          <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[var(--color-primary)]/10 text-[var(--color-primary)] text-[11px] font-black uppercase tracking-wider border border-[var(--color-primary)]/20 ml-2">
+            <Users className="h-3 w-3" />
+            {t("As Member")}
+          </span>
+        )}
         <div className="ml-auto flex items-center gap-2">
           <button
             onClick={() => navigate(`/departments/${id}/analytics`)}

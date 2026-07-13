@@ -10,15 +10,18 @@ import "./i18n";
 import { I18nextProvider } from "react-i18next";
 import i18n from "./i18n";
 import { TourProvider } from "./contexts/TourContext";
+import { ViewModeProvider } from "./contexts/ViewModeContext";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <I18nextProvider i18n={i18n}>
       <AuthProvider>
-        <TourProvider>
-          <Router />
-          <Toaster />
-        </TourProvider>
+        <ViewModeProvider>
+          <TourProvider>
+            <Router />
+            <Toaster />
+          </TourProvider>
+        </ViewModeProvider>
       </AuthProvider>
     </I18nextProvider>
   </StrictMode>,

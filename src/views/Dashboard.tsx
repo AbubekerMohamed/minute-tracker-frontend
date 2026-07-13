@@ -20,11 +20,14 @@ import { ActionItem, Meeting } from "../types";
 import PageLoader from "../components/Common/PageLoader";
 import { authFetch } from "../services/api";
 import { useAuth } from "../hooks/useAuth";
+import { useViewMode } from "../contexts/ViewModeContext";
+import { Users } from "lucide-react";
 
 export const Dashboard: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { viewMode } = useViewMode();
   const [actionItems, setActionItems] = useState<ActionItem[]>([]);
   const [meetings, setMeetings] = useState<Meeting[]>([]);
   const [departments, setDepartments] = useState<
@@ -38,9 +41,10 @@ export const Dashboard: React.FC = () => {
   useEffect(() => {
     const fetchAll = async () => {
       try {
+        const vmParam = viewMode === "member" ? "?viewMode=member" : "";
         const [aiRes, mtRes, deptRes] = await Promise.all([
-          authFetch("/api/action-items"),
-          authFetch("/api/meetings"),
+          authFetch(`/api/action-items${vmParam}`),
+          authFetch(`/api/meetings${vmParam}`),
           authFetch("/api/departments/accessible"),
         ]);
         const aiJson = aiRes.ok ? await aiRes.json().catch(() => []) : [];
@@ -61,25 +65,26 @@ export const Dashboard: React.FC = () => {
       }
     };
     fetchAll();
-  }, []);
+  }, [viewMode]);
 
-  // Scope data to what the current user can see
+  // Scope data to what the current user can see.
+  // In member mode the backend already filtered to pure-attendee data.
   const visibleActionItems = useMemo(
     () =>
-      isSuperAdmin
+      isSuperAdmin || viewMode === "member"
         ? actionItems
         : actionItems.filter((item) =>
             item.assignees?.some((a) => a.id === user?.id),
           ),
-    [actionItems, isSuperAdmin, user?.id],
+    [actionItems, isSuperAdmin, viewMode, user?.id],
   );
 
   const visibleMeetings = useMemo(
     () =>
-      isSuperAdmin
+      isSuperAdmin || viewMode === "member"
         ? meetings
         : meetings.filter((m) => m.attendees?.some((a) => a.id === user?.id)),
-    [meetings, isSuperAdmin, user?.id],
+    [meetings, isSuperAdmin, viewMode, user?.id],
   );
 
   // FEAT-3: Department filter — depends on visibleActionItems / visibleMeetings, so declared after them
@@ -173,11 +178,17 @@ export const Dashboard: React.FC = () => {
       <main className="p-6 space-y-6 max-w-7xl mx-auto w-full">
         {/* FEAT-3: Department filter */}
         {departments.length > 0 && (
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <Building2 className="h-4 w-4 text-slate-400 flex-shrink-0" />
             <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
               {t("Filter by Department:")}
             </span>
+            {viewMode === "member" && (
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[var(--color-primary)]/10 text-[var(--color-primary)] text-[11px] font-black uppercase tracking-wider border border-[var(--color-primary)]/20">
+                <Users className="h-3 w-3" />
+                {t("As Member")}
+              </span>
+            )}
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => setSelectedDeptId("__ALL__")}

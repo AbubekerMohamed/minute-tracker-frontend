@@ -6,6 +6,7 @@ import {
   Plus,
   MoreVertical,
   Calendar as CalendarIcon,
+  Users,
 } from "lucide-react";
 
 import { ControlPanel, ViewMode } from "../components/Common/ControlPanel";
@@ -21,6 +22,7 @@ import PageLoader from "../components/Common/PageLoader";
 import { UserAvatar } from "../components/Common/UserAvatar";
 import { getAvatarUrl } from "../services/appwrite";
 import { EmptyState } from "../components/Common/EmptyState";
+import { useViewMode } from "../contexts/ViewModeContext";
 
 type DepartmentLite = { id: string; name: string };
 const ALL_DEPTS = "__ALL__";
@@ -29,6 +31,7 @@ export const Meetings: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const { viewMode } = useViewMode();
 
   const [view, setView] = useState<ViewMode>("kanban");
   const [meetings, setMeetings] = useState<Meeting[]>([]);
@@ -60,20 +63,24 @@ export const Meetings: React.FC = () => {
     fetchBaseData();
   }, [t]);
 
-  // Fetch meetings based on department
+  // Fetch meetings based on department and viewMode
   useEffect(() => {
     if (!selectedDepartmentId) return;
     setLoading(true);
-    const url =
-      selectedDepartmentId === ALL_DEPTS
-        ? "/api/meetings"
-        : `/api/meetings?departmentId=${encodeURIComponent(selectedDepartmentId)}`;
+    const params = new URLSearchParams();
+    if (selectedDepartmentId !== ALL_DEPTS) {
+      params.set("departmentId", selectedDepartmentId);
+    }
+    if (viewMode === "member") {
+      params.set("viewMode", "member");
+    }
+    const url = `/api/meetings${params.toString() ? `?${params.toString()}` : ""}`;
 
     authFetch(url)
       .then(async (res) => (res.ok ? await res.json() : []))
       .then((data) => setMeetings(Array.isArray(data) ? data : []))
       .finally(() => setLoading(false));
-  }, [selectedDepartmentId]);
+  }, [selectedDepartmentId, viewMode]);
 
   // Filter meetings based on search chips
   const filteredMeetings = useMemo(() => {
@@ -100,7 +107,11 @@ export const Meetings: React.FC = () => {
     });
   }, [meetings, searchChips]);
 
-  const handleMove = async (itemId: string, _fromCol: string, toCol: string) => {
+  const handleMove = async (
+    itemId: string,
+    _fromCol: string,
+    toCol: string,
+  ) => {
     try {
       const res = await authFetch(`/api/meetings/${itemId}`, {
         method: "PUT",
@@ -358,6 +369,13 @@ export const Meetings: React.FC = () => {
                 </option>
               ))}
             </select>
+
+            {viewMode === "member" && (
+              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[var(--color-primary)]/10 text-[var(--color-primary)] text-[11px] font-black uppercase tracking-wider border border-[var(--color-primary)]/20">
+                <Users className="h-3 w-3" />
+                {t("As Member")}
+              </span>
+            )}
 
             {selectedMeetingIds.length > 0 && view === "list" && (
               <div className="flex items-center gap-2 animate-in fade-in zoom-in duration-200">
