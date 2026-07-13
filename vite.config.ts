@@ -4,8 +4,12 @@ import react from "@vitejs/plugin-react";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, ".", "");
   const target = env.VITE_BACKEND_BASE_URL || "http://localhost:4000";
+  const appwriteEndpoint = env.VITE_APPWRITE_ENDPOINT || "";
+  const imgSrc = appwriteEndpoint 
+    ? `'self' data: blob: ${appwriteEndpoint}` 
+    : "'self' data: blob:";
   const cspHeader =
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.appwrite.io ws: wss: http://localhost:4000;";
+    `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src ${imgSrc}; connect-src 'self' https://*.appwrite.io ws: wss: http://localhost:4000;`;
 
   return {
     plugins: [react()],
