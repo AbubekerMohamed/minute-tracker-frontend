@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
     ? `'self' data: blob: ${appwriteEndpoint}` 
     : "'self' data: blob:";
   const cspHeader =
-    `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src ${imgSrc}; connect-src 'self' https://*.appwrite.io ws: wss: http://localhost:4000;`;
+    `default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src ${imgSrc} https://appwrite.zamzambank.local; connect-src 'self' https://*.appwrite.io https://appwrite.zamzambank.local https://www.google-analytics.com ws: wss: http://localhost:4000 https://minutetracker-backend.zamzambank.local;`;
 
   return {
     plugins: [react()],
