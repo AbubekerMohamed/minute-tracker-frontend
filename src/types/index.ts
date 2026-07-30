@@ -183,6 +183,8 @@ export interface AuditLog {
   timestamp: string;
   /** Raw string stored in DB — parse as JSON if structured data is needed */
   details: string;
+  /** Parsed details if needed as structured data */
+  changes?: Record<string, unknown>;
 }
 
 // FEAT-4: Action item comment
